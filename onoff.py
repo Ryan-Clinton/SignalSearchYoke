@@ -321,73 +321,77 @@ def judge(looks):
     """The six looks judged together: a list of events, each with its label,
     its matched hit in each look (index into that look's hits, or None),
     and what each look showed along its track."""
-    events = []
-    for members in _events(looks):
-        top_pos, top_i = max(members.items(), key=lambda m: looks[m[0]].hits[m[1]]["snr"])
-        top, ltop = looks[top_pos].hits[top_i], looks[top_pos]
-        drift = top["drift_hz_s"]
-        per_look, matches = [], [None] * len(looks)
-        off_snr, on_snrs, drifts, stamps = [], [], [], []
-        for lk in looks:
-            dt = (lk.tstart - ltop.tstart) * 86400
-            f_here = top["frequency_mhz"] + drift * dt / 1e6
-            start = lk.channel(f_here)
-            f_tol, d_tol = _tolerance(top, top, ltop, lk, dt)
-            entry = {"position": lk.position, "on": lk.on}
-            if lk.position in members:
-                h = lk.hits[members[lk.position]]
-                matches[lk.position] = members[lk.position]
-                entry.update(found=True, snr=h["snr"], drift_hz_s=h["drift_hz_s"])
-                snr, at, d_fit = lk.best_track(lk.channel(h["frequency_mhz"]), h["drift_hz_s"], 1, 1)
-                entry["track_snr"] = snr
-                drifts.append(h["drift_hz_s"])
-            else:
-                snr, at, d_fit = lk.best_track(start, drift, f_tol, d_tol)
-                entry.update(found=False, track_snr=None if snr is None else round(snr, 2),
-                             track_drift_hz_s=None if d_fit is None else round(d_fit, 4), track_channel=at)
-                if not lk.on:
-                    # Also where it started: a transmitter fixed in frequency.
-                    s2, _, _ = lk.best_track(lk.channel(top["frequency_mhz"]), drift, f_tol, d_tol)
-                    entry["track_snr_fixed"] = None if s2 is None else round(s2, 2)
-                    snr = max(x for x in (snr, s2, -np.inf) if x is not None)
-                    # Any hit of any strength near either projection.
-                    near = _near_any(top, ltop, lk)
-                    if near:
-                        best = max(near, key=lambda i: lk.hits[i]["snr"])
-                        matches[lk.position] = best
-                        entry.update(hit_snr=lk.hits[best]["snr"], hit_shadow=bool(lk.hits[best].get("shadow")))
-                elif d_fit is not None and snr is not None and snr >= ON_MIN:
-                    drifts.append(d_fit)
-            if lk.on:
-                on_snrs.append(entry["snr"] if entry.get("found") else (entry.get("track_snr") or -np.inf))
-            else:
-                off_snr.append(snr if snr is not None else -np.inf)
-                entry["off_evidence"] = bool((snr is not None and snr >= OFF_MAX) or entry.get("hit_snr"))
-            stamps.append(lk.stamp(start, lk.k(drift)))
-            per_look.append(entry)
-        for e in per_look:
-            e["seen"] = (bool(e.get("found") or (e.get("track_snr") or -np.inf) >= ON_MIN) if e["on"]
-                         else e["off_evidence"])
-        off_evidence = any(e.get("off_evidence") for e in per_look if not e["on"])
-        on_ok = all(e.get("found") or (e.get("track_snr") or -np.inf) >= ON_MIN for e in per_look if e["on"])
-        label = "interference" if off_evidence else "candidate" if on_ok else "unconfirmed"
-        step = ltop.step
-        spread = (max(drifts) - min(drifts)) / step if len(drifts) > 1 else 0.0
-        dot = []
-        # Each ON look against the OFF look just after it (by the looks' own ON flags: in the published
-        # ON, OFF pairs these are positions 0, 2 and 4, as before; in time order they need not be).
-        for p in range(len(stamps) - 1):
-            if looks[p].on and not looks[p + 1].on:
-                a, b = stamps[p] - stamps[p].mean(), stamps[p + 1] - stamps[p + 1].mean()
-                na, nb = np.linalg.norm(a), np.linalg.norm(b)
-                if na > 0 and nb > 0:
-                    dot.append(float((a * b).sum() / (na * nb)))
-        events.append(dict(top, label=label, seed_position=top_pos, matches=matches, looks=per_look,
-                           in_on=[bool(e.get("found") or (e.get("track_snr") or -np.inf) >= ON_MIN)
-                                  for e in per_look if e["on"]],
-                           in_off=[e["off_evidence"] for e in per_look if not e["on"]],
-                           off_snr_max=round(max(off_snr), 2) if off_snr and np.isfinite(max(off_snr)) else None,
-                           on_snr_min=round(min(on_snrs), 2) if on_snrs and np.isfinite(min(on_snrs)) else None,
-                           drift_spread_steps=round(spread, 2), drift_flag=spread > DRIFT_FLAG_STEPS,
-                           dot_max=round(max(dot), 3) if dot else None, stamps=np.stack(stamps)))
-    return events
+    return [measure_event(looks, members) for members in _events(looks)]
+
+
+def measure_event(looks, members):
+    """One event of the six looks, from its member hits ({position: hit index}), measured along its track in
+    every look: its label, its matched hit in each look, what each look showed. judge() makes every event this
+    way; given another pipeline's hits as members, it measures that pipeline's event the same way."""
+    top_pos, top_i = max(members.items(), key=lambda m: looks[m[0]].hits[m[1]]["snr"])
+    top, ltop = looks[top_pos].hits[top_i], looks[top_pos]
+    drift = top["drift_hz_s"]
+    per_look, matches = [], [None] * len(looks)
+    off_snr, on_snrs, drifts, stamps = [], [], [], []
+    for lk in looks:
+        dt = (lk.tstart - ltop.tstart) * 86400
+        f_here = top["frequency_mhz"] + drift * dt / 1e6
+        start = lk.channel(f_here)
+        f_tol, d_tol = _tolerance(top, top, ltop, lk, dt)
+        entry = {"position": lk.position, "on": lk.on}
+        if lk.position in members:
+            h = lk.hits[members[lk.position]]
+            matches[lk.position] = members[lk.position]
+            entry.update(found=True, snr=h["snr"], drift_hz_s=h["drift_hz_s"])
+            snr, at, d_fit = lk.best_track(lk.channel(h["frequency_mhz"]), h["drift_hz_s"], 1, 1)
+            entry["track_snr"] = snr
+            drifts.append(h["drift_hz_s"])
+        else:
+            snr, at, d_fit = lk.best_track(start, drift, f_tol, d_tol)
+            entry.update(found=False, track_snr=None if snr is None else round(snr, 2),
+                         track_drift_hz_s=None if d_fit is None else round(d_fit, 4), track_channel=at)
+            if not lk.on:
+                # Also where it started: a transmitter fixed in frequency.
+                s2, _, _ = lk.best_track(lk.channel(top["frequency_mhz"]), drift, f_tol, d_tol)
+                entry["track_snr_fixed"] = None if s2 is None else round(s2, 2)
+                snr = max(x for x in (snr, s2, -np.inf) if x is not None)
+                # Any hit of any strength near either projection.
+                near = _near_any(top, ltop, lk)
+                if near:
+                    best = max(near, key=lambda i: lk.hits[i]["snr"])
+                    matches[lk.position] = best
+                    entry.update(hit_snr=lk.hits[best]["snr"], hit_shadow=bool(lk.hits[best].get("shadow")))
+            elif d_fit is not None and snr is not None and snr >= ON_MIN:
+                drifts.append(d_fit)
+        if lk.on:
+            on_snrs.append(entry["snr"] if entry.get("found") else (entry.get("track_snr") or -np.inf))
+        else:
+            off_snr.append(snr if snr is not None else -np.inf)
+            entry["off_evidence"] = bool((snr is not None and snr >= OFF_MAX) or entry.get("hit_snr"))
+        stamps.append(lk.stamp(start, lk.k(drift)))
+        per_look.append(entry)
+    for e in per_look:
+        e["seen"] = (bool(e.get("found") or (e.get("track_snr") or -np.inf) >= ON_MIN) if e["on"]
+                     else e["off_evidence"])
+    off_evidence = any(e.get("off_evidence") for e in per_look if not e["on"])
+    on_ok = all(e.get("found") or (e.get("track_snr") or -np.inf) >= ON_MIN for e in per_look if e["on"])
+    label = "interference" if off_evidence else "candidate" if on_ok else "unconfirmed"
+    step = ltop.step
+    spread = (max(drifts) - min(drifts)) / step if len(drifts) > 1 else 0.0
+    dot = []
+    # Each ON look against the OFF look just after it (by the looks' own ON flags: in the published
+    # ON, OFF pairs these are positions 0, 2 and 4, as before; in time order they need not be).
+    for p in range(len(stamps) - 1):
+        if looks[p].on and not looks[p + 1].on:
+            a, b = stamps[p] - stamps[p].mean(), stamps[p + 1] - stamps[p + 1].mean()
+            na, nb = np.linalg.norm(a), np.linalg.norm(b)
+            if na > 0 and nb > 0:
+                dot.append(float((a * b).sum() / (na * nb)))
+    return dict(top, label=label, seed_position=top_pos, matches=matches, looks=per_look,
+                       in_on=[bool(e.get("found") or (e.get("track_snr") or -np.inf) >= ON_MIN)
+                              for e in per_look if e["on"]],
+                       in_off=[e["off_evidence"] for e in per_look if not e["on"]],
+                       off_snr_max=round(max(off_snr), 2) if off_snr and np.isfinite(max(off_snr)) else None,
+                       on_snr_min=round(min(on_snrs), 2) if on_snrs and np.isfinite(min(on_snrs)) else None,
+                       drift_spread_steps=round(spread, 2), drift_flag=spread > DRIFT_FLAG_STEPS,
+                       dot_max=round(max(dot), 3) if dot else None, stamps=np.stack(stamps))
