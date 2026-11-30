@@ -12,7 +12,7 @@ Listen's published recordings over the web.
 ## What has been found
 
 The report, [Comparing radio-signal searches on Breakthrough Listen
-data](docs/report/report.md) (version 1.12; also on
+data](docs/report/report.md) (version 1.13; version 1.12 is on
 [ryanclinton.uk](https://ryanclinton.uk/astrophotography/signalsearch/comparing-searches/)
 with a PDF, and archived with its evidence on Zenodo,
 [doi:10.5281/zenodo.24577702](https://doi.org/10.5281/zenodo.24577702)), has the method, tables and
@@ -25,6 +25,11 @@ limits. In short:
   tested; BLISS's own hits put through this search's ON/OFF test found
   4,048. The rates are point estimates whose 95% intervals reach above 0.1,
   and these cuts were chosen on the same blocks they were judged on.
+- **Both pipelines through the same checks** (a new draw of 16 blocks a
+  session, after a first run set aside for faults in its tool): in the 2017
+  session this search keeps more at matched cuts, by 0.285 of the planted
+  signals (0.230 to 0.335). In the 2016 session it has no matched cut: its
+  false candidates left never fall to 0.1 a block.
 - **2016 session (HIP 17147, AGBT16A_999_192, L band), every choice fixed in
   advance** ([config/step10.json](config/step10.json), with a fingerprint
   of the code; one change after the freeze, a fix to how a stage read the

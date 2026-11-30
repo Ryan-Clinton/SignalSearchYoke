@@ -1,6 +1,6 @@
 # Comparing radio-signal searches on Breakthrough Listen data
 
-Ryan Clinton. Version 1.12, 2026-11-27.
+Ryan Clinton. Version 1.13, 2026-11-30.
 
 ## Summary
 
@@ -13,6 +13,8 @@ On a second session, fixed in advance (HIP17147, 2016), this search again found 
 On a third session, chosen by a rule from the archive's metadata and fixed in advance (NGC6946, a galaxy, at C band in 2019), every criterion fixed beforehand was met at its point estimate: this search found 2,404 of 7,040 signals against turboSETI's 247, and neither raised a false candidate. That band was quiet (3 of 64 blocks crowded), and 64 blocks leave the rates' intervals reaching 0.12, above the limit.
 
 These are three sessions from one telescope. They do not show better sensitivity in general.
+
+Both pipelines' candidates were put through the same checks (version 6) on blocks drawn for it, each pipeline at the cut where the checks leave at most 0.1 false candidates a block: in the 2017 session, this search's lead survives the same checks, +0.285 (0.230 to 0.335) of the planted signals; in the 2016 session, no matched cut for this search: its false candidates left never reach 0.1 a block. A first run had faults in its tool and supports no conclusion; the draw given here was fixed after they were found and before it ran. The checks, and the hits they read, are this project's.
 
 Planted instead by setigen, an injector this project did not write, the same 1,760 signals in 16 blocks of the 2017 session were found 1,355 times by this search and 367 by turboSETI at S/N 10, against 1,156 and 228 with this project's planting. The gap between them in share found was 0.034 wider with setigen's planting (0.020 to 0.049), so it is not shown that this project's planting favours this search. A second draw of 16 other blocks, fixed before it ran, gave a gap 0.035 wider (0.013 to 0.054). A third, of 16 blocks of the 2016 session, gave a gap 0.055 wider (0.030 to 0.081).
 
@@ -132,6 +134,81 @@ At the lower cuts the ratio falls (about ten times as many found at 30 each, abo
 - The false-candidate controls are eight cadences in two sets of four: enough to show the rate varies between them, not to say how much it varies between sessions in general. Their intervals over blocks describe those observations only.
 - The frozen recovery criterion compares two Wilson intervals, which treat the planted signals as independent; signals share their block and their session. The paired difference with a bootstrap over blocks (above) is the better measure, and it is supplementary. All the blocks of a session come from one observation, so none of these intervals speaks for other sessions.
 - BLISS's hits through this search's test, supplementary in the third session, could not be run there: the step that hands BLISS each block expects a slice width these blocks do not have, and the frozen rule records that rather than adapting it.
+
+## Both pipelines through the same checks
+
+The comparison above is of whole pipelines up to their candidates; only this search's then go through the checks. Here every candidate of this search and of turboSETI goes through the same checks (version 6), by a protocol fixed beforehand (docs/end-to-end.md in the repository): 16 blocks a session, half crowded and half clean, 110 planted signals a block. A signal is kept if it is found in all three ON looks and the checks leave its candidate unexplained. A false candidate is one from the 19 wrong choices of ON looks that they leave unexplained. Each pipeline's matched cut is the lowest at which those are at most 0.1 a block, there and at every higher cut.
+
+**A first run, set aside.** It read that turboSETI keeps more in both sessions (2017: -0.165 (-0.184 to -0.144); 2016: -0.120 (-0.157 to -0.072)). Looking into that result showed that its tool did not do what the protocol says: verdicts were reused at other cuts and in other blocks, the checks read each pipeline's own hits and not the same ones, and a candidate's own hits were left out by their place in a list. It supports no conclusion, for or against either pipeline, and its records are kept. How much each fault caused was not measured. Both pipelines are now judged against this search's hits at S/N 10. The signals, tolerances, cuts and reading did not change. The same 32 blocks were run again (draw 1), and a new draw (draw 2), fixed before it ran, decides.
+
+| Draw | Session | This search's matched cut | turboSETI's | Kept by this search | Kept by turboSETI | Paired difference | Reading |
+|---|---|---|---|---|---|---|---|
+| 2 (decides) | 2017 | 12 | 5 | 838 | 336 | +0.285 (0.230 to 0.335) | this search's lead survives the same checks |
+| 2 (decides) | 2016 | none | 5 | - | 334 | - | no matched cut for this search: its false candidates left never reach 0.1 a block |
+| 1 (seen before) | 2017 | 20 | 5 | 659 | 339 | +0.182 (0.153 to 0.208) | this search's lead survives the same checks |
+| 1 (seen before) | 2016 | 30 | 5 | 524 | 391 | +0.076 (0.051 to 0.101) | this search's lead survives the same checks |
+
+Draw 2 at every cut, with the signals kept by drift range (Hz/s):
+
+**2017 session,** 1,760 planted signals.
+
+| Pipeline | Cut | Left a block (95% interval) | Found | Kept | Kept, 0.0-0.15 | Kept, 0.15-0.5 | Kept, 0.5-1.0 | Kept, 1.0-2.0 | Kept, 2.0-4.0 |
+|---|---|---|---|---|---|---|---|---|---|
+| this search | 5 | 1.875 (0.62 to 3.8) | 1,311 | 1,030 | 269 | 257 | 227 | 181 | 96 |
+| this search | 6 | 0.75 (0.19 to 1.4) | 1,295 | 1,017 | 269 | 255 | 221 | 178 | 94 |
+| this search | 7 | 0.3125 (0 to 0.69) | 1,263 | 994 | 266 | 248 | 216 | 174 | 90 |
+| this search | 8 | 0.1875 (0 to 0.5) | 1,218 | 957 | 253 | 244 | 204 | 168 | 88 |
+| this search | 10 | 0.125 (0 to 0.38) | 1,143 | 905 | 245 | 229 | 193 | 162 | 76 |
+| this search | 12 | 0.0625 (0 to 0.19) | 1,057 | 838 | 231 | 209 | 182 | 145 | 71 |
+| this search | 15 | 0.0625 (0 to 0.19) | 952 | 753 | 208 | 195 | 166 | 123 | 61 |
+| this search | 20 | 0 (0 to 0) | 814 | 643 | 192 | 176 | 130 | 92 | 53 |
+| this search | 30 | 0 (0 to 0) | 601 | 474 | 151 | 131 | 91 | 63 | 38 |
+| this search | 50 | 0 (0 to 0) | 368 | 285 | 95 | 82 | 58 | 37 | 13 |
+| this search | 100 | 0 (0 to 0) | 181 | 143 | 47 | 50 | 27 | 18 | 1 |
+| turboSETI | 5 | 0 (0 to 0) | 411 | 336 | 153 | 117 | 57 | 9 | 0 |
+| turboSETI | 6 | 0 (0 to 0) | 360 | 292 | 141 | 95 | 49 | 7 | 0 |
+| turboSETI | 7 | 0 (0 to 0) | 318 | 260 | 131 | 83 | 41 | 5 | 0 |
+| turboSETI | 8 | 0 (0 to 0) | 280 | 227 | 111 | 78 | 34 | 4 | 0 |
+| turboSETI | 10 | 0 (0 to 0) | 224 | 181 | 90 | 63 | 26 | 2 | 0 |
+| turboSETI | 12 | 0 (0 to 0) | 181 | 147 | 74 | 54 | 19 | 0 | 0 |
+| turboSETI | 15 | 0 (0 to 0) | 156 | 125 | 63 | 46 | 16 | 0 | 0 |
+| turboSETI | 20 | 0 (0 to 0) | 104 | 83 | 45 | 32 | 6 | 0 | 0 |
+| turboSETI | 30 | 0 (0 to 0) | 58 | 45 | 30 | 15 | 0 | 0 | 0 |
+| turboSETI | 50 | 0 (0 to 0) | 24 | 19 | 19 | 0 | 0 | 0 | 0 |
+| turboSETI | 100 | 0 (0 to 0) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Found and not kept, by what the checks called it, at the matched cut (S/N 10 where there is none): this search at S/N 12, likely interference 219; turboSETI at S/N 5, interference 3, likely interference 72.
+
+**2016 session,** 1,760 planted signals.
+
+| Pipeline | Cut | Left a block (95% interval) | Found | Kept | Kept, 0.0-0.15 | Kept, 0.15-0.5 | Kept, 0.5-1.0 | Kept, 1.0-2.0 | Kept, 2.0-4.0 |
+|---|---|---|---|---|---|---|---|---|---|
+| this search | 5 | 4.75 (2 to 8.9) | 1,276 | 1,126 | 277 | 298 | 255 | 189 | 107 |
+| this search | 6 | 2.938 (0.5 to 6.5) | 1,258 | 1,109 | 276 | 291 | 250 | 184 | 108 |
+| this search | 7 | 1.625 (0.31 to 3.4) | 1,231 | 1,084 | 272 | 283 | 242 | 181 | 106 |
+| this search | 8 | 0.9375 (0.19 to 1.9) | 1,197 | 1,051 | 261 | 280 | 232 | 175 | 103 |
+| this search | 10 | 0.625 (0.12 to 1.4) | 1,111 | 972 | 251 | 260 | 211 | 159 | 91 |
+| this search | 12 | 0.4375 (0.062 to 1) | 1,030 | 898 | 234 | 240 | 200 | 149 | 75 |
+| this search | 15 | 0.3125 (0 to 0.75) | 923 | 805 | 213 | 226 | 181 | 120 | 65 |
+| this search | 20 | 0.25 (0 to 0.56) | 789 | 688 | 200 | 199 | 146 | 96 | 47 |
+| this search | 30 | 0.1875 (0 to 0.38) | 591 | 513 | 157 | 153 | 102 | 69 | 32 |
+| this search | 50 | 0.125 (0 to 0.31) | 348 | 296 | 93 | 88 | 66 | 37 | 12 |
+| this search | 100 | 0.125 (0 to 0.31) | 171 | 143 | 45 | 53 | 27 | 17 | 1 |
+| turboSETI | 5 | 0.0625 (0 to 0.19) | 357 | 334 | 147 | 126 | 51 | 10 | 0 |
+| turboSETI | 6 | 0.0625 (0 to 0.19) | 312 | 289 | 132 | 103 | 45 | 9 | 0 |
+| turboSETI | 7 | 0.0625 (0 to 0.19) | 272 | 249 | 120 | 85 | 40 | 4 | 0 |
+| turboSETI | 8 | 0.0625 (0 to 0.19) | 244 | 223 | 108 | 76 | 35 | 4 | 0 |
+| turboSETI | 10 | 0 (0 to 0) | 195 | 177 | 89 | 60 | 24 | 4 | 0 |
+| turboSETI | 12 | 0 (0 to 0) | 158 | 145 | 75 | 53 | 16 | 1 | 0 |
+| turboSETI | 15 | 0 (0 to 0) | 125 | 118 | 62 | 43 | 13 | 0 | 0 |
+| turboSETI | 20 | 0 (0 to 0) | 86 | 82 | 46 | 31 | 5 | 0 | 0 |
+| turboSETI | 30 | 0 (0 to 0) | 48 | 46 | 28 | 18 | 0 | 0 | 0 |
+| turboSETI | 50 | 0 (0 to 0) | 13 | 13 | 12 | 1 | 0 | 0 | 0 |
+| turboSETI | 100 | 0 (0 to 0) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+
+Found and not kept, by what the checks called it, at the matched cut (S/N 10 where there is none): this search at S/N 10, likely interference 139; turboSETI at S/N 5, likely interference 23.
+
+**Limits.** Sixteen blocks a session make the rates rough: one false candidate left is 0.0625 a block, and the two draws disagree on this search's 2016 rate. The checks were built around this search and the hits they read are this search's, so this is equal treatment, not a neutral judge. Two sessions from one telescope, and this project's own planted signals.
 
 ## An independent injector
 
@@ -297,7 +374,7 @@ A line-by-line audit of the code (docs/audits.md in the repository) found the fo
 
 ## Data and code availability
 
-The observations are from the Breakthrough Listen Open Data Archive (Lebofsky et al. 2019, PASP 131, 124505). Breakthrough Listen is managed by the Breakthrough Initiatives. The code is at https://github.com/Ryan-Clinton/SignalSearchYoke (this version was built from the commit named on its page). This version, with the evidence behind every number here (the result records, the source at its commit and how to make the tables again), is archived on Zenodo: https://doi.org/10.5281/zenodo.24577702. To cite it: Clinton, R. (2026). Comparing radio-signal searches on Breakthrough Listen data (Version 1.12). Zenodo. https://doi.org/10.5281/zenodo.24577702
+The observations are from the Breakthrough Listen Open Data Archive (Lebofsky et al. 2019, PASP 131, 124505). Breakthrough Listen is managed by the Breakthrough Initiatives. The code is at https://github.com/Ryan-Clinton/SignalSearchYoke (this version was built from the commit named on its page). Version 1.12, with the evidence behind every number in it (the result records, the source at its commit and how to make the tables again), is archived on Zenodo: https://doi.org/10.5281/zenodo.24577702. This version (1.13) is not deposited there. To cite version 1.12: Clinton, R. (2026). Comparing radio-signal searches on Breakthrough Listen data (Version 1.12). Zenodo. https://doi.org/10.5281/zenodo.24577702
 
 ## References
 
@@ -324,6 +401,7 @@ The observations are from the Breakthrough Listen Open Data Archive (Lebofsky et
 - 1.10 (2026-11-25): a third draw for the independent injector, from the 2016 session, fixed before it ran and given beside the two 2017 draws at both cuts; the same-hit control on BLISS's hits described for all ten of its blocks.
 - 1.11 (2026-11-26): control C: four more real cadences by the same rule, their false candidates, signals planted in them, and the version of the checks that treats a listed band as context adopted by the rule fixed before they were read.
 - 1.12 (2026-11-27): control C's counts all from its records and its records checked as one experiment; its decision made again from its package alone; the two versions of the checks at S/N 10 and the exact Poisson limit beside the rule's interval.
+- 1.13 (2026-11-30): both pipelines' candidates through the same checks: a first run set aside for faults in its tool, the same blocks again, and a new draw that decides.
 
 ## Records this version was written from
 

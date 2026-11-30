@@ -81,7 +81,7 @@ If a pipeline has no matched cut in a session (its "left" never reaches
 **The first run.** All 32 blocks were run on 29 and 30 November at commit
 `5fb6813`, clean. Its tables read **turboSETI keeps more** in both
 sessions: a paired difference of -0.165 (-0.184 to -0.144) in the 2017
-session and -0.121 (-0.157 to -0.072) in the 2016 one. The records, the
+session and -0.120 (-0.157 to -0.072) in the 2016 one. The records, the
 tables and the draw are kept unchanged in
 `data/analysis/end_to_end/first_run/` with `SHA256SUMS.txt` (tables.json
 `cc430bf9...90a416`).

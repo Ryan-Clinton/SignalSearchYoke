@@ -15,15 +15,16 @@ import math
 import os
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.environ.get("SSY_DATA") or ROOT / "data")
 OUT = ROOT / "docs" / "report" / "report.md"
 
-VERSION = "1.12"
-DATE = "2026-11-27"
-DOI = "10.5281/zenodo.24577702"   # reserved on Zenodo for this version, live when its record is published
+VERSION = "1.13"
+DATE = "2026-11-30"
+DOI, DOI_VERSION = "10.5281/zenodo.24577702", "1.12"   # the latest version deposited on Zenodo
 REVISIONS = (("0.1", "2026-11-18", "first draft."),
              ("1.0", "2026-11-19", "first release: the signals BLISS finds and this search misses traced stage by "
                          "stage, and the detector's misses measured."),
@@ -58,9 +59,11 @@ REVISIONS = (("0.1", "2026-11-18", "first draft."),
              ("1.11", "2026-11-26", "control C: four more real cadences by the same rule, their false candidates, signals "
                             "planted in them, and the version of the checks that treats a listed band as context "
                             "adopted by the rule fixed before they were read."),
-             ("1.12", DATE, "control C's counts all from its records and its records checked as one experiment; "
+             ("1.12", "2026-11-27", "control C's counts all from its records and its records checked as one experiment; "
                             "its decision made again from its package alone; the two versions of the checks at S/N "
-                            "10 and the exact Poisson limit beside the rule's interval."))
+                            "10 and the exact Poisson limit beside the rule's interval."),
+             ("1.13", DATE, "both pipelines' candidates through the same checks: a first run set aside for faults in "
+                            "its tool, the same blocks again, and a new draw that decides."))
 
 
 def control_reading(inj):
@@ -605,6 +608,102 @@ def midlook_section(ml, tt, ac):
     return L
 
 
+def end_to_end_problems(tabs, blocks):
+    """Why the end-to-end tables and draw 2's block records do not agree, [] when they do."""
+    out = []
+    for d, t in tabs.items():
+        if set(t["sessions"]) != set(blocks):
+            out.append(f"end-to-end {d}: its sessions are not the records'")
+    for s, recs in blocks.items():
+        v = tabs["draw2"]["sessions"][s]
+        if len(recs) != v["blocks"]:
+            out.append(f"end-to-end draw 2, {s}: {len(recs)} records for {v['blocks']} blocks")
+        for p, q in v["pipelines"].items():
+            for c, k in q["kept"].items():
+                if sum(x["at"][c][p]["kept"] for r in recs for x in r["signals"]) != k:
+                    out.append(f"end-to-end draw 2, {s}, {p} at {c}: the records do not give the table's kept")
+    return out
+
+
+E2E_SESSIONS = (("KIC8462852", "2017"), ("HIP17147", "2016"))
+E2E_NAMES = (("ours", "this search"), ("turbo", "turboSETI"))
+
+
+def _pd(d):
+    return f"{d['difference']:+.3f} ({d['interval'][0]:.3f} to {d['interval'][1]:.3f})" if d else "-"
+
+
+def end_to_end_summary(tabs):
+    """The summary's sentences on both pipelines through the same checks."""
+    parts = []
+    for s, y in E2E_SESSIONS:
+        v = tabs["draw2"]["sessions"][s]
+        parts.append(f"in the {y} session, {v['reading']}"
+                     + (f", {_pd(v['paired_difference'])} of the planted signals" if v["paired_difference"] else ""))
+    return ("Both pipelines' candidates were put through the same checks (version 6) on blocks drawn for it, each "
+            "pipeline at the cut where the checks leave at most 0.1 false candidates a block: " + "; ".join(parts)
+            + ". A first run had faults in its tool and supports no conclusion; the draw given here was fixed after "
+            "they were found and before it ran. The checks, and the hits they read, are this project's.")
+
+
+def end_to_end_section(tabs, blocks):
+    from injection_checks import _drift_bin
+    first = "; ".join(f"{y}: {_pd(tabs['first']['sessions'][s]['paired_difference'])}" for s, y in E2E_SESSIONS)
+    L = ["## Both pipelines through the same checks", "",
+         "The comparison above is of whole pipelines up to their candidates; only this search's then go through the "
+         "checks. Here every candidate of this search and of turboSETI goes through the same checks (version 6), by a "
+         "protocol fixed beforehand (docs/end-to-end.md in the repository): 16 blocks a session, half crowded and "
+         "half clean, 110 planted signals a block. A signal is kept if it is found in all three ON looks and the "
+         "checks leave its candidate unexplained. A false candidate is one from the 19 wrong choices of ON looks "
+         "that they leave unexplained. Each pipeline's matched cut is the lowest at which those are at most 0.1 a "
+         "block, there and at every higher cut.", "",
+         f"**A first run, set aside.** It read that turboSETI keeps more in both sessions ({first}). Looking into "
+         "that result showed that its tool did not do what the protocol says: verdicts were reused at other cuts and "
+         "in other blocks, the checks read each pipeline's own hits and not the same ones, and a candidate's own "
+         "hits were left out by their place in a list. It supports no conclusion, for or against either pipeline, "
+         "and its records are kept. How much each fault caused was not measured. Both pipelines are now judged "
+         "against this search's hits at S/N 10. The signals, tolerances, cuts and reading did not change. The same "
+         "32 blocks were run again (draw 1), and a new draw (draw 2), fixed before it ran, decides.", "",
+         "| Draw | Session | This search's matched cut | turboSETI's | Kept by this search | Kept by turboSETI | "
+         "Paired difference | Reading |", "|" + "---|" * 8]
+    for d, name in (("draw2", "2 (decides)"), ("draw1", "1 (seen before)")):
+        for s, y in E2E_SESSIONS:
+            v = tabs[d]["sessions"][s]
+            o, t = v["pipelines"]["ours"], v["pipelines"]["turbo"]
+            k = [n(q["at_matched_cut"]["kept"]) if q["matched_cut"] else "-" for q in (o, t)]
+            L.append(f"| {name} | {y} | {o['matched_cut'] or 'none'} | {t['matched_cut'] or 'none'} | {k[0]} | "
+                     f"{k[1]} | {_pd(v['paired_difference'])} | {v['reading']} |")
+    L += ["", "Draw 2 at every cut, with the signals kept by drift range (Hz/s):", ""]
+    for s, y in E2E_SESSIONS:
+        v = tabs["draw2"]["sessions"][s]
+        sigs = [x for r in blocks[s] for x in r["signals"]]
+        bins = sorted({_drift_bin(x["drift"]) for x in sigs}, key=lambda b: float(b.split("-")[0]))
+        L += [f"**{y} session,** {n(len(sigs))} planted signals.", "",
+              "| Pipeline | Cut | Left a block (95% interval) | Found | Kept | "
+              + " | ".join(f"Kept, {b}" for b in bins) + " |", "|" + "---|" * (5 + len(bins))]
+        for p, name in E2E_NAMES:
+            q = v["pipelines"][p]
+            for c in q["kept"]:
+                lc = q["left_curve"][c]
+                by = [sum(x["at"][c][p]["kept"] for x in sigs if _drift_bin(x["drift"]) == b) for b in bins]
+                L.append(f"| {name} | {c} | {lc['per_block']:.4g} ({lc['interval'][0]:.2g} to "
+                         f"{lc['interval'][1]:.2g}) | {n(q['found'][c])} | {n(q['kept'][c])} | "
+                         + " | ".join(n(x) for x in by) + " |")
+        called = []
+        for p, name in E2E_NAMES:
+            c = v["pipelines"][p]["matched_cut"] or "10"
+            cnt = Counter(str(x["at"][c][p]["verdict"]).split(" (")[0] for x in sigs
+                          if x["at"][c][p]["found"] and not x["at"][c][p]["kept"])
+            called.append(f"{name} at S/N {c}, " + (", ".join(f"{k} {n(m)}" for k, m in sorted(cnt.items())) or "none"))
+        L += ["", "Found and not kept, by what the checks called it, at the matched cut (S/N 10 where there is none): "
+              + "; ".join(called) + ".", ""]
+    L += ["**Limits.** Sixteen blocks a session make the rates rough: one false candidate left is 0.0625 a block, and "
+          "the two draws disagree on this search's 2016 rate. The checks were built around this search and the hits "
+          "they read are this search's, so this is equal treatment, not a neutral judge. Two sessions from one "
+          "telescope, and this project's own planted signals.", ""]
+    return L
+
+
 def load(path):
     return json.loads((DATA / path).read_text(encoding="utf-8"))
 
@@ -748,7 +847,6 @@ def detector_cause(sig, cut=10.0):
 
 
 def detector_sentence(det):
-    from collections import Counter
     causes = {(s["block"], s["tone"]): detector_cause(s) for s in det["signals"]}
     c = Counter(causes.values())
     parts = ", ".join(f"{v} {k}" for k, v in c.most_common())
@@ -857,6 +955,17 @@ def main():
     bad = control_c_problems(ttab, tsum, tinj, tver, treplay, tctx, ctab)
     if bad:
         refuse("; ".join(bad))
+    ed = DATA / "analysis" / "end_to_end"
+    e2e = {}
+    for d, sub in (("first", "first_run"), ("draw1", "draw1"), ("draw2", "draw2")):
+        if not (ed / sub / "tables.json").exists():
+            refuse(f"version {VERSION} reports {ed / sub / 'tables.json'}, which is missing")
+        e2e[d] = json.loads((ed / sub / "tables.json").read_text(encoding="utf-8"))
+    e2e_blocks = {s: [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ed / "draw2").glob(f"{s}_*.json"))]
+                  for s, _ in E2E_SESSIONS}
+    bad = end_to_end_problems(e2e, e2e_blocks)
+    if bad:
+        refuse("; ".join(bad))
     blocks_c = sum(r["blocks"] for r in ttab["sessions"])
     if (len(ttab["sessions"]) != 4 or tsum["groups"]["all four"]["at_30"]["blocks"] != blocks_c
             or tver["real_unexplained_by_version_6"]["blocks"] != blocks_c or tver["cut"] != 30):
@@ -947,6 +1056,8 @@ def main():
           f"rates' intervals reaching {f12['ours']['interval'][1]:.2g}, above the limit.")
         w("")
         w("These are three sessions from one telescope. They do not show better sensitivity in general.")
+        w("")
+        w(end_to_end_summary(e2e))
         w("")
         w(injector_summary(indep, indep_second, indep_third))
         w("")
@@ -1224,6 +1335,7 @@ def main():
           "there: the step that hands BLISS each block expects a slice width these blocks do not have, and the "
           "frozen rule records that rather than adapting it.")
     w("")
+    L.extend(end_to_end_section(e2e, e2e_blocks))
     L.extend(injector_section(indep, indep_first, indep_second, indep_third))
     L.extend(midlook_section(mid, turbo_mid, assoc))
     L.extend(control_section(ctab, csum, cinj, creplay, crecheck, cleft))
@@ -1263,9 +1375,12 @@ def main():
     w("The observations are from the Breakthrough Listen Open Data Archive (Lebofsky et al. 2019, PASP 131, "
       "124505). Breakthrough Listen is managed by the Breakthrough Initiatives. The code is at "
       "https://github.com/Ryan-Clinton/SignalSearchYoke (this version was built from the commit named on "
-      "its page). This version, with the evidence behind every number here (the result records, the source at "
-      f"its commit and how to make the tables again), is archived on Zenodo: https://doi.org/{DOI}. To cite it: "
-      f"Clinton, R. (2026). Comparing radio-signal searches on Breakthrough Listen data (Version {VERSION}). "
+      "its page). " + ("This version" if VERSION == DOI_VERSION else f"Version {DOI_VERSION}")
+      + ", with the evidence behind every number in it (the result records, the source at its commit and how to "
+      f"make the tables again), is archived on Zenodo: https://doi.org/{DOI}. "
+      + ("" if VERSION == DOI_VERSION else f"This version ({VERSION}) is not deposited there. ")
+      + f"To cite version {DOI_VERSION}: Clinton, R. (2026). Comparing radio-signal searches on Breakthrough Listen "
+      f"data (Version {DOI_VERSION}). "
       f"Zenodo. https://doi.org/{DOI}")
     w("")
     w("## References")
