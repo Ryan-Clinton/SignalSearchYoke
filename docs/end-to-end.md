@@ -86,15 +86,16 @@ tables and the draw are kept unchanged in
 `data/analysis/end_to_end/first_run/` with `SHA256SUMS.txt` (tables.json
 `cc430bf9...90a416`).
 
-**Why it supports no conclusion.** Reading its verdicts showed that one
-check, look-alikes in the cadence (check 7), turned away about 1,000 of
-this search's planted candidates a session at S/N 10 and about 3 of
-turboSETI's; on control B's planted signals it stood alone against 3. The
-tool was not doing what this protocol says, in four ways:
+**Why it supports no conclusion.** Of the planted candidates found at S/N
+10 and not kept, look-alikes in the cadence (check 7) was cited, alone or
+with others, against 1,067 of this search's in the 2017 session and 823 in
+the 2016 one, and against 3 and 0 of turboSETI's. Looking for the reason
+showed that the tool was not doing what this protocol says, in four ways.
+How much of the difference each one made was not measured:
 
 1. **A verdict was reused at every cut.** It was remembered without the
-   cut, but check 7 counts the hits at the cut. So most candidates were
-   judged with the hits from S/N 5 up, against the session's occupancy,
+   cut, but check 7 counts the hits at the cut. So a candidate first
+   met at S/N 5 was judged with the hits from S/N 5 up, against the session's occupancy,
    which counts them from the search's cut (S/N 10): many look-alikes,
    a small chance, "indicated".
 2. **A verdict was reused across blocks.** One cache served every block a
@@ -156,3 +157,31 @@ the evidence it was made on and is refused without it.
 equal treatment, not a detector-neutral one: a turboSETI candidate is
 judged by checks built around this search, against what this search found
 in the looks.
+
+## The result (30 November 2026)
+
+64 blocks at commit `d0e193e`, clean; tables in `draw1/tables.json` and
+`draw2/tables.json` of `data/analysis/end_to_end/`. Draw 2 decides.
+Each session has 16 blocks and 1,760 planted signals. "Kept" is at the
+pipeline's matched cut.
+
+| | Draw 2, 2017 | Draw 2, 2016 | Draw 1, 2017 | Draw 1, 2016 |
+|---|---|---|---|---|
+| This search's matched cut | 12 | none | 20 | 30 |
+| turboSETI's matched cut | 5 | 5 | 5 | 5 |
+| This search kept (of found) | 838 (1,057) | - | 659 (830) | 524 (599) |
+| turboSETI kept (of found) | 336 (411) | 334 (357) | 339 (421) | 391 (416) |
+| Paired difference | 0.285 (0.230 to 0.335) | - | 0.182 (0.153 to 0.208) | 0.076 (0.051 to 0.101) |
+| Reading | this search's lead survives | no matched cut for this search | (seen before) | (seen before) |
+
+- **2017 session:** this search's lead survives the same checks.
+- **2016 session:** this search has no matched cut. It leaves 0.125 false
+  candidates a block at S/N 50 and at 100 (interval 0 to 0.31), over the
+  0.1 allowed. That is two candidates in 16 blocks, but the rule was fixed
+  beforehand. So the lead is not shown to survive in this session.
+- Draw 1, in which both sessions read "survives", was seen before the fix
+  and does not decide. In it this search's 2016 rate at S/N 30 and over
+  was 0. The two draws differ there, which is how rough 16 blocks are.
+- At every cut this search leaves at least as many false candidates as
+  turboSETI in every session and draw; turboSETI's rate is at most 0.0625
+  a block. At S/N 100 turboSETI keeps none of the planted signals.
