@@ -76,4 +76,83 @@ If a pipeline has no matched cut in a session (its "left" never reaches
 
 ## Changes after this was fixed
 
-None yet.
+### 30 November 2026: the first run's faults, and a second draw
+
+**The first run.** All 32 blocks were run on 29 and 30 November at commit
+`5fb6813`, clean. Its tables read **turboSETI keeps more** in both
+sessions: a paired difference of -0.165 (-0.184 to -0.144) in the 2017
+session and -0.121 (-0.157 to -0.072) in the 2016 one. The records, the
+tables and the draw are kept unchanged in
+`data/analysis/end_to_end/first_run/` with `SHA256SUMS.txt` (tables.json
+`cc430bf9...90a416`).
+
+**Why it supports no conclusion.** Reading its verdicts showed that one
+check, look-alikes in the cadence (check 7), turned away about 1,000 of
+this search's planted candidates a session at S/N 10 and about 3 of
+turboSETI's; on control B's planted signals it stood alone against 3. The
+tool was not doing what this protocol says, in four ways:
+
+1. **A verdict was reused at every cut.** It was remembered without the
+   cut, but check 7 counts the hits at the cut. So most candidates were
+   judged with the hits from S/N 5 up, against the session's occupancy,
+   which counts them from the search's cut (S/N 10): many look-alikes,
+   a small chance, "indicated".
+2. **A verdict was reused across blocks.** One cache served every block a
+   worker ran, under the pipeline, the ON looks and the member hits'
+   indices, and those indices recur from block to block. Later blocks were
+   given verdicts made for other candidates in earlier blocks.
+3. **The checks did not read the same hits for both pipelines.** A
+   turboSETI candidate was measured and checked against turboSETI's own
+   hits in the six looks, which are far fewer than this search's, so it met
+   fewer look-alikes and less OFF evidence. This protocol says the checks,
+   and everything they read, are the same for both.
+4. **A candidate's own hits are left out by index**, into the hit list it
+   was found in. Moving a candidate onto another hit list must find them
+   again by what they are.
+
+All four were found after the result was seen. In this run they told
+against this search's candidates; that says nothing about which way the
+corrected comparison comes out, and it is reported whichever way it does.
+
+**The fix: what the checks read, as this protocol already says.** Every
+candidate, of either pipeline and at every cut, is measured
+(`onoff.measure_event`) and checked against one evidence: this search's
+hits in the six looks at the search's own cut, S/N 10, with those from 5
+to 10 as shadow hits, which is how the session's store holds them and how
+the occupancy behind check 7 counts them. The candidate's own hits, as its
+pipeline wrote them, take the place of their twins in that evidence, found
+by look, frequency (a channel and a half) and drift (one step), not by
+index. A verdict depends only on the block, the cadence (planted or not),
+the ON looks and the candidate's hits, and is remembered under all of
+them, for one block. So a candidate's verdict no longer depends on the cut
+it is counted at; only which candidates each pipeline has at that cut
+does. Tested on synthetic cadences (`tests/test_end_to_end.py`): the same
+physical candidate given through either pipeline's adapter, with every
+index different, gets the same checks; the order of the cuts changes
+nothing; no verdict carries to another block; other planted signals, which
+lie in the ON looks only, are not look-alikes (check 7 counts OFF looks).
+
+**Nothing else changes:** the signals, the tolerances, the cuts, the
+matched-cut rule (at most 0.1 left a block, there and at every higher
+cut), the measure, the 4,000 resamplings with seed 20261127 and the three
+readings.
+
+**Two draws.** Draw 1, the 32 blocks above, is now the draw the fix was
+developed on. It is run again with the fix and reported, but it has been
+seen, so it does not decide. **Draw 2 decides**: 16 blocks of each
+session drawn the same way with seed 20261130, leaving out
+`tools/turbo_checks.py`'s 16 and draw 1's:
+
+- 2017 session (KIC8462852): 6, 51, 70, 98, 129, 144, 203, 209 crowded;
+  162, 168, 173, 225, 265, 274, 280, 289 clean.
+- 2016 session (HIP17147): 3, 63, 98, 140, 142, 161, 192, 202 crowded;
+  82, 123, 157, 190, 191, 237, 277, 301 clean.
+
+The reading of draw 2, by session, is the result. Records:
+`data/analysis/end_to_end/draw1/` and `draw2/`; each block's record names
+the evidence it was made on and is refused without it.
+
+**A further limit.** The common evidence is this search's hits. That is
+equal treatment, not a detector-neutral one: a turboSETI candidate is
+judged by checks built around this search, against what this search found
+in the looks.
