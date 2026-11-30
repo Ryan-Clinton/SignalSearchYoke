@@ -1017,9 +1017,23 @@ def main():
     w("")
     w("## Summary")
     w("")
-    w("**How this was made.** Most of the work, including the code, analysis and report, was undertaken by AI tools "
-      "(Claude and ChatGPT) under my direction. I consider myself expert at guiding AI tools. I do not have the "
-      "expertise to assess the methodology independently, and it has not been peer reviewed.")
+    w("**How this was made.** I am an experienced IT infrastructure engineer and independent software "
+      "developer specialising in AI-assisted software engineering and research. I have conceived and "
+      "directed the development of multiple complex software projects spanning automated astronomical "
+      "imaging, radio-signal detection, astronomical discovery, cybersecurity and data analysis.")
+    w("")
+    w("My expertise lies in directing and coordinating AI systems to undertake complex technical work, "
+      "establishing development and quality assurance frameworks, challenging outputs, conducting "
+      "cross-model technical reviews and translating ambitious concepts into functioning software.")
+    w("")
+    w("Most of the work, including the code, analysis and report, was undertaken by AI tools (Claude and "
+      "ChatGPT) under my direction. I retain responsibility for the project's objectives, strategic "
+      "direction, development standards, quality assurance and publication decisions.")
+    w("")
+    w("Whilst I have extensive practical expertise in AI-assisted development, I am not a professionally "
+      "trained astrophysicist and do not have the specialist expertise to independently assess the "
+      "scientific methodology. This work has undergone extensive AI-assisted technical review and "
+      "reproducibility testing but has not been formally peer reviewed.")
     w("")
     w(f"This report compares a narrowband radio-signal search (SignalSearchYoke) with two published "
       f"pipelines, turboSETI and BLISS, on recorded Breakthrough Listen observations from the Green Bank "
