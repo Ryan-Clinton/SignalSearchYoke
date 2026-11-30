@@ -330,12 +330,11 @@ def control_c_section(ttab, tsum, tinj, tver, treplay, control_b_rate, tctx):
       f"{(lambda k: 'none' if k == 0 else n(k))(c10['by_verdict'].get('unexplained, strong', 0))} of them strong); a search at S/N 10 would have more of "
       "them to look into.")
     w("")
-    w(("Both hold, so **version 6 is adopted** as the checks' next version: adopted by the rule, not yet in "
-       "use, since the checks that judge candidates are still version 5's until it is put into use and that is "
-       "reported. " if tver["adopted"] else
+    w(("Both hold, so **version 6 is adopted** as the checks' next version: adopted by the rule, and in "
+       "force since 27 November 2026. " if tver["adopted"] else
        "**Version 6 is not adopted**: the checks in force stay. ")
-      + "Every candidate and verdict elsewhere in this report was judged by version 5 and is unchanged; they stand "
-      "until they are judged again and that is reported. These are four more cadences from one telescope, and the "
+      + "Every candidate and verdict elsewhere in this report was judged by version 5 and is unchanged, except in "
+      "this section and where both pipelines go through the same checks, which say which version they use. These are four more cadences from one telescope, and the "
       "planted signals are this project's own planting.")
     w("")
     return L
@@ -1018,7 +1017,11 @@ def main():
     w("")
     w("## Summary")
     w("")
-    w(f"I compared a narrowband radio-signal search of my own (SignalSearchYoke) with two published "
+    w("**How this was made.** Most of the work, including the code, analysis and report, was undertaken by AI tools "
+      "(Claude and ChatGPT) under my direction. I consider myself expert at guiding AI tools. I do not have the "
+      "expertise to assess the methodology independently, and it has not been peer reviewed.")
+    w("")
+    w(f"This report compares a narrowband radio-signal search (SignalSearchYoke) with two published "
       f"pipelines, turboSETI and BLISS, on recorded Breakthrough Listen observations from the Green Bank "
       f"Telescope, by planting synthetic signals in the data ({n(planted)} in the 2017 session, "
       f"{n(s10['recovery_three_looks']['ours']['of'])} in the 2016 one"

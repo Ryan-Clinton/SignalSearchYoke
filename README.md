@@ -9,11 +9,18 @@ It is experimental scientific software with measured, documented results
 and stated limits. It uses no telescope of its own: it reads Breakthrough
 Listen's published recordings over the web.
 
+## How this was made
+
+Most of the work, including the code, analysis and report, was undertaken by
+AI tools (Claude and ChatGPT) under my direction. I consider myself expert at
+guiding AI tools. I do not have the expertise to assess the methodology
+independently, and it has not been peer reviewed.
+
 ## What has been found
 
 The report, [Comparing radio-signal searches on Breakthrough Listen
 data](docs/report/report.md) (version 1.13; version 1.12 is on
-[ryanclinton.uk](https://ryanclinton.uk/astrophotography/signalsearch/comparing-searches/)
+[ryanclinton.uk](https://ryanclinton.uk/astro/signalsearch/comparing-searches/)
 with a PDF, and archived with its evidence on Zenodo,
 [doi:10.5281/zenodo.24577702](https://doi.org/10.5281/zenodo.24577702)), has the method, tables and
 limits. In short:

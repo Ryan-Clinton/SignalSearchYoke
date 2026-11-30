@@ -48,8 +48,8 @@ site. When a second comes along, this gets revisited then.
 
 ## On ryanclinton.uk
 
-The reports appear at `https://ryanclinton.uk/astrophotography/signalsearch/`,
-one page each at `/astrophotography/signalsearch/SLUG/`, with a list of
+The reports appear at `https://ryanclinton.uk/astro/signalsearch/`,
+one page each at `/astro/signalsearch/SLUG/`, with a list of
 them at the section's front page (set up 19 November 2026; not a subdomain).
 
 Each page carries the report's text and figures, the PDF of each version

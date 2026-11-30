@@ -4,7 +4,9 @@ Ryan Clinton. Version 1.13, 2026-11-30.
 
 ## Summary
 
-I compared a narrowband radio-signal search of my own (SignalSearchYoke) with two published pipelines, turboSETI and BLISS, on recorded Breakthrough Listen observations from the Green Bank Telescope, by planting synthetic signals in the data (13,310 in the 2017 session, 13,310 in the 2016 one, 7,040 in the 2019 one) and counting how many each pipeline found, and how many false candidates each raised, on the same blocks.
+**How this was made.** Most of the work, including the code, analysis and report, was undertaken by AI tools (Claude and ChatGPT) under my direction. I consider myself expert at guiding AI tools. I do not have the expertise to assess the methodology independently, and it has not been peer reviewed.
+
+This report compares a narrowband radio-signal search (SignalSearchYoke) with two published pipelines, turboSETI and BLISS, on recorded Breakthrough Listen observations from the Green Bank Telescope, by planting synthetic signals in the data (13,310 in the 2017 session, 13,310 in the 2016 one, 7,040 in the 2019 one) and counting how many each pipeline found, and how many false candidates each raised, on the same blocks.
 
 On a 2017 session (KIC8462852), at the cut where each pipeline's measured false-candidate rate is at most 0.1 a block (a point estimate; each 95% interval reaches above it, and the cuts were chosen on the blocks they were judged on), this search found 4,520 of the 13,310 signals in all three ON looks, turboSETI 442. BLISS run as its own pipeline (its GPU hits and its event stage) never reached that false-candidate rate at any cut tested. BLISS's own hits put through this search's ON/OFF test did reach it, and found 4,048.
 
@@ -359,7 +361,7 @@ The rule was set at S/N 30. At S/N 10, supplementary and not part of it:
 
 So at the lower cut version 6 also keeps more of the planted signals, and leaves more of the real candidates unexplained (18 against 3, none of them strong); a search at S/N 10 would have more of them to look into.
 
-Both hold, so **version 6 is adopted** as the checks' next version: adopted by the rule, not yet in use, since the checks that judge candidates are still version 5's until it is put into use and that is reported. Every candidate and verdict elsewhere in this report was judged by version 5 and is unchanged; they stand until they are judged again and that is reported. These are four more cadences from one telescope, and the planted signals are this project's own planting.
+Both hold, so **version 6 is adopted** as the checks' next version: adopted by the rule, and in force since 27 November 2026. Every candidate and verdict elsewhere in this report was judged by version 5 and is unchanged, except in this section and where both pipelines go through the same checks, which say which version they use. These are four more cadences from one telescope, and the planted signals are this project's own planting.
 
 ## What the code audits found that bears on these results
 
