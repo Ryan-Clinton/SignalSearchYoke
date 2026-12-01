@@ -248,6 +248,193 @@ class CommonEvidence(unittest.TestCase):
         self.assertFalse(set(ch.seen) & set(ch2.seen))
 
 
+class DatabaseBacked(unittest.TestCase):
+    """The checks as the comparison runs them, through check.vet_from_store itself and a store: nothing replaced."""
+
+    SESSION, OTHER = "AGBT99E_999_01", "AGBT99E_999_02"
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        import check
+        import matched
+        import store
+        cls.where = Path(tempfile.mkdtemp(prefix="ssy-e2e-store-")) / "ssy.sqlite"
+        cls.db = store.connect(cls.where)
+        with cls.db:
+            cls.db.execute("INSERT INTO runs (run_id, started_utc, command) VALUES (1, ?, 'test')", (store.now(),))
+        cls.cad, cls.searched = _planted([(3000.0 + 2500 * i, -0.4, 60) for i in range(5)])
+        cls.base = matched.our_search([dict(c, spectra=c["raw"]) for c in synth.cadence(4)])   # the sweep's hits: the cadence without the tones
+
+        def index(url, t):
+            return {"url": url, "etag": "v1", "size": 1, "shape": [synth.N_T, 1, synth.N_F],
+                    "attrs": {"tstart": t, "fch1": synth.FCH1, "foff": synth.FOFF, "tsamp": synth.TSAMP,
+                              "nchans": synth.N_F, "src_raj": 1.0, "src_dej": 2.0}}
+
+        def keep(session, target, t0, hits):
+            urls = [f"https://example.invalid/{session}_{j}.h5" for j in range(6)]
+            ids = [store.upsert_file(cls.db, index(u, t0 + j * synth.LOOK_S / 86400), session=session,
+                                     target=target if j % 2 == 0 else "OFF", cadence_target=target, position=j,
+                                     is_on=j % 2 == 0) for j, u in enumerate(urls)]
+            key = store.register_cadence(cls.db, session, target, urls, ids)
+            lo = synth.FCH1 + synth.N_F * synth.FOFF
+            store.save_block(cls.db, 1, key, 0, lo, synth.FCH1, ids, hits, [], {}, scans=[{"complete": True}] * 6)
+            return ids
+        cls.files = keep(cls.SESSION, "SYNTH", 60000.0, [h for h, _, _ in cls.base])
+        # another target, ten days on, with a hit where the first planted candidate is and nothing at the others
+        looks, events, _ = matched.our_events(cls.cad, cls.searched, (0, 2, 4), 10, [{} for _ in range(6)])
+        cls.cands = sorted((e for e in events if e["label"] == "candidate"), key=lambda e: -e["frequency_mhz"])
+        e = cls.cands[0]
+        again = dict(looks[0].hits[e["matches"][0]], frequency_mhz=e["frequency_mhz"], drift_hz_s=e["drift_hz_s"],
+                     shadow=False)
+        cls.other = keep(cls.OTHER, "ELSEWHERE", 60010.0, [[again]] + [[]] * 5)
+        cls.db.close()
+        cls.db = store.connect_readonly(cls.where)
+        cls.target = check.target_of(cls.db, cls.SESSION)
+        cls.hits = check.session_hits(cls.db, cls.SESSION)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.db.close()
+
+    def run_ours(self, cut=10, rev=False, block=1):
+        """Every candidate's whole result from the real checks: {MHz: result}, and the verdicts the Checker gave.
+        With `rev`, the same hits listed in reverse and given through the other adapter's looks."""
+        import check
+        import matched
+        ons = (0, 2, 4)
+        caches = [{} for _ in range(6)]
+        evidence = e2e.evidence_looks(self.cad, self.searched, ons, caches)
+        looks, events, _ = matched.our_events(self.cad, self.searched, ons, cut, caches)
+        back = [(list(reversed(h)), f, c) for h, f, c in self.searched]
+        tlooks, _ = e2e._turbo_looks(self.cad, back, ons, cut, caches)
+        ch = e2e.Checker(self.db, self.SESSION, self.target, self.hits, block=block)
+        real, got = check.vet_from_store, []
+
+        def watched(*a, **k):                              # the real one, its result kept
+            got.append(real(*a, **k))
+            return got[-1]
+        check.vet_from_store = watched
+        out = {}
+        try:
+            for e in (x for x in events if x["label"] == "candidate"):
+                mem = {p: i for p, i in enumerate(e["matches"]) if i is not None and looks[p].on}
+                if rev:
+                    mem = {p: len(looks[p].hits) - 1 - i for p, i in mem.items()}
+                v = ch.verdict("turbo" if rev else "ours", "planted", ons, tlooks if rev else looks, mem, evidence)
+                self.assertEqual(v, got[-1]["verdict"])
+                out[round(e["frequency_mhz"], 6)] = got[-1]
+        finally:
+            check.vet_from_store = real
+        return out
+
+    def test_recurrence_comes_from_the_store(self):
+        got = self.run_ours()
+        self.assertEqual(len(got), len(self.cands))
+        by = {f: next(c for c in r["checks"] if c["n"] == 6) for f, r in got.items()}
+        first = round(self.cands[0]["frequency_mhz"], 6)
+        self.assertIsNotNone(by[first]["strength"], by[first])                     # the other target's hit is there
+        for f, c in by.items():                       # noise hits in the OFF looks may match by chance; this one not
+            there = [m for m in c["evidence"]["matches"] if m["target"] == "ELSEWHERE"]
+            self.assertEqual(len(there), int(f == first), (f, c))
+
+    def test_every_check_ran_on_real_evidence(self):
+        for r in self.run_ours().values():
+            self.assertEqual({c["n"] for c in r["checks"]} - {10}, set(range(1, 10)))
+
+    def test_one_physical_candidate_the_same_through_either_adapter(self):
+        a, b = self.run_ours(), self.run_ours(rev=True)
+        self.assertEqual(set(a), set(b))
+        for f in a:
+            self.assertEqual(a[f]["verdict"], b[f]["verdict"])
+            for x, y in zip(a[f]["checks"], b[f]["checks"]):
+                self.assertEqual((x["n"], x["result"], x["strength"]), (y["n"], y["result"], y["strength"]), f)
+
+    def test_the_same_hits_get_the_same_checks_at_any_cut(self):
+        at = {c: self.run_ours(cut=c) for c in (5, 10, 20)}        # every member hit is over S/N 20
+        self.assertEqual(len(at[20]), len(self.cands))
+        for c in (5, 10):
+            self.assertEqual(set(at[c]), set(at[20]))
+            for f, r in at[20].items():
+                self.assertEqual([(x["n"], x["result"], x["strength"]) for x in at[c][f]["checks"]],
+                                 [(x["n"], x["result"], x["strength"]) for x in r["checks"]])
+                self.assertEqual(at[c][f]["verdict"], r["verdict"])
+
+    def test_a_cut_that_leaves_some_of_its_hits_out_gives_another_candidate(self):
+        """At a cut above some of its looks' hits, a signal's candidate has fewer member hits, and is judged with
+        those: what may differ is strong or weak."""
+        at10, at30 = self.run_ours(cut=10), self.run_ours(cut=30)
+        self.assertTrue(at30)
+        for f, r in at30.items():
+            self.assertIn(f, at10)
+            self.assertEqual(e2e._unexplained(r["verdict"]), e2e._unexplained(at10[f]["verdict"]))
+
+    def test_nothing_is_written(self):
+        import store
+        before = store.content(self.db)
+        self.run_ours()
+        self.assertEqual(store.content(self.db), before)
+
+    def test_own_hits_found_in_the_store_by_identity(self):
+        """The diagnostic's own hits: a candidate's member that the store holds is found, and left out of check 6."""
+        import end_to_end_checks as ec
+        caches = [{} for _ in range(6)]
+        looks = e2e.evidence_looks(self.cad, self.searched, (0, 2, 4), caches)
+        row = self.db.execute("SELECT f_start_mhz, drift_hz_s FROM hits WHERE file_id=?", (self.other[0],)).fetchone()
+        hit = {"frequency_mhz": row["f_start_mhz"], "drift_hz_s": row["drift_hz_s"]}
+        looks[0].hits.append(dict(looks[0].hits[0], **hit))
+        mem = {0: len(looks[0].hits) - 1}
+        there = ec.own_hit_ids(self.db, {0: self.other[0]}, looks, mem, (0, 2, 4))
+        self.assertEqual(len(there), 1)
+        self.assertEqual(ec.own_hit_ids(self.db, {0: self.files[0]}, looks, mem, (0, 2, 4)), set())
+
+
+class Diagnostic(unittest.TestCase):
+    """tools/end_to_end_checks.py's totals and their refusals, on made-up records."""
+
+    @staticmethod
+    def rec(b=7, **over):
+        return dict({"target": "KIC8462852", "block": b, "class": "clean", "left": {"ours": {}, "turbo": {}},
+                     "left_own_out": {"ours": {}, "turbo": {}}, "looks_complete": [True] * 6,
+                     "same_as_record": {"signals": True, "left": True, "wrong_choice_candidates": True},
+                     "own_hits_in_store": {"ours some": 2, "ours none": 1}, "verdicts_changed_own_out": {},
+                     "twins": {"turbo planted 0": 3, "turbo planted 1": 4}, "matched_by_several": {"ours 5": 1},
+                     "depends_on_order": {"ours 5": 1}, "high": [], "provenance": {}}, **over)
+
+    def problems(self, rec, **kept):
+        import end_to_end_checks as ec
+        real, ec.records.code_problems = ec.records.code_problems, lambda pv, own=(): []
+        try:
+            return ec.record_problems(rec, "KIC8462852", 7, "clean", dict({"left": {"ours": {}, "turbo": {}}}, **kept))
+        finally:
+            ec.records.code_problems = real
+
+    def test_what_is_refused(self):
+        self.assertEqual(self.problems(self.rec()), [])
+        self.assertTrue(self.problems(self.rec(b=8)))
+        for k in ("signals", "left", "wrong_choice_candidates"):
+            self.assertTrue(self.problems(self.rec(same_as_record=dict(self.rec()["same_as_record"], **{k: False}))))
+        self.assertTrue(self.problems(self.rec(), left={"ours": {"5": 1}, "turbo": {}}))
+        self.assertTrue(self.problems(self.rec(provenance={"code_changed_while_running": {"git_commit": "x"}})))
+
+    def test_totals(self):
+        import end_to_end_checks as ec
+        high = [{"pipeline": "ours", "cut": c, "as_on": "(3, 4, 5)", "verdict": "unexplained, weak",
+                 "event": {"frequency_mhz": 1600.0, "drift_hz_s": 0.1, "snr": 120.0},
+                 "checks": [{"n": 7, "name": "look-alikes", "result": "r", "strength": "coincidence possible"},
+                            {"n": 3, "name": "band", "result": "r", "strength": None}]} for c in ("30", "100", "50")]
+        got = ec.session_totals([self.rec(), self.rec(9, looks_complete=[True] * 5 + [False], high=high,
+                                                      left_own_out={"ours": {"5": 1}, "turbo": {}},
+                                                      depends_on_order={})])
+        self.assertEqual(got["incomplete_blocks"], [9])
+        self.assertEqual(got["wrong_choice_candidates_with_own_hits_in_the_store"], {"ours": 4, "turbo": 0})
+        self.assertEqual(got["member_hits_by_twins"], {"turbo planted 0": 6, "turbo planted 1": 8})
+        self.assertEqual(got["blocks_with_left_changed_own_out"], [9])
+        self.assertEqual((got["planted_depending_on_order"], got["order_blocks"]), ({"ours 5": 1}, [7]))
+        (c,) = got["left_at_30_and_over"]                                    # one candidate, at its highest cut
+        self.assertEqual((c["block"], c["highest_cut"], [x["check"] for x in c["cited"]]), (9, "100", [7]))
+
+
 class Draws(unittest.TestCase):
     def test_the_second_draw_leaves_the_first_out(self):
         classes = {b: ("crowded" if b % 2 else "clean") for b in range(120)}

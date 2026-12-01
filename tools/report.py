@@ -23,7 +23,7 @@ DATA = Path(os.environ.get("SSY_DATA") or ROOT / "data")
 OUT = ROOT / "docs" / "report" / "report.md"
 
 VERSION = "1.13"
-DATE = "2026-11-30"
+DATE = "2026-12-01"
 DOI, DOI_VERSION = "10.5281/zenodo.24577702", "1.12"   # the latest version deposited on Zenodo
 REVISIONS = (("0.1", "2026-11-18", "first draft."),
              ("1.0", "2026-11-19", "first release: the signals BLISS finds and this search misses traced stage by "
@@ -608,20 +608,35 @@ def midlook_section(ml, tt, ac):
 
 
 def end_to_end_problems(tabs, blocks):
-    """Why the end-to-end tables and draw 2's block records do not agree, [] when they do."""
+    """Why the end-to-end tables are not what their block records give, [] when they are: each run's session tables
+    made again from its records ({run: {session: [records]}}) and compared whole (found, kept, left, matched cuts,
+    paired difference and interval, reading)."""
+    import end_to_end
     out = []
+    if set(tabs) != set(blocks):
+        return [f"end-to-end: tables of {sorted(tabs)}, records of {sorted(blocks)}"]
     for d, t in tabs.items():
-        if set(t["sessions"]) != set(blocks):
+        if set(t["sessions"]) != set(blocks[d]):
             out.append(f"end-to-end {d}: its sessions are not the records'")
-    for s, recs in blocks.items():
-        v = tabs["draw2"]["sessions"][s]
-        if len(recs) != v["blocks"]:
-            out.append(f"end-to-end draw 2, {s}: {len(recs)} records for {v['blocks']} blocks")
-        for p, q in v["pipelines"].items():
-            for c, k in q["kept"].items():
-                if sum(x["at"][c][p]["kept"] for r in recs for x in r["signals"]) != k:
-                    out.append(f"end-to-end draw 2, {s}, {p} at {c}: the records do not give the table's kept")
+            continue
+        for s, recs in blocks[d].items():
+            v = t["sessions"][s]
+            if (len(recs) != v["blocks"] or any(r["target"] != s for r in recs)
+                    or len({r["block"] for r in recs}) != len(recs)):
+                out.append(f"end-to-end {d}, {s}: the records are not {v['blocks']} blocks of it")
+                continue
+            got = json.loads(json.dumps(end_to_end.session_tables(recs)))
+            out += [f"end-to-end {d}, {s}: the records do not give the table's {k}"
+                    for k in sorted(set(got) | set(v)) if got.get(k) != v.get(k)]
     return out
+
+
+def end_to_end_checks_problems(tot, recs):
+    """Why the diagnostic's totals are not what its block records give, [] when they are."""
+    import end_to_end_checks
+    got = json.loads(json.dumps({s: end_to_end_checks.session_totals(v) for s, v in recs.items()}))
+    return [f"end-to-end checks, {s}: the records do not give the totals"
+            for s in sorted(set(got) | set(tot["sessions"])) if got.get(s) != tot["sessions"].get(s)]
 
 
 E2E_SESSIONS = (("KIC8462852", "2017"), ("HIP17147", "2016"))
@@ -641,11 +656,89 @@ def end_to_end_summary(tabs):
                      + (f", {_pd(v['paired_difference'])} of the planted signals" if v["paired_difference"] else ""))
     return ("Both pipelines' candidates were put through the same checks (version 6) on blocks drawn for it, each "
             "pipeline at the cut where the checks leave at most 0.1 false candidates a block: " + "; ".join(parts)
-            + ". A first run had faults in its tool and supports no conclusion; the draw given here was fixed after "
+            + ". That rate is a target for each pipeline's measured rate, not evidence that the two underlying rates "
+            "are equal. A first run had faults in its tool and supports no conclusion; the draw given here was fixed after "
             "they were found and before it ran. The checks, and the hits they read, are this project's.")
 
 
-def end_to_end_section(tabs, blocks):
+def left_bound(v, p):
+    """A pipeline's matched cut, the false candidates left there, and their exact two-sided 95% Poisson interval a
+    block; None where it has no matched cut."""
+    import measure
+    q = v["pipelines"][p]
+    c = q["matched_cut"]
+    if c is None:
+        return None
+    k = round(q["left_curve"][c]["per_block"] * v["blocks"])
+    lo, hi = measure.poisson_interval(k)
+    return c, k, lo / v["blocks"], hi / v["blocks"]
+
+
+def end_to_end_uncertainty(tabs):
+    rows, below = [], []
+    for s, y in E2E_SESSIONS:
+        v = tabs["draw2"]["sessions"][s]
+        for p, name in E2E_NAMES:
+            b = left_bound(v, p)
+            if b:
+                rows.append(f"{y}, {name} at S/N {b[0]}: {b[1]} left in {v['blocks']} blocks, {b[2]:.3f} to {b[3]:.2f} "
+                            "a block")
+                below.append(b[3] < 0.1)
+    said = ("So these blocks do not show either pipeline's rate below 0.1 with 95% confidence in either session. "
+            if not any(below) else "")
+    return ["**What a matched cut does and does not show.** The 0.1 a block is a target for each pipeline's measured "
+            "rate (a point estimate), not evidence that the two pipelines' underlying rates are equal. Where none is "
+            "left, the interval over blocks drawn again is 0 to 0, which says nothing about how large the rate could "
+            "be. As a supplement that decides nothing, the exact two-sided 95% Poisson intervals at draw 2's matched "
+            "cuts are: " + "; ".join(rows) + ". " + said + "These intervals assume that candidates are independent and "
+            "that every block has one rate. Candidates bunch in crowded blocks, so the true uncertainty is larger. "
+            "Each cut is also chosen on the counts it is then given for, which tends to make the rate there look low. "
+            "The readings above are by the rule fixed beforehand and do not change.", ""]
+
+
+def end_to_end_diagnostic(tot, tabs):
+    """What the comparison's counts depend on, from the diagnostic's totals."""
+    L = ["**What the counts depend on.** Draw 2's 32 blocks were run again with bookkeeping added "
+         "(tools/end_to_end_checks.py). Every block gave its kept counts again, and the readings do not change.", ""]
+    for s, y in E2E_SESSIONS:
+        t = tot["sessions"][s]
+        tw, own = t["member_hits_by_twins"], t["wrong_choice_candidates_with_own_hits_in_the_store"]
+
+        def none_of(kind):
+            by = [tw.get(f"turbo {kind} {k}", 0) for k in ("0", "1", "several")]
+            return f"{n(by[0])} of {n(sum(by))}"
+
+        def both(p, k):
+            return sum(tw.get(f"{p} {kind} {k}", 0) for kind in ("planted", "plain"))
+        order = {p: {k.split()[1]: m for k, m in t["planted_depending_on_order"].items() if k.startswith(p + " ")}
+                 for p in ("ours", "turbo")}
+        cut = tabs["draw2"]["sessions"][s]["pipelines"]["ours"]["matched_cut"]
+        at = f" ({order['ours'].get(cut, 0)} at its matched cut, S/N {cut})" if cut else ""
+        L += [f"- **{y} session.**",
+              f"  - *Cut-short searches:* {n(len(t['incomplete_blocks']))} of {t['blocks']} blocks have a look whose "
+              "search was cut short, which the verdicts did not carry. It can only turn \"unexplained, strong\" into "
+              "\"unexplained, weak\", and both count the same.",
+              f"  - *Own hits:* {n(own['ours'] + own['turbo'])} wrong-choice candidates have hits of their own in the "
+              f"store. Leaving those out changed {n(sum(t['verdicts_changed_own_out'].values()))} verdicts, and the "
+              f"left counts of {n(len(t['blocks_with_left_changed_own_out']))} blocks.",
+              f"  - *Twins:* in the common evidence, turboSETI's member hits had no twin for {none_of('planted')} of "
+              f"its planted and {none_of('plain')} of its wrong-choice ones, and several for {n(both('turbo', 'several'))}. "
+              f"This search's had none for {n(both('ours', '0'))} and several for {n(both('ours', 'several'))}.",
+              "  - *Match order:* where several candidates match a planted signal, the first is taken. That decides at "
+              f"most {n(max(order['ours'].values(), default=0))} of this search's signals at any cut{at} and "
+              f"{n(max(order['turbo'].values(), default=0))} of turboSETI's."]
+        for c in t["left_at_30_and_over"]:
+            by = "; ".join(f"check {x['check']} ({x['name']}): {x['strength']}" for x in c["cited"]) or "no check cites anything"
+            L.append(f"  - *Left at S/N 30 or over:* block {c['block']}, "
+                     f"{'this search' if c['pipeline'] == 'ours' else 'turboSETI'}, up to S/N {c['highest_cut']}: "
+                     f"{c['frequency_mhz']:.6f} MHz, {c['drift_hz_s']:+.3f} Hz/s, S/N {c['snr']:.0f}, {c['verdict']}; {by}.")
+    L += ["", "A turboSETI hit without a twin goes into the evidence as it is. Whether that changes its verdict was not "
+          "measured, so equal treatment has a limit there. No rule was changed for the candidates left: they are "
+          "examples, and a change to the checks would have to be tested on other blocks.", ""]
+    return L
+
+
+def end_to_end_section(tabs, blocks, tot):
     from injection_checks import _drift_bin
     first = "; ".join(f"{y}: {_pd(tabs['first']['sessions'][s]['paired_difference'])}" for s, y in E2E_SESSIONS)
     L = ["## Both pipelines through the same checks", "",
@@ -696,6 +789,8 @@ def end_to_end_section(tabs, blocks):
             called.append(f"{name} at S/N {c}, " + (", ".join(f"{k} {n(m)}" for k, m in sorted(cnt.items())) or "none"))
         L += ["", "Found and not kept, by what the checks called it, at the matched cut (S/N 10 where there is none): "
               + "; ".join(called) + ".", ""]
+    L += end_to_end_uncertainty(tabs)
+    L += end_to_end_diagnostic(tot, tabs)
     L += ["**Limits.** Sixteen blocks a session make the rates rough: one false candidate left is 0.0625 a block, and "
           "the two draws disagree on this search's 2016 rate. The checks were built around this search and the hits "
           "they read are this search's, so this is equal treatment, not a neutral judge. Two sessions from one "
@@ -960,9 +1055,16 @@ def main():
         if not (ed / sub / "tables.json").exists():
             refuse(f"version {VERSION} reports {ed / sub / 'tables.json'}, which is missing")
         e2e[d] = json.loads((ed / sub / "tables.json").read_text(encoding="utf-8"))
-    e2e_blocks = {s: [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ed / "draw2").glob(f"{s}_*.json"))]
-                  for s, _ in E2E_SESSIONS}
+    e2e_blocks = {d: {s: [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ed / sub).glob(f"{s}_*.json"))]
+                      for s, _ in E2E_SESSIONS}
+                  for d, sub in (("first", "first_run"), ("draw1", "draw1"), ("draw2", "draw2"))}
     bad = end_to_end_problems(e2e, e2e_blocks)
+    if not (ed / "checks" / "draw2_totals.json").exists():
+        refuse(f"version {VERSION} reports {ed / 'checks' / 'draw2_totals.json'}, which is missing")
+    e2e_checks = json.loads((ed / "checks" / "draw2_totals.json").read_text(encoding="utf-8"))
+    bad += end_to_end_checks_problems(e2e_checks, {
+        s: [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ed / "checks" / "draw2").glob(f"{s}_*.json"))]
+        for s, _ in E2E_SESSIONS})
     if bad:
         refuse("; ".join(bad))
     blocks_c = sum(r["blocks"] for r in ttab["sessions"])
@@ -1352,7 +1454,7 @@ def main():
           "there: the step that hands BLISS each block expects a slice width these blocks do not have, and the "
           "frozen rule records that rather than adapting it.")
     w("")
-    L.extend(end_to_end_section(e2e, e2e_blocks))
+    L.extend(end_to_end_section(e2e, e2e_blocks["draw2"], e2e_checks))
     L.extend(injector_section(indep, indep_first, indep_second, indep_third))
     L.extend(midlook_section(mid, turbo_mid, assoc))
     L.extend(control_section(ctab, csum, cinj, creplay, crecheck, cleft))

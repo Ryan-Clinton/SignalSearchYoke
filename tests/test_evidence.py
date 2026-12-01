@@ -99,6 +99,53 @@ class Package(unittest.TestCase):
         rewrite(self.zip, bad, drop=("data/" + evidence.STORE,))
         self.assertFalse(self.check(bad))
 
+    def kept(self, change=None, drop=(), extra=()):
+        """A made-up kept folder's manifest rows and bytes, its list's hash fixed: (rows, problems)."""
+        import hashlib
+
+        def sha(b):
+            return hashlib.sha256(b).hexdigest()
+        folder = "analysis/x/first_run/"
+        got = {folder + "a.json": b"1", folder + "b.json": b"2"}
+        sums = "".join(f"{sha(v)} *{k[len(folder):]}\n" for k, v in got.items()).encode()
+        got[folder + "SHA256SUMS.txt"] = sums
+        got["analysis/x/draw2/tables.json"] = b"3"
+        with mock.patch.object(evidence, "PRESERVED", {folder + "SHA256SUMS.txt": sha(sums)}):
+            got.update(change or {})
+            for k in drop:
+                got.pop(k)
+            got.update({k: b"4" for k in extra})
+            rows = [{"path": k, "sha256": sha(v)} for k, v in got.items()]
+            return rows, evidence.preserved_problems(rows, got.get)
+
+    def test_a_kept_folder_as_it_was_kept_passes(self):
+        self.assertEqual(self.kept()[1], [])
+
+    def test_a_kept_folder_changed_is_refused(self):
+        f = "analysis/x/first_run/"
+        self.assertTrue(self.kept(change={f + "a.json": b"9"})[1])                       # a record
+        self.assertTrue(self.kept(change={f + "SHA256SUMS.txt": b""})[1])                # its list
+        self.assertTrue(self.kept(drop=[f + "b.json"])[1])
+        self.assertTrue(self.kept(drop=[f + "SHA256SUMS.txt"])[1])
+        self.assertTrue(self.kept(drop=[f + "a.json", f + "b.json", f + "SHA256SUMS.txt"])[1])   # the whole folder
+        self.assertTrue(self.kept(extra=[f + "c.json"])[1])                              # a file the list lacks
+        self.assertEqual(self.kept(extra=["analysis/x/draw2/c.json"])[1], [])            # not in the kept folder
+
+    def test_a_package_without_the_experiment_has_no_kept_folder(self):
+        self.assertEqual(evidence.preserved_problems([{"path": "measurements/m.json", "sha256": "0"}], lambda p: b""), [])
+
+    def test_a_kept_file_changed_by_the_substitution_is_held_to_its_original(self):
+        rows, _ = self.kept()
+        f = "analysis/x/first_run/a.json"
+        import hashlib
+        sums = next(r["sha256"] for r in rows if r["path"].endswith("SUMS.txt"))
+        raw = "".join(f"{r['sha256']} *{r['path'].rsplit('/', 1)[1]}\n" for r in rows
+                      if "/first_run/" in r["path"] and r["path"].endswith(".json")).encode()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), sums)
+        rows = [dict(r, original_sha256=r["sha256"], sha256="0") if r["path"] == f else r for r in rows]
+        with mock.patch.object(evidence, "PRESERVED", {"analysis/x/first_run/SHA256SUMS.txt": sums}):
+            self.assertEqual(evidence.preserved_problems(rows, lambda p: raw), [])
+
     def test_missing_record_refused(self):
         bad = self.tmp / "norecord.zip"
         rewrite(self.zip, bad, drop=("data/measurements/m.json",))

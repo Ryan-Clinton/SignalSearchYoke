@@ -3,6 +3,7 @@ record and no reading.
 
     python tools/end_to_end_checks.py block BLOCK --target T [--draw N]   one block (N 2 unless given)
     python tools/end_to_end_checks.py run --draw N [--target T] [--from-end]   each block of a draw (resumes)
+    python tools/end_to_end_checks.py totals --draw N     the draw's totals, from its records alone
 
 Each block is run again by tools/end_to_end.py's own code, with bookkeeping added beside it:
 
@@ -15,7 +16,7 @@ Each block is run again by tools/end_to_end.py's own code, with bookkeeping adde
 - planted signals matched by more than one candidate, and those whose result depends on which is taken first;
 - the wrong-choice candidates left unexplained at S/N 30 and over, with all their checks.
 
-Records: data/analysis/end_to_end/checks/drawN/TARGET_BLOCK.json.
+Records: data/analysis/end_to_end/checks/drawN/TARGET_BLOCK.json; totals, checks/drawN_totals.json.
 """
 import argparse
 import json
@@ -198,14 +199,89 @@ def do(target, todo, n_draw, say=print):
         ctx[0].close()
 
 
+def record_problems(rec, target, b, cls, kept):
+    """Why a diagnostic record is not a whole one of this block, made by committed code, that reproduced the block's
+    kept record: [] when it is."""
+    name = f"{target} block {b}"
+    pv = rec.get("provenance") or {}
+    out = []
+    if (rec.get("target"), rec.get("block"), rec.get("class")) != (target, b, cls):
+        out.append(f"{name}: the record is of another block")
+    same = rec.get("same_as_record") or {}
+    if set(same) != {"signals", "left", "wrong_choice_candidates"} or not all(same.values()):
+        out.append(f"{name}: the block's kept record was not reproduced")
+    if rec.get("left") != kept["left"]:
+        out.append(f"{name}: its left counts are not the kept record's")
+    if pv.get("code_changed_while_running"):
+        out.append(f"{name}: the code changed while it ran")
+    return out + [f"{name}: {x}" for x in records.code_problems(pv, own=e2e.OWN)]
+
+
+def session_totals(recs):
+    """One session's totals from its blocks' diagnostic records."""
+    def add(key):
+        c = Counter()
+        for r in recs:
+            c.update(r[key])
+        return dict(sorted(c.items()))
+    cand = {}
+    for r in recs:                                    # one row a candidate, at the highest cut that keeps it
+        for h in r["high"]:
+            k = (r["block"], h["pipeline"], str(h["as_on"]), round(h["event"]["frequency_mhz"], 6))
+            if k not in cand or float(h["cut"]) > float(cand[k]["highest_cut"]):
+                cand[k] = {"block": r["block"], "pipeline": h["pipeline"], "as_on": h["as_on"],
+                           "highest_cut": h["cut"], "frequency_mhz": h["event"]["frequency_mhz"],
+                           "drift_hz_s": h["event"]["drift_hz_s"], "snr": h["event"]["snr"], "verdict": h["verdict"],
+                           "cited": [{"check": c["n"], "name": c["name"], "result": c["result"], "strength": c["strength"]}
+                                     for c in h["checks"] if c["strength"]]}
+    return {"blocks": len(recs),
+            "incomplete_blocks": [r["block"] for r in recs if not all(r["looks_complete"])],
+            "wrong_choice_candidates_with_own_hits_in_the_store": {
+                p: sum(r["own_hits_in_store"].get(f"{p} some", 0) for r in recs) for p in e2e.PIPELINES},
+            "verdicts_changed_own_out": add("verdicts_changed_own_out"),
+            "blocks_with_left_changed_own_out": [r["block"] for r in recs if r["left_own_out"] != r["left"]],
+            "member_hits_by_twins": add("twins"),
+            "planted_matched_by_several": add("matched_by_several"),
+            "planted_depending_on_order": add("depends_on_order"),
+            "order_blocks": [r["block"] for r in recs if r["depends_on_order"]],
+            "left_at_30_and_over": [cand[k] for k in sorted(cand)]}
+
+
+def totals(n_draw, say=print):
+    """The draw's totals, from its block records alone; refused unless every one is whole."""
+    recs, bad = {}, []
+    for target in e2e.SESSIONS:
+        recs[target] = []
+        for b, cls in e2e.chosen_for(target, n_draw)[0].items():
+            p = e2e.OUT / "checks" / f"draw{n_draw}" / f"{target}_{b:03d}.json"
+            if not p.exists():
+                bad.append(f"{target} block {b}: not done")
+                continue
+            kept = json.loads((e2e.folder(n_draw) / f"{target}_{b:03d}.json").read_text(encoding="utf-8"))
+            rec = json.loads(p.read_text(encoding="utf-8"))
+            bad += record_problems(rec, target, b, cls, kept)
+            recs[target].append(rec)
+    if bad:
+        raise yoke.Refusal("INVALID_REQUEST", "; ".join(bad))
+    out = {"draw": n_draw, "block_commits": sorted({r["provenance"]["git_commit"] for v in recs.values() for r in v}),
+           "sessions": {t: session_totals(v) for t, v in recs.items()}, "kind": "measured"}
+    yoke.write(e2e.OUT / "checks" / f"draw{n_draw}_totals.json", out, indent=1, stamp=True)
+    for t, s in out["sessions"].items():
+        say(f"{t}: {json.dumps(s)}")
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("block", "run"))
+    ap.add_argument("what", choices=("block", "run", "totals"))
     ap.add_argument("block", nargs="?", type=int)
     ap.add_argument("--target", choices=e2e.SESSIONS)
     ap.add_argument("--draw", type=int, choices=sorted(e2e.DRAWS), default=2)
     ap.add_argument("--from-end", action="store_true")
     a = ap.parse_args(argv)
+    if a.what == "totals":
+        totals(a.draw)
+        return
     for target in ((a.target,) if a.target else e2e.SESSIONS):
         chosen = e2e.chosen_for(target, a.draw)[0]
         todo = list(chosen.items())[::-1 if a.from_end else 1]

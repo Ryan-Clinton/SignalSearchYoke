@@ -27,8 +27,9 @@ each file's SHA-256 and size as packaged, and its original SHA-256 where
 the substitution changed it; the store's SHA-256 (packaged and original),
 size and tables; the commit and whether the tree had changes; and what was
 substituted, by count. check refuses a zip with a file missing or changed,
-an entry the manifest does not list, or a store that is missing or
-differs.
+an entry the manifest does not list, a store that is missing or
+differs, or a folder kept unchanged (PRESERVED: the end-to-end comparison's
+first run) that is not as its list of SHA-256s has it.
 
 reproduce takes the zip alone: the code of the commit the package was
 built at (git archive; a package built from a tree with changes is
@@ -78,7 +79,9 @@ TABLES = (("matched.py", "tables", "KIC8462852"), ("matched_tables.py", "bliss",
           ("tools/independent_injection.py", "tables-first"), ("tools/midlook.py", "tables"),
           ("tools/midlook.py", "checks"), ("tools/midlook.py", "turbo-tables"),
           ("tools/negative_controls.py", "replay"), ("tools/negative_controls.py", "replay", "--control", "c"),
-          ("tools/control_c_verdict.py", "--from-package"), ("tools/report.py",))
+          ("tools/control_c_verdict.py", "--from-package"),
+          ("tools/end_to_end.py", "tables", "--draw", "1"), ("tools/end_to_end.py", "tables", "--draw", "2"),
+          ("tools/end_to_end_checks.py", "totals", "--draw", "2"), ("tools/report.py",))
 # What may differ when a table is made again, and nothing else: when it was written, by which commit, and
 # the machine's Python and libraries (a record's written_utc, and in its provenance GENERATED); in a page,
 # the UTC time on its "written by" line and the time and commit after "written" or "finished" in the
@@ -105,8 +108,15 @@ EXPECTED = {
     ("tools/negative_controls.py", "replay"): ("data/analysis/negative_controls/package_replay.json",),
     ("tools/negative_controls.py", "replay", "--control", "c"): ("data/analysis/negative_controls_c/package_replay.json",),
     ("tools/control_c_verdict.py", "--from-package"): ("data/analysis/negative_controls_c/verdict_from_package.json",),
+    ("tools/end_to_end.py", "tables", "--draw", "1"): ("data/analysis/end_to_end/draw1/tables.json",),
+    ("tools/end_to_end.py", "tables", "--draw", "2"): ("data/analysis/end_to_end/draw2/tables.json",),
+    ("tools/end_to_end_checks.py", "totals", "--draw", "2"): ("data/analysis/end_to_end/checks/draw2_totals.json",),
     ("tools/report.py",): ("docs/report/recovery.svg", "docs/report/report.md"),
 }
+# A folder kept unchanged, with a list of its files' SHA-256s (sha256sum's format): the end-to-end comparison's
+# first run. The list's own hash is fixed here, so the files and the list cannot both be changed.
+PRESERVED = {"analysis/end_to_end/first_run/SHA256SUMS.txt":
+             "27b3c4e792f60426c88bd688f96406af6a82770038a1c67b772dff98d037d092"}
 STAMP_KEYS = {"written_utc"}
 GENERATED = {"git_commit", "uncommitted_changes", "uncommitted_diff_sha256", "created_utc", "python", "libraries",
              "script_sha256"}    # the script's hash names the code that made it, as the commit does
@@ -115,6 +125,38 @@ GENERATED = {"git_commit", "uncommitted_changes", "uncommitted_diff_sha256", "cr
 LATER_PROVENANCE = {"command"}
 STAMP_TIME = re.compile(r"\b\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?Z")
 STAMP_WRITTEN = re.compile(r"\b(written|finished) \d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?Z, commit (?:[0-9a-f]{7}|None)")
+
+
+def preserved_problems(rows, read):
+    """Why a kept folder (PRESERVED) is not as it was kept, [] when it is: its list as fixed, every file on the list
+    packaged with the hash it gives (a file's original hash, where taking out machine names changed it), and nothing
+    in the folder that the list does not name. `rows` the manifest's files, `read(path)` a packaged file's bytes.
+    A package with nothing of the experiment the folder belongs to (one made before it) has no kept folder."""
+    by = {r["path"]: r.get("original_sha256") or r["sha256"] for r in rows}
+    out = []
+    for path, want in PRESERVED.items():
+        experiment = path.rsplit("/", 2)[0] + "/"
+        if not any(p.startswith(experiment) for p in by):
+            continue
+        if path not in by:
+            out.append(f"missing: {path}")
+            continue
+        raw = read(path)
+        if hashlib.sha256(raw).hexdigest() != want:
+            out.append(f"differs: {path}")
+            continue
+        folder = path.rsplit("/", 1)[0] + "/"
+        listed = {}
+        for line in raw.decode().splitlines():
+            if line.strip():
+                digest, name = line.split(None, 1)
+                listed[folder + name.lstrip("*")] = digest
+        for p, digest in listed.items():
+            if by.get(p) != digest:
+                out.append(f"not as kept: {p}" if p in by else f"missing: {p}")
+        out += [f"not on the kept folder's list: {p}" for p in sorted(by)
+                if p.startswith(folder) and "/" not in p[len(folder):] and p not in listed and p != path]
+    return out
 
 
 def files(data=None):
@@ -259,6 +301,10 @@ def build(out_dir=None, say=print):
         if left:
             raise yoke.Refusal("INTERNAL_ERROR", f"{len(left)} record(s) still name the machine after the "
                                                  f"substitution, e.g. {left[:3]}; nothing packaged")
+        bad = preserved_problems(rows, packed.get)
+        if bad:
+            raise yoke.Refusal("INTERNAL_ERROR", "a folder kept unchanged is not as it was kept: "
+                                                 + "; ".join(bad[:5]))
         substituted = {
             "rule": "every home folder (/home/NAME, C:\\Users\\NAME, /Users/NAME) written as ~, every computer "
                     "name the store's runs give written as " + COMPUTER + "; nothing else changed",
@@ -310,6 +356,7 @@ def check(path, say=print):
                         h.update(chunk)
                 if h.hexdigest() != st["sha256"]:
                     bad.append(f"differs: {st['path']}")
+        bad += preserved_problems(man["files"], lambda p: z.read("data/" + p) if "data/" + p in names else b"")
         bad += [f"not in the manifest: {n}" for n in sorted(names - want) if not n.endswith("/")]
     say(f"{path}: {len(man['files'])} files and the store, commit {man['git_commit'][:7]}: "
         f"{'all match the manifest' if not bad else f'{len(bad)} problem(s)'}")
