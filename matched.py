@@ -699,6 +699,27 @@ def bliss_pins_problems(provenance):
     return [f"{k}: {provenance.get(k)!r}, pinned {v!r}" for k, v in BLISS_PINS.items() if provenance.get(k) != v]
 
 
+def bliss_record_problems(r, config):
+    """Why a block's BLISS record (bliss/ or bliss_judge/) is not one the
+    comparison may use ([] when it is): made with this configuration, TONES
+    signals, and both runs' provenance there and as BLISS_PINS. A record of a
+    failed run is not one. The run and the tables both ask this."""
+    if not isinstance(r, dict):
+        return ["not a record"]
+    if not same_judge_config(r.get("config"), config):
+        return ["made with another configuration"]
+    if "failed" in r:
+        return ["BLISS failed"]
+    out = [] if len(r.get("tones") or []) == TONES else [f"{len(r.get('tones') or [])} planted signals, not {TONES}"]
+    pv = r.get("provenance") or {}
+    for part in ("plain", "planted"):
+        if not pv.get(part):
+            out.append(f"no provenance for its {part} run")
+        else:
+            out += [f"its {part} run's {x}" for x in bliss_pins_problems(pv[part])]
+    return out
+
+
 def _check_pins(*provenances):
     for pv in provenances:
         bad = bliss_pins_problems(pv or {})
@@ -810,9 +831,7 @@ def bliss_done(path, config):
         return False
     if "failed" in r:
         return r.get("failed_kind") == "incompatible_input" or r.get("attempts", 1) >= BLISS_ATTEMPTS
-    pv = r.get("provenance") or {}
-    return (len(r.get("tones", [])) == TONES
-            and all(not bliss_pins_problems(pv.get(k) or {}) for k in ("plain", "planted")))
+    return not bliss_record_problems(r, config)
 
 
 def _run_lock(path):
@@ -1079,13 +1098,13 @@ def same_judge_config(recorded, config):
 
 
 def judge_whole(r, config):
-    """A bliss-judge record made with this configuration and with every field
-    the tables read: TONES signals, each judged at every cut, and the 19
-    wrong choices and the true one at every cut."""
+    """A bliss-judge record the comparison may use (bliss_record_problems)
+    and with every field the tables read: each signal judged at every cut,
+    and the 19 wrong choices and the true one at every cut."""
     cuts = [ck(c) for c in CUTS_OURS]
     wrong = {str(o) for o in itertools.combinations(range(6), 3) if o != TRUE}
     try:
-        return (same_judge_config(r.get("config"), config) and len(r["tones"]) == TONES
+        return (not bliss_record_problems(r, config)
                 and all(c in t["judged"] and "three_looks" in t["judged"][c] for t in r["tones"] for c in cuts)
                 and all(set(r["false"].get(c, {})) == wrong and c in r["true_plain"] for c in cuts))
     except (KeyError, TypeError, AttributeError):

@@ -82,5 +82,86 @@ class Records(unittest.TestCase):
             self.assertFalse(matched.bliss_done(f, config))
 
 
+class TablesNeedTheRecordsPinned(unittest.TestCase):
+    """matched_tables.write_bliss, judge_whole and the report's control take no
+    record that did not run BLISS as pinned."""
+
+    def record(self, config):
+        import matched
+        wrong = {str(o): [] for o in __import__("itertools").combinations(range(6), 3) if o != matched.TRUE}
+        cuts = [matched.ck(c) for c in matched.CUTS_OURS]
+        return {"format": matched.FORMAT, "block": 0, "class": "clean", "config": config,
+                "provenance": {"plain": dict(matched.BLISS_PINS), "planted": dict(matched.BLISS_PINS)},
+                "tones": [{"judged": {c: {"three_looks": None} for c in cuts}} for _ in range(matched.TONES)],
+                "false": {c: wrong for c in cuts}, "true_plain": {c: [] for c in cuts}}
+
+    BREAKS = {"a run's provenance missing": lambda r: r["provenance"].pop("planted"),
+              "no provenance": lambda r: r.pop("provenance"),
+              "another checkout": lambda r: r["provenance"]["plain"].update(bliss_checkout="0" * 40),
+              "another local change": lambda r: r["provenance"]["planted"].update(bliss_local_changes_sha="0" * 16),
+              "another response": lambda r: r["provenance"]["planted"].update(response_sha="0" * 16),
+              "a signal missing": lambda r: r["tones"].pop()}
+
+    def test_judge_whole(self):
+        import matched
+        config = {"x": 1}
+        self.assertTrue(matched.judge_whole(self.record(config), config))
+        for name, break_ in self.BREAKS.items():
+            r = self.record(config)
+            break_(r)
+            self.assertFalse(matched.judge_whole(r, config), name)
+            self.assertTrue(matched.bliss_record_problems(r, config), name)
+
+    def write(self, native, judged):
+        """write_bliss over these records; stopped after the records are read."""
+        import json
+        import tempfile
+        from unittest import mock
+        import matched
+        import matched_tables
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            for sub, r in (("bliss", native), ("judge", judged)):
+                (d / sub).mkdir()
+                (d / sub / "block_000.json").write_text(json.dumps(r), encoding="utf-8")
+            base = {"block": 0, "class": "clean", "tones": [{"f_mhz": 1.0}]}
+            native_read = mock.Mock(side_effect=RuntimeError("read on"))
+            with mock.patch.object(matched, "bliss_folder", lambda *a: d / "bliss"),                     mock.patch.object(matched, "judge_folder", lambda *a: d / "judge"),                     mock.patch.object(matched, "bliss_config", lambda: {"x": 1}),                     mock.patch.object(matched, "bliss_judge_config", lambda: {"x": 2}),                     mock.patch.object(matched_tables, "load", lambda t: ("S", {"of": {"clean": 1, "crowded": 0}}, [base])),                     mock.patch.object(matched_tables, "_has_tracks", lambda r: True),                     mock.patch.object(matched_tables.np.random, "default_rng", native_read):
+                matched_tables.write_bliss("T", say=lambda *a, **k: None)
+
+    def both(self):
+        native, judged = self.record({"x": 1}), self.record({"x": 2})
+        for r in (native, judged):
+            for t in r["tones"]:
+                t.update(f_mhz=1.0, bliss={}, bliss_on_hits={}, bliss_on_hits_unfiltered={}, bliss_flagged=[])
+        return native, judged
+
+    def test_the_tables_refuse(self):
+        import matched
+        import yoke
+        from unittest import mock
+        with mock.patch.object(matched, "TONES", 1):
+            with self.assertRaisesRegex(RuntimeError, "read on"):      # sound records are read past the checks
+                self.write(*self.both())
+            for name, break_ in self.BREAKS.items():
+                for which in (0, 1):
+                    pair = self.both()
+                    break_(pair[which])
+                    with self.assertRaises(yoke.Refusal, msg=f"{name}, record {which}"):
+                        self.write(*pair)
+
+    def test_the_report_refuses_a_control_not_pinned(self):
+        import importlib.util
+        import matched
+        import yoke
+        spec = importlib.util.spec_from_file_location("report_tool", str(yoke.ROOT / "tools" / "report.py"))
+        report = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(report)
+        good = {"block": 1, "provenance": dict(matched.BLISS_PINS)}
+        self.assertEqual(report.control_problems([good]), [])
+        self.assertTrue(report.control_problems([good, {"block": 2}]))
+        self.assertTrue(report.control_problems([{"block": 3, "provenance": dict(matched.BLISS_PINS, response_sha="x")}]))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1036,6 +1036,14 @@ def record_problems(b, s10, s12, ops):
     return bad
 
 
+def control_problems(records):
+    """The same-hit control's records that did not run BLISS as pinned: [] when all did."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import matched
+    return [f"the same-hit control's block {c.get('block')}: {x}" for c in records
+            for x in (matched.bliss_pins_problems(c["provenance"]) if c.get("provenance") else ["no provenance"])]
+
+
 def main():
     if REVISIONS[-1][0] != VERSION:
         refuse(f"version {VERSION}, and the report's revisions end at {REVISIONS[-1][0]}")
@@ -1059,6 +1067,9 @@ def main():
         refuse("; ".join(bad))
     control_dir = DATA / "matched" / f"{b['target']}-{b['session']}" / "bliss_control"
     control = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(control_dir.glob("block_*.json"))]
+    bad = control_problems(control)
+    if bad:
+        refuse("; ".join(bad))
     trace_path = DATA / "analysis" / "bliss_only" / "trace_summary.json"
     trace = json.loads(trace_path.read_text(encoding="utf-8")) if trace_path.exists() else None
     off_null = load("measurements/off_null.json")

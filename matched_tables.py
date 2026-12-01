@@ -461,6 +461,9 @@ def write_bliss(target, say=print, name="matched-bliss.json"):
         elif "failed" in r:
             failed.append({"block": r["block"], "class": r["class"], "error": r["failed"][-200:]})
         else:
+            bad = matched.bliss_record_problems(r, config)
+            if bad:
+                raise yoke.Refusal("INVALID_REQUEST", f"{p}: {'; '.join(bad)}")
             brecs[r["block"]] = r
     recs = [r for r in recs if r["block"] in brecs and _has_tracks(r)]
     if not recs:
@@ -478,6 +481,10 @@ def write_bliss(target, say=print, name="matched-bliss.json"):
         r = json.loads(p.read_text(encoding="utf-8"))
         if matched.judge_whole(r, jconfig):
             jrecs[r["block"]] = r
+        elif matched.same_judge_config(r.get("config"), jconfig):
+            # of this configuration but not usable: never left out quietly
+            raise yoke.Refusal("INVALID_REQUEST", f"{p}: "
+                               + ("; ".join(matched.bliss_record_problems(r, jconfig)) or "a field is missing"))
     judged = all(r["block"] in jrecs for r in recs)
     if judged:
         for r in recs:
