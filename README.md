@@ -1,5 +1,7 @@
 # SignalSearchYoke
 
+![SignalSearchYoke: a row of radio dishes at sunset](docs/logo/SignalSearchYoke%20Sunset%20Array.png)
+
 A search for narrowband radio signals in Breakthrough Listen's open data,
 with the ON-OFF cadence test that tells our own interference from a signal
 coming from the target, and a measured comparison against two published
