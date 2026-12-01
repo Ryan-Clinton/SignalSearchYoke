@@ -218,6 +218,11 @@ and the ones counted, run again, hold the same results.
 - **Twins.** A turboSETI hit without a twin in this search's hits goes into
   the common evidence as it is. Whether that changes its verdict was not
   measured. It is a limit of "the same evidence".
+- **What the diagnostic's records hold.** Each rerun compared its signals,
+  left counts and wrong-choice counts with the kept record's as it ran, and
+  recorded whether they matched. Only the left counts are in the diagnostic's
+  record to compare again. The report refuses a record that does not say it
+  matched, or that was not made by committed code.
 - **Match order.** At the 2017 session's matched cuts it decides at most 1
   of the 838 signals this search keeps. The 2016 reading rests on the left
   counts, which it does not enter.
@@ -251,3 +256,16 @@ None shows a rate below 0.1 with 95% confidence. They assume independent
 candidates and one rate for every block. Candidates bunch in crowded blocks,
 so the true uncertainty is larger, and a cut chosen on the same counts tends
 to look low.
+
+## For a later comparison
+
+Not done here. The frozen code, records and readings stay as they are. A
+later comparison, on blocks not used here, is to:
+
+- measure what turboSETI's hits without a twin do to its verdicts;
+- carry each look's completeness into the common evidence;
+- leave a candidate's own hits out of the store's evidence;
+- match planted signals to candidates by a rule that does not depend on the
+  candidates' order;
+- keep each rerun's own counts in its diagnostic record, so that a match with
+  the kept record can be checked again later.

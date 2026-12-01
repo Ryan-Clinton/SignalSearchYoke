@@ -2,6 +2,7 @@
 import importlib.util
 import sys
 import unittest
+from unittest import mock
 
 import synth  # noqa: F401  (paths and a throwaway data folder)
 import yoke
@@ -113,14 +114,64 @@ class EndToEnd(unittest.TestCase):
 
     def test_totals_their_records_do_not_give_are_refused(self):
         import end_to_end_checks as ec
-        r = {"block": 1, "looks_complete": [True] * 6, "left": {}, "left_own_out": {}, "own_hits_in_store": {},
+        r = {"block": 1, "class": "clean",
+             "same_as_record": {"signals": True, "left": True, "wrong_choice_candidates": True}, "provenance": {},
+             "looks_complete": [True] * 6, "left": {}, "left_own_out": {}, "own_hits_in_store": {},
              "verdicts_changed_own_out": {}, "twins": {"turbo plain 0": 2}, "matched_by_several": {},
              "depends_on_order": {}, "high": []}
-        recs = {s: [r] for s, _ in rt.E2E_SESSIONS}
+        import copy
+        recs = {s: [dict(r, target=s)] for s, _ in rt.E2E_SESSIONS}
+        kept = {s: [{"block": 1, "class": "clean", "left": {}}] for s in recs}
         tot = {"sessions": {s: ec.session_totals(v) for s, v in recs.items()}}
-        self.assertEqual(rt.end_to_end_checks_problems(tot, recs), [])
-        tot["sessions"]["HIP17147"]["member_hits_by_twins"]["turbo plain 0"] = 1
-        self.assertTrue(rt.end_to_end_checks_problems(tot, recs))
+        self.assertTrue(rt.end_to_end_checks_problems(tot, recs, kept))              # no committed code named
+        with mock.patch.object(ec.records, "code_problems", lambda pv, own=(): []):
+            self.assertEqual(rt.end_to_end_checks_problems(tot, recs, kept), [])
+            for change in (lambda x: x["same_as_record"].update(signals=False), lambda x: x.update({"class": "crowded"}),
+                           lambda x: x.update(left={"ours": {"5": 1}}), lambda x: x.update(target="other"),
+                           lambda x: x.update(block=2)):
+                bad = copy.deepcopy(recs)
+                change(bad["HIP17147"][0])
+                # totals made from the changed records, so only the records' own checks can refuse
+                tb = {"sessions": {s: ec.session_totals(v) for s, v in bad.items()}}
+                self.assertTrue(rt.end_to_end_checks_problems(tb, bad, kept))
+            self.assertTrue(rt.end_to_end_checks_problems(tot, dict(recs, HIP17147=[]), kept))
+            tot["sessions"]["HIP17147"]["member_hits_by_twins"]["turbo plain 0"] = 1
+            self.assertTrue(rt.end_to_end_checks_problems(tot, recs, kept))
+
+    @staticmethod
+    def frozen():
+        blocks = {d: {s: [{"block": b, "class": c, "signals": [0] * 110}
+                          for c, bs in zip(("crowded", "clean"), v) for b in bs] for s, v in by.items()}
+                  for d, by in rt.E2E_DRAWN.items()}
+        tabs = {d: {"sessions": {s: {"blocks": 16, "signals": 1760} for s in by}} for d, by in rt.E2E_DRAWN.items()}
+        return tabs, blocks
+
+    def test_the_blocks_drawn_and_their_signals_are_held_to(self):
+        self.assertEqual(rt.end_to_end_frozen_problems(*self.frozen()), [])
+        for d in rt.E2E_DRAWN:
+            for change in (lambda v: v[0].update(block=1), lambda v: v[0].update({"class": "clean"}),
+                           lambda v: v[0]["signals"].pop(), lambda v: v.pop()):
+                tabs, blocks = self.frozen()
+                change(blocks[d]["HIP17147"])
+                self.assertTrue(rt.end_to_end_frozen_problems(tabs, blocks), d)
+            for k in ("blocks", "signals"):
+                tabs, blocks = self.frozen()
+                tabs[d]["sessions"]["HIP17147"][k] -= 1
+                self.assertTrue(rt.end_to_end_frozen_problems(tabs, blocks), d)
+            tabs, blocks = self.frozen()
+            del tabs[d], blocks[d]
+            self.assertTrue(rt.end_to_end_frozen_problems(tabs, blocks), d)
+
+    def test_the_fixed_blocks_are_the_kept_draws(self):
+        import json
+        for d, sub in (("draw1", "draw1"), ("draw2", "draw2"), ("first", "first_run")):
+            p = yoke.ROOT / "data" / "analysis" / "end_to_end" / sub / "choice.json"
+            if not p.exists():
+                self.skipTest("the kept draws are not here")
+            got = json.loads(p.read_text(encoding="utf-8"))["sessions"]
+            for s, (crowded, clean) in rt.E2E_DRAWN[d].items():
+                self.assertEqual({int(k): v for k, v in got[s]["blocks"].items()},
+                                 {**{b: "crowded" for b in crowded}, **{b: "clean" for b in clean}})
 
 
 if __name__ == "__main__":

@@ -833,6 +833,10 @@ first and measured on draw 2 where it could move a count
 | SS-54: matched cuts read as equal rates | medium | **correct.** The report says they are point estimates, with the exact Poisson intervals and their assumptions. The readings are unchanged. |
 | SS-55: the report checks kept counts only | medium | **correct.** It makes every run's session tables again from the block records, the first run's and draw 1's too, and compares them whole. |
 | SS-56: the tests replace `check.vet_from_store` | medium | **correct.** `tests/test_end_to_end.py` `DatabaseBacked` runs the real one on a store of its own. |
+| SS-57: the effect of turboSETI's hits without a twin is not measured | medium | **correct.** Stated as a limit, and listed for a later comparison. |
+| SS-58: the diagnostic's records partly assert that they matched | low | **correct.** The report now refuses any record `record_problems` refuses. Only the left counts can be compared again; stated, and listed for a later comparison. |
+| SS-59: the report does not hold the drawn blocks and totals | low | **correct.** `report.py` `end_to_end_frozen_problems` holds every run to its drawn blocks and classes, 110 signals a block and 1,760 a session. |
+| SS-60: completeness and match order in later code | low | **correct.** Listed for a later comparison; `end_to_end.py` is not changed. |
 | Persistent 2016 candidates | | **described**, not acted on: blocks 63 and 202, with a third in 192 up to S/N 30. |
 
 ### 6, scoring at the middle of the look, 25 November 2026

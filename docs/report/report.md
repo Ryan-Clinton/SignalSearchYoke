@@ -234,7 +234,7 @@ Found and not kept, by what the checks called it, at the matched cut (S/N 10 whe
   - *Left at S/N 30 or over:* block 192, this search, up to S/N 30: 1595.883351 MHz, -0.242 Hz/s, S/N 44, unexplained, weak; check 6 (recurrence at other targets and times): coincidence possible; check 7 (look-alikes in the cadence): coincidence possible; check 8 (harmonics and intermodulation): coincidence possible.
   - *Left at S/N 30 or over:* block 202, this search, up to S/N 100: 1624.997781 MHz, -0.021 Hz/s, S/N 130, unexplained, weak; check 7 (look-alikes in the cadence): coincidence possible; check 8 (harmonics and intermodulation): coincidence possible.
 
-A turboSETI hit without a twin goes into the evidence as it is. Whether that changes its verdict was not measured, so equal treatment has a limit there. No rule was changed for the candidates left: they are examples, and a change to the checks would have to be tested on other blocks.
+A turboSETI hit without a twin goes into the evidence as it is. Whether that changes its verdict was not measured, so equal treatment has a limit there. Each rerun compared its signals and wrong-choice counts with the kept ones as it ran and recorded only whether they matched; only the left counts can be compared again from the records. No rule was changed for the candidates left: they are examples, and a change to the checks would have to be tested on other blocks.
 
 **Limits.** Sixteen blocks a session make the rates rough: one false candidate left is 0.0625 a block, and the two draws disagree on this search's 2016 rate. The checks were built around this search and the hits they read are this search's, so this is equal treatment, not a neutral judge. Two sessions from one telescope, and this project's own planted signals.
 

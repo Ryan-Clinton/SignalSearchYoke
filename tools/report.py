@@ -631,12 +631,55 @@ def end_to_end_problems(tabs, blocks):
     return out
 
 
-def end_to_end_checks_problems(tot, recs):
-    """Why the diagnostic's totals are not what its block records give, [] when they are."""
+# The end-to-end comparison's blocks as drawn, fixed here: (crowded, clean) by session. The first run's are draw 1's.
+E2E_DRAWN = {
+    "draw1": {"KIC8462852": ((43, 52, 56, 104, 148, 172, 198, 272), (60, 68, 135, 140, 179, 184, 240, 253)),
+              "HIP17147": ((41, 141, 166, 172, 189, 203, 207, 225), (125, 156, 230, 231, 248, 255, 290, 300))},
+    "draw2": {"KIC8462852": ((6, 51, 70, 98, 129, 144, 203, 209), (162, 168, 173, 225, 265, 274, 280, 289)),
+              "HIP17147": ((3, 63, 98, 140, 142, 161, 192, 202), (82, 123, 157, 190, 191, 237, 277, 301))}}
+E2E_DRAWN["first"] = E2E_DRAWN["draw1"]
+E2E_SIGNALS = 110                                              # planted in each block
+
+
+def end_to_end_frozen_problems(tabs, blocks):
+    """Why a run's records or tables are not of the blocks drawn for it with every planted signal, [] when they are:
+    each session's blocks and their classes as drawn (E2E_DRAWN), E2E_SIGNALS in each, and the table's totals."""
+    out = []
+    if set(tabs) != set(E2E_DRAWN) or set(blocks) != set(E2E_DRAWN):
+        return [f"end-to-end: runs {sorted(set(tabs) | set(blocks))}, not {sorted(E2E_DRAWN)}"]
+    for d, by in E2E_DRAWN.items():
+        if set(tabs[d]["sessions"]) != set(by) or set(blocks[d]) != set(by):
+            out.append(f"end-to-end {d}: its sessions are not {sorted(by)}")
+            continue
+        for s, (crowded, clean) in by.items():
+            want = sorted([(b, "crowded") for b in crowded] + [(b, "clean") for b in clean])
+            recs, v = blocks[d][s], tabs[d]["sessions"][s]
+            if sorted((r["block"], r["class"]) for r in recs) != want:
+                out.append(f"end-to-end {d}, {s}: the blocks are not those drawn for it")
+            out += [f"end-to-end {d}, {s} block {r['block']}: {len(r['signals'])} signals, not {E2E_SIGNALS}"
+                    for r in recs if len(r["signals"]) != E2E_SIGNALS]
+            if (v["blocks"], v["signals"]) != (len(want), len(want) * E2E_SIGNALS):
+                out.append(f"end-to-end {d}, {s}: the table is of {v['blocks']} blocks and {v['signals']} signals, not "
+                           f"{len(want)} and {len(want) * E2E_SIGNALS}")
+    return out
+
+
+def end_to_end_checks_problems(tot, recs, kept):
+    """Why the diagnostic's totals are not what its block records give, or a record is not a whole one of its block
+    that reproduced the kept record (`kept`, the draw's block records by session), [] when they are."""
     import end_to_end_checks
+    out = []
+    for s in sorted(set(recs) | set(kept)):
+        by = {r["block"]: r for r in kept.get(s, [])}
+        if sorted(r["block"] for r in recs.get(s, [])) != sorted(by):
+            out.append(f"end-to-end checks, {s}: the records are not of the draw's blocks")
+            continue
+        for r in recs[s]:
+            k = by[r["block"]]
+            out += end_to_end_checks.record_problems(r, s, k["block"], k["class"], k)
     got = json.loads(json.dumps({s: end_to_end_checks.session_totals(v) for s, v in recs.items()}))
-    return [f"end-to-end checks, {s}: the records do not give the totals"
-            for s in sorted(set(got) | set(tot["sessions"])) if got.get(s) != tot["sessions"].get(s)]
+    return out + [f"end-to-end checks, {s}: the records do not give the totals"
+                  for s in sorted(set(got) | set(tot["sessions"])) if got.get(s) != tot["sessions"].get(s)]
 
 
 E2E_SESSIONS = (("KIC8462852", "2017"), ("HIP17147", "2016"))
@@ -733,7 +776,9 @@ def end_to_end_diagnostic(tot, tabs):
                      f"{'this search' if c['pipeline'] == 'ours' else 'turboSETI'}, up to S/N {c['highest_cut']}: "
                      f"{c['frequency_mhz']:.6f} MHz, {c['drift_hz_s']:+.3f} Hz/s, S/N {c['snr']:.0f}, {c['verdict']}; {by}.")
     L += ["", "A turboSETI hit without a twin goes into the evidence as it is. Whether that changes its verdict was not "
-          "measured, so equal treatment has a limit there. No rule was changed for the candidates left: they are "
+          "measured, so equal treatment has a limit there. Each rerun compared its signals and wrong-choice counts with "
+          "the kept ones as it ran and recorded only whether they matched; only the left counts can be compared again "
+          "from the records. No rule was changed for the candidates left: they are "
           "examples, and a change to the checks would have to be tested on other blocks.", ""]
     return L
 
@@ -1058,13 +1103,13 @@ def main():
     e2e_blocks = {d: {s: [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ed / sub).glob(f"{s}_*.json"))]
                       for s, _ in E2E_SESSIONS}
                   for d, sub in (("first", "first_run"), ("draw1", "draw1"), ("draw2", "draw2"))}
-    bad = end_to_end_problems(e2e, e2e_blocks)
+    bad = end_to_end_frozen_problems(e2e, e2e_blocks) + end_to_end_problems(e2e, e2e_blocks)
     if not (ed / "checks" / "draw2_totals.json").exists():
         refuse(f"version {VERSION} reports {ed / 'checks' / 'draw2_totals.json'}, which is missing")
     e2e_checks = json.loads((ed / "checks" / "draw2_totals.json").read_text(encoding="utf-8"))
     bad += end_to_end_checks_problems(e2e_checks, {
         s: [json.loads(p.read_text(encoding="utf-8")) for p in sorted((ed / "checks" / "draw2").glob(f"{s}_*.json"))]
-        for s, _ in E2E_SESSIONS})
+        for s, _ in E2E_SESSIONS}, e2e_blocks["draw2"])
     if bad:
         refuse("; ".join(bad))
     blocks_c = sum(r["blocks"] for r in ttab["sessions"])
