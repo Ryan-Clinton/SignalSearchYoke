@@ -109,8 +109,8 @@ so that what exists is established before deciding what more is needed.
   detected; Doppler drift and desmearing; how the search differs from
   turboSETI and BLISS; the ON/OFF cadence test; how interference is
   identified; why the experiments' recovery rates differ. For each, the
-  implementation in plain English before the mathematics; then the author's
-  own written explanation, checked against the source.
+  implementation in plain English before the mathematics, short enough to
+  read and talk through. The author reads and asks; no written work.
 
 ## M07's dimensions
 
