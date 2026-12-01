@@ -1,0 +1,204 @@
+# What could come next: reproduction, interference, a second telescope
+
+Written 1 December 2026, for review. This is a plan. Nothing in it has been run
+beyond the metadata and timings it quotes. It changes no production code,
+threshold, record or published verdict, and nothing in it is frozen. A protocol
+becomes binding when it is committed before its data are read.
+
+## 1. Reproduction by somebody else
+
+What exists already ([reproducing-results.md](reproducing-results.md)), timed
+on this PC on 1 December 2026 with report 1.13's package:
+
+| Level | Command | Time here | Needs |
+|---|---|---|---|
+| Integrity | `python tools/evidence.py check ZIP` | 5 seconds | Python and the four packages of `requirements.txt` |
+| Every table and the report, from the package alone | `python tools/evidence.py reproduce ZIP` | 6 min 46 s: 1,219 outputs the same, 0 different, missing or new | the same, and the repository |
+| The searches again | the commands of level 3 | hours to days | turboSETI's environment; BLISS's for step 11 |
+
+So the first two levels are already one command each, with a pass or a fail.
+What is missing:
+
+1. **A run on another machine.** Both timings are from the Windows PC that
+   made the records, and no reproduction of the package is recorded on any
+   other. The offline tests run on Linux, Windows and macOS on every push; a
+   reproduction does not (F16-03 of [audits.md](audits.md), planned, not
+   built). To build: a workflow, started by hand, that downloads the deposited
+   package from Zenodo on GitHub's Linux machine, checks its SHA-256 against
+   `docs/zenodo/`, and runs the two commands. A pass shows that the tables do
+   not rest on this PC. It is not an independent reproduction, since the code
+   and the records are the same.
+2. **A container, for level 3.** For the first two levels a container replaces
+   four packages and adds Docker as a requirement. The hard setup is
+   turboSETI's: numpy 1, old pinned packages, and a freeze that does not
+   resolve. So the image would hold the core and turboSETI environments, with
+   one command that measures published blocks again and compares them field by
+   field with their records. `tools/fresh_replay.py` and
+   `tools/regress_step10.py` already do this for two blocks outside a
+   container. BLISS stays out: it needs a particular GPU toolkit.
+3. **The guide in the order a stranger needs it:** the two commands first, how
+   long they take, how much to download (262 MB), and what a pass prints.
+
+Linux and Windows may differ in a sum's last figure. If they do, that is
+reported, and `reproduce` is not loosened to hide it.
+
+## 2. Interference
+
+### What the checks do already
+
+| Method | Where | What it lacks |
+|---|---|---|
+| Persistent interference across observations | check 6: the project's own store, 100 Hz and the drift's travel, with a measured chance rate | only looks this project has searched |
+| Harmonics, intermodulation, clock spacings | check 8, after blc1's analysis, with chance rates | its tolerance is 1 kHz, so it can't see a comb spaced at 100 Hz |
+| The same drift over frequency elsewhere | check 7, with the occupancy measured from the session's other blocks | counts look-alikes; does not ask whether they are evenly spaced |
+| The OFF looks below the threshold | check 2 and the cadence test (S/N 6 along the track) | one fixed limit |
+| Known bands | check 3, context only since version 6 | - |
+| Crowding | check 9 | - |
+| Satellite positions | none | needs each satellite's orbit for the night |
+| A catalogue of recurring patterns | none | the hit store holds the hits it would be made from |
+| Evenly spaced lines (combs) | none | - |
+
+### What there is for a new check to catch
+
+This comes first, because it decides how much a new check could show.
+
+- **HIP 194's block 42** (from 1,921.0 MHz): 86 candidates of zero drift, most
+  spaced at multiples of about 100 Hz. The checks already call all 86 likely
+  interference. A comb check would name the cause better but change no verdict.
+- **Control B at S/N 30:** none of 158 is left unexplained, by version 5 or 6.
+  At S/N 10, version 6 leaves 9 of 1,187 and version 5 none.
+- **Control C at S/N 30:** version 6 leaves 1, in 1,267 blocks.
+- **The 2016 session's draw 2:** three, at 1,212.252815, 1,624.997781 and
+  1,595.883351 MHz, drifting at -0.2312, -0.0210 and -0.2417 Hz/s. The first
+  two are above S/N 100 and are why this search has no matched cut there.
+
+At S/N 30 that is four candidates. A check tuned until it catches them proves
+nothing, and one that catches none has no case. So the diagnosis comes first,
+and a check only if the diagnosis finds something:
+
+1. **Diagnosis of the four, and of control B's nine,** by a committed script, on
+   looks already searched. For each: every hit of the six looks within 50 kHz
+   at its drift within tolerance, their spacings, what the OFF looks show along
+   the track, and the same place in every other session of the store. What it
+   answers: is there anything there that the ten checks do not use?
+2. **The comb as a measurement, not a check.** For each candidate, the largest
+   evenly spaced set it belongs to in a look, against the same count with the
+   block's other hits moved at random (the chance rate). HIP 194's block 42 is
+   the known case it must find.
+3. **Its price.** A real signal in a crowded block will sometimes fall on a
+   comb by chance. The share of control B's and C's planted candidates it would
+   cost is reported before any threshold is chosen.
+4. **Only then a version 7:** one change, adopted or not by a rule fixed
+   beforehand, on cadences not read before (a control D by control B's
+   selection rule).
+
+Not in it:
+
+- **A list of frequencies to reject.** Control C measured what that costs:
+  version 5, with the band as a sign of interference, kept 23% of planted
+  candidates in capped blocks. Version 6, where it is only context, kept 66%.
+- **Satellite positions,** until there is a source of past orbits that can be
+  cited and kept with the evidence.
+- **A machine-learned classifier,** for the reason in
+  [comparable.md](comparable.md), section 3.
+
+## 3. Another telescope
+
+### What the archive lists
+
+**Step 12 passed over the Parkes files because of their names, and its account
+said otherwise.** Its rule named the product by file name (`.0000.h5` or
+`.0000.fil`). Breakthrough Listen's Parkes files of November 2016 to January
+2018 are named `Parkes_MJD_SECONDS_STAR_S_fine.h5` for the source and
+`..._R_fine.h5` for its reference. So two folders were passed over as having
+"no finest-frequency product" while the files were in replies the selection
+had asked for and saved.
+
+This was found from those replies and three files' headers, with no spectra
+read (`tools/parkes_listing.py`, `data/analysis/parkes_listing.json`). The
+rule was applied as written, so the choice, the frozen config and step 12's
+verdict stand. Report 1.13's "No Parkes session qualified" is true of the rule
+and misleading without this. The next version of the report is to say so.
+
+| In step 12's saved replies | |
+|---|---|
+| Parkes files of the fine product | 7,928, of 196 stars |
+| Whole runs S, R, S, R, S, R (one star, within 0.06 days, one frequency and size, sharing no file) | 1,129, of 184 stars |
+| Listed centre frequencies of the runs | 3,009 to 3,197 MHz |
+| Headers of three files, one a server | 16 spectra of 18.253611 s; channels of 2.7939677 Hz; HDF5 in pieces of 2^20 channels |
+
+The reader's index opened all three. Their channels and spectra are those of
+Green Bank's 2017 and 2019 files. What differs:
+
+- `foff` is positive: the band runs upward. Whether the search, the cadence
+  test and the planting treat that the same has to be shown.
+- **`telescope_id` can't be relied on.** Two headers say 6, which the code
+  takes as Green Bank, and one says 4. The telescope must come from the
+  listing.
+- The OFF look is a reference 0.5 degrees away in declination, always the same
+  one (Price et al. 2020), not another star.
+- Files differ in size: two have 297 blocks and one 128.
+
+BLC1's observations (29 April 2019, ultra-wideband receiver) are listed as
+filterbank files by recording node, which the reader does not open. The
+3I/ATLAS sessions at Parkes (2025) are in many nodes' files whose format was
+not confirmed. Both are further off than the cadences above. Both are known
+cases, for compatibility or diagnosis and never as blind validation.
+
+### What in the code is Green Bank's
+
+| Where | What | Effect at Parkes |
+|---|---|---|
+| `vetting.py`: `GBT_LAT`, `GBT_LON`, `expected_drift` | the observatory's place | check 5's expected drift is wrong |
+| `instrument.py`: elevation | the same place | elevations are wrong |
+| `vetting.py`: `BANDS`, `KNOWN_RFI` | Green Bank's L and S band, to 2,500 MHz | check 3 has nothing to say at 2.6 to 3.4 GHz |
+| `check.py`: check 6's recurrence | every file in the store, whatever its telescope | a Green Bank look could count as a recurrence of Parkes' interference |
+| `seti.py`: `coarse_width`, `GBT_COARSE_MHZ` | taken by `telescope_id` 6 | right for these files only because 2^20 is the width either way |
+| `seti.py`: `FINE`, `_LOOK`, `folder`, `find` | `.gpuspec.0000.h5` names; the session from the folder after `pipeline/` | finds none of them |
+| `instrument.py`: the channel response and SEFD | measured at Green Bank | no flux density can be given |
+| `tools/bliss_curves.py` | Green Bank's channel response | BLISS would need Parkes' own |
+
+### A selection and evaluation, proposed
+
+Not frozen. No Parkes spectra have been read.
+
+1. **One cadence for development, set aside for good:** the earliest whole run
+   in the listing by MJD. The points above are settled on it and on synthetic
+   data, and step 12's compatibility gate (at least 0.9 of Green Bank's share
+   of planted signals) is passed on its layout.
+2. **Two cadences for validation,** drawn by a fixed seed from the other runs,
+   in the listing's sorted order: different stars, more than 30 days apart,
+   121 blocks or more, neither of Proxima Centauri nor of the development
+   star. The order, the seed and the list's hash are committed first. If a
+   file can't be read, the next of the draw is taken and that is written down.
+3. **At least 64 blocks of each,** half crowded and half clean where there are
+   that many. Sixteen were too few: with no candidate left in 16 blocks, the
+   exact 95% Poisson interval still reaches 0.23 a block. It reaches 0.1 with
+   none left in 37 blocks, or one left in 56. Candidates bunch, so even that is
+   optimistic, and the block bootstrap is given beside it.
+4. **Both pipelines through the same checks,** by
+   [end-to-end.md](end-to-end.md)'s protocol, with the five points of its "For
+   a later comparison" built in first, and the checks' version in force when
+   the protocol is committed.
+5. **Reported whatever comes out:** planted signals recovered and kept, by
+   drift and strength; false candidates before and after the checks, with
+   intervals; each matched cut, or that there is none; computing time a block
+   for each pipeline on one machine; and every fault, deviation and failed run.
+6. **What it could say:** whether the method carries to a second telescope's
+   sky and band, in two cadences, with this project's own planting.
+
+Cost: the fine files of a cadence total up to about 90 GB in the archive, read
+a block at a time. Computing time is not estimated, as the existing
+comparison's records keep no time a block. The development cadence is where it
+would be measured.
+
+## 4. What holds for all of it
+
+- Report versions, records, configs and verdicts already made stay as they
+  are. A change is a new version beside the old, with its reason.
+- Development data and validation data are named before either is read. Steps
+  4, 10 and 12, controls B and C, and both draws of the end-to-end comparison
+  have been looked at, so they are development data from here on.
+- Recovery and false candidates are always given together, before and after
+  the checks.
+- A failed criterion is the result, and is published as measured.

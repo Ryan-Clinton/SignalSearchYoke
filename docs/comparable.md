@@ -1106,6 +1106,14 @@ target is a galaxy, not one of the catalogue's stars: the rule takes the
 first whole run in a session the catalogue's stars led to, whatever its
 ON target. With 64 blocks, all are measured.
 
+*Added 1 December 2026:* two of the three Parkes folders passed over as having
+"no such product" hold 7,928 files of it, named `..._S_fine.h5` and
+`..._R_fine.h5`, names the rule does not cover; 1,129 whole runs of six are in
+the replies it saved (`tools/parkes_listing.py`). So the second selection did
+pass Parkes cadences over for their file names, against the paragraph above.
+The rule was applied as written, and the choice and the verdict stand
+([next-work.md](next-work.md), section 3).
+
 **Frozen, 19 November 2026:** config/step12.json, with the code's
 fingerprints, committed before the sweep. `independent.py --step 12`
 runs it (the same stages as step 10's: check, sweep, choose, measure,
