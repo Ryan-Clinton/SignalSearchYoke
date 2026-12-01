@@ -52,6 +52,10 @@ NEUTRAL = {
                "was judged by, unchanged and asked for by name; each record names its version",
     "3e4b429": "onoff.py: one event's measurement moved from judge() into measure_event, line for line; every event "
                "measured and labelled as before (tests pass unchanged)",
+    "9a3e5dd": "seti.py: turboSETI refused unless it is 2.3.2, the version every record was made with; a refusal only. "
+               "The search and what is read unchanged",
+    "290edfa": "matched.py: BLISS's records checked against their pins where they are read; a refusal only. How a block "
+               "is planted, searched or judged unchanged, and the tables made again are the same",
 }
 
 # Records made with local changes, and what those changes were.
