@@ -402,7 +402,7 @@ A line-by-line audit of the code (docs/audits.md in the repository) found the fo
 
 ## Data and code availability
 
-The observations are from the Breakthrough Listen Open Data Archive (Lebofsky et al. 2019, PASP 131, 124505). Breakthrough Listen is managed by the Breakthrough Initiatives. The code is at https://github.com/Ryan-Clinton/SignalSearchYoke (this version was built from the commit named on its page). Version 1.12, with the evidence behind every number in it (the result records, the source at its commit and how to make the tables again), is archived on Zenodo: https://doi.org/10.5281/zenodo.24577702. This version (1.13) is not deposited there. To cite version 1.12: Clinton, R. (2026). Comparing radio-signal searches on Breakthrough Listen data (Version 1.12). Zenodo. https://doi.org/10.5281/zenodo.24577702
+The observations are from the Breakthrough Listen Open Data Archive (Lebofsky et al. 2019, PASP 131, 124505). Breakthrough Listen is managed by the Breakthrough Initiatives. The code is at https://github.com/Ryan-Clinton/SignalSearchYoke (this version was built from the commit named on its page). This version, with the evidence behind every number in it (the result records, the source at its commit and how to make the tables again), is archived on Zenodo: https://doi.org/10.5281/zenodo.24709150. To cite version 1.13: Clinton, R. (2026). Comparing radio-signal searches on Breakthrough Listen data (Version 1.13). Zenodo. https://doi.org/10.5281/zenodo.24709150
 
 ## References
 

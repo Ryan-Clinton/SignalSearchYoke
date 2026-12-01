@@ -14,6 +14,9 @@ license: MIT
 repository-code: "https://github.com/Ryan-Clinton/SignalSearchYoke"
 identifiers:
   - type: doi
+    value: "10.5281/zenodo.24709150"
+    description: "Report 1.13 with its evidence package and the source at its commit"
+  - type: doi
     value: "10.5281/zenodo.24577702"
     description: "Report 1.12 with its evidence package and the source at its commit"
 preferred-citation:
@@ -22,11 +25,11 @@ preferred-citation:
   authors:
     - given-names: Ryan
       family-names: Clinton
-  version: "1.12"
+  version: "1.13"
   year: 2026
   publisher:
     name: Zenodo
-  doi: "10.5281/zenodo.24577702"
+  doi: "10.5281/zenodo.24709150"
   url: "https://ryanclinton.uk/astro/signalsearch/comparing-searches/"
 keywords:
   - SETI

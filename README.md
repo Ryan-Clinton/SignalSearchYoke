@@ -36,10 +36,10 @@ reproducibility testing but has not been formally peer reviewed.
 ## What has been found
 
 The report, [Comparing radio-signal searches on Breakthrough Listen
-data](docs/report/report.md) (version 1.13; version 1.12 is on
+data](docs/report/report.md) (version 1.13; also on
 [ryanclinton.uk](https://ryanclinton.uk/astro/signalsearch/comparing-searches/)
 with a PDF, and archived with its evidence on Zenodo,
-[doi:10.5281/zenodo.24577702](https://doi.org/10.5281/zenodo.24577702)), has the method, tables and
+[doi:10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150)), has the method, tables and
 limits. In short:
 
 - **2017 session (KIC 8462852, AGBT17A_999_68), 121 blocks, 13,310 planted

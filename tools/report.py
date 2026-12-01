@@ -24,7 +24,7 @@ OUT = ROOT / "docs" / "report" / "report.md"
 
 VERSION = "1.13"
 DATE = "2026-12-01"
-DOI, DOI_VERSION = "10.5281/zenodo.24577702", "1.12"   # the latest version deposited on Zenodo
+DOI, DOI_VERSION = "10.5281/zenodo.24709150", "1.13"   # the latest version deposited on Zenodo
 REVISIONS = (("0.1", "2026-11-18", "first draft."),
              ("1.0", "2026-11-19", "first release: the signals BLISS finds and this search misses traced stage by "
                          "stage, and the detector's misses measured."),
