@@ -116,7 +116,7 @@ Three sessions from one telescope do not show better sensitivity in general.
 | Part | Status |
 |---|---|
 | Reading the archive: only the blocks of a slice, by HTTP range requests (`reading.py`) | in use |
-| The search: desmeared drift sums to ±4 Hz/s, hits at SNR 10, shadow hits from 5 (`searching.py`) | in use, search version 4; measured on planted and real signals ([docs/seti.md](docs/seti.md)) |
+| The search: drift sums to ±4 Hz/s over the width a signal smears across, hits at SNR 10, shadow hits from 5 (`searching.py`) | in use, search version 4; measured on planted and real signals ([docs/seti.md](docs/seti.md)) |
 | The ON-OFF cadence test (`onoff.py`) | in use; its false rate failed the 2016 test above |
 | The ten checks on a candidate, after blc1 (`check.py`, `vetting.py`) | in use, checks version 6 since 27 Nov 2026 (a listed band is context, not a sign; adopted by control C's rule, docs/control-c.md); version 5 kept for its records |
 | Planted signals through everything (`injection.py`, `measure.py`) | in use |
@@ -199,6 +199,7 @@ python -m unittest discover -s tests -v
 | [docs/seti.md](docs/seti.md) | how the search works, and everything measured on it |
 | [docs/next-work.md](docs/next-work.md) | a plan, not run: reproduction elsewhere, interference, a second telescope |
 | [docs/method.md](docs/method.md) | the method: the detector, the cadence test, the checks and the ranking, with equations and limits |
+| [docs/method-turboseti.md](docs/method-turboseti.md) | the method beside turboSETI's: the differences, what they cost or gain, what the evidence supports |
 | [docs/method-audits.md](docs/method-audits.md) | a plan under way: what the method is, how it differs from turboSETI and BLISS, what in it is new |
 | [docs/comparable.md](docs/comparable.md) | the plan for standing beside the published searches, steps 1 to 12, with what each found |
 | [docs/results/](docs/results/) | the result pages, written by the code from the records |

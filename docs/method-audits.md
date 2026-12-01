@@ -20,7 +20,7 @@ other pipelines' source and published work before it is stated anywhere.
 | ID | Audit | Phase | Priority | Status |
 |---|---|---|---|---|
 | M01 | Algorithm and methodology | 1 | critical | **written** (1 December 2026), re-audited the same day: [method.md](method.md); the report's text waits for its next version; see below |
-| M02 | turboSETI comparison | 1 | critical | not started |
+| M02 | turboSETI comparison | 1 | critical | **written** (1 December 2026): [method-turboseti.md](method-turboseti.md); the report's text waits for its next version; see below |
 | M03 | BLISS comparison | 1 | critical | not started |
 | M04 | Originality and novelty | 1 | critical | not started |
 | M05 | Performance attribution | 1 | critical | not started |
@@ -188,3 +188,34 @@ bears on a published recovery figure, and none was measured again.
 | M01-R06: "unexplained means these checks found nothing" | low | **confirmed; fixed.** |
 | M01-R07: the 2016 failure left out | medium | **confirmed; stated** from audit 5's measurements. That it comes of interference being complex or variable is not what was measured, and is not said. |
 | M01-R08: check 7's two drift windows overlap, so the measured chance counts some hits twice | medium | **confirmed, narrower than described; measured.** Drifts are whole steps rounded to four decimals, so it is only a candidate at exactly two steps, and only hits of zero drift. Counting twice raises the chance, so the check is too lenient there. Of 83 such candidates (of 3,622 in the sweeps, control B and control C), every recorded chance is made again, and one would cross 5%: HIP17147's at 1,559.892547 MHz (S/N 46), 0.076 to 0.017, which version 6 leaves unexplained. None of control B's or C's candidates changes; the planted signals of version 6's adoption were not made again (versions 5 and 6 share check 7). One of the two candidates behind the 2016 session having no matched cut (1,624.997781 MHz) is at two steps: 0.264 to 0.182, still no sign. So that reading stands. **Not measured:** planted signals, and draw 2's candidates under S/N 30, so counts at lower cuts may move. Production is unchanged; the correction is **planned** for the next version of the checks. `tools/lookalike_checks.py`, `tests/test_lookalike_checks.py`. |
+
+## M02. turboSETI comparison: 1 December 2026
+
+**Verdict:** the differences are real and are now set out in
+[method-turboseti.md](method-turboseti.md), checked against turboSETI 2.3.2's
+source and measured where that was not enough. No production search code
+changed. No published count changes. Two things in how the comparison is
+described do: turboSETI does not reach ±4 Hz/s, and equal S/N numbers are not
+equal strengths.
+
+| Finding | Severity | Verdict and what was done |
+|---|---|---|
+| M02-01, 02: direct sums over the smear against a one-channel tree | critical | **confirmed; stated.** Known before this project (Margot, Choza); also in BLISS and hyperseti. |
+| M02-03: the drift step is the same | high | **confirmed; stated.** "±4 Hz/s for both" is **wrong**: see below. |
+| M02-04: noise | high | **confirmed; stated**, with the scale measured here: turboSETI's 10 is about 44. |
+| M02-05, 06, 07: hits, ON looks, OFF test | high | **confirmed; stated.** turboSETI's OFF window is ±1,168 Hz (2017), not its top-hit window. |
+| M02-08: zero drift | medium | **confirmed; known** (audits.md F3-01). |
+| M02-09: computing | high | **confirmed; stated.** No speed is claimed. |
+| M02-10: the diagnostic's top-hit window over 16 spectra, not 15 | high | **confirmed; fixed** (`turbo_checks._window_hz`), and in `turbo_diag.write_ours`, where it only fills columns `find_events` does not read. 16 blocks run again: 3 signals move from "another hit in the window" to "no hit at SNR 5". |
+| M02-11: the OFF losses judged by the wrong window | high | **confirmed; fixed** (`turbo_checks.stage`). All 5 OFF losses stand. |
+| M02-12: "SNR 10 ≈ 3.3 σ" | high | **confirmed; fixed** in comparable.md and in research/comparable-pipelines.md, which had it too. It is 33. The other notes had it right. "true σ" for this search's noise also taken out. |
+| M02-13: "with the smear removed" | high | **known** (M01-10): **planned** for the report's next version. The README's "desmeared drift sums" changed now. |
+| M02-14: the crossed experiment left out of the report | medium | **confirmed; planned** for its next version, as exploratory, and only beside the result at about equal strength (below). |
+| M02-15: searching once and cutting | medium | **confirmed; measured** on the 16 blocks. The numbering of hits is the whole difference in event rows. Distinct false candidates over the 19 wrong choices are the same at six cuts. The other 290 blocks not measured. |
+| M02-16: an extra DC channel blanked in turboSETI | medium | **confirmed; counted.** 8 of 33,660 planted signals cross it; turboSETI found none of them. |
+| M02-17: the comparator's version not enforced | medium | **confirmed; fixed.** `seti.need_turboseti` refuses any version but 2.3.2, and the install commands name it. The freeze already pinned it. |
+| turboSETI stops at ±3.83 Hz/s (2017, 2019) and ±3.78 (2016) | high | **found while checking; measured**: whole drift blocks only. 471 of 33,660 planted signals lie past what it can be credited with. This search found 93 of them at 10 and 42 at 30. In 2017 at 30, 4,509 against 442 without them. **Planned** for the report. |
+| The crossed counts compare equal numbers on different scales | high | **found while checking; stated.** This search at 50 finds 368 where turboSETI at 10 finds 220 (1.7 times), against 1,166 at 10. The gap left grows with drift. **Planned** for the report. |
+| turboSETI's following window is one drift step wide at slow drifts | low | **found while checking; measured**: it lost 9 signals there at S/N 10. |
+| Margot's 5.7% is not turboSETI's recovery in general | medium | **confirmed; fixed** in comparable.md. |
+| The proposed paragraph for the paper | | **reworded**: "improved recovery" without the scale and the sessions says more than was measured. Kept in method-turboseti.md for M06. |

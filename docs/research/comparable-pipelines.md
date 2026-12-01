@@ -106,7 +106,7 @@ injection test, no comparison with turboSETI. Green Bank use: UNVERIFIED.
 - **Choza et al. 2024** (arXiv:2312.03943): two runs of 640 setigen
   signals; efficiency falls about as 1/N beyond the unit drift (0.153
   Hz/s); turboSETI 2.3.2 skips zero drift (a factor of 2); its 5% trimming
-  makes SNR 10 about 3.3 true σ. Recommends a drift-dependent boxcar
+  makes SNR 10 about 33 true σ (corrected 1 Dec 2026; was 3.3). Recommends a drift-dependent boxcar
   (this search has one).
 - **Margot et al. 2021** (arXiv:2011.05265): a BL-style ±600 Hz blanking
   run on their hits kept 10× fewer (1.05 M of 10.1 M); hit density 2.2×10⁻²

@@ -511,6 +511,16 @@ hits) and 17.1 and 2.6 (this search's); 2017, 7.9 and 0.9, 0.4 and 0.4,
 0.8 and 0.4, 0.4 and 0.5. turboSETI's low rates go with its low recovery:
 it finds few hits, real or not.
 
+**Corrected, 1 December 2026** (method-turboseti.md, `turbo_windows.json`):
+the stages above used a top-hit window 6 to 7% too wide and judged OFF losses
+by it. With turboSETI's own windows, 1,239 (not 1,236) have no hit at SNR 5
+and 46 (not 49) another hit in the top-hit window (about 2.19 kHz, not the
+2.3 kHz of F3-04); the 5 OFF losses and every count found stand. The
+differing event rows come wholly of hits being numbered afresh, and the false
+candidates over the wrong choices are the same either way. Equal numbers are
+not equal strengths here: this search at 50 finds 368 where turboSETI at 10
+finds 220.
+
 ## 4. False-positive methodology: 20 November 2026
 
 **Verdict:** the false-candidate count is a reproducible stress test of
@@ -1591,6 +1601,9 @@ provenance. Results still running are not listed until they finish.
 | The cadence test's asymmetry, blind OFF looks and weak ON looks, synthetic | 11 | `data/analysis/onoff_checks_synthetic.json` | `5de5877`, clean | `tools/onoff_checks.py synthetic` |
 | BLISS's runs match their pins (all 242, both runs of every record required) | 7 | `data/analysis/bliss_pins.json` | `5b2875e`, clean | `tools/bliss_checks.py pins` |
 | Step 10's blocks replayed from a fresh clone, fresh environments and the evidence package alone: identical | 16 | `data/analysis/fresh_replay.json` | `dcc383f`, local changes | `tools/fresh_replay.py` |
+| turboSETI's drifts stop at 3.83 Hz/s (2016: 3.78), seen as it runs | 3 | `data/analysis/turbo_reach.json` | `9a3e5dd`, clean | `tools/turbo_windows.py reach` |
+| 471 planted signals past turboSETI's reach, 8 on its DC channel | 3 | `data/analysis/turbo_windows_records.json` | `9a3e5dd`, clean | `tools/turbo_windows.py records` |
+| turboSETI's losses by its own windows; its false candidates the same searched once or at each cut, on 16 blocks | 3 | `data/analysis/turbo_windows.json` | `9a3e5dd`, clean | `tools/turbo_windows.py tables` |
 | turboSETI's losses are in its detector; the zero-drift trial changes nothing | 3 | `data/analysis/turbo_checks.json` | `b03c828`, clean (rerun; the checkout changed while running, to `71b4d4e`, with `yoke`, `seti`, `matched`, `turbo_checks` and `turbo_diag` unchanged; found, stages, pairs and members equal the earlier record, kept as `turbo_checks-as-of-d3e5699.json`) | `tools/turbo_checks.py blocks` |
 | Time order changes no wrong choice's candidates | 4 | `data/analysis/false_chronological.json` | `d3e5699`, clean | `tools/false_checks.py chronological` |
 | The hit cap is not the cause of 2016's false candidates; two ON hits would cut them by 86% | 5, 6 | `data/analysis/rfi2016_reread.json` | `d3e5699`, clean (as recorded; the run started before 3cf9d43, commit and state then unknown: F17-08) | `tools/rfi2016.py reread` |

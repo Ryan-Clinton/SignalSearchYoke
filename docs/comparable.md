@@ -18,8 +18,8 @@ owner's go.
 
 | | this search | the published searches |
 |---|---|---|
-| drift sums, ±4 Hz/s, desmeared | yes: a box as wide as the smear | turboSETI: no (5.7% recovered by UCLA's test on near-identical data); hyperseti, BLISS: yes |
-| noise of the summed lines | measured, true σ | turboSETI: 5% trimmed, SNR 10 ≈ 3.3 σ (Choza 2024) |
+| drift sums to ±4 Hz/s over the smear's width (turboSETI's stop at ±3.83) | yes: a box as wide as the smear | turboSETI: no (5.7% recovered in UCLA's test of its algorithm at ±8.88 Hz/s, 51 spectra of 2.98 Hz channels: not its recovery in general); hyperseti, BLISS: yes |
+| noise of the summed lines | measured on the sums, locally (MAD) | turboSETI: 5% trimmed, one a coarse channel; its SNR 10 is about 33 on Choza 2024's scale, about 44 on this search's (seti.md): cuts of the two are not interchangeable |
 | hits below the cut kept | shadow hits from SNR 5 | not kept by BL pipelines |
 | ON-OFF test | every ON look seeds; every look measured along the track | turboSETI: hits only; BLISS: distance cut "made up" |
 | vetting | ten checks after blc1, with chance rates | blc1 by hand; SETI@home and UCLA by filters and scores |
