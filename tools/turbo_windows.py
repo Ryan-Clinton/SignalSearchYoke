@@ -22,9 +22,14 @@ matching tolerance over the last drift searched. Its DC channel is the middle
 one of the slice, which FindDoppler overwrites by default with its neighbours'
 mean, after planting; the reader has by then blanked the coarse channel's own.
 
+Each block's record holds a fingerprint of the code that made it and is made
+again if the code differs; `tables` refuses unless the records are exactly the
+16 blocks, each made by the code as it stands.
+
 Writes data/analysis/turbo_reach.json, turbo_windows_records.json,
 turbo_windows/*.json and turbo_windows.json.
 """
+import hashlib
 import json
 import shutil
 import subprocess
@@ -48,7 +53,15 @@ BLOCKS = OUT / "turbo_windows"
 CUTS = (8, 10, 15, 20, 30, 50)
 DIRECT = (10, 30)
 SESSIONS = ("KIC8462852", "HIP17147", "NGC6946")
+CODE = (*turbo_checks.CODE, "tools/turbo_windows.py", "reading.py", "injection.py")
 _say = turbo_checks._say
+
+
+def fingerprint():
+    h = hashlib.sha256()
+    for f in CODE:
+        h.update((ROOT / f).read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()[:16]
 
 _SEEN = """
 import sys, os, json, tempfile
@@ -209,7 +222,7 @@ def block(target, session, urls, base, b, cls, block_list):
     for c in DIRECT:
         false[str(c)]["direct"] = len(matched.shared_hits({k: matched._turbo_kept(plain["direct"][str(float(c))][k])
                                                            for k in wrong}))
-    return {"target": target, "session": session, "block": b, "class": cls, "rows": rows,
+    return {"target": target, "session": session, "block": b, "class": cls, "code": fingerprint(), "rows": rows,
             "found_not_as_turbo_checks": not_same, "windows_hz": {"top_hit": window, "top_hit_was": float(was), "off": off},
             "false": false, "direct_tables_are_the_renumbered": plain["direct_tables_same"],
             "direct_events_are_the_renumbered": {str(c): all(
@@ -219,24 +232,69 @@ def block(target, session, urls, base, b, cls, block_list):
 
 def why(t_ft, drift, hits, cut, off_hz, cad):
     """For a signal with a matching hit in each ON look, not all of any look's
-    vetoed, and no event of its own: find_events' following of the first ON
-    look's hit (projected along its own drift, +-|drift| x twice the look's
-    length; a zero drift, which it does not search, aside), by look."""
+    vetoed, and no event of its own: find_events' following of every first ON
+    look hit it could start from (over the cut, no OFF hit in the OFF window).
+    A seed is followed when each later ON look holds such a hit within its
+    window: its frequency projected along its own drift, +-|its drift| x twice
+    the look's length."""
     obs = cad[0]["spectra"].shape[0] * cad[0]["s"]["tsamp"]
+    dt = {j: (cad[j]["s"]["tstart"] - cad[0]["s"]["tstart"]) * 86400 for j in matched.TRUE}
 
     def clear(h):
         return not any(abs((x["freq_mhz"] - h["freq_mhz"]) * 1e6) < off_hz and x["snr"] > cut
                        for o in (1, 3, 5) for x in hits[o])
-    h = next(h for h in turbo_checks._match(hits[0], t_ft[0], drift, cut) if clear(h))
-    out = {"first_hit_drift": h["drift_hz_s"], "window_hz": abs(h["drift_hz_s"]) * 2 * obs, "followed": {}}
-    for j in matched.TRUE[1:]:
-        dt = (cad[j]["s"]["tstart"] - cad[0]["s"]["tstart"]) * 86400
-        f = h["freq_mhz"] + h["drift_hz_s"] * dt / 1e6
-        out["followed"][str(j)] = any(x["snr"] > cut and clear(x) and abs((x["freq_mhz"] - f) * 1e6) < out["window_hz"]
-                                      for x in hits[j])
-    out["cause"] = "followed into each ON look; its rows left out (TopHitNum already written)" if all(
-        out["followed"].values()) else "not followed: no hit in the window in a later ON look"
-    return out
+    over = {j: [h for h in hits[j] if h["snr"] > cut and clear(h)] for j in matched.TRUE}
+
+    def reached(h):
+        half = abs(h["drift_hz_s"]) * 2 * obs
+        return {j: [x for x in over[j] if abs((x["freq_mhz"] - h["freq_mhz"] - h["drift_hz_s"] * dt[j] / 1e6) * 1e6) < half]
+                for j in matched.TRUE[1:]}
+    own = turbo_checks._match(over[0], t_ft[0], drift, cut)
+    seeds = []
+    for h in own:
+        got = reached(h)
+        seeds.append({"drift": h["drift_hz_s"], "window_hz": abs(h["drift_hz_s"]) * 2 * obs,
+                      "followed": {str(j): bool(x) for j, x in got.items()}})
+    # Any other seed of the block, followed into each later ON look, whose hits there include one of the signal's.
+    others = 0
+    for h in over[0]:
+        if h in own:
+            continue
+        got = reached(h)
+        if all(got.values()) and any(turbo_checks._match(got[j], t_ft[j], drift, cut) for j in got):
+            others += 1
+    ok = sum(all(s["followed"].values()) for s in seeds)
+    return {"seeds": seeds, "own_seeds_followed": ok, "other_seeds_reaching_it": others,
+            "cause": "followed into each ON look; its rows left out (TopHitNum already written)" if ok else
+            "no seed of its own followed: no hit in the window in a later ON look"}
+
+
+def problem(r, target, b):
+    """Why a block's record is not this block's by the code as it stands, or None."""
+    if (r.get("target"), r.get("block")) != (target, b):
+        return f"{target} {b}: the record is of {r.get('target')} {r.get('block')}"
+    if r.get("code") != fingerprint():
+        return f"{target} {b}: made by other code ({r.get('code')}, now {fingerprint()})"
+    if len(r["rows"]) != 110:
+        return f"{target} {b}: {len(r['rows'])} signals"
+    return None
+
+
+def expected():
+    return {f"{t}_{b:03d}.json": (t, b) for t in turbo_checks.SESSIONS for b in turbo_checks._picks(t)[4]}
+
+
+def read_blocks(want, folder):
+    """The records of exactly the wanted blocks {name: (target, block)}, or a refusal naming what is wrong."""
+    there = {p.name for p in folder.glob("*.json")}
+    wrong = [f"{n} missing" for n in sorted(want.keys() - there)] + [f"{n} not one of them" for n in sorted(there - want.keys())]
+    rs = []
+    for n in sorted(want.keys() & there):
+        rs.append(json.loads((folder / n).read_text(encoding="utf-8")))
+        wrong += [x for x in [problem(rs[-1], *want[n])] if x]
+    if wrong:
+        raise yoke.Refusal("INVALID_REQUEST", "; ".join(wrong))
+    return rs
 
 
 def run(shard=(0, 1), say=_say):
@@ -247,7 +305,7 @@ def run(shard=(0, 1), say=_say):
         for b in picks:
             k += 1
             path = BLOCKS / f"{target}_{b:03d}.json"
-            if k % shard[1] != shard[0] or path.exists():
+            if k % shard[1] != shard[0] or yoke.whole(path, lambda r, t=target, b=b: not problem(r, t, b)):
                 continue
             r = block(target, session, urls, base, b, chosen[b], block_list)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -257,13 +315,14 @@ def run(shard=(0, 1), say=_say):
 
 
 def tables(say=_say):
-    rs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(BLOCKS.glob("*.json"))]
-    want = sum(len(turbo_checks._picks(t)[4]) for t in turbo_checks.SESSIONS)
-    if len(rs) != want:
-        raise yoke.Refusal("INVALID_REQUEST", f"{len(rs)} of {want} blocks")
+    rs = read_blocks(expected(), BLOCKS)
     out = {"blocks": len(rs), "signals": sum(len(r["rows"]) for r in rs),
            "found_not_as_turbo_checks": sum(len(r["found_not_as_turbo_checks"]) for r in rs),
-           "windows_hz": {r["target"]: r["windows_hz"] for r in rs}, "stages": {}, "moved": {}, "no_event": {}, "false": {},
+           "windows_hz": {r["target"]: r["windows_hz"] for r in rs}, "stages": {}, "moved": {}, "no_event": {}, "false": {}, "code": fingerprint(),
+           "seeds": {str(c): {"signals": 0, "own_seeds": 0, "own_seeds_followed": 0, "other_seeds_reaching": 0}
+                     for c in turbo_checks.SCORE},
+           "blocks_with_another_false_count": {str(c): {how: sum(r["false"][str(c)][how] != r["false"][str(c)]["cut"] for r in rs)
+                                                        for how in rs[0]["false"][str(c)] if how != "cut"} for c in CUTS},
            "direct_tables_are_the_renumbered": {str(c): all(all(r["direct_tables_are_the_renumbered"][str(float(c))])
                                                             for r in rs) for c in DIRECT},
            "direct_events_are_the_renumbered": {str(c): sum(r["direct_events_are_the_renumbered"][str(c)] for r in rs)
@@ -276,7 +335,12 @@ def tables(say=_say):
             if new != was:
                 mv[f"{was} -> {new}"] = mv.get(f"{was} -> {new}", 0) + 1
             if f"detail_{c}" in r:
-                ne[r[f"detail_{c}"]["cause"]] = ne.get(r[f"detail_{c}"]["cause"], 0) + 1
+                d, s = r[f"detail_{c}"], out["seeds"][str(c)]
+                ne[d["cause"]] = ne.get(d["cause"], 0) + 1
+                s["signals"] += 1
+                s["own_seeds"] += len(d["seeds"])
+                s["own_seeds_followed"] += d["own_seeds_followed"]
+                s["other_seeds_reaching"] += d["other_seeds_reaching_it"]
         out["stages"][str(c)], out["moved"][str(c)], out["no_event"][str(c)] = st, mv, ne
     for t in turbo_checks.SESSIONS:
         mine = [r for r in rs if r["target"] == t]
