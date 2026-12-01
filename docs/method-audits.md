@@ -1,6 +1,6 @@
-# Method and presentation: twelve audits, planned
+# Method and presentation: twelve audits
 
-Set on 1 December 2026, at commit a0993b9 (report 1.13). **None is started.**
+Set on 1 December 2026, at commit a0993b9 (report 1.13). The table gives where each stands.
 The audits in [audits.md](audits.md) ask whether the results are correct and
 can be made again. These ask what the method is, how it differs from turboSETI
 and BLISS, what in it is new, and whether a reader can tell.
@@ -19,7 +19,7 @@ other pipelines' source and published work before it is stated anywhere.
 
 | ID | Audit | Phase | Priority | Status |
 |---|---|---|---|---|
-| M01 | Algorithm and methodology | 1 | critical | not started |
+| M01 | Algorithm and methodology | 1 | critical | **written** (1 December 2026): [method.md](method.md); the report's text waits for its next version; see below |
 | M02 | turboSETI comparison | 1 | critical | not started |
 | M03 | BLISS comparison | 1 | critical | not started |
 | M04 | Originality and novelty | 1 | critical | not started |
@@ -146,3 +146,32 @@ Noted when this list was saved, not audited:
 - The report's BLISS comparison gives results for BLISS's own event stage and
   for this search's ON/OFF test, with and without shadow hits: part of what
   M05 asks.
+
+## M01. Algorithm and methodology: 1 December 2026
+
+**Verdict:** the method can be traced whole through the code, and the report
+explains it in one bullet. [method.md](method.md) now sets it out, checked
+against the source at `ee3d179`. No production code changed. Nothing found
+bears on a published recovery figure, and none was measured again.
+
+| Finding | Severity | Verdict and what was done |
+|---|---|---|
+| M01-01: the report does not explain the detection algorithm | critical | **confirmed; built in part.** `docs/seti.md` describes the stages, spread through its history. method.md gives them in one place; the report's Method section is **planned** for its next version, as 1.13 is deposited. |
+| M01-02: detector, cadence test and vetting not separated | high | **confirmed; built in part**, the same way. |
+| M01-03: one noise estimate for every drift of a box width | high | **confirmed; known** (audits.md F9-02). Stated: 28 groups for 783 drifts. |
+| M01-04: an OFF look that can't be measured counts as clear | high | **confirmed; known** (A11-01). Stated with its measured effect: none of 1,384 candidates on 12 blocks. |
+| M01-05: the hit cap | high | **confirmed; known** (A6-01). Stated with its measured cost. |
+| M01-06: the detector's S/N and the track's are different statistics | high | **confirmed; stated.** |
+| M01-07: association is greedy and directional | medium | **confirmed; known** (A11-03, A11-04). Stated. |
+| M01-08: block ends are not searched | medium | **confirmed; stated with its size**: 421 channels at each end, 0.08% of a block. |
+| M01-09: spectral kurtosis not defined | medium | **confirmed in part.** The code defines it; the report does not name it. Before its block scaling it is a fixed multiple of the usual estimator (checked numerically). Stated. |
+| M01-10: "with the smear removed" is too strong | medium | **confirmed; planned** for the report's next version (`tools/report.py`). method.md says what is done. |
+| M01-11: the curved search is not production | medium | **confirmed; stated.** |
+| M01-12: ranking scores are heuristic | medium | **already stated** in `ranking.py`; repeated. |
+| M01-13: the ranking keeps a band term that version 6 took out of the verdict | medium | **confirmed; stated.** Whether to keep it belongs to a new ranking version, with F12-07. |
+| M01-14: data sanity is not in the sorting key | medium | **by design, already stated** in `ranking.py`; repeated. |
+| M01-15: the checks are not independent confirmation | medium | **already stated** (`vetting.CHECKLIST`); repeated. |
+| The number of trial drifts, given as about 785 | low | **wrong: 783**, reaching ±3.99 Hz/s (the search's own `Plane`). |
+| `docs/seti.md`: shadow hits never matched in the cadence test | low | **found while checking; fixed.** They are matched in OFF looks, where one vetoes. |
+| Coarse frequency and drift at fast drifts (A6-08), not in the review's failure list | low | **found while checking; stated** in method.md. |
+| The proposed layout of a methodology section | | **kept for M06.** method.md follows most of it. |

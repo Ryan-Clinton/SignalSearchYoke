@@ -191,7 +191,8 @@ looks or from the looks themselves: block 153 (the reference) and blocks 40,
   signal beside a strong one is found on its own. A signal lit over far
   more channels than its box is one hit, marked wide, with its width.
 - Hits from SNR 5 to the cut of 10 are kept as shadow hits: evidence for
-  later checks, never seeds or matches in the cadence test.
+  later checks, never seeds in the cadence test. In an OFF look one near the
+  track makes the event interference (cadence test 3, below).
 - Each channel's spectral kurtosis is measured; a hit carries the share of
   its track that is flagged.
 

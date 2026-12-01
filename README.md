@@ -198,7 +198,8 @@ python -m unittest discover -s tests -v
 | [docs/reproducing-results.md](docs/reproducing-results.md) | the environments, the evidence package and the commands behind each published number |
 | [docs/seti.md](docs/seti.md) | how the search works, and everything measured on it |
 | [docs/next-work.md](docs/next-work.md) | a plan, not run: reproduction elsewhere, interference, a second telescope |
-| [docs/method-audits.md](docs/method-audits.md) | a plan, not started: what the method is, how it differs from turboSETI and BLISS, what in it is new |
+| [docs/method.md](docs/method.md) | the method: the detector, the cadence test, the checks and the ranking, with equations and limits |
+| [docs/method-audits.md](docs/method-audits.md) | a plan under way: what the method is, how it differs from turboSETI and BLISS, what in it is new |
 | [docs/comparable.md](docs/comparable.md) | the plan for standing beside the published searches, steps 1 to 12, with what each found |
 | [docs/results/](docs/results/) | the result pages, written by the code from the records |
 | [docs/research/](docs/research/) | research notes behind the plan, some written with AI assistants; a claim is taken from the cited paper, not the note |
