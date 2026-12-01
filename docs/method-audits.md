@@ -19,7 +19,7 @@ other pipelines' source and published work before it is stated anywhere.
 
 | ID | Audit | Phase | Priority | Status |
 |---|---|---|---|---|
-| M01 | Algorithm and methodology | 1 | critical | **written** (1 December 2026): [method.md](method.md); the report's text waits for its next version; see below |
+| M01 | Algorithm and methodology | 1 | critical | **written** (1 December 2026), re-audited the same day: [method.md](method.md); the report's text waits for its next version; see below |
 | M02 | turboSETI comparison | 1 | critical | not started |
 | M03 | BLISS comparison | 1 | critical | not started |
 | M04 | Originality and novelty | 1 | critical | not started |
@@ -175,3 +175,16 @@ bears on a published recovery figure, and none was measured again.
 | `docs/seti.md`: shadow hits never matched in the cadence test | low | **found while checking; fixed.** They are matched in OFF looks, where one vetoes. |
 | Coarse frequency and drift at fast drifts (A6-08), not in the review's failure list | low | **found while checking; stated** in method.md. |
 | The proposed layout of a methodology section | | **kept for M06.** method.md follows most of it. |
+
+### M01, re-audited at 015f1e8, 1 December 2026
+
+| Finding | Severity | Verdict and what was done |
+|---|---|---|
+| M01-R01: "30 at the matched rates" | medium | **confirmed; fixed.** The cuts differ by session (30 and 30 in 2017, none in 2016, 8 and 5 in 2019). The one search made to serve every cut is now described, with F9-03's measurement. |
+| M01-R02: close pairs left out | medium | **confirmed; stated**, with A6-03's conditions. |
+| M01-R03: the noise of a box as the square root of its width | medium | **confirmed in part; stated.** True of independent channels; the measured ratio to it is given beside. |
+| M01-R04: the matching equation's units | low | **confirmed; fixed.** |
+| M01-R05: checks 7 and 9 without a measured occupancy | low | **confirmed; fixed.** |
+| M01-R06: "unexplained means these checks found nothing" | low | **confirmed; fixed.** |
+| M01-R07: the 2016 failure left out | medium | **confirmed; stated** from audit 5's measurements. That it comes of interference being complex or variable is not what was measured, and is not said. |
+| M01-R08: check 7's two drift windows overlap, so the measured chance counts some hits twice | medium | **confirmed, narrower than described; measured.** Drifts are whole steps rounded to four decimals, so it is only a candidate at exactly two steps, and only hits of zero drift. Counting twice raises the chance, so the check is too lenient there. Of 83 such candidates (of 3,622 in the sweeps, control B and control C), every recorded chance is made again, and one would cross 5%: HIP17147's at 1,559.892547 MHz (S/N 46), 0.076 to 0.017, which version 6 leaves unexplained. None of control B's or C's candidates changes; the planted signals of version 6's adoption were not made again (versions 5 and 6 share check 7). One of the two candidates behind the 2016 session having no matched cut (1,624.997781 MHz) is at two steps: 0.264 to 0.182, still no sign. So that reading stands. **Not measured:** planted signals, and draw 2's candidates under S/N 30, so counts at lower cuts may move. Production is unchanged; the correction is **planned** for the next version of the checks. `tools/lookalike_checks.py`, `tests/test_lookalike_checks.py`. |

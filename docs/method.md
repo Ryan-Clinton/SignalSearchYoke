@@ -73,8 +73,11 @@ with $b = w - 1$ for $k < 0$ and 0 otherwise.
 | channels summed | 1 | 1 | 4 | 7 | 14 | 27 |
 
 This collects the power over the width the smear is expected to have. It does
-not undo the smear: the signal grows as $w$ at best and the noise as
-$\sqrt{w}$.
+not undo the smear: the power collected depends on how it lies in the box,
+and the noise grows as $\sqrt{w}$ only where channels are independent and alike.
+Measured, the summed lines' spread over $\sqrt{16w}$ is 0.97 to 1.00 at the
+median and 1.05 to 1.18 at the 90th percentile of blocks (seti.md), so the
+noise is measured on the sums, not assumed.
 
 ### The S/N of a line
 
@@ -117,6 +120,7 @@ What this misses or distorts:
 | The 2,000 cap | recovery at S/N 30 in blocks with a capped ON look against complete ones: 23.2% against 34.8% (2016), 30.0% against 34.5% (2017); none capped in 2019 (audits.md A6-01) |
 | Lines further off than the margin keep scores from blanked power | 1% of hits changed by a full re-sum on 12 blocks; no candidate or recovery at 30 (audits.md 9) |
 | A shadow hit does not start a re-sum | on four crowded 2016 blocks, up to 1,142 hits a block change, one false candidate at 30 and no planted signal found (audits.md A6-07) |
+| A signal close beside a stronger or equal one at fast drift | in noise, one look, the first at S_in 60, both at 2 to 4 Hz/s, 1 to 100 channels apart: of 425 second signals found alone, 177 (42%) are lost beside the first, nearly all within 16 channels (audits.md A6-03). The planted grid keeps its signals apart, so the recovery tables leave this out |
 | Fast drifts are measured coarsely | of 67 strong 2017 signals (S_in 400, 2 Hz/s or more) scored as missed at 30, 59 were detected in every ON look, with 6 to 24 Hz or 0.03 to 0.10 Hz/s of error in one or two (audits.md A6-08) |
 | Line starts within 421 channels of a block's ends are not searched (2.79 Hz files) | 0.08% of a block's channels |
 
@@ -127,9 +131,12 @@ What this misses or distorts:
 Hits at the cut in the ON looks only. Hit $a$ is carried to look $b$'s start
 along its drift, and
 
-$$D = \sqrt{(\delta f / T_f)^2 + (\delta\dot f / T_d)^2} \le 1$$
+$$D = \sqrt{(\delta f / T_f)^2 + (\delta\dot f / T_d)^2} \le 1, \qquad
+\delta f = \frac{|f_b - (f_a + \dot f_a \Delta t)|}{\Delta f}, \qquad
+\delta\dot f = \frac{|\dot f_b - \dot f_a|}{\Delta\dot f}$$
 
-In channels, $T_f = 3 + (w_a + w_b)/2 + |\Delta t|\,\epsilon/\Delta f$, where
+so both differences are counts, of channels and of drift steps, as $T_f$ and
+$T_d$ are. In channels, $T_f = 3 + (w_a + w_b)/2 + |\Delta t|\,\epsilon/\Delta f$, where
 $\epsilon$ is half a drift step or 2% of the drift, whichever is more. In
 drift steps, $T_d = 2 + 0.05\,|\dot f_a|/\Delta\dot f$.
 
@@ -175,6 +182,17 @@ The correlation of ON with OFF cut-outs, and how far the ON drifts spread, are
 recorded and decide nothing. A signal that comes and goes, or changes drift
 between looks, can be missed.
 
+**Where this fails worst: the 2016 session.** At the frozen cut of 30 the
+search raised 39.1 false candidates a block and turboSETI 1.27, against a
+limit of 0.1 that both failed. Of the 3,938, 3,409 are one ON hit with the
+other two ON looks passing along the track, and nearly all lie in listed
+satellite bands (found afterwards; no band is masked). In the seven worst
+blocks two in three have a hit in an OFF look within 3 kHz, but the OFF
+evidence along their tracks is a median S/N of 3 to 4.4, under the 6 that
+vetoes. 3,899 lie in blocks with a look at the hit cap, but the cap is not
+the cause: raised to 20,000 in those seven blocks it removes 137 of 3,654
+and adds 1,180 (audits.md 5).
+
 ## 3. The checks and the ranking
 
 ### The checks (version 6)
@@ -197,13 +215,20 @@ deletes a candidate.
 
 Check 6's chance is a Poisson tail,
 $P(X \ge n) = 1 - e^{-\lambda}\sum_{j<n} \lambda^j/j!$. Checks 7 and 9 take
-theirs from the session's own hits (`occupancy.py`); without those they fall
-back to uniform chances.
+theirs from the session's own hits (`occupancy.py`). Without those, check 7
+takes a Poisson chance from OFF drifts spread evenly over ±4 Hz/s (and calls
+nothing under 0.1 Hz/s indicated), and check 9 is indicated at 10 times the
+band's median hits a MHz, with no chance.
+
+Check 7's measured chance counts zero-drift hits twice for a candidate at
+exactly two drift steps, and so makes look-alikes seem likelier by chance
+than they are (M01-R08 of [method-audits.md](method-audits.md)).
 
 **Verdict**, first that applies: *interference* (any shown); *likely
 interference* (any indicated); *unexplained, strong* (a hit in every ON look
-and check 1 sound); *unexplained, weak*. Unexplained means these checks found
-nothing. It is not confirmation: there is no observatory interference
+and check 1 sound); *unexplained, weak*. Unexplained means that no check found
+enough to call the candidate interference or likely interference; some may
+have found what they call a possible coincidence. It is not confirmation: there is no observatory interference
 database, other telescope or re-observation here.
 
 ### The ranking
@@ -237,5 +262,10 @@ so the score is a heuristic, not a probability.
 | Chance called small | 0.05 | `vetting.CHANCE_SMALL` |
 | Score cap a term | 4 | `ranking.CAP` |
 
-These are the sweep's. The report's comparisons count only hits over each
-experiment's own cut (30 at the matched rates), given with each result.
+These are the sweep's. Each experiment in the report has its own cuts, given
+with its result. The matched comparisons search a block once, and at each cut
+tested make the hits under it shadow hits (`matched.our_events`). That is not
+the same as searching again at that cut, since only a hit at the search's own
+cut starts a re-sum. Measured on 12 blocks it is close: at 30, 786 false
+candidates searched again against 785, and 433 planted signals both ways; at
+8, 2,537 against 2,553, and 916 both ways (audits.md F9-03).
