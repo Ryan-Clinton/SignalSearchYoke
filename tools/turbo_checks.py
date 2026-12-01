@@ -163,10 +163,18 @@ def _match(hits, f, drift, cut=None):
 
 
 def _window_hz(cad):
+    """turboSETI's top-hit window, either side (tophitsearch): its drift step is over N - 1 spectra. (Over N until
+    1 December 2026, 6 to 7% too wide; turbo_checks.json's stages were made so.)"""
     s = cad[0]["s"]
     width = abs(s["foff"]) * 1e6
-    step = width / (cad[0]["spectra"].shape[0] * s["tsamp"])
+    step = width / ((cad[0]["spectra"].shape[0] - 1) * s["tsamp"])
     return 2 * math.ceil(MAX_DRIFT / step) * width
+
+
+def _off_hz(cad):
+    """turboSETI's OFF window, either side of an ON hit (calc_freq_range: the largest drift over the look's length,
+    whichever OFF look it is)."""
+    return MAX_DRIFT * cad[0]["spectra"].shape[0] * cad[0]["s"]["tsamp"]
 
 
 class scaled_tolerances:
@@ -186,7 +194,7 @@ class scaled_tolerances:
         matched.TOL_HZ, matched.TOL_DRIFT = self.saved
 
 
-def stage(t_ft, drift, hits, found, st, cut, window_hz):
+def stage(t_ft, drift, hits, found, st, cut, window_hz, off_hz):
     """Where turboSETI lost a planted signal (None if found), from its hit
     tables and its event status at the cut."""
     if found:
@@ -203,10 +211,9 @@ def stage(t_ft, drift, hits, found, st, cut, window_hz):
             return "a matching hit only at or under the cut"
     if st["three_looks"] is None:
         for j in matched.TRUE:
-            h = _match(hits[j], t_ft[j], drift, cut)[0]
-            for o in (1, 3, 5):
-                if any(abs((x["freq_mhz"] - h["freq_mhz"]) * 1e6) <= window_hz and x["snr"] > cut for x in hits[o]):
-                    return "an OFF hit over the cut in the window (veto likely)"
+            if all(any(abs((x["freq_mhz"] - h["freq_mhz"]) * 1e6) < off_hz and x["snr"] > cut
+                       for o in (1, 3, 5) for x in hits[o]) for h in _match(hits[j], t_ft[j], drift, cut)):
+                return "an OFF hit over the cut in turboSETI's OFF window (vetoed)"
         return "hits over the cut in each ON look, no event"
     if st["three_looks"] == "false association":
         return "a false association (the unplanted block held it)"
@@ -306,7 +313,7 @@ def block(target, session, urls, base, b, cls, block_list, say=_say):
 
     ours_hits_turbo_ref = [[{"freq_mhz": h["frequency_mhz"] + h["drift_hz_s"] * cad[j]["s"]["tsamp"] / 2 / 1e6,
                              "drift_hz_s": h["drift_hz_s"], "snr": h["snr"]} for h in s_planted[j][0]] for j in range(6)]
-    window_hz = _window_hz(cad)
+    window_hz, off_hz = _window_hz(cad), _off_hz(cad)
     rows = []
     for t in ts:
         t_f, t_ft = _t_f(cad, t)
@@ -341,7 +348,7 @@ def block(target, session, urls, base, b, cls, block_list, say=_say):
                                                         kept["ours"][1][c])["three_looks"] == "recovered"
                 r[f"turbo_scaled_{c}"] = _turbo_found(t_ft, t["drift"], nat_p, nat_u, hits, c)[0]
             ok, st = _turbo_found(t_ft, t["drift"], nat_p, nat_u, hits, c)
-            r[f"stage_{c}"] = stage(t_ft, t["drift"], hits, ok, st, c, window_hz)
+            r[f"stage_{c}"] = stage(t_ft, t["drift"], hits, ok, st, c, window_hz, off_hz)
             r[f"members_{c}"] = members(t_ft, t["drift"], hits, nat_p, c) if ok else None
             r[f"ourhits_turbotest_snr_numbering_{c}"] = _turbo_found(
                 t_ft, t["drift"], diag["planted"]["ours_judged_snr_numbering"]["events"][TRUE_KEY][cf],

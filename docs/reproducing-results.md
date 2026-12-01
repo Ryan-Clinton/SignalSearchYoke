@@ -39,7 +39,7 @@ not set:
 
 ```
 py -3 -m venv $env:LOCALAPPDATA\signalsearchyoke\seti-venv
-& "$env:LOCALAPPDATA\signalsearchyoke\seti-venv\Scripts\python.exe" -m pip install turbo_seti setigen "setuptools<80" "numpy<2" "pandas<2.3" "scipy<1.14" "matplotlib<3.9" "contourpy<1.3" "h5py<3.12" "numba<0.61" "astropy<6.2" "hdf5plugin<5"
+& "$env:LOCALAPPDATA\signalsearchyoke\seti-venv\Scripts\python.exe" -m pip install turbo_seti==2.3.2 setigen "setuptools<80" "numpy<2" "pandas<2.3" "scipy<1.14" "matplotlib<3.9" "contourpy<1.3" "h5py<3.12" "numba<0.61" "astropy<6.2" "hdf5plugin<5"
 ```
 
 The pins (9 November 2026, Python 3.12): turboSETI 2.3.2 fails on numpy 2

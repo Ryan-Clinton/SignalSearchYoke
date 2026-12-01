@@ -894,6 +894,7 @@ if os.name == "nt":
 else:
     _TURBO_DEFAULT = Path.home() / ".local/share/signalsearchyoke/seti-venv/bin/python"
 TURBOSETI_PYTHON = Path(os.environ.get("SSY_TURBOSETI_PYTHON", _TURBO_DEFAULT))
+TURBOSETI_VERSION = "2.3.2"          # what every comparison here was made with
 TURBOSETI_PINS = ('"setuptools<80" "numpy<2" "pandas<2.3" "scipy<1.14" "matplotlib<3.9" "contourpy<1.3" '
                   '"h5py<3.12" "numba<0.61" "astropy<6.2" "hdf5plugin<5"')
 _TURBO = """
@@ -915,16 +916,30 @@ def read_dat(text):
     return out
 
 
-def need_turboseti():
+_turbo_found = {}                    # python: the turboSETI version its environment holds
+
+
+def need_turboseti(run_it=subprocess.run):
     """Refuse, saying how to install it, when turboSETI's environment is not
-    there. turboSETI is needed only for the comparisons, never the search."""
+    there or holds another version than the comparisons were made with.
+    turboSETI is needed only for the comparisons, never the search."""
     if not TURBOSETI_PYTHON.exists():
         python = "py -3" if os.name == "nt" else "python3"
         raise yoke.Refusal("INVALID_REQUEST", f"turboSETI's environment is not at {TURBOSETI_PYTHON} (only the "
                                 "comparisons need it; SSY_TURBOSETI_PYTHON names another). To install it: "
                                 f"{python} -m venv {TURBOSETI_PYTHON.parent.parent} && {TURBOSETI_PYTHON} -m pip "
-                                "install turbo_seti " + TURBOSETI_PINS +
+                                f"install turbo_seti=={TURBOSETI_VERSION} " + TURBOSETI_PINS +
                                 " (docs/reproducing-results.md says why the pins)")
+    key = str(TURBOSETI_PYTHON)
+    if key not in _turbo_found:
+        done = run_it([key, "-I", "-c", "from importlib.metadata import version; print(version('turbo_seti'))"],
+                      capture_output=True, text=True, timeout=120)
+        _turbo_found[key] = done.stdout.strip() if done.returncode == 0 else ""
+    if _turbo_found[key] != TURBOSETI_VERSION:
+        raise yoke.Refusal("INVALID_REQUEST", f"turboSETI's environment ({TURBOSETI_PYTHON}) holds version "
+                                f"{_turbo_found[key] or 'unknown'}, and the comparisons here were made with "
+                                f"{TURBOSETI_VERSION}: {TURBOSETI_PYTHON} -m pip install "
+                                f"turbo_seti=={TURBOSETI_VERSION}")
 
 
 def turboseti(path, run_it=subprocess.run):

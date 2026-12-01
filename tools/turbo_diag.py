@@ -28,6 +28,14 @@ For the planted six (the true choice of ON looks only) and the plain six
   strongest first instead, to measure how much find_events' deduplication by
   TopHitNum (numbered afresh in each look) depends on the numbering alone.
 
+IN with "windows": true (tools/turbo_windows.py): turboSETI alone. For the
+planted six its hits from SNR 5 and its events at each cut (true choice).
+For the plain six, all 20 choices, its events at each cut from the SNR 5
+tables cut as "native" does ("cut"), and from the same tables with the hits
+left numbered afresh in channel order, as a search at that cut numbers them
+("renumbered"); and, at each of IN's "direct_cuts", from FindDoppler run at
+that cut ("direct"), with whether its tables are the renumbered ones.
+
 An event row: its look, its event (find_events' Hit_ID, which
 matched._turbo_kept groups rows by) as "hit_id", its own TopHitNum as
 "top_hit_num", frequency, window, drift and SNR.
@@ -126,6 +134,29 @@ def by_choice(tables, cuts, choices):
     return {",".join(map(str, ons)): {str(c): events(tables, c, ons) for c in cuts} for ons in choices}
 
 
+def renumbered(t):
+    """A cut table with its hits numbered 1, 2, ... in its own (channel) order, as a search at that cut numbers them."""
+    t = t.reset_index(drop=True)
+    if "TopHitNum" in t:
+        t["TopHitNum"] = range(1, len(t) + 1)
+    return t
+
+
+def windows(spec, cuts, tmp):
+    tables, _ = search(spec["planted"], 5.0, tmp / "planted")
+    out = {"planted": {"hits": [hits(t) for t in tables], "events": {str(c): events(tables, c, TRUE) for c in cuts}}}
+    tables, _ = search(spec["plain"], 5.0, tmp / "plain")
+    fresh = {c: [renumbered(above(t, c)) for t in tables] for c in cuts}
+    rec = {"hits": [hits(t) for t in tables], "cut": by_choice(tables, cuts, ALL), "direct": {}, "direct_tables_same": {},
+           "renumbered": {",".join(map(str, ons)): {str(c): events(fresh[c], c, ons) for c in cuts} for ons in ALL}}
+    for c in spec["direct_cuts"]:
+        got, _ = search(spec["plain"], float(c), tmp / "direct")
+        rec["direct_tables_same"][str(float(c))] = [hits(a) == hits(b) for a, b in zip(got, fresh[float(c)])]
+        rec["direct"][str(float(c))] = {",".join(map(str, ons)): events(got, float(c), ons) for ons in ALL}
+    out["plain"] = rec
+    return out
+
+
 def write_ours(dat_from, ours, path, native_table, numbering):
     """This search's hits as a turboSETI .dat, the header from turboSETI's own
     for the same file. numbering "channel": in the order given (channel order);
@@ -136,7 +167,9 @@ def write_ours(dat_from, ours, path, native_table, numbering):
     deltat = float(head[5].split("\t")[0].split(":")[-1])
     deltaf = float(head[5].split("\t")[1].split(":")[-1])            # Hz, signed as the file's foff
     obs_len = float(head[5].split("\t")[3].split(":")[-1])
-    distance = 2 * math.ceil(MAX_DRIFT / (abs(deltaf) / obs_len))
+    # As tophitsearch: the drift step is one channel over the time between the first and last spectra. find_events
+    # does not read these two columns.
+    distance = 2 * math.ceil(MAX_DRIFT / (abs(deltaf) / (obs_len - deltat)))
     seq = list(ours) if numbering == "channel" else sorted(ours, key=lambda h: -h["snr"])
     lines = []
     for n, h in enumerate(seq, 1):
@@ -157,6 +190,12 @@ def main():
     spec = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     cuts = [float(c) for c in spec["cuts"]]
     out = {}
+    if spec.get("windows"):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = windows(spec, cuts, Path(tmp))
+        Path(sys.argv[2]).write_text(json.dumps(out), encoding="utf-8")
+        print("ok")
+        return
     with tempfile.TemporaryDirectory() as tmp:
         for kind in ("planted", "plain"):
             choices = [TRUE] if kind == "planted" else ALL
