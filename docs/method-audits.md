@@ -195,8 +195,7 @@ bears on a published recovery figure, and none was measured again.
 [method-turboseti.md](method-turboseti.md), checked against turboSETI 2.3.2's
 source and measured where that was not enough. No production search code
 changed. No published count changes. Two things in how the comparison is
-described do: turboSETI does not reach ±4 Hz/s, and equal S/N numbers are not
-equal strengths.
+described do: turboSETI does not reach ±4 Hz/s, and equal S/N numbers are not equal thresholds.
 
 | Finding | Severity | Verdict and what was done |
 |---|---|---|
@@ -210,12 +209,24 @@ equal strengths.
 | M02-11: the OFF losses judged by the wrong window | high | **confirmed; fixed** (`turbo_checks.stage`). All 5 OFF losses stand. |
 | M02-12: "SNR 10 ≈ 3.3 σ" | high | **confirmed; fixed** in comparable.md and in research/comparable-pipelines.md, which had it too. It is 33. The other notes had it right. "true σ" for this search's noise also taken out. |
 | M02-13: "with the smear removed" | high | **known** (M01-10): **planned** for the report's next version. The README's "desmeared drift sums" changed now. |
-| M02-14: the crossed experiment left out of the report | medium | **confirmed; planned** for its next version, as exploratory, and only beside the result at about equal strength (below). |
-| M02-15: searching once and cutting | medium | **confirmed; measured** on the 16 blocks. The numbering of hits is the whole difference in event rows. Distinct false candidates over the 19 wrong choices are the same at six cuts. The other 290 blocks not measured. |
-| M02-16: an extra DC channel blanked in turboSETI | medium | **confirmed; counted.** 8 of 33,660 planted signals cross it; turboSETI found none of them. |
+| M02-14: the crossed experiment left out of the report | medium | **confirmed; planned** for its next version, as exploratory, and only beside the result at approximately rescaled thresholds (below). |
+| M02-15: searching once and cutting | medium | **confirmed; measured** on the 16 blocks. Searched at 10 and 30 (unplanted), the numbering of hits is the whole difference in event rows. Distinct false candidates over the 19 wrong choices are the same in every block at six cuts, four of them by numbering alone. The other 290 blocks not measured. |
+| M02-16: an extra DC channel blanked in turboSETI | medium | **confirmed; counted.** The tracks of 8 of 33,660 planted signals pass within a channel of it; turboSETI found none of them. |
 | M02-17: the comparator's version not enforced | medium | **confirmed; fixed.** `seti.need_turboseti` refuses any version but 2.3.2, and the install commands name it. The freeze already pinned it. |
 | turboSETI stops at ±3.83 Hz/s (2017, 2019) and ±3.78 (2016) | high | **found while checking; measured**: whole drift blocks only. 471 of 33,660 planted signals lie past what it can be credited with. This search found 93 of them at 10 and 42 at 30. In 2017 at 30, 4,509 against 442 without them. **Planned** for the report. |
-| The crossed counts compare equal numbers on different scales | high | **found while checking; stated.** This search at 50 finds 368 where turboSETI at 10 finds 220 (1.7 times), against 1,166 at 10. The gap left grows with drift. **Planned** for the report. |
-| turboSETI's following window is one drift step wide at slow drifts | low | **found while checking; measured**: it lost 9 signals there at S/N 10. |
+| The crossed counts compare equal numbers on different scales | high | **found while checking; stated.** This search at 50 finds 368 where turboSETI at 10 finds 220 (1.7 times), against 1,166 at 10. The relative advantage left grows with drift. **Planned** for the report. |
+| turboSETI's following window, proportional to the measured drift, is a few Hz at slow drifts | low | **found while checking; measured**: it lost 9 signals there at S/N 10. |
 | Margot's 5.7% is not turboSETI's recovery in general | medium | **confirmed; fixed** in comparable.md. |
 | The proposed paragraph for the paper | | **reworded**: "improved recovery" without the scale and the sessions says more than was measured. Kept in method-turboseti.md for M06. |
+
+### M02, re-audited at 6a22ccb, 1 December 2026
+
+| Finding | Severity | Verdict and what was done |
+|---|---|---|
+| M02-R01: "equal strength" claims more than the calibration gives | high | **confirmed; fixed.** "Approximately rescaled thresholds", with the calibration's limits (slow signals found by both, one session). |
+| M02-R02: the gap left grows with drift only in relative terms | medium | **confirmed; fixed.** Both given by drift; the cause left to M05. |
+| M02-R03: the renumbering tested directly at two cuts, on unplanted blocks, and compared in totals | medium | **confirmed; checked from the records.** No block's count differs at any cut. The directly searched cuts and the numbering-only ones are told apart. |
+| M02-R04: 8 signals is not a bound | low | **confirmed; fixed.** |
+| M02-R05: only the strongest first-look hit was followed | low | **confirmed; measured.** Every first-look hit followed: each of the 9 has one of its own, none is followed into each later look, and no other reaches their hits. The cause stands. |
+| M02-R06: records reused whatever code made them, and only counted | medium | **confirmed; fixed** (a code fingerprint in each record; `tables` refuses anything but the 16 blocks by the current code; tested). The 16 blocks were run again: everything both records hold is equal. |
+| M02-R07: four descriptions | low | **confirmed; fixed.** The block-end entry was wrong in one more way: turboSETI uses no shoulders. |
