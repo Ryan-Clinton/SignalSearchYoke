@@ -1,6 +1,6 @@
 # Comparing radio-signal searches on Breakthrough Listen data
 
-Ryan Clinton. Version 1.13, 2026-11-30.
+Ryan Clinton. Version 1.13, 2026-12-01.
 
 ## Summary
 
@@ -22,7 +22,7 @@ On a third session, chosen by a rule from the archive's metadata and fixed in ad
 
 These are three sessions from one telescope. They do not show better sensitivity in general.
 
-Both pipelines' candidates were put through the same checks (version 6) on blocks drawn for it, each pipeline at the cut where the checks leave at most 0.1 false candidates a block: in the 2017 session, this search's lead survives the same checks, +0.285 (0.230 to 0.335) of the planted signals; in the 2016 session, no matched cut for this search: its false candidates left never reach 0.1 a block. A first run had faults in its tool and supports no conclusion; the draw given here was fixed after they were found and before it ran. The checks, and the hits they read, are this project's.
+Both pipelines' candidates were put through the same checks (version 6) on blocks drawn for it, each pipeline at the cut where the checks leave at most 0.1 false candidates a block: in the 2017 session, this search's lead survives the same checks, +0.285 (0.230 to 0.335) of the planted signals; in the 2016 session, no matched cut for this search: its false candidates left never reach 0.1 a block. That rate is a target for each pipeline's measured rate, not evidence that the two underlying rates are equal. A first run had faults in its tool and supports no conclusion; the draw given here was fixed after they were found and before it ran. The checks, and the hits they read, are this project's.
 
 Planted instead by setigen, an injector this project did not write, the same 1,760 signals in 16 blocks of the 2017 session were found 1,355 times by this search and 367 by turboSETI at S/N 10, against 1,156 and 228 with this project's planting. The gap between them in share found was 0.034 wider with setigen's planting (0.020 to 0.049), so it is not shown that this project's planting favours this search. A second draw of 16 other blocks, fixed before it ran, gave a gap 0.035 wider (0.013 to 0.054). A third, of 16 blocks of the 2016 session, gave a gap 0.055 wider (0.030 to 0.081).
 
@@ -215,6 +215,26 @@ Found and not kept, by what the checks called it, at the matched cut (S/N 10 whe
 | turboSETI | 100 | 0 (0 to 0) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 Found and not kept, by what the checks called it, at the matched cut (S/N 10 where there is none): this search at S/N 10, likely interference 139; turboSETI at S/N 5, likely interference 23.
+
+**What a matched cut does and does not show.** The 0.1 a block is a target for each pipeline's measured rate (a point estimate), not evidence that the two pipelines' underlying rates are equal. Where none is left, the interval over blocks drawn again is 0 to 0, which says nothing about how large the rate could be. As a supplement that decides nothing, the exact two-sided 95% Poisson intervals at draw 2's matched cuts are: 2017, this search at S/N 12: 1 left in 16 blocks, 0.002 to 0.35 a block; 2017, turboSETI at S/N 5: 0 left in 16 blocks, 0.000 to 0.23 a block; 2016, turboSETI at S/N 5: 1 left in 16 blocks, 0.002 to 0.35 a block. So these blocks do not show either pipeline's rate below 0.1 with 95% confidence in either session. These intervals assume that candidates are independent and that every block has one rate. Candidates bunch in crowded blocks, so the true uncertainty is larger. Each cut is also chosen on the counts it is then given for, which tends to make the rate there look low. The readings above are by the rule fixed beforehand and do not change.
+
+**What the counts depend on.** Draw 2's 32 blocks were run again with bookkeeping added (tools/end_to_end_checks.py). Every block gave its kept counts again, and the readings do not change.
+
+- **2017 session.**
+  - *Cut-short searches:* 2 of 16 blocks have a look whose search was cut short, which the verdicts did not carry. It can only turn "unexplained, strong" into "unexplained, weak", and both count the same.
+  - *Own hits:* 642 wrong-choice candidates have hits of their own in the store. Leaving those out changed 0 verdicts, and the left counts of 0 blocks.
+  - *Twins:* in the common evidence, turboSETI's member hits had no twin for 276 of 856 of its planted and 226 of 394 of its wrong-choice ones, and several for 0. This search's had none for 0 and several for 0.
+  - *Match order:* where several candidates match a planted signal, the first is taken. That decides at most 1 of this search's signals at any cut (1 at its matched cut, S/N 12) and 0 of turboSETI's.
+- **2016 session.**
+  - *Cut-short searches:* 2 of 16 blocks have a look whose search was cut short, which the verdicts did not carry. It can only turn "unexplained, strong" into "unexplained, weak", and both count the same.
+  - *Own hits:* 2,677 wrong-choice candidates have hits of their own in the store. Leaving those out changed 0 verdicts, and the left counts of 0 blocks.
+  - *Twins:* in the common evidence, turboSETI's member hits had no twin for 228 of 754 of its planted and 232 of 303 of its wrong-choice ones, and several for 1. This search's had none for 0 and several for 0.
+  - *Match order:* where several candidates match a planted signal, the first is taken. That decides at most 3 of this search's signals at any cut and 0 of turboSETI's.
+  - *Left at S/N 30 or over:* block 63, this search, up to S/N 100: 1212.252815 MHz, -0.231 Hz/s, S/N 175, unexplained, weak; check 6 (recurrence at other targets and times): coincidence possible; check 8 (harmonics and intermodulation): coincidence possible.
+  - *Left at S/N 30 or over:* block 192, this search, up to S/N 30: 1595.883351 MHz, -0.242 Hz/s, S/N 44, unexplained, weak; check 6 (recurrence at other targets and times): coincidence possible; check 7 (look-alikes in the cadence): coincidence possible; check 8 (harmonics and intermodulation): coincidence possible.
+  - *Left at S/N 30 or over:* block 202, this search, up to S/N 100: 1624.997781 MHz, -0.021 Hz/s, S/N 130, unexplained, weak; check 7 (look-alikes in the cadence): coincidence possible; check 8 (harmonics and intermodulation): coincidence possible.
+
+A turboSETI hit without a twin goes into the evidence as it is. Whether that changes its verdict was not measured, so equal treatment has a limit there. No rule was changed for the candidates left: they are examples, and a change to the checks would have to be tested on other blocks.
 
 **Limits.** Sixteen blocks a session make the rates rough: one false candidate left is 0.0625 a block, and the two draws disagree on this search's 2016 rate. The checks were built around this search and the hits they read are this search's, so this is equal treatment, not a neutral judge. Two sessions from one telescope, and this project's own planted signals.
 
@@ -409,7 +429,7 @@ The observations are from the Breakthrough Listen Open Data Archive (Lebofsky et
 - 1.10 (2026-11-25): a third draw for the independent injector, from the 2016 session, fixed before it ran and given beside the two 2017 draws at both cuts; the same-hit control on BLISS's hits described for all ten of its blocks.
 - 1.11 (2026-11-26): control C: four more real cadences by the same rule, their false candidates, signals planted in them, and the version of the checks that treats a listed band as context adopted by the rule fixed before they were read.
 - 1.12 (2026-11-27): control C's counts all from its records and its records checked as one experiment; its decision made again from its package alone; the two versions of the checks at S/N 10 and the exact Poisson limit beside the rule's interval.
-- 1.13 (2026-11-30): both pipelines' candidates through the same checks: a first run set aside for faults in its tool, the same blocks again, and a new draw that decides.
+- 1.13 (2026-12-01): both pipelines' candidates through the same checks: a first run set aside for faults in its tool, the same blocks again, and a new draw that decides.
 
 ## Records this version was written from
 

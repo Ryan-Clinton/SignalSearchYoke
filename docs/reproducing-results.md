@@ -128,8 +128,9 @@ events, checks, planted signals and the search's parameters and library
 versions.
 
 - `python tools/evidence.py check ZIP` refuses a copy with a record missing
-  or changed, an entry the manifest does not list, or a store that is
-  missing or differs.
+  or changed, an entry the manifest does not list, a store that is
+  missing or differs, or the end-to-end comparison's first run changed
+  from its list of SHA-256s.
 - `python tools/evidence.py reproduce ZIP` is the level-2 test from the
   package alone: the code of the commit the package was built at (`git
   archive`; a package built from a tree with changes is refused, as no
@@ -167,6 +168,7 @@ the core environment only:
 | Recovery at every operating point | `python tools/operating_points.py` | `data/analysis/operating_points.json` |
 | The independent injector, three draws and the first run | `python tools/independent_injection.py tables` (and `tables --draw 2`, `tables --draw 3`, `tables-first`) | `data/analysis/independent_injection/tables.json`, `second/`, `hip17147/`, `unsmeared/` |
 | Scoring at the middle of the look | `python tools/midlook.py tables` (and `checks`, `turbo-tables`) | `data/analysis/midlook/tables.json`, `association_checks.json`, `turbo_tables.json` |
+| Both pipelines through the same checks | `python tools/end_to_end.py tables --draw 1` and `--draw 2`, `python tools/end_to_end_checks.py totals --draw 2` | `data/analysis/end_to_end/draw1/tables.json`, `draw2/`, `checks/draw2_totals.json` |
 | The report | `python tools/report.py` | `docs/report/report.md` |
 
 The pages are written into the checkout's `docs/`, so `git diff` shows at

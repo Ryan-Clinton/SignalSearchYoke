@@ -185,3 +185,69 @@ pipeline's matched cut.
 - At every cut this search leaves at least as many false candidates as
   turboSETI in every session and draw; turboSETI's rate is at most 0.0625
   a block. At S/N 100 turboSETI keeps none of the planted signals.
+
+## What the result depends on (1 December 2026)
+
+Draw 2's 32 blocks were run again at `e2dc8df`, clean, with bookkeeping
+added (`tools/end_to_end_checks.py`; records in
+`data/analysis/end_to_end/checks/draw2/`, totals in
+`checks/draw2_totals.json`). Every block gave its kept signals, left counts
+and wrong-choice candidates again. No reading, rule, record or threshold
+changes. `tools/end_to_end.py` is not changed, because the frozen records
+were made by it. Blocks 63 and 202 were first run while the repository moved
+to another commit; those two records are in `checks/draw2_before_commit/`,
+and the ones counted, run again, hold the same results.
+
+| | 2017 session | 2016 session |
+|---|---|---|
+| Blocks with a look whose search was cut short | 51, 129 | 63, 202 |
+| Wrong-choice candidates with hits of their own in the store | 642 | 2,677 |
+| Verdicts, and blocks' left counts, changed by leaving those out | 0, 0 | 0, 0 |
+| turboSETI's planted member hits with no twin | 276 of 856 | 228 of 754 |
+| turboSETI's wrong-choice member hits with no twin (several) | 226 of 394 (0) | 232 of 303 (1) |
+| This search's member hits with no twin, or several | 0, 0 | 0, 0 |
+| Planted signals of this search decided by which match is first, at most | 1 (block 274) | 3 at S/N 5, 2 at 6 and 7, 1 from 8 (blocks 157, 190, 237) |
+| The same, of turboSETI | 0 | 0 |
+
+- **Completeness** is not carried into the verdicts. It can only turn
+  "unexplained, strong" into "unexplained, weak", so in those blocks the
+  strong or weak of a verdict may be wrong. Both count as unexplained, so no
+  count changes.
+- **Own hits.** Planted candidates are not in the store, so only wrong
+  choices have any.
+- **Twins.** A turboSETI hit without a twin in this search's hits goes into
+  the common evidence as it is. Whether that changes its verdict was not
+  measured. It is a limit of "the same evidence".
+- **Match order.** At the 2017 session's matched cuts it decides at most 1
+  of the 838 signals this search keeps. The 2016 reading rests on the left
+  counts, which it does not enter.
+- **What a verdict depends on.** The change of 30 November says a verdict no
+  longer depends on the cut it is counted at. More exactly, it depends on
+  the candidate's member hits. A cut above some of its looks' hits gives a
+  candidate with fewer of them, which is judged as that candidate and may
+  be called strong or weak differently.
+- **The candidates behind the missing 2016 matched cut** are this search's,
+  one in block 63 (1212.252815 MHz, -0.2312 Hz/s, S/N 174.8) and one in
+  block 202 (1624.997781 MHz, -0.0210 Hz/s, S/N 130.4). A third, in block
+  192 (1595.883351 MHz, -0.2417 Hz/s, S/N 44.1), is left up to S/N 30 only.
+  All three are "unexplained, weak": what the checks find against them
+  (recurrence, look-alikes, frequency relations) they call a possible
+  coincidence. They are examples. No rule was changed for them, and a change
+  to the checks would have to be tested on other blocks.
+
+**A matched cut is a point estimate against a common target,** not evidence
+that the two pipelines' underlying rates are equal. The interval over blocks
+drawn again is 0 to 0 where none is left. As a supplement that decides
+nothing, the exact two-sided 95% Poisson intervals a block at draw 2's
+matched cuts are:
+
+| | Left in 16 blocks | Interval a block |
+|---|---|---|
+| 2017, this search at S/N 12 | 1 | 0.002 to 0.35 |
+| 2017, turboSETI at S/N 5 | 0 | 0 to 0.23 |
+| 2016, turboSETI at S/N 5 | 1 | 0.002 to 0.35 |
+
+None shows a rate below 0.1 with 95% confidence. They assume independent
+candidates and one rate for every block. Candidates bunch in crowded blocks,
+so the true uncertainty is larger, and a cut chosen on the same counts tends
+to look low.

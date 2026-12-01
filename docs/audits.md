@@ -817,6 +817,24 @@ within each spectrum, so its drift is measured coarsely.
 | A6-08: fast strong signals counted lost were detected | high | **measured.** The recovery tables count these 59 as missed; they are detected and measured imprecisely. Recovery at 2 to 4 Hz/s is a lower bound for detection. A scoring that compares at the middle of the look, with tolerances that grow with drift (A6-05), is **measured** as a new version beside the published tables (below, "scoring at the middle of the look"): all 306 blocks reproduce; it adds about 5%, or 12% with scaled tolerances, mostly at 2 to 4 Hz/s. No frozen verdict uses this scoring. |
 | A6-07: shadow refresh | medium | **measured: no effect that counts.** On four crowded 2016 blocks (59, 150, 210, 221), refreshing the scores after shadow picks changes up to 1,142 hits in a block but the false candidates at 30 by one (733 to 732 in block 59) and the planted signals found by none. |
 
+### 6, the end-to-end comparison: what its counts depend on and how it is made again, 1 December 2026
+
+Report 1.13 reviewed at `1426fe3`. Each point, checked against the code
+first and measured on draw 2 where it could move a count
+([docs/end-to-end.md](end-to-end.md), the result's last section):
+
+| Finding | Severity | Verdict and what changed |
+|---|---|---|
+| SS-49: completeness is not carried into the common evidence | high | **correct; no count changes.** 4 of draw 2's 32 blocks have an incomplete look. It can only turn "unexplained, strong" into "unexplained, weak", and both count as unexplained. Stated in the report; `end_to_end.py`, which made the frozen records, is not changed. |
+| SS-50: a candidate's own hits are not left out of the store's evidence | high | **correct for wrong choices; no effect.** Planted candidates are not in the store. 3,319 wrong-choice candidates have hits there; leaving those out changes no verdict and no left count. Stated in the report. |
+| SS-51: replacing twins can remove several hits | medium | **partly right.** Several twins: one turboSETI hit in draw 2, none of this search's. The larger gap is turboSETI's hits with none (504 of 1,610 planted, 458 of 697 wrong-choice). Its effect on verdicts was not measured. Stated as a limit. |
+| SS-52: the first matching candidate's verdict is taken | medium | **correct; small.** At most 1 of this search's signals in the 2017 session and 3 in the 2016 one, none of turboSETI's. Measured on draw 2, which decides. No reading can change. |
+| SS-53: the package does not make the comparison again | high | **correct.** `evidence.py` makes both draws' tables and the diagnostic's totals, and holds the first run's folder to its SHA-256 list, at build and at check. |
+| SS-54: matched cuts read as equal rates | medium | **correct.** The report says they are point estimates, with the exact Poisson intervals and their assumptions. The readings are unchanged. |
+| SS-55: the report checks kept counts only | medium | **correct.** It makes every run's session tables again from the block records, the first run's and draw 1's too, and compares them whole. |
+| SS-56: the tests replace `check.vet_from_store` | medium | **correct.** `tests/test_end_to_end.py` `DatabaseBacked` runs the real one on a store of its own. |
+| Persistent 2016 candidates | | **described**, not acted on: blocks 63 and 202, with a third in 192 up to S/N 30. |
+
 ### 6, scoring at the middle of the look, 25 November 2026
 
 **What was run.** The A6-08 scoring was run as a new version beside the
@@ -1602,3 +1620,4 @@ provenance. Results still running are not listed until they finish.
 | Both pipelines through the same checks, draw 2 (decides): 2017 session, this search's lead survives; 2016 session, no matched cut for this search | 6 | `data/analysis/end_to_end/draw2/tables.json` | `d0e193e`, clean | `tools/end_to_end.py tables --draw 2` |
 | The same, draw 1 run again after the faults were fixed: seen before, does not decide | 6 | `data/analysis/end_to_end/draw1/tables.json` | `d0e193e`, clean | `tools/end_to_end.py tables --draw 1` |
 | The same, first run of draw 1, with the tool's faults: supports no conclusion, kept | 6 | `data/analysis/end_to_end/first_run/tables.json` | `5fb6813`, clean | `tools/end_to_end.py tables` |
+| What draw 2's counts depend on: completeness and own hits change none, match order at most 1 signal (2017) and 3 (2016), turboSETI's hits often have no twin | 6 | `data/analysis/end_to_end/checks/draw2_totals.json` | `6482a6d`, clean (its block records made at `e2dc8df`, clean) | `tools/end_to_end_checks.py totals --draw 2` |
