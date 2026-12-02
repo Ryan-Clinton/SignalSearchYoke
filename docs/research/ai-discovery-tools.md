@@ -34,24 +34,52 @@ sessions of light (2017) and heavy (2016) interference.
 | Kosmos (Edison Scientific) | a 12-hour autonomous research run | 200 credits a run; the free plan gives 10 a month, the paid plan $200 a month; built for biology data | **no** |
 | A local model on the GTX 1080 (8 GB) | free generation | only small models fit; weak at new algorithms | **no**: the GPU is better used evaluating |
 
-## What would have to be built
+## The scorer: built, not yet run
 
-All of it from what is here:
+`tools/discovery.py` (tested offline, `tests/test_discovery.py`). Nothing in
+it has been run on real data: caching reads over the network and searches
+for hours, and the owner checks the budget first.
 
-1. **A development set held on disk.** Blocks are read over the network
-   now; an evaluation loop needs them local. A few dozen blocks of 2017 and
-   of 2016's crowded ones, planted and unplanted: a few tens of GB of the
-   834 GB free.
-2. **A sealed set.** Blocks of a session no model has seen results from
-   (2019 or another target), chosen and stored before any evolution starts,
-   used once, at the end. Everything published so far counts as
-   development data.
-3. **The score.** Planted signals found at the matched false rate, on both
-   sessions together, so a candidate cannot win on 2017 by losing 2016. The
-   cadence test as the part allowed to change first, the detector held
-   fixed. How long the cadence test alone takes on a block is not yet
-   timed; searching a block again takes about 40 s (overhaul.md).
-4. **A record of every candidate tried**, kept, failed ones included.
+1. **`plan`**: 10 clean and 10 crowded blocks from each of the 2017 and 2016
+   matched runs (seed 11), with the class totals their rates are weighted
+   by. Reads local records only.
+2. **`cache`**: each planned block's six looks kept on disk (float32, as the
+   files hold them; the one blanked column made again exactly on loading),
+   its planted signals (the published run's, by the same seed), and this
+   search's hits on the plain and planted looks. The detector is held fixed,
+   so it is searched once. About 2.5 minutes a block from the matched runs'
+   times (fetch about 20 s, two searches about 40 and 70 s), so about 1.7
+   hours for the 40 blocks; about 0.4 GB a block, 16 GB in all. No AI use.
+3. **`check`**: the production cadence test through the scorer, block by
+   block, against the matched runs' own records: the false counts and every
+   planted signal's status at every cut should be equal. Run before
+   anything is scored.
+4. **`score FILE.py`**: a candidate cadence test, a Python file with
+   `judge(looks)` as `onoff.judge` has it, scored as `matched.py` scores
+   this search: distinct false candidates over the 19 wrong choices, the
+   matched cut (0.1 a block, every higher cut too), planted signals found in
+   all three ON looks there. A session with no matched cut scores no
+   recovery. Ranked by sessions matched, then the mean share recovered,
+   then the lowest false rate reached, so 2017 cannot be won by losing
+   2016. Judging took 1 to 3 s a block in the matched runs; with the
+   spectra loaded and normalised again, minutes a candidate. Every score is
+   appended to `data/discovery/trials.jsonl`, failures too.
+5. **`plan-sealed`, `final`**: the sealed blocks are chosen once and scored
+   once; a second use is refused. Only three sessions are swept (2016,
+   2017, 2019) and all have published results, so there are two choices:
+   - **a new session**, swept first: the stronger test, but a sweep reads
+     hundreds of GB over the network for days;
+   - **the blocks the 2016 and 2017 matched runs left out** (183 and 187),
+     never planted or judged (`--unused-blocks`): available now, but the same
+     sessions' interference.
+
+A candidate is code a model wrote, run in the scorer's process: it is read
+before it is scored, and the sealed blocks' signals sit on the same disk,
+so the review is what keeps them sealed.
+
+Using it with the subscriptions: each assistant writes candidate files from
+the same brief, kept apart; `score` runs them here; the scores go back as the
+only feedback. No API key is needed.
 
 ## What would count
 
