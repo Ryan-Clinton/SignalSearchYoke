@@ -18,9 +18,10 @@ licence, reproduced below:
   each candidate, for speed only (patched and unpatched builds gave the same
   events where both were compared: docs/comparable.md, step 11).
 
-- `tools/bliss/flag_counters.patch`: a proposed change to BLISS's counting of
+- `tools/bliss/bliss_cpu_sigma_clip_flag.patch`, `bliss_cpu_peak_counts.patch`
+  and `bliss_exact_hit_counts.patch`: proposed changes to BLISS's counting of
   flagged samples, for a separate local build (docs/method-bliss.md); the
-  comparison does not use it.
+  comparison does not use them.
 
 The first two are hashed into every BLISS record's configuration
 (`matched.bliss_config`), so the notice is kept here rather than in them.

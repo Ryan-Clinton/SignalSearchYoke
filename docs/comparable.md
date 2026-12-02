@@ -941,7 +941,8 @@ should have kept. Every block run again repeats its record; with the counts
 taken whole, BLISS's hits through this search's test find 4,069 at 30, not
 4,048 (this search's 4,520 ahead by 3.39 points, 2.44 to 4.43, not 3.55),
 at the same cut and false rates, and BLISS's own event stage finds 5,021 at
-10, not 4,978, and still reaches no matched cut. The records and the page
+10, not 4,978, and still reaches no matched cut (4.54 false a block at 100, the highest cut;
+its curve measured again at 10, 30 and 100 only). The records and the page
 above are left as published.
 
 **Done when:** BLISS's false curve, matched cut and recovery by drift and

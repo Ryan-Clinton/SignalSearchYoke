@@ -6,8 +6,9 @@ against this repository and BLISS's source as built here, and measured where
 the source was not enough (`tools/bliss_flags.py`,
 `tools/bliss_event_precision.py`). [method.md](method.md) is this search's
 method and [method-turboseti.md](method-turboseti.md) the comparison with
-turboSETI. Whether the comparison was fair is [audits.md](audits.md) 7; what
-is new is M03 of [method-audits.md](method-audits.md).
+turboSETI. Whether the comparison was fair is [audits.md](audits.md) 7; this
+comparison is M03 of [method-audits.md](method-audits.md), and what in the
+method is new is M04.
 
 BLISS shares more with this search than turboSETI does: lines summed directly,
 a box over the smear, spectral kurtosis, and events joined in frequency and
@@ -24,7 +25,7 @@ defaults on the GPU, the drift range changed to ±4 Hz/s.
 | Drift sums | every line summed directly | the same |
 | Drift step | 0.0102 Hz/s: one channel over the first to the last spectrum | the same (a multiple of it can be set) |
 | Drifts summed | 783, to ±3.99 Hz/s | 785, to ±4.00 (2016: 762, from −4.00 to +3.99) |
-| Drifts a hit can peak at | all of them | GPU: **−3.93 to +3.94** (below) |
+| Where a hit can peak | every drift and channel searched | GPU: drifts **−3.93 to +3.94**, and not within 7 channels of the plane's lower edge or 6 of its upper (below) |
 | Box over the smear | rounded up: 1 to 27 channels | rounded to the nearest: 1 to 26; the two differ at 354 of its 785 drifts |
 | Bandpass | local medians (1,024 channels), each spectrum | the channeliser's response divided out |
 | Noise | scaled MAD of the summed lines, by 1,024 channels, once for each box width | one standard deviation of the unflagged samples of the whole coarse channel, divided by √(16 × box) |
@@ -33,7 +34,7 @@ defaults on the GPU, the drift range changed to ±4 Hz/s.
 | Hits | strongest line taken, blanked, neighbours summed again | a peak and every neighbouring cell above half the cut, in frequency and drift (distance 7) |
 | Hits under the cut | shadow hits from 5 | none kept as hits |
 | Hits dropped | none | zero drift; and any with **under 10% of its line's samples sigma-clipped** (both can be turned off) |
-| Hits a look | at most 2,000 | no limit set |
+| Hits a look | at most 2,000 | no limit that can be set; the GPU's buffer holds one peak for each 49 cells of the plane (about 16 million here), unchecked |
 | ON looks joined | pairs closest first, every hit of an event a pair with every other, within channels and drift steps | each hit in turn takes the nearest hit of each later look to any of its members, a distance under 50 |
 | That distance | channels and steps, each over a tolerance | 0.01 × Hz + 10 × (drift difference / (d₁² + d₂²))²: at equal drift 5 kHz; at 2 Hz/s the drift hardly counts |
 | ON evidence | a hit in one look, the track measured in the others (S/N 5) | hits in at least two looks |
@@ -112,21 +113,25 @@ changed the decision for 98 hits of planted blocks at S/N 5 (104 at 10; of
 | Found at 30 from 3 to 4 Hz/s, of 1,332 | 70 | 74 |
 | Hits in all three ON looks after the filter, at 10 | 5,460 | 5,505 |
 | BLISS's own event stage, found at 10 | 4,978 | 5,021 |
-| Its false candidates a block at 30 and 100 | 19.70, 4.54 | 19.70, 4.54 |
+| Its false candidates a block at 10, 30 and 100 (the cuts measured) | 20.79, 19.70, 4.54 | 20.79, 19.70, 4.54 |
 
 All 22 gained were planted at the strongest level (400) and drift from 2.54
 to 3.23 Hz/s. So the counter cost BLISS a few strong, fast signals; the 10%
 rule as designed costs far more (section 2). BLISS's own event stage still
-reaches no matched cut. The published conclusion stands, and its numbers
+reaches no matched cut: a cut is matched only if every higher cut is at most
+0.1 a block, and at 100, the highest, it is 4.54. Its curve was measured again
+at 10, 30 and 100 only, not at the other eight cuts. The published conclusion stands, and its numbers
 move by 21 of 13,310. Report 1.13 is deposited and keeps them; the correction
 is **planned** for its next version. Intervals are block bootstraps, 4,000
 draws.
 
-### 4. The last drifts
+### 4. The plane's edges
 
 On the GPU a cell can be a hit's peak only if its whole neighbourhood (7
-drifts below to 6 above) lies on the plane, so nothing peaks within 7 drifts
-of the bottom or 6 of the top. 31 of the 13,310 planted signals of 2017 lie
+below to 6 above, in drift and in frequency) lies on the plane, so nothing
+peaks within 7 drifts of the bottom or 6 of the top, nor within 7 channels of
+the plane's lower edge or 6 of its upper. The channels are those of a coarse
+channel of about a million; the drifts matter more. 31 of the 13,310 planted signals of 2017 lie
 past that by more than the ±0.05 Hz/s tolerance (2016: 23; 2019: 6). On the
 synthetic lines, 44 of 54 were found where they are; the other 10 are at
 3.98 Hz/s. The CPU finds all 54.
@@ -177,14 +182,17 @@ list and changes the test, with the direct measurements in it.
 
 - **Precision:** BLISS's distance is worked out in doubles with the weights
   and eps held as floats, returned as a float, and compared with 50 as one.
-  The port is in doubles. The two can part within a float's rounding of 50 (a
-  pair 4,999.99998 Hz apart matches in the port and not in BLISS; tested).
+  The port is in doubles. The two can part wherever rounding to a float
+  matters: at 50 (a pair 4,999.99998 Hz apart matches in the port and not in
+  BLISS), and at any distance where two hits are equal as floats and not as
+  doubles, where BLISS keeps the first and the port the nearer (10.0000001
+  and 10.0; both tested).
   Measured with BLISS's arithmetic beside it
   (`tools/bliss_event_precision.py`): blocks 35, 129, 49 and 139 at cuts 10
   and 30, each over the 20 choices of ON looks in the fixed order and three
   seeded ones, 640 cases in all: the same events in every case, 57,321 of
   them, every member hit the same. The difference is real and did not touch
-  the comparison.
+  those cases; it is not shown absent on every input.
 - **The cache** left out: it returns a pair's distance whichever way round it
   is asked, and the distance is not symmetric when durations differ. Every
   pair is asked one way only (earlier ON look first, OFF hit first; tested),
@@ -236,19 +244,45 @@ counts hardly move).
 - A second session with BLISS (its 2019 run was blocked by the adapter's
   layout, since made general).
 
-## The patch proposed
+## The fixes proposed
 
-`tools/bliss/flag_counters.patch`, for review; nothing has been sent to
-BLISS's authors. Counts are held at 255 instead of wrapping (the arrays stay
-8-bit: wider ones would add 2.5 GB to a plane that already fills the GTX
-1080's memory), the filter lets a count held at 255 meet a larger minimum,
-and the CPU counts the sigma clip at the peak. Built and run on the synthetic lines
-(`tools/bliss/flag_patch_check.py`): on both backends every count is the true
-one held at 255, and the filter keeps exactly the hits the whole count keeps
-(44 of 44 and 54 of 54 lines). A maximum test on kurtosis (off by default)
-would still be blind over 255, and the `bland` kernel, used by neither
-backend here, is not touched. The published comparison keeps the pinned
+Three patches on BLISS `2b98afe`, each on its own, for review; **nothing has
+been sent to BLISS's authors**, and the published comparison keeps the pinned
 module.
+
+- `tools/bliss/bliss_cpu_sigma_clip_flag.patch`: the CPU and `bland` drift
+  integrations count the sigma clip's flag, not the filter roll-off's, under
+  its name.
+- `tools/bliss/bliss_cpu_peak_counts.patch`: the CPU hit search reads a hit's
+  counts at its peak, not at the first cell it reached.
+- `tools/bliss/bliss_exact_hit_counts.patch`: `hit_search` counts each hit's
+  flagged samples again, whole, along its line on the mask (the same offsets
+  and box as the kernels), and a hit's counts are 32-bit. The plane's counts
+  stay 8-bit (wider ones would add 2.5 GB to a plane that already fills the
+  GTX 1080's memory), but no hit's count comes from them, on any backend, so
+  every filter, minimum or maximum, has its configured meaning. Hits are few,
+  so the cost is the mask copied to the host once a coarse channel.
+
+An earlier version held counts at 255 and let a count held there meet a
+larger minimum. That is right for the 10% default here, and wrong in general:
+at 80% of a 416-sample line the filter needs 333, and it would have kept 255,
+297 or 298; a maximum over 255 could not be tested at all. It is withdrawn.
+
+Built with all three and checked (`tools/bliss/flag_patch_check.py`, which
+refuses a module that is not 2b98afe with exactly these patches, built after
+them, and fails on any difference): on the GPU and the CPU, on the synthetic
+lines as the comparison flags them and on the same lines 1,000 over the mean
+(strong enough to be flagged for high kurtosis at the comparison's 50; low
+kurtosis off there, as with both on the whole mask is flagged), every hit's
+count of each of the three flags is the whole
+count of its line, and seven filters (the defaults; minimums of 10% and 80%
+on the sigma clip and high kurtosis; maximums of 10% and 80% on low
+kurtosis; all three at 50%) keep exactly what they keep on the whole counts.
+Counts over 255 were there for every flag (sigma clip 30 to 38 hits, high
+kurtosis 32 and 38, low kurtosis 27 on the GPU), and on the same hits a
+wrapped count would have kept a different set under nearly every filter (5 to
+38 hits). Each patch applies to 2b98afe on its own; the check refuses the
+pinned module and writes nothing.
 
 ## Sources
 
