@@ -1,0 +1,120 @@
+diff --git a/bliss/drift_search/filter_hits.cpp b/bliss/drift_search/filter_hits.cpp
+index 4046715..9c62bc8 100644
+--- a/bliss/drift_search/filter_hits.cpp
++++ b/bliss/drift_search/filter_hits.cpp
+@@ -4,12 +4,16 @@
+ 
+ #include <fmt/format.h>
+ 
++#include <algorithm>
+ #include <stdexcept>
+ 
+ using namespace bliss;
+ 
+ constexpr double eps = 1e-6;
+ 
++// Flag counts saturate here, so a minimum above it is met by a saturated count
++constexpr double max_count = 255;
++
+ std::list<hit> bliss::filter_hits(std::list<hit> hits, filter_options options) {
+ 
+     auto current_hit = hits.begin();
+@@ -22,12 +26,12 @@ std::list<hit> bliss::filter_hits(std::list<hit> hits, filter_options options) {
+             }
+         }
+         if (options.filter_sigmaclip) {
+-            if (current_hit->rfi_counts[flag_values::sigma_clip] < std::fabs(current_hit->integrated_channels) * options.minimum_percent_sigmaclip) {
++            if (current_hit->rfi_counts[flag_values::sigma_clip] < std::min(max_count, std::fabs(current_hit->integrated_channels) * options.minimum_percent_sigmaclip)) {
+                 remove_hit = true;
+             }
+         }
+         if (options.filter_high_sk) {
+-            if (current_hit->rfi_counts[flag_values::high_spectral_kurtosis] < std::fabs(current_hit->integrated_channels) * options.minimum_percent_high_sk) {
++            if (current_hit->rfi_counts[flag_values::high_spectral_kurtosis] < std::min(max_count, std::fabs(current_hit->integrated_channels) * options.minimum_percent_high_sk)) {
+                 remove_hit = true;
+             }
+         }
+diff --git a/bliss/drift_search/kernels/connected_components_cpu.cpp b/bliss/drift_search/kernels/connected_components_cpu.cpp
+index ef1b513..f6b17fe 100644
+--- a/bliss/drift_search/kernels/connected_components_cpu.cpp
++++ b/bliss/drift_search/kernels/connected_components_cpu.cpp
+@@ -154,11 +154,11 @@ bliss::find_components_above_threshold_cpu(bland::ndarray                    dop
+                             // auto dedrifted_rfi = drift_plane.integrated_rfi();
+ 
+                             this_component.rfi_counts[flag_values::low_spectral_kurtosis] =
+-                                    dedrifted_rfi.low_spectral_kurtosis.scalarize<uint8_t>({curr_coord.drift_index, curr_coord.frequency_channel});
++                                    dedrifted_rfi.low_spectral_kurtosis.scalarize<uint8_t>({idx.drift_index, idx.frequency_channel});
+                             this_component.rfi_counts[flag_values::high_spectral_kurtosis] =
+-                                    dedrifted_rfi.high_spectral_kurtosis.scalarize<uint8_t>({curr_coord.drift_index, curr_coord.frequency_channel});
++                                    dedrifted_rfi.high_spectral_kurtosis.scalarize<uint8_t>({idx.drift_index, idx.frequency_channel});
+                             this_component.rfi_counts[flag_values::sigma_clip] =
+-                                    dedrifted_rfi.sigma_clip.scalarize<uint8_t>({curr_coord.drift_index, curr_coord.frequency_channel});
++                                    dedrifted_rfi.sigma_clip.scalarize<uint8_t>({idx.drift_index, idx.frequency_channel});
+                             // this_component.rfi_counts[flag_values::magnitude] =
+                             //         dedrifted_rfi.magnitude.scalarize<uint8_t>(curr_coord);
+                             // this_component.rfi_counts[flag_values::sigma_clip] =
+diff --git a/bliss/drift_search/kernels/drift_integration_cpu.cpp b/bliss/drift_search/kernels/drift_integration_cpu.cpp
+index 355e16a..0ee6ee0 100644
+--- a/bliss/drift_search/kernels/drift_integration_cpu.cpp
++++ b/bliss/drift_search/kernels/drift_integration_cpu.cpp
+@@ -86,15 +86,15 @@ bliss::integrate_linear_rounded_bins_cpu(bland::ndarray    spectrum_grid,
+                         spectrum_index += spectrum_strides[1];
+                         if (collect_rfi) {
+                             if (rfi_ptr[rfi_index] & static_cast<uint8_t>(flag_values::low_spectral_kurtosis)) {
+-                                lowsk_rfi_ptr[lowsk_index] += 1;
++                                lowsk_rfi_ptr[lowsk_index] += lowsk_rfi_ptr[lowsk_index] < 255; // saturate
+                             }
+                             lowsk_index += lowsk_rfi_strides[1];
+                             if (rfi_ptr[rfi_index] & static_cast<uint8_t>(flag_values::high_spectral_kurtosis)) {
+-                                highsk_rfi_ptr[highsk_index] += 1;
++                                highsk_rfi_ptr[highsk_index] += highsk_rfi_ptr[highsk_index] < 255; // saturate
+                             }
+                             highsk_index += highsk_rfi_strides[1];
+-                            if (rfi_ptr[rfi_index] & static_cast<uint8_t>(flag_values::filter_rolloff)) {
+-                                sigma_clip_rfi_ptr[filtrolloff_index] += 1;
++                            if (rfi_ptr[rfi_index] & static_cast<uint8_t>(flag_values::sigma_clip)) {
++                                sigma_clip_rfi_ptr[filtrolloff_index] += sigma_clip_rfi_ptr[filtrolloff_index] < 255; // saturate
+                             }
+                             filtrolloff_index += sigma_clip_rfi_strides[1];
+ 
+@@ -135,15 +135,15 @@ bliss::integrate_linear_rounded_bins_cpu(bland::ndarray    spectrum_grid,
+                         spectrum_index += spectrum_strides[1];
+                         if (collect_rfi) {
+                             if (rfi_ptr[rfi_index] & static_cast<uint8_t>(flag_values::low_spectral_kurtosis)) {
+-                                lowsk_rfi_ptr[lowsk_index] += 1;
++                                lowsk_rfi_ptr[lowsk_index] += lowsk_rfi_ptr[lowsk_index] < 255; // saturate
+                             }
+                             lowsk_index += lowsk_rfi_strides[1];
+                             if (rfi_ptr[rfi_index] & static_cast<uint8_t>(flag_values::high_spectral_kurtosis)) {
+-                                highsk_rfi_ptr[highsk_index] += 1;
++                                highsk_rfi_ptr[highsk_index] += highsk_rfi_ptr[highsk_index] < 255; // saturate
+                             }
+                             highsk_index += highsk_rfi_strides[1];
+-                            if (rfi_ptr[rfi_index] & static_cast<uint8_t>(flag_values::filter_rolloff)) {
+-                                sigma_clip_rfi_ptr[sigma_clip_index] += 1;
++                            if (rfi_ptr[rfi_index] & static_cast<uint8_t>(flag_values::sigma_clip)) {
++                                sigma_clip_rfi_ptr[sigma_clip_index] += sigma_clip_rfi_ptr[sigma_clip_index] < 255; // saturate
+                             }
+                             sigma_clip_index += sigma_clip_rfi_strides[1];
+ 
+diff --git a/bliss/drift_search/kernels/drift_integration_cuda.cu b/bliss/drift_search/kernels/drift_integration_cuda.cu
+index 4056cb0..98c7b87 100644
+--- a/bliss/drift_search/kernels/drift_integration_cuda.cu
++++ b/bliss/drift_search/kernels/drift_integration_cuda.cu
+@@ -73,13 +73,13 @@ __global__ void integrate_drifts(float* drift_plane_data,
+ 
+                         auto rfi_val = rfi_mask_data[spectrum_index];
+                         if (rfi_val & static_cast<uint8_t>(flag_values::low_spectral_kurtosis)) {
+-                            accumulated_low_sk += 1;
++                            accumulated_low_sk += accumulated_low_sk < 255; // saturate: an 8-bit count must not wrap
+                         }
+                         if (rfi_val & static_cast<uint8_t>(flag_values::high_spectral_kurtosis)) {
+-                            accumulated_high_sk += 1;
++                            accumulated_high_sk += accumulated_high_sk < 255; // saturate: an 8-bit count must not wrap
+                         }
+                         if (rfi_val & static_cast<uint8_t>(flag_values::sigma_clip)) {
+-                            accumulated_sigmaclip += 1;
++                            accumulated_sigmaclip += accumulated_sigmaclip < 255; // saturate: an 8-bit count must not wrap
+                         }
+                     }
+                 }
