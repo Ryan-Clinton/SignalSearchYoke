@@ -77,9 +77,44 @@ A candidate is code a model wrote, run in the scorer's process: it is read
 before it is scored, and the sealed blocks' signals sit on the same disk,
 so the review is what keeps them sealed.
 
-Using it with the subscriptions: each assistant writes candidate files from
-the same brief, kept apart; `score` runs them here; the scores go back as the
-only feedback. No API key is needed.
+## The loop: built, not yet run
+
+`tools/evolve.py` (tested offline, `tests/test_evolve.py`), with the brief
+every request opens with in [discovery-brief.md](discovery-brief.md).
+
+- **Each generation** asks a model for one candidate cadence test, in turn:
+  improve the best; combine the two best; or bring a technique from another
+  field (radar track-before-detect, CFAR, likelihood ratios, multiple
+  hypothesis tracking, false discovery rate control, the Hough transform,
+  sequential testing, learning the session's own interference, and others).
+- **Every request carries** the brief, the production test's source, the
+  parents' code and scores by session, a one-line record of every trial so
+  far, and the critic's last notes, so each request builds on every earlier
+  result, failures included.
+- **Every fifth generation a critic** is asked to argue the best candidate
+  is wrong: tuned to the 40 blocks, a moved threshold, a published method,
+  a statistical fault. Its notes go into the next requests.
+- **Before scoring**, a candidate must pass a guard: only numeric and
+  project imports, no file, process or network access. The planted signals
+  sit on the same disk, so this keeps a model from reading them; it is a
+  filter, not a sandbox, so candidates are still read.
+- **A dry run is the default**: it writes the requests and says how long
+  they are, sending nothing. `--live` sends them.
+
+Three ways to send them:
+
+| Generator | Pays from | Notes |
+|---|---|---|
+| `api` (default) | the $100 of API credit a month | Claude Opus 5.5 at high effort; the brief and `onoff.py` (about 6,500 tokens) cached; every call's tokens and dollars logged in `data/discovery/calls.jsonl`; no call made that could take the month past `--monthly-cap-usd` (100). Needs `pip install anthropic` and the key in `ANTHROPIC_API_KEY` |
+| `claude` | the Claude subscription | `claude -p` with no tools; within the plan's usage limits |
+| `manual` | the ChatGPT subscription | each request written to `data/discovery/inbox/` to paste; the answer saved beside it is scored by `collect` |
+
+**Estimated cost on the API**, before any call has been measured: about
+15,000 tokens in (6,500 of them cached after the first) and 10,000 to
+25,000 out with its reasoning, so roughly $0.30 to $0.60 a candidate with
+Opus 5.5, half that with Sonnet 5.5: about 150 to 300 candidates a month
+on the credit. `python tools/evolve.py spent` gives the month's real
+figure from the log.
 
 ## What would count
 
