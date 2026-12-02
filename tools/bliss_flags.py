@@ -6,6 +6,7 @@ and its records are unchanged and only read.
     python tools/bliss_flags.py grid           BLISS's drifts and this search's, from the sessions' own headers
     python tools/bliss_flags.py run [--shard i/n]    every block of the 2017 comparison
     python tools/bliss_flags.py tables         what they show
+    python tools/bliss_flags.py restamp        records of 97b5fe5 to today's fingerprint (see below)
 
 BLISS counts a line's flagged samples in 8 bits (tools/bliss/flag_counts.py),
 so a count from 256 on wraps, and its hit filter then drops a hit it should
@@ -19,9 +20,16 @@ must equal the published records exactly (hits, candidates, every planted
 signal), or the block is refused. So the two halves differ by the counter
 alone.
 
-Each block's record holds a fingerprint of the code that made it and is made
-again if the code differs; `tables` refuses unless it has every block by the
-code as it stands.
+Each block's record holds a fingerprint of the code that measured it
+(`fingerprint`: CODE, with this file's TABLES_ONLY functions left out) and is
+made again if that differs. `tables` refuses unless it has every block by the
+measuring code as it stands, with BLISS's pins in both runs' provenance, and
+with its published half equal to the published records as they are read now
+(`differs`, again). Its summary also records the fingerprint of the code that
+summed it (SUMMARY). **restamp** moves records made under the whole-file
+fingerprint used until 97b5fe5 (MEASURED_AT) to this one, only where git shows
+that commit's measuring code to be today's; the old fingerprint is kept as
+code_was.
 
 Runs BLISS in WSL as matched.py does (SSY_BLISS_DISTRO, SSY_BLISS_PYTHON,
 SSY_BLISS_LD_PATH). Writes data/analysis/bliss_flags*.json and bliss_flags/.
@@ -57,17 +65,80 @@ NATIVE_CUTS = (10.0, 30.0, 100.0)       # BLISS's event stage on the unplanted b
 CODE = ("tools/bliss_flags.py", "tools/bliss/flag_counts.py", "tools/bliss_curves.py", "tools/bliss/bliss_events.py",
         "onoff.py", "searching.py", "matched.py", "measure.py", "injection.py", "seti.py", "reading.py")
 TONE_KEYS = ("f_mhz", "drift", "s_in")
+# Functions of this file that only sum records: left out of the measuring fingerprint
+TABLES_ONLY = ("_records", "_bin", "tables", "whole_fingerprint", "fingerprint", "summary_fingerprint",
+               "_source_at", "restamp", "main")
+# The code that sums the records into bliss_flags.json
+SUMMARY = ("tools/bliss_flags.py", "matched_tables.py", "independent.py", "matched.py")
+# Records measured before measure_fingerprint, by the whole-file fingerprint: {that fingerprint: its commit}.
+# Accepted only while measure_fingerprint of that commit's files equals today's.
+MEASURED_AT = {"d3a5b55b8ccdbd16": "97b5fe5"}
 
 
 def _say(*a, **k):
     print(*a, flush=True)
 
 
-def fingerprint():
+def whole_fingerprint(read=None):
+    """The whole files of CODE (how records were fingerprinted until MEASURED_AT's commit)."""
+    read = read or (lambda f: (ROOT / f).read_bytes())
     h = hashlib.sha256()
     for f in CODE:
+        h.update(read(f).replace(b"\r\n", b"\n"))
+    return h.hexdigest()[:16]
+
+
+def fingerprint(read=None):
+    """CODE, with this file's docstring, its TABLES_ONLY functions and the
+    names above left out: what decides a block's record."""
+    import ast
+    read = read or (lambda f: (ROOT / f).read_bytes())
+    h = hashlib.sha256()
+    for f in CODE:
+        b = read(f).replace(b"\r\n", b"\n")
+        if f == "tools/bliss_flags.py":
+            body = [n for n in ast.parse(b.decode("utf-8")).body[1:]
+                    if not (isinstance(n, ast.FunctionDef) and n.name in TABLES_ONLY)
+                    and not (isinstance(n, ast.Assign) and any(getattr(t, "id", None) in
+                             ("TABLES_ONLY", "SUMMARY", "MEASURED_AT") for t in n.targets))]
+            b = "\n".join(ast.dump(n) for n in body).encode()
+        h.update(b)
+    return h.hexdigest()[:16]
+
+
+def summary_fingerprint():
+    h = hashlib.sha256()
+    for f in SUMMARY:
         h.update((ROOT / f).read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()[:16]
+
+
+def _source_at(commit):
+    def read(f):
+        return subprocess.run(["git", "-C", str(ROOT), "show", f"{commit}:{f}"], check=True,
+                              capture_output=True).stdout
+    return read
+
+
+def restamp(say=_say):
+    """Records made under MEASURED_AT's whole-file fingerprints, moved to
+    today's measuring fingerprint where that commit's measuring code is
+    today's (from git); refused otherwise."""
+    now, moved = fingerprint(), 0
+    for old, commit in MEASURED_AT.items():
+        read = _source_at(commit)
+        if whole_fingerprint(read) != old:
+            raise yoke.Refusal("INVALID_REQUEST", f"{commit}'s files do not give {old}")
+        if fingerprint(read) != now:
+            raise yoke.Refusal("INVALID_REQUEST", f"the measuring code has changed since {commit}: run again")
+        for p in sorted(BLOCKS.glob("block_*.json")):
+            r = json.loads(p.read_text(encoding="utf-8"))
+            if r.get("code") == old:
+                r.update(code=now, code_was=old)
+                yoke.write(p, r, indent=None)
+                moved += 1
+    say(f"{moved} records moved to {now}")
+    return moved
 
 
 def _tool(out, *args):
@@ -325,6 +396,18 @@ def _records():
     if set(got) != want or bad:
         raise yoke.Refusal("INVALID_REQUEST", f"the records are not the comparison's {len(want)} blocks by this code: "
                            f"missing {sorted(want - set(got))}, extra {sorted(set(got) - want)}, other code {sorted(bad)}")
+    by_block = {r["block"]: r for r in recs}
+    config, jconfig = matched.bliss_config(), matched.bliss_judge_config()
+    for b, r in sorted(got.items()):
+        pv = r.get("provenance") or {}
+        matched._check_pins(pv.get("plain"), pv.get("planted"))
+        j, n = _published(session, b)
+        wrong = matched.bliss_record_problems(n, config) + matched.bliss_record_problems(j, jconfig)
+        if [{k: t[k] for k in TONE_KEYS} for t in by_block[b]["tones"]] != r.get("tones"):
+            wrong.append("planted signals not the block's")
+        wrong += differs(r, j, n)
+        if wrong:
+            raise yoke.Refusal("INVALID_REQUEST", f"block {b}: not the published result: {'; '.join(wrong)}")
     return session, meta, recs, got
 
 
@@ -393,7 +476,8 @@ def tables(say=_say):
                                         for v in r["changed"][part].values() for look in v for h in look)
     out["hits_in_all"] = {way: {part: sum(sum(v) for r in got.values() for v in [r["hits"][way][part]["5.0"]])
                                 for part in ("plain", "planted")} for way in WAYS}
-    yoke.write(OUT / "bliss_flags.json", dict(out, code=fingerprint(), kind="measured"), indent=1, stamp=True)
+    yoke.write(OUT / "bliss_flags.json", dict(out, code=fingerprint(), summary_code=summary_fingerprint(),
+                                                      kind="measured"), indent=1, stamp=True)
     say(json.dumps(out, indent=1))
     return out
 
@@ -407,7 +491,7 @@ def main(argv=None):
             only = {int(x) for x in a[a.index("--blocks") + 1].split(",")} if "--blocks" in a else None
             run(shard, only)
         else:
-            {"synthetic": synthetic, "grid": grid, "tables": tables}[what]()
+            {"synthetic": synthetic, "grid": grid, "tables": tables, "restamp": restamp}[what]()
     except yoke.Refusal as e:
         print(e, file=sys.stderr)
         return 1

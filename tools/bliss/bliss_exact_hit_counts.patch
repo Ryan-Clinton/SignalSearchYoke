@@ -1,0 +1,120 @@
+diff --git a/bliss/core/include/core/protohit.hpp b/bliss/core/include/core/protohit.hpp
+index c01b6c4..030e174 100644
+--- a/bliss/core/include/core/protohit.hpp
++++ b/bliss/core/include/core/protohit.hpp
+@@ -7,7 +7,9 @@
+ 
+ namespace bliss {
+ 
+-using rfi = std::map<flag_values, uint8_t>; // TODO: not so elegant, but OKish?
++// Counts of flagged samples. A hit's are whole (hit_search counts them again):
++// the drift plane's are 8-bit and wrap at 256
++using rfi = std::map<flag_values, uint32_t>; // TODO: not so elegant, but OKish?
+ 
+ struct freq_drift_coord {
+     int64_t drift_index=0;
+diff --git a/bliss/drift_search/hit_search.cpp b/bliss/drift_search/hit_search.cpp
+index edbfc9a..59e15df 100644
+--- a/bliss/drift_search/hit_search.cpp
++++ b/bliss/drift_search/hit_search.cpp
+@@ -8,10 +8,64 @@
+ 
+ #include <fmt/core.h>
+ #include <fmt/format.h>
++#include <core/flag_values.hpp>
++
++#include <cmath>
+ #include <cstdint>
++#include <stdexcept>
+ 
+ using namespace bliss;
+ 
++namespace {
++
++/**
++ * The flagged samples along a hit's line, counted whole on the host.
++ *
++ * Drift integration counts them for every cell of the plane in 8 bits, which
++ * wrap at 256: a line of 16 spectra over 16 channels already has 256 samples,
++ * so filter_hits can drop (or keep) a hit on a wrapped count. Hits are few, so
++ * each one's counts are taken again here along the line the kernels sum (the
++ * same offsets and box as integrate_drifts, samples off the band left out).
++ */
++rfi count_flags_on_line(const bland::ndarray                         &mask_cpu,
++                        const frequency_drift_plane::drift_rate      &rate,
++                        int64_t                                       channel) {
++    auto shape   = mask_cpu.shape();
++    auto strides = mask_cpu.strides();
++    auto ndim    = shape.size();
++    for (size_t d = 1; d + 1 < ndim; ++d) {
++        if (shape[d] != 1) {
++            throw std::runtime_error("count_flags_on_line: a mask of (time, [1,] channels) is expected");
++        }
++    }
++    int64_t time_steps      = shape[0];
++    int64_t number_channels = shape[ndim - 1];
++    int64_t stride_t        = strides[0];
++    int64_t stride_f        = strides[ndim - 1];
++    auto    mask            = mask_cpu.data_ptr<uint8_t>();
++
++    uint32_t low_sk = 0, high_sk = 0, sigma_clip = 0;
++    auto     m = rate.drift_rate_slope;
++    for (int64_t t = 0; t < time_steps; ++t) {
++        int freq_offset_at_time = lroundf(m * t); // as the kernels round: away from zero
++        for (int32_t desmear_channel = 0; desmear_channel < rate.desmeared_bins; ++desmear_channel) {
++            int64_t f = channel + ((m >= 0) ? (freq_offset_at_time + desmear_channel)
++                                            : (freq_offset_at_time - desmear_channel));
++            if (f >= 0 && f < number_channels) {
++                auto v = mask[t * stride_t + f * stride_f];
++                low_sk += (v & static_cast<uint8_t>(flag_values::low_spectral_kurtosis)) != 0;
++                high_sk += (v & static_cast<uint8_t>(flag_values::high_spectral_kurtosis)) != 0;
++                sigma_clip += (v & static_cast<uint8_t>(flag_values::sigma_clip)) != 0;
++            }
++        }
++    }
++    return rfi{{flag_values::low_spectral_kurtosis, low_sk},
++               {flag_values::high_spectral_kurtosis, high_sk},
++               {flag_values::sigma_clip, sigma_clip}};
++}
++
++} // namespace
++
+ 
+ 
+ std::list<hit> bliss::hit_search(coarse_channel dedrifted_scan, hit_search_options options) {
+@@ -24,6 +78,9 @@ std::list<hit> bliss::hit_search(coarse_channel dedrifted_scan, hit_search_optio
+     auto integration_length = dedrifted_plane.integration_steps();
+     auto drift_rate_info    = dedrifted_plane.drift_rate_info();
+ 
++    // The mask once on the host, for whole counts along each hit's line
++    auto mask_cpu = dedrifted_scan.mask().to(bland::ndarray::dev::cpu);
++
+     std::list<hit> hits;
+     for (const auto &c : protohits) {
+         hit this_hit;
+@@ -52,9 +109,9 @@ std::list<hit> bliss::hit_search(coarse_channel dedrifted_scan, hit_search_optio
+         this_hit.duration_sec   = dedrifted_scan.tsamp() * integration_length;
+         this_hit.integrated_channels = drift_rate_info[this_hit.rate_index].desmeared_bins * integration_length;
+         this_hit.coarse_channel_number = dedrifted_scan._coarse_channel_number;
+-        this_hit.rfi_counts[flag_values::sigma_clip] = c.rfi_counts.at(flag_values::sigma_clip);
+-        this_hit.rfi_counts[flag_values::low_spectral_kurtosis] = c.rfi_counts.at(flag_values::low_spectral_kurtosis);
+-        this_hit.rfi_counts[flag_values::high_spectral_kurtosis] = c.rfi_counts.at(flag_values::high_spectral_kurtosis);
++        // Whole counts, not the drift plane's 8-bit ones (which wrap at 256)
++        this_hit.rfi_counts = count_flags_on_line(mask_cpu, drift_rate_info[this_hit.rate_index],
++                                                  c.index_max.frequency_channel);
+         hits.push_back(this_hit);
+     }
+ 
+diff --git a/bliss/drift_search/include/drift_search/hit_search.hpp b/bliss/drift_search/include/drift_search/hit_search.hpp
+index 1909739..2d509d5 100644
+--- a/bliss/drift_search/include/drift_search/hit_search.hpp
++++ b/bliss/drift_search/include/drift_search/hit_search.hpp
+@@ -15,7 +15,7 @@
+ 
+ namespace bliss {
+ 
+-using rfi = std::map<flag_values, uint8_t>; // TODO: not so elegant, but OKish?
++using rfi = std::map<flag_values, uint32_t>; // as protohit.hpp: whole counts
+ 
+ 
+ /**

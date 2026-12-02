@@ -81,6 +81,20 @@ class EventPort(unittest.TestCase):
         self.assertEqual(bliss_events.event_search_fast(looks, [])[0]["hits"][1]["snr"], 11)
         self.assertEqual(bp.event_search_float(looks, [])[0][1]["snr"], 11)
 
+    def test_a_tie_only_in_floats_parts_them_far_from_50(self):
+        """Distances of 10.0000001 and 10.0 (1,000 Hz apart, and 0.01 mHz
+        more) are one float: BLISS keeps the first, the port the nearer."""
+        a = hit(2, 1000.0 + (1000.0 + 1e-5) / 1e6, 0.0, snr=11)
+        b = hit(2, 1000.0 + 1000.0 / 1e6, 0.0, snr=12)
+        looks = [(57000.0, 292.0, [hit(0, 1000.0, 0.0)]), (57000.01, 292.0, [a, b])]
+        da, db = bliss_events.distance(looks[0][2][0], a), bliss_events.distance(looks[0][2][0], b)
+        self.assertGreater(da, db)
+        self.assertLess(da, 10.000001)
+        self.assertEqual(float(bp.distance_float(looks[0][2][0], a)), float(bp.distance_float(looks[0][2][0], b)))
+        self.assertEqual(bliss_events.event_search_fast(looks, [])[0]["hits"][1]["snr"], 12)
+        self.assertEqual(bliss_events.event_search(looks, [])[0]["hits"][1]["snr"], 12)
+        self.assertEqual(bp.event_search_float(looks, [])[0][1]["snr"], 11)
+
     def test_the_second_hits_duration_is_used_for_both(self):
         a, b = hit(0, 1000.0, 1.0, duration=100.0), hit(2, 1000.0, 1.5, duration=900.0)
         self.assertNotEqual(bliss_events.distance(a, b), bliss_events.distance(b, a))
@@ -142,6 +156,21 @@ class FlagCounter(unittest.TestCase):
             self.assertTrue(bliss_flags.differs(bad, judged, native), path)
         self.assertEqual(matched.TRUE, (0, 2, 4))
 
+    def test_the_measuring_fingerprint_sees_measuring_code_only(self):
+        """Summing code (TABLES_ONLY) changes the summary, not whether a block's
+        record stands; a change to how a block is measured makes it again."""
+        real = (ROOT / "tools" / "bliss_flags.py").read_bytes()
+
+        def reading(src):
+            return lambda f: src if f == "tools/bliss_flags.py" else (ROOT / f).read_bytes()
+        now = bliss_flags.fingerprint()
+        self.assertEqual(bliss_flags.fingerprint(reading(real)), now)
+        summing = real.replace(b"def tables(say=_say):\n", b"def tables(say=_say):\n    say('x')\n", 1)
+        self.assertNotEqual(summing, real)
+        self.assertEqual(bliss_flags.fingerprint(reading(summing)), now)
+        measuring = real.replace(b"def one(rec, cad, work):\n", b"def one(rec, cad, work):\n    rec = dict(rec)\n", 1)
+        self.assertNotEqual(measuring, real)
+        self.assertNotEqual(bliss_flags.fingerprint(reading(measuring)), now)
 
 if __name__ == "__main__":
     unittest.main()
