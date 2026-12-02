@@ -25,7 +25,7 @@ other pipelines' source and published work before it is stated anywhere.
 | M04 | Originality and novelty | 1 | critical | not started |
 | M05 | Performance attribution | 1 | critical | not started |
 | M06 | Scientific paper structure | 2 | critical | not started |
-| M07 | Technical feature comparison | 2 | critical | **written** (2 December 2026): [method-comparison.md](method-comparison.md); see below |
+| M07 | Technical feature comparison | 2 | critical | **written** (2 December 2026), re-audited the same day: [method-comparison.md](method-comparison.md); see below |
 | M08 | Mathematical methodology | 2 | high | not started |
 | M09 | Scientific literature and citations | 2 | high | not started |
 | M10 | Figures and visual explanations | 2 | high | not started |
@@ -290,3 +290,16 @@ less memory.
 | M07-16: no superiority from features | high | **confirmed; stated** throughout. |
 | The proposed table | | **used, corrected**: BLISS's frequency, memory and complexity rows, turboSETI's Dask as run, BLISS's CPU threads. |
 | "What distinguishes this search" | | **kept** as distinct in this comparison, not novel (M04), and not shown to cause any difference (M05). |
+
+### M07, re-audited at fa73743, 2 December 2026
+
+| Finding | Severity | Verdict and what was done |
+|---|---|---|
+| M07-R01: BLISS's command-line options | medium | **confirmed; fixed.** `--drift-resolution`, `--sigmaclip` and `--sk` are commented out in `bliss_find_hits.cpp`; the drift range is `--min-drift` and `--max-drift` in Hz/s (`--min-rate`, `--max-rate` deprecated, in bins); the step `--rate-step`; kurtosis `--sk-low`, `--sk-high`, `--sk-d`. The Python API, which the comparison uses, sets every flagger's parameters: said apart. |
+| M07-R02: zero drift left out | high | **confirmed; fixed.** In both tables: summed in all three; turboSETI passes only drifts over `min_drift` to its hit search (find_doppler.py:486, 521); BLISS finds it and its filter, on by default, drops it; this search keeps it. |
+| M07-R03: the S/N conversion too general | high | **confirmed; fixed.** Restored to M02's terms: slow signals found by both, five blocks, not shown at other drifts or in other interference. |
+| M07-R04: hit-extraction work | medium | **confirmed; fixed.** This search: a whole-band `argmax` for each hit, $H N_f$, and a region summed again only for a hit over the cut or a wide one. turboSETI: a 1,568-channel window scanned for every channel whose best is over the cut. BLISS: local maxima named beside connected components. First-pass formulas unchanged. |
+| M07-R05: width, bounds and suppression run together | medium | **confirmed; fixed.** Four rows: the smear box, the width measured, the frequency bounds reported (turboSETI's are its window's edges, file_writers.py:194–195) and the suppression window, turboSETI's the slice `[i − 784, i + 784)`. |
+| M07-R06: BLISS's centre and the records | medium | **confirmed; fixed.** Both of BLISS's hit methods set the centre, on the GPU and the CPU. `bliss_curves.py`'s output holds peak and centre for every hit but is consumed by `matched.py`, not kept; measuring it means running BLISS again, unchanged. Left to M05. |
+| M07-R07: CPU wording | low | **confirmed; reworded.** BLISS: whether its integration runs in parallel was not established. This search: NumPy's compiled operations, but no search kernel of its own. |
+| M07-R08: the counter fault beside the filter | medium | **confirmed; fixed.** A note under the short table and a paragraph in §10: the rule as designed, what the pinned commit does, and M03's measurement and fix, with the comparison kept on the pinned module. |
