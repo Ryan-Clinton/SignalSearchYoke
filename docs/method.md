@@ -4,9 +4,9 @@ What the production search does, stage by stage, for a reader who knows radio
 SETI and not this project. Checked against the code at `ee3d179` (search
 version 4, checks version 6). What was measured on it is in
 [seti.md](seti.md) and the [report](report/report.md). How it differs from
-turboSETI is in [method-turboseti.md](method-turboseti.md); from BLISS, and what
-in it is new, are not claimed here (M03 and M04 of
-[method-audits.md](method-audits.md)).
+turboSETI is in [method-turboseti.md](method-turboseti.md), and from BLISS
+in [method-bliss.md](method-bliss.md); what in it is new is not claimed here
+(M04 of [method-audits.md](method-audits.md)).
 
 It has three separate parts, which the results measure together:
 

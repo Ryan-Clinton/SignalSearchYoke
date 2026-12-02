@@ -2,7 +2,7 @@
 
 ## BLISS
 
-Two files in this repository are derived from BLISS
+Three files in this repository are derived from BLISS
 (github.com/UCBerkeleySETI/bliss, at commit
 2b98afe960f13ee7e467aca499576d87ee7502f5), used under its BSD 3-Clause
 licence, reproduced below:
@@ -18,7 +18,11 @@ licence, reproduced below:
   each candidate, for speed only (patched and unpatched builds gave the same
   events where both were compared: docs/comparable.md, step 11).
 
-These two files are hashed into every BLISS record's configuration
+- `tools/bliss/flag_counters.patch`: a proposed change to BLISS's counting of
+  flagged samples, for a separate local build (docs/method-bliss.md); the
+  comparison does not use it.
+
+The first two are hashed into every BLISS record's configuration
 (`matched.bliss_config`), so the notice is kept here rather than in them.
 
 ```

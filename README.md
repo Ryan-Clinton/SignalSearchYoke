@@ -200,6 +200,7 @@ python -m unittest discover -s tests -v
 | [docs/next-work.md](docs/next-work.md) | a plan, not run: reproduction elsewhere, interference, a second telescope |
 | [docs/method.md](docs/method.md) | the method: the detector, the cadence test, the checks and the ranking, with equations and limits |
 | [docs/method-turboseti.md](docs/method-turboseti.md) | the method beside turboSETI's: the differences, what they cost or gain, what the evidence supports |
+| [docs/method-bliss.md](docs/method-bliss.md) | the method beside BLISS's: the differences, a fault found in BLISS's flag counts and its effect, what the evidence supports |
 | [docs/method-audits.md](docs/method-audits.md) | a plan under way: what the method is, how it differs from turboSETI and BLISS, what in it is new |
 | [docs/comparable.md](docs/comparable.md) | the plan for standing beside the published searches, steps 1 to 12, with what each found |
 | [docs/results/](docs/results/) | the result pages, written by the code from the records |
@@ -218,9 +219,9 @@ intelligent life: public data, formats, reduction and archiving", PASP
 Breakthrough Initiatives; nothing here is endorsed by them.
 
 turboSETI, BLISS, pickles, blimpy and setigen are their authors' and are
-installed separately, not included. Two files are derived from BLISS's
+installed separately, not included. Three files are derived from BLISS's
 source under its BSD 3-Clause licence:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The code is under the MIT licence ([LICENSE](LICENSE)), apart from the two
+The code is under the MIT licence ([LICENSE](LICENSE)), apart from the three
 BLISS-derived files above. To cite this software: [CITATION.cff](CITATION.cff).

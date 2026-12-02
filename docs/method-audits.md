@@ -21,7 +21,7 @@ other pipelines' source and published work before it is stated anywhere.
 |---|---|---|---|---|
 | M01 | Algorithm and methodology | 1 | critical | **written** (1 December 2026), re-audited the same day: [method.md](method.md); the report's text waits for its next version; see below |
 | M02 | turboSETI comparison | 1 | critical | **written** (1 December 2026): [method-turboseti.md](method-turboseti.md); the report's text waits for its next version; see below |
-| M03 | BLISS comparison | 1 | critical | not started |
+| M03 | BLISS comparison | 1 | critical | **written** (2 December 2026): [method-bliss.md](method-bliss.md); a fault found in BLISS's flag counts, measured; the report's numbers wait for its next version; see below |
 | M04 | Originality and novelty | 1 | critical | not started |
 | M05 | Performance attribution | 1 | critical | not started |
 | M06 | Scientific paper structure | 2 | critical | not started |
@@ -230,3 +230,38 @@ described do: turboSETI does not reach ±4 Hz/s, and equal S/N numbers are not e
 | M02-R05: only the strongest first-look hit was followed | low | **confirmed; measured.** Every first-look hit followed: each of the 9 has one of its own, none is followed into each later look, and no other reaches their hits. The cause stands. |
 | M02-R06: records reused whatever code made them, and only counted | medium | **confirmed; fixed** (a code fingerprint in each record; `tables` refuses anything but the 16 blocks by the current code; tested). The 16 blocks were run again: everything both records hold is equal. |
 | M02-R07: four descriptions | low | **confirmed; fixed.** The block-end entry was wrong in one more way: turboSETI uses no shoulders. |
+
+## M03. BLISS comparison: 2 December 2026
+
+**Verdict:** the differences are real and are set out in
+[method-bliss.md](method-bliss.md), checked against BLISS `2b98afe` and
+measured where the source was not enough. The counter fault the audit
+suspected is real and reproduced; with it taken out, the hybrid finds 4,069
+at 30, not 4,048, at the same cut and false rates, and BLISS's own event
+stage still reaches no matched cut. The conclusion stands. No production
+search code changed; every record is as published, and report 1.13 is
+deposited, so its numbers are **planned** for its next version.
+
+| Finding | Severity | Verdict and what was done |
+|---|---|---|
+| M03-01: smear compensation is shared | high | **confirmed; known** (M02-01). Stated: both sum over a box. |
+| M03-02: the noise estimators differ, so equal S/N is not an equal threshold | high | **confirmed; stated.** Not measured: BLISS's S/N against this search's on the same signals (M05). |
+| M03-03: drift grids and box widths differ | medium | **confirmed in part.** Worked from the files' own resolution: BLISS sums 785 drifts to ±4.00007 Hz/s in 2017 and 2019, its float count of steps 784.0000000000001 rounding up to include the top; 762 from −4.0043 to +3.9938 in 2016. This search: 783 to ±3.99 (2016: 761). Not "upper-exclusive": BLISS includes its top. Its box is rounded to the nearest, this search's up: they differ at 354 of 785 drifts, 1 to 26 channels against 1 to 27. |
+| M03-04: BLISS's filters drop detectable signals | high | **confirmed; known** (step 11). Counted: 2,859 planted signals at S/N 10 lose a three-look hit to the filter; 215 under 0.15 Hz/s, 2,079 from there to 2.378, 565 above. Configuration, not capability: both filters are options. Without them: M05. |
+| M03-05: BLISS's 8-bit flag counters can wrap | high | **confirmed and reproduced; measured.** On the pinned GPU module a line with 256 flagged samples counts 0 and is dropped at S/N 324; only counts from 256 to 255 plus 10% of the line are hit, which can happen from 2.378 Hz/s (2016: 2.449). All 121 blocks run again repeat their records; with counts taken whole the filter keeps 98 more hits on planted blocks at S/N 5, 3 on unplanted ones. The hybrid at 30: 4,069 (22 gained, 1 lost, all gained at the strongest level, 2.54 to 3.23 Hz/s); this search ahead by 3.39 points (2.44 to 4.43), not 3.55. BLISS's own stage finds 5,021 at 10, not 4,978, with the same false rates. A patch is prepared (`tools/bliss/flag_counters.patch`: counts held at 255, the filter's minimum held there too) and checked on both backends; **nothing was sent to BLISS's authors**. The comparison keeps the pinned module. |
+| M03-06: event association differs | high | **confirmed; stated**, with BLISS's distance worked out: 5 kHz at equal drift, and at 2 Hz/s the drift hardly counts. |
+| M03-07: this search's stage needs no three detections | high | **confirmed; known** (shadow hits and measurement along the track, method.md). Stated with what it costs as well: 17 of 28 signals BLISS finds at 10 are lost to OFF evidence. |
+| M03-08: the hybrid is not an ablation | high | **confirmed; fixed** in comparable.md, the results page (made again from its record by `matched_tables.py`, the record untouched) and method-bliss.md. The same wording in `matched.add_bliss_judge`'s docstring is **planned**: the run above fingerprints matched.py, and an edit would refuse its records. The report's wording is **planned** for its next version. |
+| M03-09: the port not shown equal to BLISS on whole blocks | high | **known** (BL-02). Stated. |
+| M03-10: the port's arithmetic is not BLISS's | medium | **confirmed, narrow; measured.** BLISS returns its distance as a float: the two part only within a float's rounding of 50 (a pair 4,999.99998 Hz apart; tested). With BLISS's arithmetic beside the port, blocks 35, 129, 49 and 139 at 10 and 30, 640 cases: 57,321 events, every one the same. The cache left out changes nothing, as every pair is asked one way (tested). Unequal durations: both use the second hit's. |
+| M03-11: hit order changes event membership | medium | **known** (BL-05, step 11). |
+| M03-12: tables and the hybrid read BLISS records without their pins | high | **confirmed; fixed** (`matched.bliss_record_problems`, used where records are written, judged and tabled; `tools/report.py` likewise; tests in `tests/test_bliss_pad.py`). Every table is made again the same. |
+| M03-13: documents lay differences to causes | medium | **confirmed; fixed** in comparable.md (two places) and the results page. |
+| M03-14: one session | high | **confirmed; stated.** The 2019 run is possible since BL-04 and is in M05's list. |
+| M03-15: speed not shown | medium | **confirmed; stated.** No benchmark was made and none is claimed. |
+| BLISS's GPU can't hold a peak within 7 drifts of the bottom or 6 of the top | medium | **found while checking; counted.** Hits peak only from −3.93 to +3.94 Hz/s; 31 planted signals of 2017 lie past it (2016: 23, 2019: 6). |
+| BLISS's CPU backend's filter drops every hit | medium | **found while checking; explained**: it counts the wrong flag, reads the count at a hit's first cell, and wraps too. It explains step 11's unexplained CPU result; neither the comparison (GPU) nor the port's check (CPU, filter off) is touched. In the patch. |
+| The port's array version "checked on 600 random cadences" | low | **found while checking; fixed.** Those held 8 events, in 2 cadences; `tests/test_bliss_events.py` asks it on cadences that keep events. |
+| The same-hit control | medium | **confirmed; stated**: the large difference is on the two crowded blocks; on the eight chosen beforehand, 13 against 18. |
+| The proposed paragraph for the paper | | **kept**, reworded to what was measured: one session, one configuration, no advantage in general. |
+| M07's table and M05's experiments | | **prepared**: the table in method-bliss.md, from the source; M05's experiments listed there, none run. |

@@ -85,6 +85,10 @@ Where it runs are settings, not part of the comparison: `SSY_BLISS_DISTRO`
 (default `Ubuntu`), `SSY_BLISS_PYTHON` and `SSY_BLISS_LD_PATH` (default
 under `~/ssy` in that distribution), and for the adapter
 `BLISS_PYTHON_DIR`, `BLISS_RESPONSE`, `BLISS_DEVICE` (default `cuda:0`).
+On 1 December 2026 the build was run again under Ubuntu 26.04, the same
+module: a Python 3.12 venv with the pinned packages, and 24.04's HDF5 1.10
+libraries (`libhdf5-103-1t64`, `libhdf5-cpp-103-1t64`) unpacked beside it and
+put first in `SSY_BLISS_LD_PATH`.
 Without WSL, the distribution or BLISS's Python, `matched.py bliss` stops
 and says which is missing.
 

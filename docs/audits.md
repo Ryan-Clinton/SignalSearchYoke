@@ -923,6 +923,17 @@ their false candidates, the event stage gave 1,610 and 2,627 against 85 and
 these eight neither logic gives many. Step 11's conclusion that the event
 stage counts far more holds for those two blocks only, as it said.
 
+**Corrected, 2 December 2026** ([method-bliss.md](method-bliss.md),
+`data/analysis/bliss_flags.json`): BLISS counts a line's sigma-clipped
+samples in 8 bits, which wrap at 256, so its 10% filter dropped some hits it
+should have kept. Every block run again repeats its record; with the counts
+taken whole, BLISS's hits through this search's test find 4,069 at 30, not
+4,048 (this search's 4,520 ahead by 3.39 points, 2.44 to 4.43, not 3.55),
+at the same cut and false rates, and BLISS's own event stage finds 5,021 at
+10, not 4,978, and still reaches no matched cut. The records and the page
+are left as published (M03 of
+[method-audits.md](method-audits.md)).
+
 ## 8. Statistical analysis and uncertainty: 20 November 2026
 
 **Verdict:** the recovery difference is large and holds under every

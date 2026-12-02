@@ -612,8 +612,9 @@ same data, is the open question.
   block, recovery in all three ON looks at ±6 Hz, ±0.05 Hz/s, at its own
   reference time; the signals each finds that the other misses.
 - **Its ON/OFF stage and ours apart:** BLISS's hits through this search's
-  cadence test as well as through its own `event_search`, so a difference
-  can be laid to the detector or to the cadence logic.
+  cadence test as well as through its own `event_search`. That changes the
+  grouping, shadow hits and measurement too, so it does not lay a difference
+  to one of them ([method-bliss.md](method-bliss.md)).
 - **hyperseti** if it runs (it needs cupy, so the GPU); listed, not
   promised: it has no ON/OFF stage.
 
@@ -666,7 +667,9 @@ which is not used here (hits are read through its Python module).
   - **Its array version against the line-for-line one:** identical events
     on block 34 (8 cases: SNR 5 and 10, four choices) and on 600 random
     cadences crowded around a few frequencies so that matching and the OFF
-    veto are exercised (`bliss_curves.py selftest`).
+    veto are exercised (`bliss_curves.py selftest`). Those 600 hold only 8
+    events, in 2 of them, so the veto is all they test; cadences that keep
+    events are in `tests/test_bliss_events.py` (the same).
 - **The run:** `python matched.py bliss KIC8462852 [--shard i/n]` reads
   each of step 4's 121 recorded blocks again (refused unless its MHz range,
   look starts and every planted signal's MHz are the record's), runs
@@ -793,7 +796,8 @@ docs/results/KIC8462852-AGBT17A_999_68-bliss.md):**
   and at a higher one it breaks into many narrow ones, each free to make
   an event. The CPU backend, which floods each region whole, makes the
   regions wider still (1.2 MHz at SNR 5, 0.75 MHz at 10), and its hit
-  filter then removes every hit on that look at both cuts.
+  filter then removes every hit on that look at both cuts (a fault in the
+  CPU backend's counts: [method-bliss.md](method-bliss.md), section 5).
 - **BLISS's hits found at SNR 5, through this search's cadence test,
   reach the target.** This is `matched.py bliss-judge`: the hits are found
   once a look at SNR 5, and those under the cut are kept as shadow hits,
@@ -802,8 +806,10 @@ docs/results/KIC8462852-AGBT17A_999_68-bliss.md):**
   same cut as this search's (0.068 there): comparable operating points,
   both under 0.1, not equal rates. The crowded blocks fall from 62.4 at
   10 to 0.26 at 30; the clean blocks are 0 from 12.
-- **Most of BLISS's false candidates come from its event stage, but its
-  hit grouping at the higher cut adds some.** bliss-judge's hits are
+- **On the two most crowded blocks, most of BLISS's false candidates come
+  from its event stage, and its hit grouping at the higher cut adds some.
+  Not shown elsewhere** (eight blocks chosen beforehand: 13 against this
+  test's 18; audits.md 7). bliss-judge's hits are
   BLISS's grouping at SNR 5, not its grouping at 30, so it did not isolate
   the event stage. The control (`matched.py bliss-control`, 18 November)
   takes one hit list, BLISS's own at SNR 30 (one GPU run on both cuts),
@@ -927,6 +933,16 @@ docs/results/KIC8462852-AGBT17A_999_68-bliss.md):**
   cap nor the drift measurement is changed: step 12 runs the detector as
   step 10 did, and a change would be a new version with its own
   validation.
+
+**Corrected, 2 December 2026** ([method-bliss.md](method-bliss.md),
+`data/analysis/bliss_flags.json`): BLISS counts a line's sigma-clipped
+samples in 8 bits, which wrap at 256, so its 10% filter dropped some hits it
+should have kept. Every block run again repeats its record; with the counts
+taken whole, BLISS's hits through this search's test find 4,069 at 30, not
+4,048 (this search's 4,520 ahead by 3.39 points, 2.44 to 4.43, not 3.55),
+at the same cut and false rates, and BLISS's own event stage finds 5,021 at
+10, not 4,978, and still reaches no matched cut. The records and the page
+above are left as published.
 
 **Done when:** BLISS's false curve, matched cut and recovery by drift and
 strength are on step 4's page beside the other two, with the signals

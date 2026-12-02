@@ -574,8 +574,8 @@ def markdown_bliss(r):
            "run on its hits in a fixed order (channel, then drift; `tools/bliss/bliss_events.py`). Its CPU backend "
            "groups hits differently and is not what is compared here."
            + (" BLISS's hits are also put through this search's cadence test (`matched.py bliss-judge`: its hits "
-              "found once a look at SNR 5, a cut making those under it shadow hits, as this search's own), so a "
-              "difference can be laid to the detector or to the event stage."
+              "found once a look at SNR 5, a cut making those under it shadow hits, as this search's own), which "
+              "changes the grouping, the shadow hits, the measurement and the test together (docs/method-bliss.md)."
               if "bliss_ours" in r["false_curves"] else
               f" BLISS's hits through this search's cadence test: {r['judged_blocks']} of {r['blocks']} blocks so "
               "far, not shown until all are done."), "",
