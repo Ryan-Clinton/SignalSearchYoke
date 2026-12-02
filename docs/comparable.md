@@ -16,16 +16,21 @@ owner's go.
 
 ## 1. Where it stands against the others
 
+This table is the plan's record as of 11 November 2026, kept as it was then
+apart from two corrections below; counts and steps have moved on since (the
+steps below say where). The feature comparison of the three pipelines,
+checked against their source, is [method-comparison.md](method-comparison.md).
+
 | | this search | the published searches |
 |---|---|---|
 | drift sums to ±4 Hz/s over the smear's width (turboSETI's stop at ±3.83) | yes: a box as wide as the smear | turboSETI: no (5.7% recovered in UCLA's test of its algorithm at ±8.88 Hz/s, 51 spectra of 2.98 Hz channels: not its recovery in general); hyperseti, BLISS: yes |
 | noise of the summed lines | measured on the sums, locally (MAD) | turboSETI: 5% trimmed, one a coarse channel; its SNR 10 is about 33 on Choza 2024's scale, about 44 on this search's (seti.md): cuts of the two are not interchangeable |
 | hits below the cut kept | shadow hits from SNR 5 | not kept by BL pipelines |
-| ON-OFF test | every ON look seeds; every look measured along the track | turboSETI: hits only; BLISS: distance cut "made up" |
+| ON-OFF test | every ON look seeds; every look measured along the track | turboSETI: hits only; BLISS: hits only, joined by a distance in frequency and drift (5 kHz at equal drift; method-bliss.md) |
 | vetting | ten checks after blc1, with chance rates | blc1 by hand; SETI@home and UCLA by filters and scores |
 | completeness | 3,257 planted, end to end, by drift | SETI@home: birdies through the back end; UCLA: 10,000 chirps in voltages; BL: none in Price 2020 |
 | discovery completeness (does a planted signal rank high enough to be looked at?) | step 5: ranked first among this sweep's 11 for 94-100% of kept birdies (87-95% in bands near zero drift); a low bar: held-out wrong-cadence candidates marked only for crowding outrank 44% | SETI@home: top-100 rank, power at 80% uncovered |
-| pipelines compared at matched sensitivity | against turboSETI, one session (step 4: 4,520 against 442 of 13,310 at about matched wrong-cadence rates); step 10 tested another, fixed in advance: both failed its false-candidate limit | UCLA: equal injected power and tolerances |
+| pipelines compared at matched false-candidate rates | against turboSETI, one session (step 4: 4,520 against 442 of 13,310 at about matched wrong-cadence rates); step 10 tested another, fixed in advance: both failed its false-candidate limit | UCLA: equal injected power and tolerances |
 | **against the pipelines made to improve on turboSETI** | **BLISS run** (step 11): as published it reached the matched rate at no cut tested; its hits through this search's ON/OFF test found 4,048 of 13,310. **hyperseti not run** | UCLA against turboSETI only (Margot 2023) |
 | **interference history across sessions** | **one cadence's OFF looks** | SETI@home: 14 years of frequency zones; Price: like events at other stars |
 | **chance rates** | **check 6: each file's hits near the candidate; checks 7, 8: uniform** | SETI@home: empirical score distributions |
@@ -164,6 +169,9 @@ Not shown: that the pipelines agree at matched depth (step 4), since
 turboSETI's cut is about SNR 44 on this search's scale.
 
 ### Step 4: compare the pipelines at matched sensitivity
+
+(What was matched is the rate of false candidates, not sensitivity: the
+heading is the plan's wording.)
 
 The SNR scale (turboSETI's is 0.227 of this search's) says nothing about
 which finds more at the same false-alarm rate. Five cadences cannot set

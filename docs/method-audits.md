@@ -25,7 +25,7 @@ other pipelines' source and published work before it is stated anywhere.
 | M04 | Originality and novelty | 1 | critical | not started |
 | M05 | Performance attribution | 1 | critical | not started |
 | M06 | Scientific paper structure | 2 | critical | not started |
-| M07 | Technical feature comparison | 2 | critical | not started |
+| M07 | Technical feature comparison | 2 | critical | **written** (2 December 2026): [method-comparison.md](method-comparison.md); see below |
 | M08 | Mathematical methodology | 2 | high | not started |
 | M09 | Scientific literature and citations | 2 | high | not started |
 | M10 | Figures and visual explanations | 2 | high | not started |
@@ -114,26 +114,9 @@ so that what exists is established before deciding what more is needed.
 
 ## M07's dimensions
 
-Left empty on purpose: no entry is filled before it is verified.
-
-| Feature | SignalSearchYoke | turboSETI | BLISS |
-|---|---|---|---|
-| Detection algorithm | | | |
-| Noise estimation | | | |
-| Doppler-drift resolution | | | |
-| Drift-rate coverage | | | |
-| Smearing within an integration | | | |
-| Signal-width handling | | | |
-| Weak-signal handling | | | |
-| Frequency refinement | | | |
-| ON/OFF association | | | |
-| Interference rejection | | | |
-| CPU parallelisation | | | |
-| GPU acceleration | | | |
-| Memory requirements | | | |
-| Supported data formats | | | |
-| Supported telescopes | | | |
-| Computational complexity | | | |
+Filled in [method-comparison.md](method-comparison.md), each row checked against
+the source, with what each pipeline can do, how it was run here and what was
+measured kept apart.
 
 ## What is already here to start from
 
@@ -277,3 +260,33 @@ deposited, so its numbers are **planned** for its next version.
 | M03-R05: the run's records checked by code and a flag only | medium | **confirmed; fixed** (`tools/bliss_flags.py`). On loading, each block's BLISS pins are checked in both runs, the published records it was compared with are checked as the tables check them, its signals must be the block's, and its published half is compared with them again. The fingerprint is split: measuring (the measuring files, with this tool's summing functions left out) and summing (`matched_tables.py`, `independent.py`, `matched.py`, the tool), recorded beside it. The 121 records were moved to the new fingerprint by `restamp`, which first shows from git that the measuring code of 97b5fe5 is today's; no block ran again. Every table is the same. |
 | M03-R06: the GPU's neighbourhood also stops peaks near the plane's frequency edges | low | **confirmed; stated**: 7 channels at the lower edge, 6 at the upper. |
 | M03-R07: two descriptions | low | **confirmed; fixed.** The introduction had been changed from M04 to M03 in error: it now names both. "No limit" now says no limit can be set, and gives the GPU's buffer. |
+
+## M07. Technical feature comparison: 2 December 2026
+
+**Verdict:** the sixteen dimensions are filled in
+[method-comparison.md](method-comparison.md), checked against this repository
+at `a52bf8a`, turboSETI 2.3.2 as installed and BLISS `2b98afe`, with a short
+table for the paper. No production code changed, no experiment was run and no
+record moved. Nothing in it says one pipeline finds more, runs faster or uses
+less memory.
+
+| Finding | Severity | Verdict and what was done |
+|---|---|---|
+| M07-01: smear compensation is shared with BLISS | high | **confirmed; known** (M02-01, M03-01). Stated as an implementation difference: rounded up against nearest, 354 of 785 drifts. |
+| M07-02: no finer drift resolution | high | **confirmed; known** (M02-03). |
+| M07-03: S/N thresholds are not equivalent; noise shared across a width | high | **confirmed; known** (M01-03, M02-04, M03-02). Stated beside the estimator. |
+| M07-04: drifts summed and where a hit can peak differ | high | **confirmed; known** (M02, M03). Both given, for all three. |
+| M07-05: complexity needs qualifying | high | **confirmed, with a correction.** BLISS's first pass is not like this search's: its kernels add every channel of every box for every drift, $N_f N_t \sum_d w_d$, where this search builds each box once. Hit extraction and events given in their own columns. |
+| M07-06: width kept apart from the smear box | medium | **confirmed; stated.** |
+| M07-07: no frequency refinement | high | **confirmed; stated.** The strong signals counted as missed for measurement error are A6-08's, cited. |
+| M07-08: turboSETI's parallelism understated | medium | **confirmed in part.** Numba and Dask are there; but Dask splits coarse channels, and every comparison here passes one coarse channel a block, so it could not have split one. BLISS: no threads or OpenMP in its source, rather than "not established". |
+| M07-09: GPU capability against what was run | medium | **confirmed; stated.** turboSETI's GPU off here; BLISS's on. |
+| M07-10: memory not benchmarked | high | **confirmed, with two corrections.** BLISS's hit search also keeps a label plane as large as its sums (its own table), which the proposed sizes left out; and parallel.md's 2.0–2.5 GB a worker is the checks run, not the search. No memory advantage is claimed. |
+| M07-11: a format read is not a telescope shown | high | **confirmed; stated.** |
+| M07-12: BLISS's filters are configurable | high | **confirmed; known** (M03-04). Each filter, its flag and its default listed. |
+| M07-13: BLISS's MAD estimator is not implemented | medium | **confirmed** (`noise_estimate.cpp`): unmasked it returns an empty estimate, masked it throws; it is offered to Python as `mad`. The comparison used the standard deviation, so nothing moves. |
+| M07-14: BLISS reports the component's centre, not the peak | medium | **confirmed** (`hit_search.cpp`: the frequency from the peak is overwritten from `index_center`; the drift stays the peak's). The comparisons score BLISS by that frequency within 6 Hz. How far centre and peak lie apart **was not measured**: the records hold counts, not hits. Added to M05's list. |
+| M07-15: comparable.md's table is stale | medium | **confirmed in part; fixed.** It is the plan's record of 11 November and stays as such, now saying so and pointing to method-comparison.md; "matched sensitivity" corrected to matched false-candidate rates in its table and noted at step 4; BLISS's distance described rather than called "made up". Its other counts are left as the dated record. |
+| M07-16: no superiority from features | high | **confirmed; stated** throughout. |
+| The proposed table | | **used, corrected**: BLISS's frequency, memory and complexity rows, turboSETI's Dask as run, BLISS's CPU threads. |
+| "What distinguishes this search" | | **kept** as distinct in this comparison, not novel (M04), and not shown to cause any difference (M05). |
