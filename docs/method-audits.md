@@ -22,7 +22,7 @@ other pipelines' source and published work before it is stated anywhere.
 | M01 | Algorithm and methodology | 1 | critical | **written** (1 December 2026), re-audited the same day: [method.md](method.md); the report's text waits for its next version; see below |
 | M02 | turboSETI comparison | 1 | critical | **written** (1 December 2026): [method-turboseti.md](method-turboseti.md); the report's text waits for its next version; see below |
 | M03 | BLISS comparison | 1 | critical | **written** (2 December 2026), re-audited the same day: [method-bliss.md](method-bliss.md); a fault found in BLISS's flag counts, measured; the report's numbers wait for its next version; see below |
-| M04 | Originality and novelty | 1 | critical | not started |
+| M04 | Originality and novelty | 1 | critical | **written** (2 December 2026): [method-originality.md](method-originality.md); no new detection algorithm; the cadence test distinct, none like it found so far; see below |
 | M05 | Performance attribution | 1 | critical | not started |
 | M06 | Scientific paper structure | 2 | critical | not started |
 | M07 | Technical feature comparison | 2 | critical | **written** (2 December 2026), re-audited the same day: [method-comparison.md](method-comparison.md); see below |
@@ -260,6 +260,43 @@ deposited, so its numbers are **planned** for its next version.
 | M03-R05: the run's records checked by code and a flag only | medium | **confirmed; fixed** (`tools/bliss_flags.py`). On loading, each block's BLISS pins are checked in both runs, the published records it was compared with are checked as the tables check them, its signals must be the block's, and its published half is compared with them again. The fingerprint is split: measuring (the measuring files, with this tool's summing functions left out) and summing (`matched_tables.py`, `independent.py`, `matched.py`, the tool), recorded beside it. The 121 records were moved to the new fingerprint by `restamp`, which first shows from git that the measuring code of 97b5fe5 is today's; no block ran again. Every table is the same. |
 | M03-R06: the GPU's neighbourhood also stops peaks near the plane's frequency edges | low | **confirmed; stated**: 7 channels at the lower edge, 6 at the upper. |
 | M03-R07: two descriptions | low | **confirmed; fixed.** The introduction had been changed from M04 to M03 in error: it now names both. "No limit" now says no limit can be set, and gives the GPU's buffer. |
+
+## M04. Originality and novelty: 2 December 2026
+
+**Verdict:** no new detection algorithm. The detector's parts are published
+(de-Doppler summation, a box over the smear, kurtosis, blanking and searching
+again). What distinguishes the search from turboSETI and BLISS is the
+cadence test; no published equivalent of it was found, but the literature has
+not been searched in full (M09). It finds more planted signals in 2017 and is
+also where 2016's false candidates come from. Set out in
+[method-originality.md](method-originality.md), checked against the code at
+`55eec96` and the references that could be reached. No production code
+changed and nothing was measured again.
+
+| Finding | Severity | Verdict and what was done |
+|---|---|---|
+| M04-01: drift summation is not new | high | **confirmed; known** (M02-01). Siemion 2013 and Price 2020 checked. |
+| M04-02: smear compensation is published | high | **confirmed; known** (M02-01, M03-01, M07-01). hyperseti's page checked: a box by drift trial. |
+| M04-03: noise on the summed lines, by width | high | **confirmed; known.** Its limit (one drift stands for its width and the opposite sign) is in method.md. Houston 2025 not reachable: for M09. |
+| M04-04: blanking and searching again is published | medium | **confirmed.** hyperseti's page checked. |
+| M04-05: looking below the threshold is published | high | **confirmed in part.** `vetting.py` already names it as blc1's step 2; Tao et al. 2022 (FAST) note it in reference beams. Sheikh and Smith 2021 were not reachable. The MNRAS reference given (495, 479) is **wrong**: it is a radio catalogue of M83. |
+| M04-06: event association | high | **confirmed** from `onoff._events`. Stated as none found, not as new. |
+| M04-07: measuring along the track | critical | **confirmed**; its S/N being a maximum over many tries is **known** (method.md). |
+| M04-08: the checks adapt blc1 | high | **confirmed; known** (`vetting.py` says so). SETI@home's ranking, grouping over years and birdies checked from Anderson et al. 2025's abstract; occupancy not in it. |
+| M04-09: the ranking is a heuristic | medium | **confirmed; known** (`ranking.py`). |
+| M04-10: kurtosis is published | medium | **confirmed.** hyperseti's page checked; Painter 2025's `pickles` already read (comparable.md). |
+| M04-11: the comparison is worth having | high | **confirmed.** 13,310 planted (2017) checked; 4,069 for the hybrid is M03's correction. |
+| M04-12: 2016's false candidates come from the distinct part | critical | **confirmed; known** (audits.md A5-02): 3,409 of 3,938 are one hit and two tracks. Already measured there: two ON hits would remove 86% of them for 11% of the signals found at 30. Which rule causes 2017's recovery is M05's. |
+| M04-13: no section on what is new | medium | **confirmed; fixed**: method-originality.md. The report's next version takes it. |
+| M04-14, 15, 16: hyperseti, Houston, blc1 to be credited | high | **confirmed in part; fixed** in method-originality.md. Houston's two papers are listed as not checked. |
+| M04-17: `vetting.py`'s docstring calls a known band "indicated" | medium | **confirmed**: version 6 makes it context (`IN_FORCE_BANDS_AS_CONTEXT`). **Planned**: the file's bytes are fingerprinted by the tools whose records the results rest on, so the edit waits for the next change to it that runs them again. |
+| M04-18: `searching.py`'s docstring says the signal grows as N | medium | **confirmed**: a smeared tone's power is fixed; the box collects all of it where one channel takes about 1/N. method.md already says it right. **Planned**, as M04-17. |
+| M04-19: the README overstates the cadence test | high | **confirmed in part; fixed**: it now says the test asks whether a signal is the target's or local interference, and that it failed the false rate in 2016. |
+| M04-20: the cadence test not checked against all pipelines | high | **confirmed; stated.** SonATA, seticore, UCLA, the ATA and FAST multibeam listed for M09. |
+| M04-21: curved tracks outside the claims | medium | **known** (method.md, README). |
+| M04-22: no improvement yet laid to one technique | high | **confirmed; stated.** M05. |
+| The proposed paragraph for the paper | | **kept, reworded**: the 2016 cost in it, and "none found" rather than "distinguishing" against all work. |
+| The references | | **kept with what was checked**; the M83 paper dropped. |
 
 ## M07. Technical feature comparison: 2 December 2026
 

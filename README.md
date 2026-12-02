@@ -3,9 +3,10 @@
 ![SignalSearchYoke: a row of radio dishes at sunset](docs/logo/SignalSearchYoke%20Sunset%20Array.png)
 
 A search for narrowband radio signals in Breakthrough Listen's open data,
-with the ON-OFF cadence test that tells our own interference from a signal
-coming from the target, and a measured comparison against two published
-pipelines, turboSETI and BLISS.
+with an ON-OFF cadence test that asks whether a signal comes from the target
+or is local interference (its false rate failed in a crowded 2016 session),
+and a measured comparison against two published pipelines, turboSETI and
+BLISS.
 
 It is experimental scientific software with measured, documented results
 and stated limits. It uses no telescope of its own: it reads Breakthrough
@@ -199,6 +200,7 @@ python -m unittest discover -s tests -v
 | [docs/seti.md](docs/seti.md) | how the search works, and everything measured on it |
 | [docs/next-work.md](docs/next-work.md) | a plan, not run: reproduction elsewhere, interference, a second telescope |
 | [docs/method.md](docs/method.md) | the method: the detector, the cadence test, the checks and the ranking, with equations and limits |
+| [docs/method-originality.md](docs/method-originality.md) | what in the method is published, what is a different arrangement, and what has no published equivalent found |
 | [docs/method-turboseti.md](docs/method-turboseti.md) | the method beside turboSETI's: the differences, what they cost or gain, what the evidence supports |
 | [docs/method-bliss.md](docs/method-bliss.md) | the method beside BLISS's: the differences, a fault found in BLISS's flag counts and its effect, what the evidence supports |
 | [docs/method-audits.md](docs/method-audits.md) | a plan under way: what the method is, how it differs from turboSETI and BLISS, what in it is new |
