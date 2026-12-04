@@ -263,3 +263,11 @@ cross-tests, a signal hypothesis is about 2-2.5 hours of machine time:
 with no clean gap stops after the clean stage, about 20-40 minutes, and
 most are expected to stop there. Model calls are a few thousand tokens
 a request. Where the time goes is in each stage's `cost`.
+
+## Moving to common's research engine
+
+This engine is being moved to the general one in Ryan's `common` repository (`~/common/research`), step by
+step. The domain, adapter and seeds for it, the check that its baseline is this engine's pipeline at each cut,
+and common's sandbox probes on this project's data are in
+[research-engine-migration.md](research-engine-migration.md). Until the move is agreed, this engine, its seeds
+and `data/explore` stay as they are.

@@ -1,0 +1,6 @@
+{"record": "recovery", "name": "a tone where the search does not look (H4)", "kind": "seed", "viewpoint": "the processing itself",
+ "assumption_key": "it sits where the processing looks",
+ "idea": "A narrowband tone within the first or last 300 channels of a coarse channel, drifting slowly. The search blanks about 420 channels at each end of the slice (a track starting there would run off it), so the conventional search cannot see it at any strength. A measure of one processing blind spot, not a claim about transmitters.",
+ "assumption_broken": "it sits where the processing looks", "why_real": "nothing makes a transmitter avoid coarse-channel edges; the blind spot is ours",
+ "prior_art": "coarse-channel roll-off and edge effects are known (Lebofsky et al. 2019; Choza et al. 2024); not budgeted as erased signal space",
+ "strength_unit": "S/N of the track summed over one look's 16 spectra"}

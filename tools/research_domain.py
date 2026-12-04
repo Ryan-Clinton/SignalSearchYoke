@@ -1,0 +1,191 @@
+"""SignalSearchYoke's domain for common's research engine (~/common/research, README.md there): what its blocks
+are, where its results go, its gates and the words of its brief. The adapter beside it
+(tools/research_adapter.py) runs inside the engine's sandbox. docs/research/research-engine-migration.md says
+how this was built and checked against the local exploration engine (tools/explore.py), which it is meant to
+replace step by step; until then that engine and its records (data/explore) are left as they are.
+
+Run the engine inside WSL, on the judge's Python (numpy, Python 3.14), sandboxed by `unshare` there:
+
+    wsl -d Ubuntu-26.04 -- ~/.venvs/ssy-judge/bin/python ~/common/research/engine.py \
+        --domain /mnt/c/Projects/SignalSearchYoke/tools/research_domain.py register
+
+The settings are the ones closest to the old engine (a gap required in the clean class and replicated there, the
+false-rate verdict recorded but blocking nothing, controls split by arrangement); the project's own settings are
+chosen later, with Ryan.
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+DISCOVERY = ROOT / "data" / "discovery"
+BLOCKS = DISCOVERY / "blocks"
+
+NAME = "SignalSearchYoke"
+# Never data/explore: the old engine's records stay as they are. SSY_RESEARCH_OUT gives the tests a folder of their own.
+OUT = Path(os.environ.get("SSY_RESEARCH_OUT", ROOT / "data" / "explore_common"))
+ADAPTER = HERE / "research_adapter.py"
+PROJECT = ROOT                                  # on the worker's path, for searching and onoff
+SEEDS = HERE / "research_seeds"
+DEPENDS = (ROOT / "searching.py", ROOT / "onoff.py")
+
+CLASSES = ("clean", "crowded")
+CROWDED_TARGET = "HIP17147"                     # the crowded class: HIP 17147's crowded blocks (2016)
+CONTROL_SPLIT = "arrangement"
+FALSE_RATE_GATE = "record"                      # the old engine recorded its false rates and gated nothing on them
+PUBLISH = False
+# REQUIRED, REPLICATE and SEARCH are left at the engine's defaults (a gap required and replicated in the main
+# class, clean; searched where a gap showed), which is what the old engine did; Ryan decides them.
+
+STRENGTHS = (0.3, 1.2, 4.8, 19.0, 75.0, 300.0)
+TEST_BLOCKS = 10
+RATE = 0.1
+GAP_DETECTOR, GAP_BASELINE = 0.5, 0.2
+CALL_S, OP_S, MEM_GB = 120, 3600, 6
+IMPORTS = ("math", "itertools", "collections", "functools", "heapq", "statistics", "dataclasses", "typing",
+           "bisect", "numpy", "searching", "onoff")
+
+# The worker runs inside WSL, on the judge's interpreter; the engine is run there too (see the docstring).
+SANDBOX = os.environ.get("SSY_RESEARCH_SANDBOX", "unshare")
+_JUDGE = Path(os.path.expanduser(os.environ.get("SSY_JUDGE_PYTHON_PATH", "~/.venvs/ssy-judge/bin/python")))
+PYTHON = str(_JUDGE) if sys.platform != "win32" and _JUDGE.exists() else sys.executable
+
+BASELINE = ("this project's pipeline (searching.search on every changed look and the onoff.judge cadence test on "
+            "the six)")
+
+
+# --- the blocks ----------------------------------------------------------------------------------
+
+def _plan(name):
+    path = DISCOVERY / name
+    return json.loads(path.read_text(encoding="utf-8"))["sessions"] if path.exists() else {}
+
+
+def _target_block(block):
+    """(target, k) of a block folder TARGET-NNN under data/discovery/blocks, None for anything else."""
+    p = Path(str(block).replace("\\", "/"))
+    if p.parent.name != "blocks" or p.parent.parent.name != "discovery" or "-" not in p.name:
+        return None
+    target, _, k = p.name.rpartition("-")
+    return (target, int(k)) if k.isdigit() else None
+
+
+def held_out(block):
+    """Every block kept for a final test, and anything that is not a development block: a block is used only if it
+    is a folder of the discovery scorer's development plan (data/discovery/plan.json) and of no sealed plan
+    (sealed_plan.json, the blocks `discovery.py final` is kept for). The sealed blocks share the development
+    blocks' folder, so this is decided by the plans, not by the path."""
+    tk = _target_block(block)
+    if tk is None:
+        return True
+    target, k = tk
+    sealed = _plan("sealed_plan.json")
+    if str(k) in sealed.get(target, {}).get("blocks", {}):
+        return True
+    return str(k) not in _plan("plan.json").get(target, {}).get("blocks", {})
+
+
+def blocks(cls):
+    """The cached development blocks of a class, in plan order (explore.cached_blocks): clean blocks of every
+    session; crowded blocks of HIP 17147 only."""
+    out = []
+    for target, p in _plan("plan.json").items():
+        if cls == "crowded" and target != CROWDED_TARGET:
+            continue
+        for k, c in sorted(p["blocks"].items(), key=lambda x: int(x[0])):
+            folder = BLOCKS / f"{target}-{int(k):03d}"
+            if c == cls and (folder / "look5.npy").exists() and (folder / "block.json").exists():
+                out.append(str(folder))
+    return out
+
+
+def block_key(block):
+    """TARGET:K, so a planting's seed (hypothesis:block:strength) is the old engine's own (explore._seed_of)."""
+    tk = _target_block(block)
+    return f"{tk[0]}:{tk[1]}" if tk else Path(block).name
+
+
+_HASHED = {}
+
+
+def _sha_file(f):
+    st = f.stat()
+    memo = (str(f), st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino)
+    if memo not in _HASHED:
+        h = hashlib.sha256()
+        with open(f, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 22), b""):
+                h.update(chunk)
+        _HASHED[memo] = h.hexdigest()[:16]
+    return _HASHED[memo]
+
+
+def fingerprint(block):
+    """What the adapter reads of a block, by content: block.json and the six looks. Not the planting files the
+    discovery scorer writes beside them (planting_*.json), which the engine never reads."""
+    p = Path(block)
+    files = [p / "block.json"] + [p / f"look{j}.npy" for j in range(6)]
+    return hashlib.sha256(json.dumps([[f.name, _sha_file(f)] for f in files]).encode()).hexdigest()[:16]
+
+
+def ready():
+    """Before a live run, as the old engine: `discovery.py check` passed for today's code and blocks."""
+    py = ROOT / ".venv" / "Scripts" / "python.exe"
+    code = ("import sys; sys.path[:0] = ['.', 'tools']; import discovery; "
+            "sys.exit(0 if discovery.check_passed() else 1)")
+    got = subprocess.run([str(py), "-c", code], cwd=str(ROOT), capture_output=True, text=True, timeout=600)
+    if got.returncode != 0:
+        raise RuntimeError("no check pass for today's code and blocks: run `discovery.py check` first (it must pass)"
+                           + (f"\n{got.stderr[-1000:]}" if got.stderr.strip() else ""))
+
+
+# --- the brief ------------------------------------------------------------------------------------
+
+VIEWPOINTS = ("information theory", "radar", "telecommunications engineering", "cryptography",
+              "statistical mechanics", "astrophysics and plasma physics", "evolutionary biology", "game theory",
+              "the history of SETI (proposals made and never tested)", "an engineer asked 'what would I build?'",
+              "no field at all: what nobody would think to look for")
+ASSUMPTIONS = ("the signal is narrowband", "its drift is linear", "it is in the ON looks and not the OFF looks",
+               "it is steady through the cadence", "each event stands alone", "power is the evidence",
+               "communication is the purpose", "it sits where the processing looks")
+
+BRIEF_INTRO = """# Proposing a signal nobody has looked for
+
+You are one of the proposers of SignalSearchYoke's research engine. Nobody knows what an intelligent signal
+looks like. Radio SETI has searched mostly for one kind: a steady narrowband tone, drifting in a straight line,
+present when the telescope points at a star (the ON looks) and absent when it points away (the OFF looks).
+Testing any other idea used to cost too much; here it costs nothing but machine time, so every inkling can be
+tried. Your job is to propose one idea of what such a signal, or a sign of technology, could look like in these
+data, and how to test it."""
+
+BRIEF_DATA = """A block is six looks at one star in the order ON, OFF, ON, OFF, ON, OFF, each about 5 minutes, the
+whole about 27 minutes (Green Bank Telescope, Breakthrough Listen's public data). Each look is 16 spectra 18.25 s
+apart, over one coarse channel of 1,048,575 channels of 2.79 Hz (about 2.9 MHz). Power only: there is no phase.
+The sessions used are KIC 8462852 at 1.1-2.7 GHz (2017) and HIP 17147 at L band (2016, crowded with
+interference). The classes of block: clean, and crowded (HIP 17147's busiest blocks). The control arrangements
+are wrong choices of three ON looks, shown with the cadence's start times in order, as the true one is."""
+
+BRIEF_CODE = """signal.py defines `plant(looks, rng, strength)`. `looks` is a list of six dicts: "spectra" (numpy
+float32, shape (16, n_channels), raw power with the instrument's band shape in it), "fch1" (MHz of channel 0),
+"foff" (MHz a channel, negative), "tsamp" (s), "tstart" (MJD), "position" (0-5), "on" (bool). Change
+looks[j]["spectra"] in place or replace it with an array of the same shape. `rng` is a numpy Generator. Return a
+list of 1-50 dicts, each {"frequency_mhz": f} or {"band": [lo, hi]} (MHz, at most 0.1 MHz wide), saying where
+each signal you planted is.
+
+detector.py defines `detect(looks)`: the same six dicts (nothing about any signal, perhaps a wrong choice of ON
+looks), returning a list of up to 1000 {"frequency_mhz": f, "score": s}, higher score more confident. A detection
+counts on a planted signal when its frequency lies in that signal's band (6 Hz either side of a single
+frequency).
+
+measure.py defines `measure(looks)`: the same six dicts, returning one finite number.
+
+This project's searching (its flatten(spectra) takes the band shape out) and onoff may be imported."""
+
+BRIEF_GOOD = """Not a better narrowband detector: the field has many. Something the conventional search would not
+see or would throw away, with a reason it might be real (physics, engineering, information theory, biology,
+anything), honest about prior work you know of. Ideas that are odd, unfashionable or that an expert would dismiss
+are wanted, if they can be tested here."""

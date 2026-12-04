@@ -1,0 +1,6 @@
+{"record": "recovery", "name": "a flat-topped spread band (H5)", "kind": "seed", "viewpoint": "telecommunications engineering",
+ "assumption_key": "the signal is narrowband",
+ "idea": "An efficient transmission spreads its power over a band so it looks like noise in any one channel; what still shows in power spectra is a flat-topped excess with sharp edges, here 5-22 kHz wide, in the ON looks only, its edges drifting together.",
+ "assumption_broken": "the signal is narrowband", "why_real": "spread-spectrum and digital modulations fill their band evenly; Shannon-efficient signals look like noise",
+ "prior_art": "broadband technosignature frameworks (Garrett 2026; Croft 2026) work on continuum images or pulses; no edge search in power spectra found",
+ "strength_unit": "S/N of the band's power summed over all its channels and one look's 16 spectra"}

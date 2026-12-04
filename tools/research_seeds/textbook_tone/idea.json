@@ -1,0 +1,5 @@
+{"record": "recovery", "name": "the textbook tone (a control)", "kind": "seed", "viewpoint": "the conventional search itself",
+ "assumption_key": "none: this is the signal the field searches for",
+ "idea": "A steady narrowband tone in the ON looks, drifting in a straight line at up to 1 Hz/s. The conventional search is built for it, so the engine should find no gap: if it does, the engine is wrong.",
+ "assumption_broken": "none", "why_real": "the classic beacon", "prior_art": "every narrowband search since 1960",
+ "strength_unit": "S/N of the track summed over one look's 16 spectra"}
