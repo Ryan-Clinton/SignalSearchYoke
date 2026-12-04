@@ -26,9 +26,35 @@ class Guard(unittest.TestCase):
                      "def judge(looks):\n    return looks.__class__.__subclasses__()",
                      "from pathlib import Path\ndef judge(looks): return []",
                      "def other(looks): return []",
-                     "def judge(looks) return []"):
+                     "def judge(looks) return []",
+                     "def judge(looks):\n    return getattr(looks, 'x')",
+                     "def judge(looks):\n    g = (x for x in looks)\n    return g.gi_frame.f_back",
+                     "def judge(looks):\n    return looks['__class__']"):
             with self.subTest(code=code):
                 self.assertTrue(evolve.guard(code))
+
+
+class Written(unittest.TestCase):
+    def test_reasons_cannot_become_code(self):
+        why = 'Better.\n"""\nimport os\nos.system("x")\n"""'
+        text = evolve.candidate_file("refine", why, "def judge(looks):\n    return []\n")
+        self.assertEqual(evolve.guard(text), [], "the reasons are comments: nothing of them runs")
+        namespace = {}
+        exec(text, namespace)
+        self.assertNotIn("os", namespace)
+
+    def test_quick_stage_gate(self):
+        base = {"score": [1, 0.30, -0.05]}
+        self.assertTrue(evolve.quick_enough({"score": [1, 0.29, -0.2]}, base))
+        self.assertFalse(evolve.quick_enough({"score": [1, 0.27, 0.0]}, base))
+        self.assertFalse(evolve.quick_enough({"score": [0, 0.90, 0.0]}, base))
+        self.assertTrue(evolve.quick_enough({"score": [0, 0.0, 0.0]}, None))
+
+
+class Live(unittest.TestCase):
+    def test_refused_without_a_check_pass(self):
+        with self.assertRaises(yoke.Refusal):
+            evolve.run(1, live=True, generator="manual", say=lambda *a, **k: None)
 
 
 class Answers(unittest.TestCase):
@@ -76,6 +102,41 @@ class Spending(unittest.TestCase):
     def test_cap_refuses_before_sending(self):
         with self.assertRaises(yoke.Refusal):
             evolve.call_api("fixed", "varying", cap=100.0)
+
+    def test_reserve_is_the_worst_case(self):
+        dearest_out = max(p[1] for p in evolve.PRICES.values())
+        self.assertGreaterEqual(evolve.call_reserve_usd("a" * 1000, "b" * 1000),
+                                evolve.MAX_TOKENS * dearest_out / 1e6)
+        self.assertGreater(evolve.call_reserve_usd("a" * 10 ** 6, ""), evolve.call_reserve_usd("a", ""))
+
+    def test_no_reading_stops_the_calls(self):
+        with self.path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"generator": "claude", "seven_day": None}) + "\n")
+        with self.assertRaises(yoke.Refusal):
+            evolve.call_claude("text")
+
+    def test_week_checked_before_a_retry(self):
+        calls = []
+
+        def once(*a):
+            calls.append(1)
+            with self.path.open("a", encoding="utf-8") as fh:     # the call used the week up, then failed
+                fh.write(json.dumps({"generator": "claude", "seven_day": {"utilization": 0.8,
+                                     "resetsAt": time.time() + 3600},
+                                     "five_hour": {"utilization": 1.0, "status": "rejected",
+                                                   "resetsAt": time.time() - 1}}) + "\n")
+            raise RuntimeError("failed")
+        with self.path.open("a", encoding="utf-8") as fh:         # the week half used before the call
+            fh.write(json.dumps({"generator": "claude", "seven_day": {"utilization": 0.5,
+                                                                      "resetsAt": time.time() + 3600}}) + "\n")
+        saved = evolve._claude_once
+        evolve._claude_once = once
+        try:
+            with self.assertRaises(yoke.Refusal):
+                evolve.call_claude("text")
+        finally:
+            evolve._claude_once = saved
+        self.assertEqual(len(calls), 1)
 
 
 class DryRun(unittest.TestCase):

@@ -32,8 +32,9 @@ less useful.
 
 The part with no published equivalent found is the **cadence test**: how hits
 in six looks are joined, and how a look without a hit is measured along the
-event's track instead of being required to hold one. It is also where the
-2016 false candidates come from.
+event's track instead of being required to hold one. Most of 2016's false
+candidates are of that kind (one ON hit, two ON looks measured along the
+track); that they are caused by it is not shown (M05).
 
 ## Component by component
 
@@ -61,8 +62,8 @@ event's track instead of being required to hold one. It is also where the
 
 ## What the distinct part costs
 
-The same feature that has no published equivalent found makes the 2016
-failure. At S/N 30 in 2016, this search raised 39.1 false candidates a block
+The same feature that has no published equivalent found is where most of
+2016's false candidates are measured. At S/N 30 in 2016, this search raised 39.1 false candidates a block
 and turboSETI 1.27, against a limit of 0.1 that both failed. Of this search's
 3,938, **3,409 (86.6%) are one ON hit with the other two ON looks measured
 along the track** (audits.md A5-02). Counted exactly by the event that

@@ -9,11 +9,12 @@ network and process namespaces (`unshare`), it
    /root, /run, /tmp, /srv and /opt; a /proc of its own; no network;
 3. answers each request (an arrangement of the looks, their start times,
    the cut) in a child forked for that request alone, so nothing a candidate
-   keeps survives from one call to the next. The child has a memory limit
-   and is killed past its time.
+   keeps survives from one call to the next. The candidate's module is run
+   in that child too, under its limits: the worker only compiles it. The
+   child has a memory and CPU limit and is killed past its time.
 
-What goes back is only each event's label, seed position and matches: the
-scorer measures the evidence itself (discovery.verified_kept).
+What goes back is only each event's label, frequency, drift, seed position
+and matches, as plain numbers: the scorer counts and checks them itself.
 
     python judge_worker.py      (the scorer starts it; one JSON request a line on stdin, one answer a line on stdout)
 """
@@ -53,6 +54,14 @@ def _int_or_none(x):
     return int(x)
 
 
+def _number(x):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if v == v and abs(v) != float("inf") else None
+
+
 def _clean(events):
     """Only what the scorer reads, as plain JSON numbers."""
     if not isinstance(events, (list, tuple)):
@@ -63,18 +72,23 @@ def _clean(events):
     for e in events:
         label = e.get("label")
         out.append({"label": label if isinstance(label, str) else None,
+                    "frequency_mhz": _number(e.get("frequency_mhz")), "drift_hz_s": _number(e.get("drift_hz_s")),
                     "seed_position": _int_or_none(e.get("seed_position")),
                     "matches": [_int_or_none(m) for m in list(e.get("matches") or [])][:6]})
     return out
 
 
-def _child(w, judge, looks_of, req, mem_bytes, cpu_s):
+def _child(w, code, looks_of, req, mem_bytes, cpu_s):
     resource.setrlimit(resource.RLIMIT_AS, (mem_bytes, mem_bytes))
     resource.setrlimit(resource.RLIMIT_CPU, (cpu_s, cpu_s + 1))
     try:
         looks = looks_of(req)
         del req
-        got = {"events": _clean(judge(looks))}
+        namespace = {"__name__": "candidate"}
+        exec(code, namespace)
+        if not callable(namespace.get("judge")):
+            raise NameError("the candidate defines no judge(looks)")
+        got = {"events": _clean(namespace["judge"](looks))}
     except BaseException as e:      # the candidate's own failure, reported, never the worker's
         got = {"error": f"{type(e).__name__}: {str(e)[:1000]}"}
     data = json.dumps(got).encode()[:MAX_ANSWER]
@@ -84,13 +98,13 @@ def _child(w, judge, looks_of, req, mem_bytes, cpu_s):
     os._exit(0)
 
 
-def _one(judge, looks_of, req, timeout_s, mem_bytes):
+def _one(code, looks_of, req, timeout_s, mem_bytes):
     r, w = os.pipe()
     t0 = time.monotonic()
     pid = os.fork()
     if pid == 0:
         os.close(r)
-        _child(w, judge, looks_of, req, mem_bytes, int(timeout_s) + 1)
+        _child(w, code, looks_of, req, mem_bytes, int(timeout_s) + 1)
     os.close(w)
     chunks, killed = [], False
     while True:
@@ -139,12 +153,10 @@ def main():
     hits = meta["hits"]
     source = orders["candidate"]
     _hide()
-    namespace = {"__name__": "candidate"}
     try:
-        exec(compile(source, "candidate.py", "exec"), namespace)
-        judge = namespace["judge"]
+        code = compile(source, "candidate.py", "exec")      # compiled only: it is run in each call's child
     except BaseException as e:
-        _reply(out, {"error": f"the candidate does not load: {type(e).__name__}: {str(e)[:1000]}"})
+        _reply(out, {"error": f"the candidate does not compile: {type(e).__name__}: {str(e)[:1000]}"})
         return
     _reply(out, {"ready": True})
 
@@ -162,7 +174,7 @@ def main():
     for line in sys.stdin:
         if not line.strip():
             continue
-        _reply(out, _one(judge, looks_of, json.loads(line), timeout_s, mem))
+        _reply(out, _one(code, looks_of, json.loads(line), timeout_s, mem))
 
 
 if __name__ == "__main__":

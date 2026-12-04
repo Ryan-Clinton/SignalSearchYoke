@@ -34,11 +34,21 @@ sessions of light (2017) and heavy (2016) interference.
 | Kosmos (Edison Scientific) | a 12-hour autonomous research run | 200 credits a run; the free plan gives 10 a month, the paid plan $200 a month; built for biology data | **no** |
 | A local model on the GTX 1080 (8 GB) | free generation | only small models fit; weak at new algorithms | **no**: the GPU is better used evaluating |
 
-## The scorer: built, not yet run
+## Scope
 
-`tools/discovery.py` (tested offline, `tests/test_discovery.py`). Nothing in
-it has been run on real data: caching reads over the network and searches
-for hours, and the owner checks the budget first.
+This is a first experiment, not the whole of the question: the detector
+(`searching.py`) and its hits are held fixed and a candidate replaces the
+cadence test. A candidate may still measure the looks' spectra anywhere, and
+since the open count (below) asks only where an event is, an event needs no
+hit in any one look: joint detection across the cadence can be tried here.
+New detectors, interference models and detection limits would need
+evaluators of their own and are not built.
+
+## The scorer: built; checked on real blocks, not yet run in full
+
+`tools/discovery.py`, with `tools/judge_worker.py` (tested offline,
+`tests/test_discovery.py`, and against cheating candidates,
+`tests/test_discovery_adversarial.py`).
 
 1. **`plan`**: 30 clean and 30 crowded blocks from each of the 2017 and 2016
    matched runs (seed 11), with the class totals their rates are weighted
@@ -46,38 +56,89 @@ for hours, and the owner checks the budget first.
 2. **`cache`**: each planned block's six looks kept on disk (float32, as the
    files hold them; the one blanked column made again exactly on loading),
    its planted signals (the published run's, by the same seed), and this
-   search's hits on the plain and planted looks. The detector is held fixed,
-   so it is searched once. About 2.5 minutes a block from the matched runs'
-   times (fetch about 20 s, two searches about 40 and 70 s), so about 5
-   hours for the 120 blocks; about 0.4 GB a block, 48 GB in all. Thirty a
-   class, not ten: at 0.1 false candidates a block, 20 blocks a session
-   come down to 0, 1 or 2 events, too few to rank candidates by. No AI use.
-3. **`check`**: the production cadence test through the scorer, block by
-   block, against the matched runs' own records: the false counts and every
-   planted signal's status at every cut should be equal. Run before
-   anything is scored.
-4. **`score FILE.py`**: a candidate cadence test, a Python file with
-   `judge(looks)` as `onoff.judge` has it, scored as `matched.py` scores
-   this search: distinct false candidates over the 19 wrong choices, the
-   matched cut (0.1 a block, every higher cut too), planted signals found in
-   all three ON looks there. A session with no matched cut scores no
-   recovery. Ranked by sessions matched, then the mean share recovered,
-   then the lowest false rate reached, so 2017 cannot be won by losing
-   2016. Judging took 1 to 3 s a block in the matched runs; with the
-   spectra loaded and normalised again, minutes a candidate. Every score is
-   appended to `data/discovery/trials.jsonl`, failures too.
-5. **`plan-sealed`, `final`**: the sealed blocks are chosen once and scored
-   once; a second use is refused. Only three sessions are swept (2016,
-   2017, 2019) and all have published results, so there are two choices:
-   - **a new session**, swept first: the stronger test, but a sweep reads
-     hundreds of GB over the network for days;
-   - **the blocks the 2016 and 2017 matched runs left out** (183 and 187),
-     never planted or judged (`--unused-blocks`): available now, but the same
-     sessions' interference.
+   search's hits on the plain and planted looks. About 2 minutes a block,
+   0.4 GB a block, 48 GB in all. Thirty a class, not ten: at 0.1 false
+   candidates a block, 20 blocks a session come down to 0, 1 or 2 events,
+   too few to rank by.
+3. **`plant`**: the same blocks planted again from a seed kept in
+   `data/discovery/secret.json` (never committed), their ON looks searched.
+   Candidates are scored on these signals, not on the published run's, whose
+   seed is in the code. The sealed blocks get a seed of their own and a
+   second planting by setigen.
+4. **`check`**: the production cadence test through the scorer, block by
+   block, against the matched runs' own records, with the real times and the
+   published planting: the false counts and every planted signal's status at
+   every cut must be equal, and none of its events refused. A pass is
+   recorded with the experiment's fingerprint; `evolve.py run --live`
+   refuses without one for today's code and blocks. On two blocks so far
+   (2017 blocks 14 and 17) the production test came out the same.
+5. **`score FILE.py`**: a candidate, run in the sandbox, on the hidden-seed
+   planting. From the same calls two counts are kept:
+   - **open** (what ranks): events are where the candidate says, by
+     frequency and drift alone, however it found them. A planted signal is
+     recovered when a planted-look event is within 6 Hz and 0.05 Hz/s of it
+     and no plain-look event was; false candidates are the plain-look events,
+     distinct within 3 kHz;
+   - **production rules** (kept beside it): matched.py's count, with the
+     evidence measured by the scorer itself: the event's strongest ON hit
+     above the cut, every pair of its ON hits within the production test's
+     matching distance, every ON look without a hit showing the track
+     (S/N 5) when the scorer measures it. A candidate's own numbers are not
+     read.
 
-A candidate is code a model wrote, run in the scorer's process: it is read
-before it is scored, and the sealed blocks' signals sit on the same disk,
-so the review is what keeps them sealed.
+   False candidates come from two sources: every wrong choice of three ON
+   looks (19), **each shown in time order** (the looks in position order get
+   the cadence's start times in order: with their real times, a wrong choice
+   was the only kind out of order, and a candidate returning nothing then
+   scored no false candidates at no cost), and the true choice on the plain
+   looks (real sky, real order, nothing planted). The matched cut is the
+   lowest from which both stay at 0.1 a block or under, every higher cut too.
+   Ranked by sessions matched, then the mean share recovered, then the
+   lowest false rate. Every rate and share keeps its bootstrap interval,
+   recovery is split by class, and each candidate is compared with the
+   production test block by block (paired, each at its own cut).
+6. **Stages**: `--stage quick` scores the first 5 blocks of each class in
+   each session (20); the loop takes a candidate on to all 120 only if it
+   matches as many sessions as production did there and recovers no more
+   than 0.02 less.
+7. **`plan-sealed`, `freeze`, `final`**: the sealed blocks are chosen once
+   (one or more targets); `freeze` then fixes the protocol before anything
+   is scored on them: the candidate, the production test and the two-ON-hit
+   control, each file's hash, each one's cut from its development score, the
+   sealed experiments' fingerprints (every array hashed), and the criterion:
+   more planted signals found than **both** the production test and the
+   control, each at its frozen cut, in every sealed session and in both
+   plantings, with the candidate's false rate at its cut at or under 0.1.
+   `final` runs all three once, on the same blocks, and refuses if anything
+   moved since `freeze`. The owner decides when.
+
+**The sandbox** (`tools/judge_worker.py`): a candidate runs in WSL, in user,
+mount, network and process namespaces of its own: the Windows disks (where
+the planted signals' record and the sealed blocks are), /home, /root, /run
+and /tmp hidden under empty file systems, no network, a /proc of its own.
+The worker holds one set of looks, plain or planted, never both. Each call
+is a child forked for it alone, the candidate's module run in that child, so
+nothing a candidate keeps survives to the next call (otherwise it could
+tell a planted call from a plain one by comparing them); a call has 120 s
+and 6 GB, and its CPU time is logged. Only each event's label, frequency,
+drift, seed position and matches come back. On a real 2017 block the
+production test gave the same counts in the sandbox as in the scorer's
+process, in 35 s a block (10 s in process, which keeps a track cache a
+sandboxed call cannot): about 70 minutes a candidate on 120 blocks, 12 on
+the quick stage.
+
+**Every score carries a fingerprint** (`experiments/`): the scoring code,
+the plan, every block's record, every look array's full SHA-256
+(`arrays.json` beside each block, made again when an array's size or time
+changes), the planting and how times are shown. The board ranks only trials
+of today's fingerprint.
+
+**What is still not closed**: a candidate could, in principle, learn from
+the data alone that a wrong choice's drifting interference does not line up
+in time, and clear it; the true choice's own count in the matched cut is
+there so that clearing only the wrong choices does not pay. Hundreds of
+generations against one development set will fit it: the sealed test, run
+once, is the answer to that, not the development score.
 
 ## The loop: built, not yet run
 
@@ -85,21 +146,29 @@ so the review is what keeps them sealed.
 every request opens with in [discovery-brief.md](discovery-brief.md).
 
 - **Each generation** asks a model for one candidate cadence test, in turn:
-  improve the best; combine the two best; or bring a technique from another
-  field (radar track-before-detect, CFAR, likelihood ratios, multiple
-  hypothesis tracking, false discovery rate control, the Hough transform,
-  sequential testing, learning the session's own interference, and others).
+  improve a family's best; combine the bests of two families; or bring a
+  technique from another field (radar track-before-detect, CFAR, likelihood
+  ratios, multiple hypothesis tracking, false discovery rate control, the
+  Hough transform, sequential testing, learning the session's own
+  interference, and others), which starts a family of its own.
+- **Families**: the production test and the two-ON-hit control start one
+  each; refine and combine keep their parents' (`population/index.jsonl`).
+  Refine takes the leader every other time and another family's best in
+  between, so an idea that starts weak is not dropped at once.
 - **Every request carries** the brief, the production test's source, the
-  parents' code and scores by session, a one-line record of every trial so
-  far, and the critic's last notes, so each request builds on every earlier
-  result, failures included.
+  parents' code and scores by session with their intervals and their paired
+  difference from production, one line for every trial and every refused
+  answer, and the critics' notes (the last three whole, the earlier ones'
+  first lines).
 - **Every fifth generation a critic** is asked to argue the best candidate
   is wrong: tuned to the 120 blocks, a moved threshold, a published method,
-  a statistical fault. Its notes go into the next requests.
+  a statistical fault, a gain inside the interval. It runs on another model
+  (`--critic-model`, Opus 5.5 by default) and may search the web.
 - **Before scoring**, a candidate must pass a guard: only numeric and
-  project imports, no file, process or network access. The planted signals
-  sit on the same disk, so this keeps a model from reading them; it is a
-  filter, not a sandbox, so candidates are still read.
+  project imports, no file, process or network access, no dunders, frames
+  or getattr. The model's reasons are written as comment lines, and the file
+  as written is guarded again. The guard is a first filter; the sandbox is
+  the isolation. Every answer is kept whole in `population/answers/`.
 - **A dry run is the default**: it writes the requests and says how long
   they are, sending nothing. `--live` sends them.
 
@@ -107,8 +176,8 @@ Three ways to send them:
 
 | Generator | Pays from | Notes |
 |---|---|---|
-| `api` (default) | the $100 of API credit a month | Claude Opus 5.5 at high effort; the brief and `onoff.py` (about 6,500 tokens) cached; every call's tokens and dollars logged in `data/discovery/calls.jsonl`; no call made that could take the month past `--monthly-cap-usd` (100). Needs `pip install anthropic` and the key in `ANTHROPIC_API_KEY` |
-| `claude` | the Claude subscription | `claude -p` with no tools; within the plan's usage limits |
+| `api` (default) | the $100 of API credit a month | Claude Opus 5.5 at high effort; the brief and `onoff.py` (about 6,500 tokens) cached; every call's tokens and dollars logged in `data/discovery/calls.jsonl`; no call made unless the month's spend plus the request's worst case (every character a token at the dearest input price, 64,000 tokens out at the dearest output price) stays under `--monthly-cap-usd` (100). Needs `pip install anthropic` and the key in `ANTHROPIC_API_KEY` |
+| `claude` | the Claude subscription | `claude -p` with no tools (the critic: web search); every call's weekly usage reading logged; no call once it is at or over `--weekly-stop` (0.75), checked again before every retry, nor after a call that brought no reading. A reading is one call old: other use since is not in it |
 | `manual` | the ChatGPT subscription | each request written to `data/discovery/inbox/` to paste; the answer saved beside it is scored by `collect` |
 
 **Estimated cost on the API**, before any call has been measured: about
@@ -132,6 +201,7 @@ session's own hits.
 - OpenEvolve: https://github.com/algorithmicsuperintelligence/openevolve
 - ShinkaEvolve: https://arxiv.org/abs/2509.19349, https://sakana.ai/icfp-2025/
 - DeepEvolve: https://arxiv.org/abs/2510.06056
+- Where the loop could go next (a proposal): [self-improving-research.md](self-improving-research.md)
 - Gemini for Science (Hypothesis Generation, Computational Discovery): https://blog.google/innovation-and-ai/technology/research/gemini-for-science-io-2026/
 - Codex CLI sign-in: https://developers.openai.com/codex/auth
 - Kosmos pricing: https://edisonscientific.com/pricing

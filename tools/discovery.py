@@ -66,6 +66,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -97,6 +98,8 @@ JUDGE_DISTRO = os.environ.get("SSY_JUDGE_DISTRO", "Ubuntu-26.04")
 JUDGE_PYTHON = os.environ.get("SSY_JUDGE_PYTHON", "$HOME/.venvs/ssy-judge/bin/python")    # numpy as the project's
 CALL_TIMEOUT_S = 120    # one judge call; past it the candidate fails
 CALL_MEM_GB = 6
+STARTUP_S = 300         # the worker's start: WSL, numpy, the looks read
+QUICK_PER_CLASS = 5     # the first stage: this many blocks a class a session (20 in all) before the full 120
 BOOT = 2000
 
 
@@ -367,15 +370,16 @@ class Sandbox:
                 "headers": [{h: c["s"][h] for h in ("fch1", "foff", "tsamp")} for c in cad],
                 "hits": [x[0] for x in searched]}), encoding="utf-8")
             worker = matched._wsl_path(ROOT / "tools" / "judge_worker.py")
-            cmd = ["wsl.exe", "-d", JUDGE_DISTRO, "--", "bash", "-c",
+            cmd = ["wsl.exe", "-d", JUDGE_DISTRO, "--exec", "bash", "-c",      # --exec: no shell between, args kept
                    f'exec unshare --user --map-root-user --net --mount --pid --fork --mount-proc '
                    f'{JUDGE_PYTHON} -I "$0"', worker]
             self.err = open(OUT / "worker.err", "a", encoding="utf-8")
             self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err, text=True,
                                       encoding="utf-8")
+            self.timeout_s = timeout_s
             self._send({"project": matched._wsl_path(ROOT), "staging": matched._wsl_path(stage), "candidate": source,
                         "timeout_s": timeout_s, "mem_gb": mem_gb})
-            got = self._read()
+            got = self._read(STARTUP_S)
         finally:
             shutil.rmtree(stage, ignore_errors=True)    # the worker holds the looks in memory once ready
         if not got.get("ready"):
@@ -387,11 +391,19 @@ class Sandbox:
         self.p.stdin.write(json.dumps(obj) + "\n")
         self.p.stdin.flush()
 
-    def _read(self):
-        line = self.p.stdout.readline()
-        if not line:
+    def _read(self, timeout_s=None):
+        """The worker's next answer, waited for at most `timeout_s` (its start, or a call's limit with room for the
+        fork and the reply): past it the worker is killed and the candidate fails."""
+        box = []
+        reader = threading.Thread(target=lambda: box.append(self.p.stdout.readline()), daemon=True)
+        reader.start()
+        reader.join(timeout_s or self.timeout_s + 60)
+        if reader.is_alive():
+            self.p.kill()
+            raise CandidateFailed("the worker did not answer in time")
+        if not box or not box[0]:
             raise CandidateFailed(f"the worker ended (see {OUT / 'worker.err'})")
-        return json.loads(line)
+        return json.loads(box[0])
 
     def __call__(self, order, tstarts, cut):
         self._send({"order": [int(j) for j in order], "tstarts": [float(t) for t in tstarts], "cut": float(cut)})
@@ -491,45 +503,100 @@ def verified_kept(looks, events, order):
     return out, refused
 
 
+def _finite(x):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if np.isfinite(v) else None
+
+
+def open_events(events, tstarts):
+    """A candidate's events counted by what it claims alone, whatever its method: for each labelled "candidate"
+    with a finite frequency and drift, (MHz at the cadence's first start, Hz/s, MHz at its seed look's start, seed
+    position; position 0 when it gives none)."""
+    out = []
+    for e in events:
+        if not isinstance(e, dict) or e.get("label") != "candidate":
+            continue
+        f, d = _finite(e.get("frequency_mhz")), _finite(e.get("drift_hz_s"))
+        if f is None or d is None:
+            continue
+        p = _index(e.get("seed_position"))
+        p = p if p is not None and 0 <= p < len(tstarts) else 0
+        out.append((f - d * (tstarts[p] - tstarts[0]) * 86400 / 1e6, d, f, p))
+    return out
+
+
+def _open_match(cad, t, events):
+    """Whether any open event lies within matched's tolerances (6 Hz, 0.05 Hz/s) of planted signal t, where t is at
+    the start of the event's seed look (the looks in time order, as the true choice has them)."""
+    return any(abs(f - matched.where(cad, t, p)[1]) * 1e6 <= matched.TOL_HZ and abs(d - t["drift"]) <= matched.TOL_DRIFT
+               for _, d, f, p in events)
+
+
 def score_block(target, k, make, times="chronological", planting="secret", loaded=None):
-    """One block: distinct false candidates at each cut over the wrong choices, the true choice's own count on the
-    plain looks (time order real), and each planted signal's three-look status at each cut. `make(cad, searched)`
-    gives the judge for one set of looks (InProcess or Sandbox)."""
+    """One block, counted two ways from the same calls:
+
+    - "open", by what a candidate claims (open_events): distinct false candidates over the wrong choices (by
+      frequency, matched.APART_MHZ), the true choice's own count on the plain looks, and each planted signal
+      recovered when a planted-look event matches it and no plain-look event did. What the method is, is free;
+    - "production_rules", by verified_kept: matched.py's counts, three-look recovery, the evidence measured by the
+      scorer under the production test's rules (the check against the published runs uses these).
+
+    `make(cad, searched)` gives the judge for one set of looks (InProcess or Sandbox)."""
     rec, cad, plain, cad_p, planted = loaded or load_block(target, k, planting)
     own, own_p = [{} for _ in range(6)], [{} for _ in range(6)]
     false, true_order, true_plain, true_planted, refused = {}, {}, {}, {}, 0
+    o_false, o_true_order, o_plain, o_planted = {}, {}, {}, {}
     run, run_p = make(cad, plain), None
     try:
         run_p = make(cad_p, planted)
         for cut in matched.CUTS_OURS:
-            by_choice = {}
+            by_choice, wrong_open = {}, []
             for ons in itertools.combinations(range(6), 3):
                 order, ts = _arrange(cad, ons, times)
-                kept, r = verified_kept(_own_looks(cad, plain, order, ts, cut, own), run(order, ts, cut), order)
+                events = run(order, ts, cut)
+                kept, r = verified_kept(_own_looks(cad, plain, order, ts, cut, own), events, order)
                 refused += r
                 if ons == matched.TRUE:
-                    true_plain[cut] = kept
+                    true_plain[cut], o_plain[cut] = kept, open_events(events, ts)
                 else:
                     by_choice[str(ons)] = kept
+                    wrong_open += open_events(events, ts)
             false[cut] = len(matched.shared_hits(by_choice))
             true_order[cut] = len(matched.shared_hits({"true": true_plain[cut]}))
+            o_false[cut] = len(matched._distinct([x[0] for x in wrong_open]))
+            o_true_order[cut] = len(matched._distinct([x[0] for x in o_plain[cut]]))
             order, ts = _arrange(cad_p, matched.TRUE, times)
-            true_planted[cut], r = verified_kept(_own_looks(cad_p, planted, order, ts, cut, own_p),
-                                                 run_p(order, ts, cut), order)
+            events = run_p(order, ts, cut)
+            true_planted[cut], r = verified_kept(_own_looks(cad_p, planted, order, ts, cut, own_p), events, order)
+            o_planted[cut] = open_events(events, ts)
             refused += r
         costs = run.costs + run_p.costs
     finally:
         run.close()
         if run_p:
             run_p.close()
-    tones = []
+    tones, o_tones = [], []
     for t in rec["tones"]:
         t_f = {j: matched.where(cad, t, j)[1] for j in matched.TRUE}
         tones.append({cut: matched._status(t_f, t["drift"], true_planted[cut], true_plain[cut])["three_looks"]
                       for cut in matched.CUTS_OURS})
-    return {"block": k, "class": rec["class"], "false": false, "true_order": true_order, "tones": tones,
+        o_tones.append({cut: (None if not _open_match(cad, t, o_planted[cut]) else
+                              "false association" if _open_match(cad, t, o_plain[cut]) else "recovered")
+                        for cut in matched.CUTS_OURS})
+    return {"block": k, "class": rec["class"],
+            "open": {"false": o_false, "true_order": o_true_order, "tones": o_tones},
+            "production_rules": {"false": false, "true_order": true_order, "tones": tones},
             "refused": refused, "calls": len(costs), "cpu_s": round(sum(costs), 2),
             "cpu_s_max": round(max(costs, default=0.0), 3)}
+
+
+def view(b, how):
+    """One way of counting a scored block, as session_score reads it."""
+    return dict(b[how], block=b["block"], **{"class": b["class"]}, refused=b.get("refused", 0),
+                calls=b.get("calls", 0), cpu_s=b.get("cpu_s", 0), cpu_s_max=b.get("cpu_s_max", 0))
 
 
 # --- scores ------------------------------------------------------------------------
@@ -539,21 +606,31 @@ def _recovered(b, cut):
 
 
 def session_score(blocks, of):
-    """A session's false-rate curve (with its bootstrap intervals), matched cut (with its interval), recovery
-    there (overall and by class, with an interval over blocks) and the true choice's own false count there."""
+    """A session's false-rate curves (with their bootstrap intervals): over the wrong choices, and the true choice's
+    own on the plain looks (real sky in real order, nothing planted). The matched cut is the lowest from which
+    both stay at 0.1 a block or under; the wrong choices' alone is kept beside it. Recovery there (overall and by
+    class, with an interval over blocks)."""
     weights = {c: of[c] / sum(of.values()) for c in of}
     rng = np.random.default_rng(0)
-    curve = {str(c): matched_tables._rate(blocks, lambda b, c=c: b["false"][c], weights, rng)
+    wrong = {str(c): matched_tables._rate(blocks, lambda b, c=c: b["false"][c], weights, rng)
              for c in matched.CUTS_OURS}
+    real = {str(c): matched_tables._rate(blocks, lambda b, c=c: b.get("true_order", {}).get(c, 0), weights, rng)
+            for c in matched.CUTS_OURS}
+    curve = {c: {"per_block": max(wrong[c]["per_block"], real[c]["per_block"]),
+                 "interval": tuple(max(a, b) for a, b in zip(wrong[c]["interval"], real[c]["interval"]))}
+             for c in wrong}
     m = matched_tables._matched_cut(curve)
     n = sum(len(b["tones"]) for b in blocks)
     cut = None if m["cut"] is None else next(c for c in matched.CUTS_OURS if str(c) == m["cut"])
     got = None if cut is None else sum(_recovered(b, cut) for b in blocks)
-    out = {"cut": m["cut"], "cut_interval": m["interval"], "planted": n, "recovered": got,
+    out = {"cut": m["cut"], "cut_interval": m["interval"],
+           "cut_wrong_choices_only": matched_tables._matched_cut(wrong)["cut"], "planted": n, "recovered": got,
            "share": None if got is None else round(got / n, 4),
            "lowest_rate": min(v["per_block"] for v in curve.values()),
            "rates": {c: v["per_block"] for c, v in curve.items()},
-           "rate_intervals": {c: v["interval"] for c, v in curve.items()}}
+           "rate_intervals": {c: v["interval"] for c, v in curve.items()},
+           "wrong_choice_rates": {c: v["per_block"] for c, v in wrong.items()},
+           "true_order_rates": {c: v["per_block"] for c, v in real.items()}}
     if cut is not None:
         per = np.array([_recovered(b, cut) for b in blocks], float)
         sizes = np.array([len(b["tones"]) for b in blocks], float)
@@ -594,21 +671,43 @@ def paired(mine, base, cut_mine, cut_base, rng=None):
 
 # --- the experiment's identity ----------------------------------------------------
 
+def array_hashes(d):
+    """Each look array's full SHA-256 in a block folder, kept in arrays.json and made again only when an array's
+    size or modification time differs from what was recorded with its hash."""
+    path = d / "arrays.json"
+    known = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    out, changed = {}, False
+    for j in range(6):
+        f = d / f"look{j}.npy"
+        st = f.stat()
+        k = known.get(f.name)
+        if not k or k["size"] != st.st_size or k["mtime_ns"] != st.st_mtime_ns:
+            h = hashlib.sha256()
+            with open(f, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 24), b""):
+                    h.update(chunk)
+            k, changed = {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "sha256": h.hexdigest()}, True
+        out[f.name] = k
+    if changed:
+        yoke.write(path, out)
+    return {n: v["sha256"] for n, v in out.items()}
+
+
 def experiment(plans, planting, times, sealed=False):
-    """Everything a score depends on, fingerprinted: the scoring code, the plan, each block's record and the
-    planting's (hashed; the looks' arrays by size), the planting and how times are shown. Written to
+    """Everything a score depends on, fingerprinted: the scoring code, the plan, each block's record, its looks'
+    arrays (full hashes, array_hashes) and the planting's record, the planting and how times are shown. Written to
     experiments/FINGERPRINT.json; trials of different fingerprints are not compared."""
     blocks = hashlib.sha256()
     for target, p in sorted(plans.items()):
         for k in sorted(int(b) for b in p["blocks"]):
             d = _dir(target, k)
             blocks.update(f"{target}-{k}:{_sha(d / 'block.json')}".encode())
-            blocks.update(",".join(str((d / f"look{j}.npy").stat().st_size) for j in range(6)).encode())
+            blocks.update(json.dumps(array_hashes(d), sort_keys=True).encode())
             if planting != "published":
                 blocks.update(_sha(d / f"planting_{planting}.json").encode())
     rec = {"code": {f: _sha(ROOT / f) for f in CODE}, "plans": _sha_bytes(json.dumps(plans, sort_keys=True).encode()),
            "blocks": blocks.hexdigest()[:16], "planting": planting, "times": times, "sealed": sealed,
-           "call_timeout_s": CALL_TIMEOUT_S, "call_mem_gb": CALL_MEM_GB}
+           "call_timeout_s": CALL_TIMEOUT_S, "call_mem_gb": CALL_MEM_GB, "rate": matched_tables.RATE}
     fp = _sha_bytes(json.dumps(rec, sort_keys=True).encode())
     yoke.write(OUT / "experiments" / f"{fp}.json", rec)
     return fp, rec
@@ -640,16 +739,30 @@ def _sandboxed(path):
     return lambda cad, searched: Sandbox(source, cad, searched)
 
 
+def quick_plans(plans, per_class=QUICK_PER_CLASS):
+    """The first stage's blocks: the first `per_class` of each class in each session, in block order."""
+    out = {}
+    for target, p in plans.items():
+        keep = {}
+        for cls in ("clean", "crowded"):
+            keep |= {k: c for k, c in sorted(p["blocks"].items(), key=lambda x: int(x[0])) if c == cls
+                     and sum(v == cls for v in keep.values()) < per_class}
+        out[target] = dict(p, blocks=keep)
+    return out
+
+
 def evaluate(plans, make, say=print, planting="secret", times="chronological"):
-    sessions, per_block = {}, {}
+    """Every block of the plans scored: ({way of counting: {target: session score}}, {target: [block]})."""
+    per_block = {}
     for target, p in plans.items():
         blocks = []
         for k in p["blocks"]:
             t = time.monotonic()
             blocks.append(score_block(target, int(k), make, times, planting))
             say(f"  {target} block {k}: {time.monotonic() - t:.0f} s", flush=True)
-        sessions[target] = session_score(blocks, p["of"])
         per_block[target] = blocks
+    sessions = {how: {target: session_score([view(b, how) for b in per_block[target]], plans[target]["of"])
+                      for target in plans} for how in ("open", "production_rules")}
     return sessions, per_block
 
 
@@ -659,8 +772,10 @@ def _log(name, entry):
         f.write(json.dumps(entry) + "\n")
 
 
-def score(path, note="", say=print):
-    plans = _plans()
+def score(path, note="", say=print, stage="full"):
+    """A candidate on the development blocks (stage "full"), or on the first stage's 20 (stage "quick"), sandboxed.
+    The score ranks by the open count; the production-rules count is kept beside it."""
+    plans = _plans() if stage == "full" else quick_plans(_plans())
     fp, _ = experiment(plans, "secret", "chronological")
     started = time.monotonic()
     try:
@@ -670,11 +785,12 @@ def score(path, note="", say=print):
     sha = _sha(path)
     yoke.write(OUT / "trial_blocks" / f"{sha}_{fp}.json", per_block, indent=None)
     entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "candidate": str(path), "sha": sha,
-             "experiment": fp, "note": note, "sessions": sessions, "score": overall(sessions),
+             "experiment": fp, "stage": stage, "note": note, "sessions": sessions["open"],
+             "sessions_production_rules": sessions["production_rules"], "score": overall(sessions["open"]),
              "seconds": round(time.monotonic() - started)}
     _log("trials.jsonl", entry)
     say(json.dumps({"score": entry["score"], **{t: {k: s[k] for k in ("cut", "share", "lowest_rate")}
-                                                 for t, s in sessions.items()}}))
+                                                 for t, s in sessions["open"].items()}}))
     return entry
 
 
@@ -692,8 +808,9 @@ def _dev_trial(sha, fp):
 def freeze(path, say=print):
     """The sealed test fixed before it is run: the candidate, the production test and the two-ON-hit control,
     each file's hash and each one's cut, taken from its development score (its matched cut in the sealed target's
-    own development session if there is one, else its highest matched cut, else the highest cut tested), and what
-    counts as the candidate doing better. Refused once the sealed test has been run or frozen."""
+    own development session if there is one, else its highest matched cut, else the highest cut tested); the
+    sealed experiments' fingerprints (code, plan, every array, both plantings), so final refuses if anything has
+    moved; and what counts as the candidate doing better. Refused once frozen or run."""
     proto = OUT / "sealed_protocol.json"
     if proto.exists() or (OUT / "sealed.jsonl").exists():
         raise yoke.Refusal("INVALID_REQUEST", f"{proto} or sealed.jsonl exists: the protocol is fixed once")
@@ -713,11 +830,14 @@ def freeze(path, say=print):
             cuts[target] = (s["cut"] if s and s["cut"] is not None else
                             str(max(dev_cuts)) if dev_cuts else str(max(matched.CUTS_OURS)))
         frozen[name] = {"path": str(p), "sha": _sha(p), "cuts": cuts}
+    plantings = ["secret", "setigen"]
     rec = {"made_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "development_experiment": fp,
-           "tests": frozen, "plantings": ["secret", "setigen"],
-           "criterion": "the candidate recovers more planted signals than the production test, each at its frozen "
-                        "cut, in every sealed session and in both plantings, with its false rate at that cut at or "
-                        "under 0.1 a block; differences with their paired intervals"}
+           "tests": frozen, "plantings": plantings,
+           "sealed_experiments": {pl: experiment(sealed, pl, "chronological", sealed=True)[0] for pl in plantings},
+           "criterion": "the candidate recovers more planted signals (open count) than the production test AND "
+                        "than the two-ON-hit control, each at its frozen cut, in every sealed session and in both "
+                        "plantings, with its false rate at its frozen cut at or under 0.1 a block; each difference "
+                        "with its paired interval, which is reported, not tested"}
     yoke.write(proto, rec)
     say(json.dumps(rec, indent=1))
     return rec
@@ -729,7 +849,7 @@ def _float_cut(c):
 
 def final(say=print):
     """The frozen protocol on the sealed blocks, once: refused if the sealed blocks have been scored, if there is
-    no protocol, or if any test's file has changed since it was frozen."""
+    no protocol, or if any test's file or the sealed experiment has changed since it was frozen."""
     log = OUT / "sealed.jsonl"
     if log.exists() and log.read_text(encoding="utf-8").strip():
         raise yoke.Refusal("INVALID_REQUEST", f"{log} already holds a sealed result: the sealed blocks are used once")
@@ -744,27 +864,35 @@ def final(say=print):
     results = {}
     for planting in proto["plantings"]:
         fp, _ = experiment(plans, planting, "chronological", sealed=True)
-        per = {}
+        if fp != proto["sealed_experiments"][planting]:
+            raise yoke.Refusal("INVALID_REQUEST", f"the sealed {planting} experiment has changed since the protocol "
+                                                  f"was frozen ({proto['sealed_experiments'][planting]} -> {fp})")
+        per, blocks_of = {}, {}
         for name, t in proto["tests"].items():
             sessions, blocks = evaluate(plans, _sandboxed(t["path"]), say, planting=planting)
+            blocks_of[name] = {target: [view(b, "open") for b in bl] for target, bl in blocks.items()}
             at = {}
-            for target, bl in blocks.items():
+            for target, bl in blocks_of[name].items():
                 cut = _float_cut(t["cuts"][target])
-                rate = sessions[target]["rates"][str(cut)]
-                at[target] = {"frozen_cut": str(cut), "false_rate": rate,
-                              "false_interval": sessions[target]["rate_intervals"][str(cut)],
-                              "recovered": sum(_recovered(b, cut) for b in bl), "planted": sum(len(b["tones"]) for b in bl)}
-            per[name] = {"at_frozen_cuts": at, "sessions_matched_on_sealed (secondary)": sessions, "_blocks": blocks}
-        for name in ("candidate", "two_on_hits"):
-            for target in plans:
-                per[name]["at_frozen_cuts"][target]["against_production"] = paired(
-                    per[name]["_blocks"][target], per["production"]["_blocks"][target],
-                    _float_cut(proto["tests"][name]["cuts"][target]),
-                    _float_cut(proto["tests"]["production"]["cuts"][target]))
-        for name in per:
-            per[name].pop("_blocks")
-        results[planting] = {"experiment": fp, "tests": per}
-    entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "protocol": proto, "results": results}
+                s = sessions["open"][target]
+                at[target] = {"frozen_cut": str(cut), "false_rate": s["rates"][str(cut)],
+                              "false_interval": s["rate_intervals"][str(cut)],
+                              "recovered": sum(_recovered(b, cut) for b in bl),
+                              "planted": sum(len(b["tones"]) for b in bl)}
+            per[name] = {"at_frozen_cuts": at, "sessions_matched_on_sealed (secondary)": sessions}
+        cut_of = {n: {tg: _float_cut(c) for tg, c in t["cuts"].items()} for n, t in proto["tests"].items()}
+        for target in plans:
+            for base in ("production", "two_on_hits"):
+                per["candidate"]["at_frozen_cuts"][target][f"against_{base}"] = paired(
+                    blocks_of["candidate"][target], blocks_of[base][target], cut_of["candidate"][target],
+                    cut_of[base][target])
+        c = per["candidate"]["at_frozen_cuts"]
+        met = all(c[tg]["recovered"] > per[b]["at_frozen_cuts"][tg]["recovered"] for tg in plans
+                  for b in ("production", "two_on_hits")) and all(c[tg]["false_rate"] <= matched_tables.RATE
+                                                                  for tg in plans)
+        results[planting] = {"experiment": fp, "tests": per, "criterion_met": met}
+    entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "protocol": proto, "results": results,
+             "criterion_met_in_every_planting": all(r["criterion_met"] for r in results.values())}
     _log("sealed.jsonl", entry)
     say(json.dumps(results, indent=1))
     return entry
@@ -773,24 +901,26 @@ def final(say=print):
 def check(say=print):
     """The production test (onoff.judge) through the scorer, block by block,
     against the matched run's own records of the same blocks: the false
-    counts and the three-look statuses at every cut should be equal. Real
-    times and the published planting, as the matched runs had them. A pass is
-    recorded with the experiment's fingerprint (`evolve.py run --live`
-    refuses without one)."""
+    counts and the three-look statuses at every cut (production rules)
+    should be equal, with no event of its refused. Real times and the
+    published planting, as the matched runs had them. A pass is recorded
+    with the experiment's fingerprint (`evolve.py run --live` refuses
+    without one)."""
     plans = _plans()
     differ = 0
     for target, p in plans.items():
         base = matched.folder(target, p["session"])
         for k in p["blocks"]:
             k = int(k)
-            mine = score_block(target, k, lambda cad, s: InProcess(onoff.judge, cad, s), "real", "published")
+            got = score_block(target, k, lambda cad, s: InProcess(onoff.judge, cad, s), "real", "published")
+            mine = got["production_rules"]
             rec = json.loads((base / f"block_{k:03d}.json").read_text(encoding="utf-8"))
             theirs_false = {c: len(matched.shared_hits(rec["ours"]["false"][str(c)])) for c in matched.CUTS_OURS}
             theirs_tones = [{c: t["ours"][str(c)]["three_looks"] for c in matched.CUTS_OURS} for t in rec["tones"]]
-            same = mine["false"] == theirs_false and mine["tones"] == theirs_tones and not mine["refused"]
+            same = mine["false"] == theirs_false and mine["tones"] == theirs_tones and not got["refused"]
             differ += not same
             say(f"{target} block {k}: {'same' if same else 'DIFFERENT'}"
-                + (f" ({mine['refused']} events refused)" if mine["refused"] else ""), flush=True)
+                + (f" ({got['refused']} events refused)" if got["refused"] else ""), flush=True)
     say(f"{differ} block(s) differ")
     if not differ:
         fp, rec = experiment(plans, "published", "real")
@@ -813,6 +943,7 @@ def main(argv=None):
     s = sub.add_parser("score")
     s.add_argument("candidate")
     s.add_argument("--note", default="")
+    s.add_argument("--stage", choices=("quick", "full"), default="full")
     sub.add_parser("freeze").add_argument("candidate")
     sub.add_parser("final")
     a = ap.parse_args(argv)
@@ -827,7 +958,7 @@ def main(argv=None):
     elif a.cmd == "check":
         sys.exit(1 if check() else 0)
     elif a.cmd == "score":
-        score(a.candidate, a.note)
+        score(a.candidate, a.note, stage=a.stage)
     elif a.cmd == "freeze":
         freeze(a.candidate)
     elif a.cmd == "final":

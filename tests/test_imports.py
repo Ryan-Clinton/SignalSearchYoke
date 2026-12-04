@@ -26,6 +26,7 @@ ELSEWHERE = {
     "tools/pickles_check.py": "turboSETI's environment, a script that runs on import",
     "tools/pickles_choices.py": "turboSETI's environment, a script that runs on import",
     "tools/bliss_only.py": "a script that runs on import (reads data/)",
+    "tools/judge_worker.py": "Linux only (WSL, in its own namespaces: fork, resource)",
 }
 
 

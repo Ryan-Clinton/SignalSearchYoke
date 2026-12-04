@@ -21,6 +21,10 @@ def _never(looks):
     return [dict(e, label="interference") for e in onoff.judge(looks)]
 
 
+def _in(judge):
+    return lambda cad, searched: discovery.InProcess(judge, cad, searched)
+
+
 class Discovery(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -48,23 +52,30 @@ class Discovery(unittest.TestCase):
         self.assertFalse(discovery.cache_block("SYNTH", self.urls, 1, "clean", {1: (0.0, 1.0)}))
 
     def test_production_test_finds_the_planted(self):
-        got = discovery.score_block("SYNTH", 1, onoff.judge)
-        self.assertEqual(sorted(got["false"]), sorted(matched.CUTS_OURS))
+        got = discovery.score_block("SYNTH", 1, _in(onoff.judge), "real", "published")
         n = len(json.loads((discovery._dir("SYNTH", 1) / "block.json").read_text(encoding="utf-8"))["tones"])
         self.assertGreater(n, 0)
-        self.assertEqual(len(got["tones"]), n)
-        self.assertGreaterEqual(sum(t[10] == "recovered" for t in got["tones"]), n - 1)
+        self.assertEqual(got["refused"], 0)
+        for how in ("open", "production_rules"):
+            with self.subTest(how=how):
+                self.assertEqual(sorted(got[how]["false"]), sorted(matched.CUTS_OURS))
+                self.assertEqual(len(got[how]["tones"]), n)
+                self.assertGreaterEqual(sum(t[10] == "recovered" for t in got[how]["tones"]), n - 1)
 
     def test_keeping_nothing_scores_nothing(self):
-        got = discovery.score_block("SYNTH", 1, _never)
-        self.assertTrue(all(v == 0 for v in got["false"].values()))
-        self.assertFalse(any(t[10] == "recovered" for t in got["tones"]))
+        got = discovery.score_block("SYNTH", 1, _in(_never), "real", "published")
+        for how in ("open", "production_rules"):
+            self.assertTrue(all(v == 0 for v in got[how]["false"].values()))
+            self.assertFalse(any(t[10] == "recovered" for t in got[how]["tones"]))
 
     def test_matched_cut_and_score(self):
         tones = [{c: "recovered" for c in matched.CUTS_OURS}, {c: None for c in matched.CUTS_OURS}]
         quiet = {"class": "clean", "false": {c: 0 for c in matched.CUTS_OURS}, "tones": tones}
         loud = {"class": "crowded", "false": {c: 5 for c in matched.CUTS_OURS}, "tones": tones}
         ok = discovery.session_score([quiet, dict(quiet, **{"class": "crowded"})], {"clean": 1, "crowded": 1})
+        real = dict(quiet, true_order={c: 5 for c in matched.CUTS_OURS})
+        self.assertIsNone(discovery.session_score([real, real], {"clean": 1, "crowded": 1})["cut"],
+                          "the true order's own false rate counts towards the matched cut")
         self.assertEqual(ok["cut"], "8")
         self.assertEqual(ok["share"], 0.5)
         bad = discovery.session_score([quiet, loud], {"clean": 1, "crowded": 1})
