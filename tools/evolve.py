@@ -284,8 +284,9 @@ def extract(answer):
     return blocks[-1], answer.split("```python")[0].strip()
 
 
-def guard(code):
-    """Problems that refuse a candidate before it is run: [] when none."""
+def guard(code, needs="judge"):
+    """Problems that refuse a candidate before it is run: [] when none. `needs`: the function it must define
+    (judge for a cadence test; plant or detect for tools/explore.py's hypotheses)."""
     try:
         tree = ast.parse(code)
     except SyntaxError as e:
@@ -303,14 +304,15 @@ def guard(code):
             out.append(f"reaches {n.attr}")
         elif isinstance(n, ast.Attribute) and n.attr in FORBIDDEN_ATTRS:
             out.append(f"reaches {n.attr}")
-        elif isinstance(n, ast.Constant) and isinstance(n.value, str) and "__" in n.value                 and n.value != "__main__":
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str) and "__" in n.value \
+                and n.value != "__main__":
             out.append("a string naming a dunder")
         elif isinstance(n, ast.Attribute) and n.attr in ("load", "save", "loadtxt", "fromfile", "tofile", "memmap",
                                                          "genfromtxt", "savetxt", "savez", "read_text", "write_text"):
             out.append(f"file access .{n.attr}")
-    if not any(isinstance(n, ast.FunctionDef) and n.name == "judge" for n in tree.body) and \
-            not any(isinstance(n, ast.ImportFrom) and any(a.name == "judge" for a in n.names) for n in tree.body):
-        out.append("defines no judge")
+    if not any(isinstance(n, ast.FunctionDef) and n.name == needs for n in tree.body) and \
+            not any(isinstance(n, ast.ImportFrom) and any(a.name == needs for a in n.names) for n in tree.body):
+        out.append(f"defines no {needs}")
     return out
 
 

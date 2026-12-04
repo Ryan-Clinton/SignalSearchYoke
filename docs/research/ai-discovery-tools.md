@@ -175,6 +175,10 @@ ON looks drifting in a straight line, so the best the loop can find is a
 better detector of that signal. Questions outside it are in
 [beyond-conventional-seti.md](beyond-conventional-seti.md); the loop is not
 started until one of them gives it something else to look for.
+[exploration-engine.md](exploration-engine.md) is the engine built for
+that: models propose the signal as well as the detector, and each
+proposal is tested in the sandbox on cached blocks, with its results kept
+in a register the next proposals read.
 
 ## The loop: built, not run
 
