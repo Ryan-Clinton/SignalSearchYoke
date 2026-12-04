@@ -6,6 +6,12 @@
 > Optimise its ability to discover what we have not yet imagined.*
 >
 > We're building the capacity to investigate scientific possibilities continuously.
+>
+> Whenever we propose a change, we should ask:
+> - Does it expand or restrict our scientific imagination?
+> - Does it increase our capacity to investigate new possibilities?
+> - Does it help us accumulate genuine scientific knowledge?
+> - Does it preserve the freedom to discover something unexpected?
 
 A search for narrowband radio signals in Breakthrough Listen's open data,
 with an ON-OFF cadence test that asks whether a signal comes from the target
