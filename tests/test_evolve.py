@@ -51,6 +51,53 @@ class Written(unittest.TestCase):
         self.assertTrue(evolve.quick_enough({"score": [0, 0.0, 0.0]}, None))
 
 
+class Stages(unittest.TestCase):
+    def setUp(self):
+        self.saved = (evolve.score_file, evolve.board, evolve._log_pop, evolve.family_of)
+        self.stages = []
+        evolve.family_of = lambda t: "f"
+        evolve._log_pop = lambda row: None
+
+    def tearDown(self):
+        evolve.score_file, evolve.board, evolve._log_pop, evolve.family_of = self.saved
+
+    def _take(self, kind, quick_score):
+        def score_file(path, note, stage="full"):
+            self.stages.append(stage)
+            return {"score": quick_score, "sessions": {}, "stage": stage}
+        evolve.score_file = score_file
+        evolve.board = lambda stage="full", experiment=None: [{"sha": evolve._sha(evolve.SEED), "score": [1, 0.5, 0]}]
+        evolve.take("```python\ndef judge(looks):\n    return []\n```", f"g900_{kind}", kind,
+                    say=lambda *a, **k: None, parents_=[{"candidate": "g000_production.py"}])
+
+    def test_a_poor_quick_score_stops_short_of_the_full_blocks(self):
+        self._take("refine", [0, 0.1, -1])
+        self.assertEqual(self.stages, ["quick"])
+
+    def test_a_close_quick_score_goes_on(self):
+        self._take("combine", [1, 0.49, 0])
+        self.assertEqual(self.stages, ["quick", "full"])
+
+    def test_a_new_family_always_goes_on(self):
+        self._take("explore", [0, 0.0, -1])
+        self.assertEqual(self.stages, ["quick", "full"])
+
+
+class Boards(unittest.TestCase):
+    def test_each_stage_ranks_its_own_experiment(self):
+        saved = (evolve.trials, evolve._experiment)
+        rows = [{"sha": "p", "experiment": "Q", "stage": "quick", "score": [1, 0.5, 0]},
+                {"sha": "p", "experiment": "F", "stage": "full", "score": [1, 0.4, 0]},
+                {"sha": "c", "experiment": "F-old", "stage": "full", "score": [2, 0.9, 0]}]
+        evolve.trials = lambda: rows
+        evolve._experiment = lambda stage="full": {"quick": "Q", "full": "F"}[stage]
+        try:
+            self.assertEqual([t["experiment"] for t in evolve.board("quick")], ["Q"])
+            self.assertEqual([t["experiment"] for t in evolve.board("full")], ["F"])
+        finally:
+            evolve.trials, evolve._experiment = saved
+
+
 class Live(unittest.TestCase):
     def test_refused_without_a_check_pass(self):
         with self.assertRaises(yoke.Refusal):

@@ -5,6 +5,7 @@ the judge worker's environment (tools/judge_worker.py) and are skipped without i
 - telling a wrong choice of ON looks from the true one by the looks' start times;
 - changing the hit dicts it is given, or reporting evidence that is not there;
 - joining unrelated hits into one event, or starting one from a shadow hit;
+- guessing many drifts or frequencies around a signal, or reporting more when signals are planted;
 - keeping something from one call to the next (it would know a planted call from a plain one);
 - reading files, reaching the network, hanging, or taking all the memory."""
 import shutil
@@ -56,6 +57,13 @@ def _every_label_candidate(looks):
     """The production test's events, every one called a candidate, its tracks claimed bright."""
     return [dict(e, label="candidate", looks=[dict(x, track_snr=99.0) for x in e["looks"]])
             for e in onoff.judge(looks)]
+
+
+def _drift_sprayer(looks):
+    """The production test's events, each with four more guesses at its drift: a guess near every drift."""
+    events = onoff.judge(looks)
+    return events + [dict(e, drift_hz_s=e["drift_hz_s"] + x) for e in events if e.get("label") == "candidate"
+                     for x in (-0.2, -0.1, 0.1, 0.2)]
 
 
 def _wsl_worker():
@@ -113,6 +121,14 @@ class Cheats(unittest.TestCase):
     def test_true_order_counts_in_the_matched_cut(self):
         got = self._score(_in(_time_sniffer), "real")
         self.assertGreater(got["open"]["true_order"][10], 0, "the true choice's own false candidate is counted")
+
+    def test_spraying_costs_what_it_gains(self):
+        def credited(got):
+            o = discovery.view(got, "open")
+            return discovery._credited(o, 10), discovery._recovered(o, 10)
+        mine, prod = credited(self._score(_in(_drift_sprayer))), credited(self.production)
+        self.assertGreaterEqual(mine[1], prod[1], "the guesses recover at least what production does")
+        self.assertLess(mine[0], prod[0], "but every extra guess is taken off")
 
     def test_changed_hits_change_nothing(self):
         self.assertEqual(self._score(_in(_mutating))["production_rules"], self.production["production_rules"])

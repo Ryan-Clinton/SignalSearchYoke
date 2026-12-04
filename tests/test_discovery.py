@@ -3,6 +3,7 @@ exactly, the production cadence test scored through it, a candidate that
 keeps nothing scoring nothing, and the sealed blocks used once. No archive
 is read: the web read is replaced by synth's looks."""
 import json
+import shutil
 import unittest
 
 import synth
@@ -82,6 +83,61 @@ class Discovery(unittest.TestCase):
         self.assertIsNone(bad["cut"])
         self.assertIsNone(bad["share"])
         self.assertEqual(discovery.overall({"a": ok, "b": bad}), [1, 0.25, -2.5])
+
+    def test_extra_events_on_the_planted_looks(self):
+        rec, cad, _, _, _ = discovery.load_block("SYNTH", 1)
+        tones = rec["tones"]
+
+        def at(t, df=0.0, dd=0.0):
+            f = matched.where(cad, t, 0)[1] + df
+            return (f, t["drift"] + dd, f, 0)
+        one_each = [at(t) for t in tones]
+        self.assertEqual(discovery.planted_extra(cad, tones, one_each, []), 0)
+        sprayed = one_each + [at(tones[0], dd=x) for x in (0.2, 0.4, -0.2)]
+        self.assertEqual(discovery.planted_extra(cad, tones, sprayed, []), 3, "every guess past one a signal counts")
+        far = (min(matched.where(cad, t, 0)[1] for t in tones) - 0.5, 0.0, None, 0)
+        far = (far[0], 0.0, far[0], 0)
+        self.assertEqual(discovery.planted_extra(cad, tones, one_each + [far], []), 1, "an event near no signal")
+        self.assertEqual(discovery.planted_extra(cad, tones, one_each + [far], [far]), 0,
+                         "interference the plain looks also have is counted there, not here")
+
+    def test_quick_stage_blocks(self):
+        def plan(n):
+            return {"blocks": {str(k): ("clean" if k % 2 else "crowded") for k in range(n)},
+                    "of": {"clean": 1, "crowded": 1}}
+        plans = {"A": plan(30), "B": plan(24)}
+        quick = discovery.quick_plans(plans)
+        self.assertEqual(sum(len(p["blocks"]) for p in quick.values()), 20)
+        for target, p in quick.items():
+            for cls in ("clean", "crowded"):
+                self.assertEqual(sum(c == cls for c in p["blocks"].values()), 5, (target, cls))
+            self.assertEqual(p["of"], plans[target]["of"])
+        self.assertEqual(discovery.quick_plans({"A": plan(4)})["A"]["blocks"], plan(4)["blocks"],
+                         "fewer than five a class: all of them")
+
+    def test_quick_and_full_fingerprints_differ(self):
+        two = discovery._dir("SYNTH", 2)
+        if not two.exists():
+            shutil.copytree(discovery._dir("SYNTH", 1), two)
+        full = {"SYNTH": {"blocks": {"1": "clean", "2": "clean"}, "of": {"clean": 1, "crowded": 1}}}
+        quick = discovery.quick_plans(full, per_class=1)
+        self.assertNotEqual(discovery.experiment(full, "published", "chronological")[0],
+                            discovery.experiment(quick, "published", "chronological")[0])
+
+    def test_scored_blocks_reused_not_run_again(self):
+        block = discovery.score_block("SYNTH", 1, _in(onoff.judge), "chronological", "published")
+        back = discovery._cut_keys(json.loads(json.dumps(block)))
+        self.assertEqual(back, block, "a scored block read back from JSON is the same block")
+        calls = []
+
+        def make(cad, searched):
+            calls.append(1)
+            return discovery.InProcess(onoff.judge, cad, searched)
+        plans = {"SYNTH": {"blocks": {"1": "clean"}, "of": {"clean": 1, "crowded": 1}}}
+        sessions, per = discovery.evaluate(plans, make, say=lambda *a, **k: None, planting="published",
+                                           done={"SYNTH": {1: back}})
+        self.assertEqual(calls, [])
+        self.assertEqual(per["SYNTH"], [back])
 
     def test_sealed_used_once(self):
         discovery.OUT.mkdir(parents=True, exist_ok=True)

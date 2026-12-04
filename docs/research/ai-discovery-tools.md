@@ -63,8 +63,11 @@ evaluators of their own and are not built.
 3. **`plant`**: the same blocks planted again from a seed kept in
    `data/discovery/secret.json` (never committed), their ON looks searched.
    Candidates are scored on these signals, not on the published run's, whose
-   seed is in the code. The sealed blocks get a seed of their own and a
-   second planting by setigen.
+   seed is in the code. A block gets 1, 3, 10 or 30 of them (the published
+   runs plant 110), chosen by the hidden seed, so that how many there are
+   does not tell a candidate it is being shown planted looks: a block with
+   one looks like the sky with one signal in it. The sealed blocks get a
+   seed of their own and a second planting by setigen.
 4. **`check`**: the production cadence test through the scorer, block by
    block, against the matched runs' own records, with the real times and the
    published planting: the false counts and every planted signal's status at
@@ -78,7 +81,15 @@ evaluators of their own and are not built.
      frequency and drift alone, however it found them. A planted signal is
      recovered when a planted-look event is within 6 Hz and 0.05 Hz/s of it
      and no plain-look event was; false candidates are the plain-look events,
-     distinct within 3 kHz;
+     distinct within 3 kHz (as the published runs counted them). The planted
+     looks' own wrong events are counted too and taken off the signals
+     recovered: one event is allowed near each planted signal (they lie more
+     than 6 kHz apart), every other one counts, as does every event near no
+     signal and not in the plain run. Without it, guessing many drifts around
+     a hit (one false candidate on the plain looks, inside 3 kHz) or reporting
+     more whenever signals are planted would have cost nothing. The
+     production test makes 0 to 2 such events a block of 110 signals (its
+     split events), so the count costs it about 1.5%;
    - **production rules** (kept beside it): matched.py's count, with the
      evidence measured by the scorer itself: the event's strongest ON hit
      above the cut, every pair of its ON hits within the production test's
@@ -93,22 +104,27 @@ evaluators of their own and are not built.
    scored no false candidates at no cost), and the true choice on the plain
    looks (real sky, real order, nothing planted). The matched cut is the
    lowest from which both stay at 0.1 a block or under, every higher cut too.
-   Ranked by sessions matched, then the mean share recovered, then the
-   lowest false rate. Every rate and share keeps its bootstrap interval,
+   Ranked by sessions matched, then the mean share recovered (less the
+   extra events), then the lowest false rate. Every rate and share keeps its bootstrap interval,
    recovery is split by class, and each candidate is compared with the
    production test block by block (paired, each at its own cut).
 6. **Stages**: `--stage quick` scores the first 5 blocks of each class in
-   each session (20); the loop takes a candidate on to all 120 only if it
-   matches as many sessions as production did there and recovers no more
-   than 0.02 less.
+   each session (20), with its own fingerprint and board; the loop takes a
+   candidate on to all 120 if it matches as many sessions as production did
+   there and recovers no more than 0.02 less, or if it starts a family (an
+   explore request), so that a new idea is not dropped on 20 blocks. The 20
+   are not run again on the full stage: their scores are reused.
 7. **`plan-sealed`, `freeze`, `final`**: the sealed blocks are chosen once
    (one or more targets); `freeze` then fixes the protocol before anything
    is scored on them: the candidate, the production test and the two-ON-hit
    control, each file's hash, each one's cut from its development score, the
-   sealed experiments' fingerprints (every array hashed), and the criterion:
-   more planted signals found than **both** the production test and the
-   control, each at its frozen cut, in every sealed session and in both
-   plantings, with the candidate's false rate at its cut at or under 0.1.
+   sealed experiments' fingerprints (every array hashed), and the criterion,
+   at two levels. **Better**: more planted signals found (less extra events)
+   than **both** the production test and the control, each at its frozen
+   cut, in every sealed session and in both plantings, with the candidate's
+   false rate at its cut at or under 0.1. **Demonstrated**: better, and every
+   one of those paired differences' 95% intervals over blocks above zero.
+   Only the second is a result; the first is a lead.
    `final` runs all three once, on the same blocks, and refuses if anything
    moved since `freeze`. The owner decides when.
 
@@ -125,7 +141,10 @@ drift, seed position and matches come back. On a real 2017 block the
 production test gave the same counts in the sandbox as in the scorer's
 process, in 35 s a block (10 s in process, which keeps a track cache a
 sandboxed call cannot): about 70 minutes a candidate on 120 blocks, 12 on
-the quick stage.
+the quick stage. A hundred generations come to about 20 hours of quick
+stages and, if every explore request (a third) and a third of the rest go
+on, 55 full ones at 58 minutes (the quick stage's 20 blocks reused): about
+73 hours, three days of the PC, before the models' own time.
 
 **Every score carries a fingerprint** (`experiments/`): the scoring code,
 the plan, every block's record, every look array's full SHA-256
@@ -136,7 +155,10 @@ of today's fingerprint.
 **What is still not closed**: a candidate could, in principle, learn from
 the data alone that a wrong choice's drifting interference does not line up
 in time, and clear it; the true choice's own count in the matched cut is
-there so that clearing only the wrong choices does not pay. Hundreds of
+there so that clearing only the wrong choices does not pay. A block of 30
+planted signals can still be told from plain looks by its hits, so a
+candidate behaving differently there is priced (the extra events), not
+prevented. Hundreds of
 generations against one development set will fit it: the sealed test, run
 once, is the answer to that, not the development score.
 
@@ -154,7 +176,8 @@ every request opens with in [discovery-brief.md](discovery-brief.md).
 - **Families**: the production test and the two-ON-hit control start one
   each; refine and combine keep their parents' (`population/index.jsonl`).
   Refine takes the leader every other time and another family's best in
-  between, so an idea that starts weak is not dropped at once.
+  between, so an idea that starts weak is not dropped at once; a family's
+  first candidate is always scored on all the blocks.
 - **Every request carries** the brief, the production test's source, the
   parents' code and scores by session with their intervals and their paired
   difference from production, one line for every trial and every refused
@@ -162,8 +185,12 @@ every request opens with in [discovery-brief.md](discovery-brief.md).
   first lines).
 - **Every fifth generation a critic** is asked to argue the best candidate
   is wrong: tuned to the 120 blocks, a moved threshold, a published method,
-  a statistical fault, a gain inside the interval. It runs on another model
-  (`--critic-model`, Opus 5.5 by default) and may search the web.
+  a statistical fault, a gain inside the interval. Its model is
+  `--critic-model` (Opus 5.5 by default): another model than the
+  generator's only when they differ, so independence is offered, not
+  enforced. The run warns when they are the same, and each note's first
+  line records the critic's model, the generator's and whether it could
+  search the web (the `claude` route can, the `api` route cannot).
 - **Before scoring**, a candidate must pass a guard: only numeric and
   project imports, no file, process or network access, no dunders, frames
   or getattr. The model's reasons are written as comment lines, and the file

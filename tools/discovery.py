@@ -5,15 +5,23 @@ same planted signals and false-candidate counts (docs/research/ai-discovery-tool
 The detector is held fixed: its hits on every look, plain and planted, are
 found once when a block is cached. What a candidate replaces is the cadence
 test: a Python file defining `judge(looks)` with onoff.judge's arguments and
-result. It is scored as matched.py scores this search's own test:
+result. It is scored by where its events are (score_block's "open" count),
+whatever its method:
 
-- false candidates: every wrong choice of three ON looks at every cut in
-  matched.CUTS_OURS, distinct by shared hits, per block, weighted by class
-  as each session's matched run was (matched_tables._rate);
-- the cut: matched_tables._matched_cut, the lowest from which every higher
-  cut stays at 0.1 a block or under;
-- recovery at that cut: planted signals matched in all three ON looks
-  (matched.RECOVERY's "three_looks"), with false associations not counted.
+- false candidates: its events over every wrong choice of three ON looks at
+  every cut in matched.CUTS_OURS, distinct within 3 kHz (matched._distinct),
+  per block, weighted by class as each session's matched run was
+  (matched_tables._rate); and the true choice's own events on the plain looks;
+- the cut: matched_tables._matched_cut on both, the lowest from which every
+  higher cut stays at 0.1 a block or under;
+- recovery at that cut: planted signals with an event within matched's
+  tolerances (6 Hz, 0.05 Hz/s), false associations not counted, less every
+  extra event on the planted looks (planted_extra: one event a signal is
+  allowed, every other one and every event near no signal is taken off).
+  A planting has 1, 3, 10 or 30 signals a block, chosen by the hidden seed.
+
+The production test's own rules are counted beside it (verified_kept), for
+the check against the published runs.
 
 What a candidate cannot do (each has a test in tests/test_discovery_adversarial.py):
 
@@ -31,12 +39,15 @@ What a candidate cannot do (each has a test in tests/test_discovery_adversarial.
   `score` and `final` run it in tools/judge_worker.py, in WSL namespaces of
   its own, one forked child a call, holding one set of looks (plain or
   planted, never both) and no record of the planted signals;
+- guess many times around a signal, or report more when signals are
+  planted, for free: the planted looks' extra events are taken off
+  (planted_extra), and how many signals a block holds varies;
 - know the planted signals from the code: `score` plants with a seed kept
   in data/discovery/secret.json (never committed), not matched.SEED; the
   sealed blocks get a seed of their own and a second planting by setigen.
 
 A session that reaches no matched cut scores no recovery. The score ranks
-by sessions matched, then by the mean share recovered over the sessions,
+by sessions matched, then by the mean share recovered (less the extras) over the sessions,
 then by the lowest false rate reached, so a candidate cannot win on 2017 by
 losing 2016. Every interval is kept with it (session_score), and the board
 compares each candidate with production block by block (paired).
@@ -100,6 +111,7 @@ CALL_TIMEOUT_S = 120    # one judge call; past it the candidate fails
 CALL_MEM_GB = 6
 STARTUP_S = 300         # the worker's start: WSL, numpy, the looks read
 QUICK_PER_CLASS = 5     # the first stage: this many blocks a class a session (20 in all) before the full 120
+DENSITIES = (1, 3, 10, 30)  # planted signals a block (hidden seed), so their number does not tell a planted block
 BOOT = 2000
 
 
@@ -264,6 +276,7 @@ def plant_block(target, k, kind, seed):
         return False
     rec, cad, _, _, _ = load_block(target, k, planting="published")
     ts = matched.tones(cad, np.random.default_rng([seed, k]))
+    ts = ts[:int(np.random.default_rng([seed, k, 1]).choice(DENSITIES))]      # matched.tones shuffles its draw
     if kind == "secret":
         planted = matched.plant(cad, ts)
     elif kind == "setigen":
@@ -535,12 +548,33 @@ def _open_match(cad, t, events):
                for _, d, f, p in events)
 
 
+def planted_extra(cad, tones, planted, plain):
+    """The planted looks' wrong events: of the events not also in the plain run (that interference is counted
+    there), one is allowed near each planted signal (within 3 kHz of it, at its seed look; the signals lie further
+    apart than that) and every other one counts, as does every event near no signal. Spraying guesses around a
+    signal, or reporting more when signals are there, costs what it gains."""
+    at = {p: np.array([matched.where(cad, t, p)[1] for t in tones], float) for p in {e[3] for e in planted}}
+    pf, pd = np.array([q[0] for q in plain], float), np.array([q[1] for q in plain], float)
+    near, lone = {}, 0
+    for e in planted:
+        if np.any((np.abs(pf - e[0]) * 1e6 <= matched.TOL_HZ) & (np.abs(pd - e[1]) <= matched.TOL_DRIFT)):
+            continue
+        close = np.flatnonzero(np.abs(at[e[3]] - e[2]) <= matched.APART_MHZ)
+        i = int(close[0]) if len(close) else None
+        if i is None:
+            lone += 1
+        else:
+            near[i] = near.get(i, 0) + 1
+    return lone + sum(n - 1 for n in near.values())
+
+
 def score_block(target, k, make, times="chronological", planting="secret", loaded=None):
     """One block, counted two ways from the same calls:
 
     - "open", by what a candidate claims (open_events): distinct false candidates over the wrong choices (by
-      frequency, matched.APART_MHZ), the true choice's own count on the plain looks, and each planted signal
-      recovered when a planted-look event matches it and no plain-look event did. What the method is, is free;
+      frequency, matched.APART_MHZ), the true choice's own count on the plain looks, each planted signal
+      recovered when a planted-look event matches it and no plain-look event did, and the planted looks' extra
+      events (planted_extra). What the method is, is free;
     - "production_rules", by verified_kept: matched.py's counts, three-look recovery, the evidence measured by the
       scorer under the production test's rules (the check against the published runs uses these).
 
@@ -586,8 +620,9 @@ def score_block(target, k, make, times="chronological", planting="secret", loade
         o_tones.append({cut: (None if not _open_match(cad, t, o_planted[cut]) else
                               "false association" if _open_match(cad, t, o_plain[cut]) else "recovered")
                         for cut in matched.CUTS_OURS})
+    extra = {cut: planted_extra(cad, rec["tones"], o_planted[cut], o_plain[cut]) for cut in matched.CUTS_OURS}
     return {"block": k, "class": rec["class"],
-            "open": {"false": o_false, "true_order": o_true_order, "tones": o_tones},
+            "open": {"false": o_false, "true_order": o_true_order, "tones": o_tones, "planted_extra": extra},
             "production_rules": {"false": false, "true_order": true_order, "tones": tones},
             "refused": refused, "calls": len(costs), "cpu_s": round(sum(costs), 2),
             "cpu_s_max": round(max(costs, default=0.0), 3)}
@@ -605,11 +640,16 @@ def _recovered(b, cut):
     return sum(t[cut] == "recovered" for t in b["tones"])
 
 
+def _credited(b, cut):
+    """Planted signals recovered less the planted looks' extra events (open count; none in the production rules')."""
+    return _recovered(b, cut) - b.get("planted_extra", {}).get(cut, 0)
+
+
 def session_score(blocks, of):
     """A session's false-rate curves (with their bootstrap intervals): over the wrong choices, and the true choice's
     own on the plain looks (real sky in real order, nothing planted). The matched cut is the lowest from which
-    both stay at 0.1 a block or under; the wrong choices' alone is kept beside it. Recovery there (overall and by
-    class, with an interval over blocks)."""
+    both stay at 0.1 a block or under; the wrong choices' alone is kept beside it. Recovery there, less the
+    planted looks' extra events (overall and by class, with an interval over blocks)."""
     weights = {c: of[c] / sum(of.values()) for c in of}
     rng = np.random.default_rng(0)
     wrong = {str(c): matched_tables._rate(blocks, lambda b, c=c: b["false"][c], weights, rng)
@@ -622,22 +662,24 @@ def session_score(blocks, of):
     m = matched_tables._matched_cut(curve)
     n = sum(len(b["tones"]) for b in blocks)
     cut = None if m["cut"] is None else next(c for c in matched.CUTS_OURS if str(c) == m["cut"])
-    got = None if cut is None else sum(_recovered(b, cut) for b in blocks)
+    got = None if cut is None else sum(_credited(b, cut) for b in blocks)
     out = {"cut": m["cut"], "cut_interval": m["interval"],
-           "cut_wrong_choices_only": matched_tables._matched_cut(wrong)["cut"], "planted": n, "recovered": got,
-           "share": None if got is None else round(got / n, 4),
+           "cut_wrong_choices_only": matched_tables._matched_cut(wrong)["cut"], "planted": n,
+           "recovered": None if cut is None else sum(_recovered(b, cut) for b in blocks),
+           "planted_extra": None if cut is None else sum(b.get("planted_extra", {}).get(cut, 0) for b in blocks),
+           "share": None if got is None else round(got / max(1, n), 4),
            "lowest_rate": min(v["per_block"] for v in curve.values()),
            "rates": {c: v["per_block"] for c, v in curve.items()},
            "rate_intervals": {c: v["interval"] for c, v in curve.items()},
            "wrong_choice_rates": {c: v["per_block"] for c, v in wrong.items()},
            "true_order_rates": {c: v["per_block"] for c, v in real.items()}}
     if cut is not None:
-        per = np.array([_recovered(b, cut) for b in blocks], float)
+        per = np.array([_credited(b, cut) for b in blocks], float)
         sizes = np.array([len(b["tones"]) for b in blocks], float)
         idx = rng.integers(0, len(blocks), (BOOT, len(blocks)))
         out["share_interval"] = [round(float(x), 4) for x in
                                  np.percentile(per[idx].sum(1) / sizes[idx].sum(1), [2.5, 97.5])]
-        out["share_by_class"] = {c: round(sum(_recovered(b, cut) for b in blocks if b["class"] == c) /
+        out["share_by_class"] = {c: round(sum(_credited(b, cut) for b in blocks if b["class"] == c) /
                                           max(1, sum(len(b["tones"]) for b in blocks if b["class"] == c)), 4)
                                  for c in ("clean", "crowded")}
         out["true_order_at_cut"] = round(sum(b.get("true_order", {}).get(cut, 0) for b in blocks) / len(blocks), 4)
@@ -656,12 +698,13 @@ def overall(sessions):
 
 def paired(mine, base, cut_mine, cut_base, rng=None):
     """A candidate against a baseline on the same blocks, each at its own matched cut: the difference in the share
-    of planted signals recovered, with a bootstrap interval over blocks (the same blocks drawn for both)."""
+    of planted signals recovered (less extras), with a bootstrap interval over blocks (the same blocks drawn for
+    both)."""
     rng = rng or np.random.default_rng(0)
     by = {b["block"]: b for b in base}
     pairs = [(a, by[a["block"]]) for a in mine if a["block"] in by]
-    a = np.array([_recovered(x, cut_mine) if cut_mine is not None else 0 for x, _ in pairs], float)
-    b = np.array([_recovered(y, cut_base) if cut_base is not None else 0 for _, y in pairs], float)
+    a = np.array([_credited(x, cut_mine) if cut_mine is not None else 0 for x, _ in pairs], float)
+    b = np.array([_credited(y, cut_base) if cut_base is not None else 0 for _, y in pairs], float)
     n = np.array([len(x["tones"]) for x, _ in pairs], float)
     idx = rng.integers(0, len(pairs), (BOOT, len(pairs)))
     d = (a[idx].sum(1) - b[idx].sum(1)) / n[idx].sum(1)
@@ -743,20 +786,30 @@ def quick_plans(plans, per_class=QUICK_PER_CLASS):
     """The first stage's blocks: the first `per_class` of each class in each session, in block order."""
     out = {}
     for target, p in plans.items():
-        keep = {}
-        for cls in ("clean", "crowded"):
-            keep |= {k: c for k, c in sorted(p["blocks"].items(), key=lambda x: int(x[0])) if c == cls
-                     and sum(v == cls for v in keep.values()) < per_class}
+        keep, n = {}, {}
+        for k, c in sorted(p["blocks"].items(), key=lambda x: int(x[0])):
+            if n.get(c, 0) < per_class:
+                keep[k], n[c] = c, n.get(c, 0) + 1
         out[target] = dict(p, blocks=keep)
     return out
 
 
-def evaluate(plans, make, say=print, planting="secret", times="chronological"):
-    """Every block of the plans scored: ({way of counting: {target: session score}}, {target: [block]})."""
+def stage_plans(stage):
+    """The development blocks of a stage: all of them ("full") or the first stage's 20 ("quick")."""
+    return _plans() if stage == "full" else quick_plans(_plans())
+
+
+def evaluate(plans, make, say=print, planting="secret", times="chronological", done=None):
+    """Every block of the plans scored: ({way of counting: {target: session score}}, {target: [block]}). `done`,
+    {target: {block: scored block}}, are blocks already scored by the same code in the same experiment (the quick
+    stage's, for a candidate going on to the full blocks): taken as they are, not run again."""
     per_block = {}
     for target, p in plans.items():
         blocks = []
         for k in p["blocks"]:
+            if int(k) in (done or {}).get(target, {}):
+                blocks.append(done[target][int(k)])
+                continue
             t = time.monotonic()
             blocks.append(score_block(target, int(k), make, times, planting))
             say(f"  {target} block {k}: {time.monotonic() - t:.0f} s", flush=True)
@@ -775,28 +828,45 @@ def _log(name, entry):
 def score(path, note="", say=print, stage="full"):
     """A candidate on the development blocks (stage "full"), or on the first stage's 20 (stage "quick"), sandboxed.
     The score ranks by the open count; the production-rules count is kept beside it."""
-    plans = _plans() if stage == "full" else quick_plans(_plans())
+    plans = stage_plans(stage)
     fp, _ = experiment(plans, "secret", "chronological")
+    sha = _sha(path)
+    done = None
+    if stage == "full":         # the quick stage's blocks, if this candidate has been scored there, are not run again
+        quick = trial_blocks(sha, experiment(stage_plans("quick"), "secret", "chronological")[0])
+        done = {target: {b["block"]: b for b in bl} for target, bl in (quick or {}).items()}
     started = time.monotonic()
     try:
-        sessions, per_block = evaluate(plans, _sandboxed(path), say)
+        sessions, per_block = evaluate(plans, _sandboxed(path), say, done=done)
     except CandidateFailed as e:
         raise yoke.Refusal("INVALID_REQUEST", f"the candidate failed: {e}")
-    sha = _sha(path)
     yoke.write(OUT / "trial_blocks" / f"{sha}_{fp}.json", per_block, indent=None)
     entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "candidate": str(path), "sha": sha,
              "experiment": fp, "stage": stage, "note": note, "sessions": sessions["open"],
              "sessions_production_rules": sessions["production_rules"], "score": overall(sessions["open"]),
-             "seconds": round(time.monotonic() - started)}
+             "seconds": round(time.monotonic() - started),
+             "blocks_reused": sum(len(v) for v in (done or {}).values())}
     _log("trials.jsonl", entry)
     say(json.dumps({"score": entry["score"], **{t: {k: s[k] for k in ("cut", "share", "lowest_rate")}
                                                  for t, s in sessions["open"].items()}}))
     return entry
 
 
+def _cut_keys(x):
+    """A scored block read back from JSON, its cuts numbers again (as matched.CUTS_OURS has them)."""
+    if isinstance(x, list):
+        return [_cut_keys(v) for v in x]
+    if not isinstance(x, dict):
+        return x
+    cuts = {str(c): c for c in matched.CUTS_OURS}
+    if x and all(k in cuts for k in x):
+        return {cuts[k]: v for k, v in x.items()}
+    return {k: _cut_keys(v) for k, v in x.items()}
+
+
 def trial_blocks(sha, fp):
     path = OUT / "trial_blocks" / f"{sha}_{fp}.json"
-    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    return _cut_keys(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else None
 
 
 def _dev_trial(sha, fp):
@@ -834,10 +904,11 @@ def freeze(path, say=print):
     rec = {"made_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "development_experiment": fp,
            "tests": frozen, "plantings": plantings,
            "sealed_experiments": {pl: experiment(sealed, pl, "chronological", sealed=True)[0] for pl in plantings},
-           "criterion": "the candidate recovers more planted signals (open count) than the production test AND "
-                        "than the two-ON-hit control, each at its frozen cut, in every sealed session and in both "
-                        "plantings, with its false rate at its frozen cut at or under 0.1 a block; each difference "
-                        "with its paired interval, which is reported, not tested"}
+           "criterion": "better: the candidate recovers more planted signals, less its extra events (open "
+                        "count), than the production test AND than the two-ON-hit control, each at its frozen "
+                        "cut, in every sealed session and in both plantings, with its false rate at its frozen "
+                        "cut at or under 0.1 a block. Demonstrated: better, and every one of those paired "
+                        "differences' 95% intervals (over blocks) above zero"}
     yoke.write(proto, rec)
     say(json.dumps(rec, indent=1))
     return rec
@@ -878,6 +949,8 @@ def final(say=print):
                 at[target] = {"frozen_cut": str(cut), "false_rate": s["rates"][str(cut)],
                               "false_interval": s["rate_intervals"][str(cut)],
                               "recovered": sum(_recovered(b, cut) for b in bl),
+                              "planted_extra": sum(b.get("planted_extra", {}).get(cut, 0) for b in bl),
+                              "credited": sum(_credited(b, cut) for b in bl),
                               "planted": sum(len(b["tones"]) for b in bl)}
             per[name] = {"at_frozen_cuts": at, "sessions_matched_on_sealed (secondary)": sessions}
         cut_of = {n: {tg: _float_cut(c) for tg, c in t["cuts"].items()} for n, t in proto["tests"].items()}
@@ -887,12 +960,14 @@ def final(say=print):
                     blocks_of["candidate"][target], blocks_of[base][target], cut_of["candidate"][target],
                     cut_of[base][target])
         c = per["candidate"]["at_frozen_cuts"]
-        met = all(c[tg]["recovered"] > per[b]["at_frozen_cuts"][tg]["recovered"] for tg in plans
-                  for b in ("production", "two_on_hits")) and all(c[tg]["false_rate"] <= matched_tables.RATE
-                                                                  for tg in plans)
-        results[planting] = {"experiment": fp, "tests": per, "criterion_met": met}
+        bases = ("production", "two_on_hits")
+        met = all(c[tg]["credited"] > per[b]["at_frozen_cuts"][tg]["credited"] for tg in plans
+                  for b in bases) and all(c[tg]["false_rate"] <= matched_tables.RATE for tg in plans)
+        shown = met and all(c[tg][f"against_{b}"]["interval"][0] > 0 for tg in plans for b in bases)
+        results[planting] = {"experiment": fp, "tests": per, "criterion_met": met, "demonstrated": shown}
     entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "protocol": proto, "results": results,
-             "criterion_met_in_every_planting": all(r["criterion_met"] for r in results.values())}
+             "criterion_met_in_every_planting": all(r["criterion_met"] for r in results.values()),
+             "demonstrated_in_every_planting": all(r["demonstrated"] for r in results.values())}
     _log("sealed.jsonl", entry)
     say(json.dumps(results, indent=1))
     return entry

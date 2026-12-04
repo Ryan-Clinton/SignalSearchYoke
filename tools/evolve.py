@@ -17,12 +17,17 @@ refine and combine keep their parents'. Parents are drawn across families,
 not only from the leader, so an idea that starts weak is not dropped.
 
 A candidate is scored first on 20 blocks (the quick stage) and goes on to
-all 120 only if it is not clearly worse there than the production test.
+all 120 (those 20 not run again) if it is not clearly worse there than the
+production test, or if it starts a family (explore), so that a new idea is
+not dropped on 20 blocks.
 
 Every CRITIC_EVERY generations the best candidate is sent to a critic,
 asked to argue it is wrong: overfitted to the blocks, a known method, a
-statistical fault. The critic is another model than the generator's
-(--critic-model) and may search the web for prior art. Its answer joins the
+statistical fault. The critic's model is --critic-model (Claude Opus 5.5 by
+default): another model than the generator's only if they differ, which the
+run warns about and each note's first line records with whether it could
+search the web for prior art (the claude route can; the api route cannot).
+Its answer joins the
 record the next requests see. Every answer is kept whole (population/answers),
 and every trial, refused one and critic's note goes into the record each
 request carries, in one line each.
@@ -118,20 +123,20 @@ def trials():
     return [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
-@functools.lru_cache(maxsize=1)
-def _experiment():
-    """The development experiment's fingerprint (once a run: the code and blocks do not change under it); None
-    with no plan or no hidden-seed planting yet. Trials of another fingerprint are not ranked with these."""
+@functools.lru_cache(maxsize=2)
+def _experiment(stage="full"):
+    """A stage's development experiment's fingerprint (once a run: the code and blocks do not change under it);
+    None with no plan or no hidden-seed planting yet. Trials of another fingerprint are not ranked with these."""
     import discovery
     try:
-        return discovery.experiment(discovery._plans(), "secret", "chronological")[0]
+        return discovery.experiment(discovery.stage_plans(stage), "secret", "chronological")[0]
     except FileNotFoundError:
         return None
 
 
 def board(stage="full", experiment=None):
-    """Each candidate scored at `stage` in this experiment once, best first."""
-    experiment = experiment or _experiment()
+    """Each candidate scored at `stage` in this stage's experiment once, best first."""
+    experiment = experiment or _experiment(stage)
     if experiment is None:
         return []
     seen = {}
@@ -217,7 +222,8 @@ def record_text(n=40):
                      f"{': ' + str(r.get('error', ''))[-160:] if r.get('error') else ''})")
     notes = sorted((OUT / "notes").glob("critic_*.md")) if (OUT / "notes").exists() else []
     crit = [p.read_text(encoding="utf-8") for p in notes]
-    older = [f"- {p.stem}: {c.strip().splitlines()[0][:300] if c.strip() else ''}" for p, c in zip(notes[:-3], crit[:-3])]
+    first = lambda c: next((x for x in c.splitlines() if x.strip() and not x.startswith("<!--")), "")  # noqa: E731
+    older = [f"- {p.stem}: {first(c)[:300]}" for p, c in zip(notes[:-3], crit[:-3])]
     text = "\n".join(older + [c[:4000] for c in crit[-3:]])
     return "\n".join(lines) or "(nothing scored yet)", text or "(no critic yet)"
 
@@ -340,7 +346,8 @@ def quick_enough(t, base):
 
 def take(answer, name, kind, say=print, parents_=()):
     """An answer made a candidate: kept whole, extracted, guarded, saved (the file written guarded again),
-    scored at the quick stage and, if close enough to production there, on all the blocks."""
+    scored at the quick stage and, if close enough to production there or if it starts a family (explore: a
+    new idea badly built is not a bad idea, so it is not dropped on 20 blocks), on all the blocks."""
     (POP / "answers").mkdir(parents=True, exist_ok=True)
     (POP / "answers" / f"{name}.md").write_text(answer, encoding="utf-8")
     code, why = extract(answer)
@@ -362,7 +369,7 @@ def take(answer, name, kind, say=print, parents_=()):
     t = score_file(path, note, stage="quick")
     if t and "error" not in t:
         base = next((b for b in board("quick") if b["sha"] == _sha(SEED)), None)
-        if quick_enough(t, base):
+        if kind == "explore" or quick_enough(t, base):      # a new family's first is always scored in full
             t = score_file(path, note, stage="full")
         else:
             say(f"  {name}: quick stage {_summary(t)}: not close enough to production for the full blocks")
@@ -559,6 +566,8 @@ CRITIC_TOOLS = "WebSearch,WebFetch"     # the critic may look for prior art
 def run(generations, live=False, generator="api", model=None, budget_usd=None, cap=MONTHLY_CAP_USD, say=print,
         stop=WEEKLY_STOP, critic_model=None):
     INBOX.mkdir(parents=True, exist_ok=True)
+    if (critic_model or model or DEFAULT_MODEL) == (model or DEFAULT_MODEL):
+        say(f"warning: the critic is the generator's own model ({model or DEFAULT_MODEL}): give --critic-model another")
     if live:
         import discovery
         if not discovery.check_passed():
@@ -594,10 +603,13 @@ def run(generations, live=False, generator="api", model=None, budget_usd=None, c
             continue
         if gen % CRITIC_EVERY == 0 and board():
             (OUT / "notes").mkdir(parents=True, exist_ok=True)
+            who = critic_model or model or DEFAULT_MODEL
+            tools = CRITIC_TOOLS if generator == "claude" else ""
+            head = (f"<!-- critic: {who}; generator: {model or DEFAULT_MODEL} ({generator}); web search: "
+                    f"{'yes' if tools else 'no'}; another model: {'yes' if who != (model or DEFAULT_MODEL) else 'NO'} -->\n")
             (OUT / "notes" / f"critic_{gen:03d}.md").write_text(
-                ask(*critic_request(), generator, critic_model or model, cap, budget_usd, stop,
-                    CRITIC_TOOLS if generator == "claude" else ""), encoding="utf-8")
-            say(f"{name}: critic's notes written")
+                head + ask(*critic_request(), generator, who, cap, budget_usd, stop, tools), encoding="utf-8")
+            say(f"{name}: critic's notes written ({head.strip()[5:-4]})")
         if generator == "api":
             say(f"  ${spent_this_month():.2f} of ${cap:.2f} spent this month")
         elif weekly_reading():

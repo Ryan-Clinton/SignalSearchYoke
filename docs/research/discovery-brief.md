@@ -61,8 +61,9 @@ has 120 s and 6 GB.
 ## How it is scored
 
 On 120 blocks held on disk, 60 from a session of light interference (2017)
-and 60 from a crowded one (2016), each with 110 planted signals in the ON
-looks only, at frequencies, drifts and strengths the candidate is not told:
+and 60 from a crowded one (2016), each with 1, 3, 10 or 30 planted signals
+in the ON looks only, at frequencies, drifts and strengths the candidate is
+not told:
 
 1. **False candidates**: every wrong choice of three ON looks (19 of
    them), and the true choice on the looks without planted signals; an
@@ -74,17 +75,22 @@ looks only, at frequencies, drifts and strengths the candidate is not told:
    or under at every higher cut.
 3. **Recovery**: at that cut, planted signals with a candidate event within
    6 Hz and 0.05 Hz/s of them. A match the unplanted block already had does
-   not count.
+   not count. Every wrong event on the planted looks is taken off: one event
+   near each planted signal is allowed, and every other event there (a
+   second guess at the same signal, an event near no signal) that the
+   unplanted block did not have counts against it. Many guesses per signal
+   cost what they gain.
 
 A session with no matched cut scores no recovery. The ranking is: sessions
-matched, then the mean share recovered, then the lowest false rate reached.
+matched, then the mean share recovered (less the wrong planted-look
+events), then the lowest false rate reached.
 A second count is reported beside it, not ranked: the production test's
 rules (an event's strongest ON hit above the cut, its ON hits within the
 production matching distance, each ON look without a hit showing the track
 at S/N 5 when the scorer measures it), with recovery in all three ON looks.
 
-A candidate is scored on 20 blocks first, and on all 120 only if it is close
-to the production test there. It is compared with the production test and a
+A candidate is scored on 20 blocks first, and on all 120 if it is close to
+the production test there or if it is a new idea (an explore request). It is compared with the production test and a
 two-ON-hit control on the same blocks.
 
 ## What is known

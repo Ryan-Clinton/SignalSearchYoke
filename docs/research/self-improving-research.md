@@ -125,25 +125,46 @@ blocks harder. So:
   the blocks, the criterion, the sandbox, the budget stops. A proposed change
   to any of those is written up for the owner, never applied.
 
-### 4. Other questions, each its own experiment
+### 4. Questions the loop cannot answer, worked out rather than evolved
 
-The cadence-test loop holds the detector fixed. Questions it cannot answer,
-each needing an evaluator of its own before any loop: detecting a signal
-from the six looks together with no hit in any one (partly open already,
-since the open count accepts events without hits); a statistical model of
-the interference learnt from the sessions' own hits; the weakest signal
-detectable under stated assumptions (a calculation, checked against
-planted signals). None is proposed for building now.
+The cadence-test loop holds the detector fixed and searches for code; it
+cannot say how much better any code could do. Five questions for reasoning
+and reading before any code, each with a written answer checked against
+the planted signals where it makes a number:
+
+| | Question | Why it matters |
+|---|---|---|
+| D01 | The best detector of a drifting tone in six looks under stated noise assumptions (radiometer noise, then interference), its sufficient statistics, and the weakest signal it finds | a target: how far the production test is from the limit, so a loop knows whether there is room |
+| D02 | What a hit-based pipeline throws away (the spectra under the cut, the track between hits) | where a new method could gain |
+| D03 | The statistics of the sessions' interference (its drifts, widths, how it recurs across looks and sessions) | new ways to tell it from a signal |
+| D04 | Joint inference over the whole cadence, with no hit in any one look | signals under each look's threshold (the open count already accepts such events) |
+| D05 | Other ways to represent the looks (transforms, learnt representations) | detectors that are not hit-based at all |
+
+D01 is a calculation that can be done here; the rest are reading and
+reasoning first. They can run beside the loop without touching it (no
+blocks, no scorer), on any subscription. A failed first loop does not show a
+detection limit: it cannot tell a limit from a poor strategy, missing
+knowledge or a promising idea dropped too early. D01 is what would.
+
+### 5. What the loop may and may not change
+
+| | |
+|---|---|
+| Candidate methods, from what it has learnt; a record of findings (hypotheses, calculations, literature, open questions); its own next questions; how it shares its effort between kinds of request and between models, within the budgets | may |
+| Its own orchestration code | may propose, for the owner to review; never applied by itself |
+| The scorer, the planted signals, the blocks, the sealed sets, the criterion, the sandbox, the budget stops | may not, nor see the sealed ground truth |
 
 ## What it would cost
 
 From the measurements so far: a full score is about 70 minutes on this PC
-(35 s a block in the sandbox, 120 blocks), the quick stage about 12. If
-about a third of candidates pass the quick stage, 100 generations take
-about 40 hours of machine time. The comparison in 3 (two versions, two
-runs each, 100 generations a run) is about a week of the PC and about 400
-model requests on the subscription, inside the 75% weekly stop. No API
-credit is needed.
+(35 s a block in the sandbox, 120 blocks), the quick stage about 12, and a
+candidate going on reuses the quick stage's 20 blocks (58 minutes more).
+Every explore request (a third) goes on; if a third of the rest do too,
+100 generations take about 20 hours of quick stages and 53 of full ones:
+about 73 hours of machine time. The comparison in 3 (two versions, two
+runs each, 100 generations a run) is then about twelve days of the PC and
+about 400 model requests on the subscription, inside the 75% weekly stop.
+No API credit is needed.
 
 ## Risks
 
@@ -167,6 +188,9 @@ credit is needed.
 3. Draw the third set; run the comparison in 3.
 4. Only then consider the loop proposing changes to its own scaffolding,
    each change reviewed before it is used.
+
+The questions in 4 do not wait on this order: they use no blocks and no
+PC time.
 
 ## Sources
 
