@@ -5,9 +5,7 @@ same planted signals and false-candidate counts (docs/research/ai-discovery-tool
 The detector is held fixed: its hits on every look, plain and planted, are
 found once when a block is cached. What a candidate replaces is the cadence
 test: a Python file defining `judge(looks)` with onoff.judge's arguments and
-result (events with "label", "matches", "looks", "frequency_mhz",
-"drift_hz_s", "snr", "seed_position"). It is scored exactly as matched.py
-scores this search's own test:
+result. It is scored as matched.py scores this search's own test:
 
 - false candidates: every wrong choice of three ON looks at every cut in
   matched.CUTS_OURS, distinct by shared hits, per block, weighted by class
@@ -17,33 +15,59 @@ scores this search's own test:
 - recovery at that cut: planted signals matched in all three ON looks
   (matched.RECOVERY's "three_looks"), with false associations not counted.
 
+What a candidate cannot do (each has a test in tests/test_discovery_adversarial.py):
+
+- tell a wrong choice from the true one by the looks' times: a candidate is
+  shown every choice in time order (`times="chronological"`: the looks in
+  position order get the cadence's start times in order), so only the data
+  differ. The check against the published runs keeps the real times;
+- supply its own evidence: only each event's label, seed position and
+  matches are read (verified_kept). The member hits are the scorer's own; an
+  event counts only if its strongest ON hit is above the cut, every pair of
+  its ON hits lies within the production test's matching distance, and every
+  ON look without a hit shows the track (S/N >= onoff.ON_MIN) when the
+  scorer measures it along the strongest hit, as onoff.measure_event does;
+- keep anything from one call to the next, read a file or use the network:
+  `score` and `final` run it in tools/judge_worker.py, in WSL namespaces of
+  its own, one forked child a call, holding one set of looks (plain or
+  planted, never both) and no record of the planted signals;
+- know the planted signals from the code: `score` plants with a seed kept
+  in data/discovery/secret.json (never committed), not matched.SEED; the
+  sealed blocks get a seed of their own and a second planting by setigen.
+
 A session that reaches no matched cut scores no recovery. The score ranks
 by sessions matched, then by the mean share recovered over the sessions,
 then by the lowest false rate reached, so a candidate cannot win on 2017 by
-losing 2016.
+losing 2016. Every interval is kept with it (session_score), and the board
+compares each candidate with production block by block (paired).
 
 Commands:
 
     python tools/discovery.py plan               the development blocks, from the matched runs' records (local only)
-    python tools/discovery.py plan-sealed TARGET [--unused-blocks]
-                                                 the sealed blocks: a swept session not in data/matched, or
+    python tools/discovery.py plan-sealed TARGET [TARGET ...] [--unused-blocks]
+                                                 the sealed blocks: swept sessions not in data/matched, or
                                                  the blocks a matched run left out
     python tools/discovery.py cache [--sealed]   read, plant and search the planned blocks (network, ~2.5 min a block)
-    python tools/discovery.py check              the production test through the scorer, against matched's records
-    python tools/discovery.py score FILE.py      a candidate on the development blocks, logged in trials.jsonl
-    python tools/discovery.py final FILE.py      a frozen candidate on the sealed blocks: once, logged, refused after
-
-A candidate is code: it runs in this process with this process's access.
-Read it before scoring it, and keep the sealed blocks' signals from it
-(they are on this disk) by reviewing it, not by trust.
+    python tools/discovery.py plant [--sealed]   the hidden-seed planting (and, sealed, setigen's), searched (~30 s a block)
+    python tools/discovery.py check              the production test through the scorer, against matched's records;
+                                                 a pass is recorded with the experiment's fingerprint
+    python tools/discovery.py score FILE.py      a candidate on the development blocks, sandboxed, logged in trials.jsonl
+    python tools/discovery.py freeze FILE.py     the sealed test's protocol fixed before it is run: the three tests, their cuts
+    python tools/discovery.py final              the frozen protocol on the sealed blocks: once, logged, refused after
 """
 import argparse
 import hashlib
 import importlib.util
 import itertools
 import json
+import numbers
+import os
+import secrets
+import shutil
+import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -66,6 +90,22 @@ PER_CLASS = 30          # development blocks a class a session: 120 in all (fewe
 SEED = 11
 SEALED_PER_CLASS = 30
 HEADER = ("fch1", "foff", "tsamp", "tstart", "first_channel", "coarse_channel", "target")
+CONTROLS = ROOT / "tools" / "discovery_controls"
+CODE = ("tools/discovery.py", "tools/judge_worker.py", "matched.py", "matched_tables.py", "onoff.py", "searching.py",
+        "injection.py", "measure.py", "seti.py")
+JUDGE_DISTRO = os.environ.get("SSY_JUDGE_DISTRO", "Ubuntu-26.04")
+JUDGE_PYTHON = os.environ.get("SSY_JUDGE_PYTHON", "$HOME/.venvs/ssy-judge/bin/python")    # numpy as the project's
+CALL_TIMEOUT_S = 120    # one judge call; past it the candidate fails
+CALL_MEM_GB = 6
+BOOT = 2000
+
+
+def _sha_bytes(b):
+    return hashlib.sha256(b).hexdigest()[:16]
+
+
+def _sha(path):
+    return _sha_bytes(Path(path).read_bytes())
 
 
 # --- choosing blocks -------------------------------------------------------------
@@ -100,36 +140,48 @@ def plan(say=print):
     return rec
 
 
-def plan_sealed(target, unused_blocks=False, say=print):
-    """SEALED_PER_CLASS blocks of each class, chosen once (a second plan is
-    refused): from a swept session no matched run has used, or, with
+def plan_sealed(targets, unused_blocks=False, say=print):
+    """SEALED_PER_CLASS blocks of each class a target, chosen once (a second
+    plan is refused): from swept sessions no matched run has used, or, with
     `unused_blocks`, from the blocks a session's matched run left out, which
     have never been planted or judged (the same session's interference, so a
-    weaker test than a new one)."""
+    weaker test than a new one). Several targets test whether a gain holds in
+    more than one sky."""
     path = OUT / "sealed_plan.json"
     if path.exists():
         raise yoke.Refusal("INVALID_REQUEST", f"{path} exists: the sealed blocks are chosen once")
     db = store.connect()
-    got = store.cadence_files(db, target)
-    if not got:
-        raise yoke.Refusal("NOT_FOUND", f"No swept cadence of {target} in the store.")
-    session, urls = got
-    used = set()
-    if matched.folder(target, session).exists():
-        if not unused_blocks:
-            raise yoke.Refusal("INVALID_REQUEST", f"{target} {session} has a matched run: its results are not "
-                                                  f"sealed (--unused-blocks takes the blocks it left out)")
-        meta = json.loads((matched.folder(target, session) / "blocks.json").read_text(encoding="utf-8"))
-        used = {int(b) for b in meta["chosen"]}
-    rows = db.execute("SELECT block_idx, hits FROM blocks WHERE session = ? AND status = 'done'", (session,)).fetchall()
+    sessions = {}
+    for target in targets:
+        got = store.cadence_files(db, target)
+        if not got:
+            raise yoke.Refusal("NOT_FOUND", f"No swept cadence of {target} in the store.")
+        session, urls = got
+        used = set()
+        if matched.folder(target, session).exists():
+            if not unused_blocks:
+                raise yoke.Refusal("INVALID_REQUEST", f"{target} {session} has a matched run: its results are not "
+                                                      f"sealed (--unused-blocks takes the blocks it left out)")
+            meta = json.loads((matched.folder(target, session) / "blocks.json").read_text(encoding="utf-8"))
+            used = {int(b) for b in meta["chosen"]}
+        rows = db.execute("SELECT block_idx, hits FROM blocks WHERE session = ? AND status = 'done'",
+                          (session,)).fetchall()
+        chosen = {int(b): ("crowded" if h > matched.CROWDED_HITS else "clean") for b, h in rows if int(b) not in used}
+        of = {c: sum(v == c for v in chosen.values()) for c in ("clean", "crowded")}
+        sessions[target] = {"session": session, "urls": urls, "of": of, "unused_blocks_of_a_matched_run": bool(used),
+                            "blocks": _stratified(chosen, SEALED_PER_CLASS, SEED)}
     db.close()
-    chosen = {int(b): ("crowded" if h > matched.CROWDED_HITS else "clean") for b, h in rows if int(b) not in used}
-    of = {c: sum(v == c for v in chosen.values()) for c in ("clean", "crowded")}
-    rec = {"made_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "target": target, "session": session,
-           "urls": urls, "of": of, "unused_blocks_of_a_matched_run": bool(used), "blocks": _stratified(chosen, SEALED_PER_CLASS, SEED)}
+    rec = {"made_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "sessions": sessions}
     yoke.write(path, rec)
-    say(f"sealed: {target} {session}, {len(rec['blocks'])} blocks")
+    for t, s in sessions.items():
+        say(f"sealed: {t} {s['session']}, {len(s['blocks'])} blocks")
     return rec
+
+
+def _plans(sealed=False):
+    if sealed:
+        return json.loads((OUT / "sealed_plan.json").read_text(encoding="utf-8"))["sessions"]
+    return json.loads((OUT / "plan.json").read_text(encoding="utf-8"))["sessions"]
 
 
 # --- caching ----------------------------------------------------------------------
@@ -157,87 +209,338 @@ def cache_block(target, urls, k, cls, block_list):
     hits_p = [x[0] for x in matched.our_search(cad_p)]
     yoke.write(d / "block.json", {
         "target": target, "block": k, "class": cls, "headers": [{h: c["s"][h] for h in HEADER} for c in cad],
-        "tones": [{key: (int(v) if isinstance(v, (np.integer,)) else float(v) if isinstance(v, np.floating) else v)
-                   for key, v in t.items()} for t in ts],
-        "hits": hits, "hits_planted": hits_p, "cached_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
-        indent=None)
+        "tones": _plain_tones(ts), "hits": hits, "hits_planted": hits_p,
+        "cached_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=None)
     return True
 
 
+def _plain_tones(ts):
+    return [{key: (int(v) if isinstance(v, (np.integer,)) else float(v) if isinstance(v, np.floating) else v)
+             for key, v in t.items()} for t in ts]
+
+
 def cache(sealed=False, say=print):
-    plans = [json.loads((OUT / "sealed_plan.json").read_text(encoding="utf-8"))] if sealed else \
-        [dict(s, target=t) for t, s in json.loads((OUT / "plan.json").read_text(encoding="utf-8"))["sessions"].items()]
-    for p in plans:
+    for target, p in _plans(sealed).items():
         block_list = seti.blocks(seti.reading.prepare(p["urls"][:1])[0])
         for k, cls in p["blocks"].items():
             t = time.monotonic()
-            new = cache_block(p["target"], p["urls"], int(k), cls, block_list)
-            say(f"{p['target']} block {k} ({cls}): {'cached' if new else 'already cached'}"
+            new = cache_block(target, p["urls"], int(k), cls, block_list)
+            say(f"{target} block {k} ({cls}): {'cached' if new else 'already cached'}"
                 f" in {time.monotonic() - t:.0f} s", flush=True)
 
 
-def load_block(target, k):
+def secret_seed(which):
+    """A seed never committed and never shown to a candidate: "dev" for the
+    development blocks, "sealed" for the sealed ones."""
+    path = OUT / "secret.json"
+    got = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if which not in got:
+        got[which] = secrets.randbits(62)
+        yoke.write(path, got)
+    return got[which]
+
+
+def _search_on(cad_p, plain_hits):
+    """Hits on the planted looks: the ON looks searched, the OFF looks' plain hits (they are not planted)."""
+    def one(j):
+        s, raw = cad_p[j]["s"], cad_p[j]["spectra"]
+        return seti.describe(searching.search(raw, s["foff"], s["tsamp"], s["fch1"]), dict(s, spectra=raw))
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        on = dict(zip(matched.TRUE, pool.map(one, matched.TRUE)))
+    return [on[j] if j in on else plain_hits[j] for j in range(6)]
+
+
+def plant_block(target, k, kind, seed):
+    """A planting of a cached block other than the published one: `secret`
+    (matched.plant's signals drawn from a hidden seed) or `setigen` (the same
+    draw planted by setigen, an injector independent of measure.plant), its
+    ON looks searched. Written beside the block as planting_KIND.json."""
+    d = _dir(target, k)
+    path = d / f"planting_{kind}.json"
+    if yoke.whole(path):
+        return False
+    rec, cad, _, _, _ = load_block(target, k, planting="published")
+    ts = matched.tones(cad, np.random.default_rng([seed, k]))
+    if kind == "secret":
+        planted = matched.plant(cad, ts)
+    elif kind == "setigen":
+        sys.path.insert(0, str(ROOT / "tools"))
+        import independent_injection
+        planted = independent_injection.setigen_planted(cad, ts, OUT / "work" / f"{target}-{k:03d}")
+    else:
+        raise ValueError(kind)
+    cad_p = [dict(c, spectra=p["spectra"]) for c, p in zip(cad, planted)]
+    yoke.write(path, {"kind": kind, "tones": _plain_tones(ts), "hits_planted": _search_on(cad_p, rec["hits"]),
+                      "made_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=None)
+    return True
+
+
+def plant(sealed=False, say=print):
+    kinds = ("secret", "setigen") if sealed else ("secret",)
+    seed = secret_seed("sealed" if sealed else "dev")
+    for target, p in _plans(sealed).items():
+        for k in p["blocks"]:
+            for kind in kinds:
+                t = time.monotonic()
+                new = plant_block(target, int(k), kind, seed)
+                say(f"{target} block {k} {kind}: {'planted' if new else 'already planted'} in "
+                    f"{time.monotonic() - t:.0f} s", flush=True)
+
+
+def load_block(target, k, planting="published"):
     """A cached block as matched.block has it: (record, cad, plain searched, planted cad, planted searched),
-    each searched look (hits, flat spectra, complete)."""
+    each searched look (hits, flat spectra, complete). `planting` picks the planted signals: the published run's,
+    or a planting_KIND.json beside the block; the record's "tones" are then that planting's."""
     d = _dir(target, k)
     rec = json.loads((d / "block.json").read_text(encoding="utf-8"))
+    if planting != "published":
+        other = json.loads((d / f"planting_{planting}.json").read_text(encoding="utf-8"))
+        rec = dict(rec, tones=other["tones"], hits_planted=other["hits_planted"])
     cad = []
     for j, h in enumerate(rec["headers"]):
         raw = np.load(d / f"look{j}.npy").astype(np.float64)
         seti.blank_dc(raw, h["first_channel"], h["coarse_channel"])     # the one column float32 does not hold exactly
         s = dict(h, spectra=raw)
         cad.append({"s": s, "raw": raw, "spectra": raw, "sigma": measure.channel_noise(raw)})
-    planted = matched.plant(cad, rec["tones"])
+    if planting == "setigen":
+        sys.path.insert(0, str(ROOT / "tools"))
+        import independent_injection
+        planted = independent_injection.setigen_planted(cad, rec["tones"], OUT / "work" / f"{target}-{k:03d}")
+    else:
+        planted = matched.plant(cad, rec["tones"])
     cad_p = [dict(c, spectra=p["spectra"]) for c, p in zip(cad, planted)]
 
     def searched(c, hits):
-        return [(h, searching.flatten(x["spectra"]).astype(np.float32), True) for x, h in zip(c, hits)]
+        out = []
+        for x, h in zip(c, hits):
+            flat = searching.flatten(x["spectra"]).astype(np.float32)
+            flat.setflags(write=False)
+            out.append((h, flat, True))
+        return out
     return rec, cad, searched(cad, rec["hits"]), cad_p, searched(cad_p, rec["hits_planted"])
 
 
-# --- scoring ----------------------------------------------------------------------
+# --- running a candidate ---------------------------------------------------------
 
-def _events(cad, searched, ons, cut, caches, judge):
-    """matched.our_events with `judge` in place of onoff.judge."""
+class CandidateFailed(Exception):
+    pass
+
+
+def _hits_at(searched_j, cut):
+    return [dict(h, shadow=h["snr"] < cut) for h in searched_j[0]]
+
+
+class InProcess:
+    """A judge called in this process, on looks of its own (its own hit dicts
+    and track cache, read-only spectra): for the check of the production test
+    against the published runs, and for tests. Not for generated code."""
+
+    def __init__(self, judge, cad, searched):
+        self.judge, self.cad, self.searched = judge, cad, searched
+        self.caches = [{} for _ in range(6)]
+        self.costs = []
+
+    def __call__(self, order, tstarts, cut):
+        looks = [matched.CachedLook(_hits_at(self.searched[j], cut), t, self.cad[j]["s"]["fch1"],
+                                    self.cad[j]["s"]["foff"], self.cad[j]["s"]["tsamp"], self.searched[j][1], pos,
+                                    cache=self.caches[j]) for pos, (j, t) in enumerate(zip(order, tstarts))]
+        t0 = time.process_time()
+        got = self.judge(looks)
+        self.costs.append(time.process_time() - t0)
+        return got
+
+    def close(self):
+        pass
+
+
+class Sandbox:
+    """A candidate's source run by tools/judge_worker.py in WSL (see its
+    docstring): one set of looks staged for it, then a request a call."""
+
+    def __init__(self, source, cad, searched, timeout_s=CALL_TIMEOUT_S, mem_gb=CALL_MEM_GB):
+        stage = OUT / "stage" / secrets.token_hex(8)
+        stage.mkdir(parents=True)
+        try:
+            for j, x in enumerate(searched):
+                np.save(stage / f"look{j}.npy", x[1])
+            (stage / "looks.json").write_text(json.dumps({
+                "headers": [{h: c["s"][h] for h in ("fch1", "foff", "tsamp")} for c in cad],
+                "hits": [x[0] for x in searched]}), encoding="utf-8")
+            worker = matched._wsl_path(ROOT / "tools" / "judge_worker.py")
+            cmd = ["wsl.exe", "-d", JUDGE_DISTRO, "--", "bash", "-c",
+                   f'exec unshare --user --map-root-user --net --mount --pid --fork --mount-proc '
+                   f'{JUDGE_PYTHON} -I "$0"', worker]
+            self.err = open(OUT / "worker.err", "a", encoding="utf-8")
+            self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err, text=True,
+                                      encoding="utf-8")
+            self._send({"project": matched._wsl_path(ROOT), "staging": matched._wsl_path(stage), "candidate": source,
+                        "timeout_s": timeout_s, "mem_gb": mem_gb})
+            got = self._read()
+        finally:
+            shutil.rmtree(stage, ignore_errors=True)    # the worker holds the looks in memory once ready
+        if not got.get("ready"):
+            self.close()
+            raise CandidateFailed(got.get("error") or "the worker did not start")
+        self.costs = []
+
+    def _send(self, obj):
+        self.p.stdin.write(json.dumps(obj) + "\n")
+        self.p.stdin.flush()
+
+    def _read(self):
+        line = self.p.stdout.readline()
+        if not line:
+            raise CandidateFailed(f"the worker ended (see {OUT / 'worker.err'})")
+        return json.loads(line)
+
+    def __call__(self, order, tstarts, cut):
+        self._send({"order": [int(j) for j in order], "tstarts": [float(t) for t in tstarts], "cut": float(cut)})
+        got = self._read()
+        self.costs.append(got.get("cost", {}).get("cpu_s", 0.0))
+        if "error" in got:
+            raise CandidateFailed(got["error"])
+        return got["events"]
+
+    def close(self):
+        try:
+            self.p.stdin.close()
+            self.p.wait(timeout=30)
+        except Exception:
+            self.p.kill()
+        self.err.close()
+
+
+# --- what is counted -------------------------------------------------------------
+
+def _arrange(cad, ons, times):
+    """The looks' order for a choice of ON looks (ON, OFF pairs) and the start times a judge is shown:
+    `real`, each look's own; `chronological`, the cadence's start times in order, whatever the choice."""
     offs = [j for j in range(6) if j not in ons]
     order = [x for pair in zip(ons, offs) for x in pair]
-    looks = []
-    for pos, j in enumerate(order):
-        s = cad[j]["s"]
-        hits = [dict(h, shadow=h["snr"] < cut) for h in searched[j][0]]
-        looks.append(matched.CachedLook(hits, s["tstart"], s["fch1"], s["foff"], s["tsamp"], searched[j][1], pos,
-                                        cache=caches[j]))
-    return looks, judge(looks), order
+    real = [cad[j]["s"]["tstart"] for j in order]
+    if times == "real":
+        return order, real
+    if times == "chronological":
+        return order, sorted(c["s"]["tstart"] for c in cad)
+    raise ValueError(times)
 
 
-def score_block(target, k, judge):
-    """One block: distinct false candidates at each cut, and each planted
-    signal's three-look status at each cut."""
-    rec, cad, plain, cad_p, planted = load_block(target, k)
-    caches, caches_p = [{} for _ in range(6)], [{} for _ in range(6)]
-    false, true_plain, true_planted = {}, {}, {}
-    for cut in matched.CUTS_OURS:
-        by_choice = {}
-        for ons in itertools.combinations(range(6), 3):
-            looks, events, order = _events(cad, plain, ons, cut, caches, judge)
-            kept = matched._our_kept(looks, events, order)
-            if ons == matched.TRUE:
-                true_plain[cut] = kept
-            else:
-                by_choice[str(ons)] = kept
-        false[cut] = len(matched.shared_hits(by_choice))
-        looks, events, order = _events(cad_p, planted, matched.TRUE, cut, caches_p, judge)
-        true_planted[cut] = matched._our_kept(looks, events, order)
+def _own_looks(cad, searched, order, tstarts, cut, caches):
+    """The scorer's own looks for an arrangement: its own hits and track cache, never shown to a candidate."""
+    return [matched.CachedLook(_hits_at(searched[j], cut), t, cad[j]["s"]["fch1"], cad[j]["s"]["foff"],
+                               cad[j]["s"]["tsamp"], searched[j][1], pos, cache=caches[j])
+            for pos, (j, t) in enumerate(zip(order, tstarts))]
+
+
+def _index(x):
+    return int(x) if isinstance(x, numbers.Integral) and not isinstance(x, bool) else None
+
+
+def _verify(looks, e):
+    """(seed position, [(position, hit)], [(position, channel, drift, S/N)]) of an event the production test's
+    rules allow, measured by the scorer; None for one they do not."""
+    m, sp = e.get("matches"), _index(e.get("seed_position"))
+    if not isinstance(m, (list, tuple)) or len(m) != len(looks) or sp is None or not 0 <= sp < len(looks):
+        return None
+    members = []
+    for p, lk in enumerate(looks):
+        if not lk.on or m[p] is None:
+            continue
+        i = _index(m[p])
+        if i is None or not 0 <= i < len(lk.hits):
+            return None
+        members.append((p, i))
+    if sp not in dict(members):
+        return None
+    ltop, top = looks[sp], looks[sp].hits[dict(members)[sp]]
+    if top.get("shadow") or any(looks[p].hits[i]["snr"] > top["snr"] for p, i in members):
+        return None                     # a shadow hit cannot start a candidate; the seed is the strongest
+    for (pa, ia), (pb, ib) in itertools.combinations(members, 2):
+        if onoff.distance(looks[pa].hits[ia], looks[pb].hits[ib], looks[pa], looks[pb]) > 1:
+            return None                 # every member within matching distance of every other
+    tracks, drift = [], top["drift_hz_s"]
+    for p, lk in enumerate(looks):
+        if not lk.on or p in dict(members):
+            continue
+        dt = (lk.tstart - ltop.tstart) * 86400
+        f_tol, d_tol = onoff._tolerance(top, top, ltop, lk, dt)
+        snr, at, d_fit = lk.best_track(lk.channel(top["frequency_mhz"] + drift * dt / 1e6), drift, f_tol, d_tol)
+        if snr is None or at is None or round(snr, 2) < onoff.ON_MIN:
+            return None                 # an ON look with neither a hit nor the track
+        tracks.append((p, at, None if d_fit is None else round(d_fit, 4), round(snr, 2)))
+    return sp, members, tracks
+
+
+def verified_kept(looks, events, order):
+    """matched._our_kept from the scorer's own looks and measurements: (kept events, events refused)."""
+    out, refused = [], 0
+    for e in events:
+        if not isinstance(e, dict) or e.get("label") != "candidate":
+            continue
+        got = _verify(looks, e)
+        if got is None:
+            refused += 1
+            continue
+        sp, members, tracks = got
+        top = looks[sp].hits[dict(members)[sp]]
+        out.append({"f_mhz": round(top["frequency_mhz"], 6), "drift": round(top["drift_hz_s"], 4),
+                    "snr": round(top["snr"], 2), "look": order[sp],
+                    "members": [[order[p], i, looks[p].hits[i]["frequency_mhz"], looks[p].hits[i]["drift_hz_s"]]
+                                for p, i in members],
+                    "tracks": [[order[p], looks[p].fch1 + at * looks[p].foff, d, s] for p, at, d, s in tracks]})
+    return out, refused
+
+
+def score_block(target, k, make, times="chronological", planting="secret", loaded=None):
+    """One block: distinct false candidates at each cut over the wrong choices, the true choice's own count on the
+    plain looks (time order real), and each planted signal's three-look status at each cut. `make(cad, searched)`
+    gives the judge for one set of looks (InProcess or Sandbox)."""
+    rec, cad, plain, cad_p, planted = loaded or load_block(target, k, planting)
+    own, own_p = [{} for _ in range(6)], [{} for _ in range(6)]
+    false, true_order, true_plain, true_planted, refused = {}, {}, {}, {}, 0
+    run, run_p = make(cad, plain), None
+    try:
+        run_p = make(cad_p, planted)
+        for cut in matched.CUTS_OURS:
+            by_choice = {}
+            for ons in itertools.combinations(range(6), 3):
+                order, ts = _arrange(cad, ons, times)
+                kept, r = verified_kept(_own_looks(cad, plain, order, ts, cut, own), run(order, ts, cut), order)
+                refused += r
+                if ons == matched.TRUE:
+                    true_plain[cut] = kept
+                else:
+                    by_choice[str(ons)] = kept
+            false[cut] = len(matched.shared_hits(by_choice))
+            true_order[cut] = len(matched.shared_hits({"true": true_plain[cut]}))
+            order, ts = _arrange(cad_p, matched.TRUE, times)
+            true_planted[cut], r = verified_kept(_own_looks(cad_p, planted, order, ts, cut, own_p),
+                                                 run_p(order, ts, cut), order)
+            refused += r
+        costs = run.costs + run_p.costs
+    finally:
+        run.close()
+        if run_p:
+            run_p.close()
     tones = []
     for t in rec["tones"]:
         t_f = {j: matched.where(cad, t, j)[1] for j in matched.TRUE}
         tones.append({cut: matched._status(t_f, t["drift"], true_planted[cut], true_plain[cut])["three_looks"]
                       for cut in matched.CUTS_OURS})
-    return {"block": k, "class": rec["class"], "false": false, "tones": tones}
+    return {"block": k, "class": rec["class"], "false": false, "true_order": true_order, "tones": tones,
+            "refused": refused, "calls": len(costs), "cpu_s": round(sum(costs), 2),
+            "cpu_s_max": round(max(costs, default=0.0), 3)}
+
+
+# --- scores ------------------------------------------------------------------------
+
+def _recovered(b, cut):
+    return sum(t[cut] == "recovered" for t in b["tones"])
 
 
 def session_score(blocks, of):
-    """A session's false-rate curve, matched cut and recovery there."""
+    """A session's false-rate curve (with its bootstrap intervals), matched cut (with its interval), recovery
+    there (overall and by class, with an interval over blocks) and the true choice's own false count there."""
     weights = {c: of[c] / sum(of.values()) for c in of}
     rng = np.random.default_rng(0)
     curve = {str(c): matched_tables._rate(blocks, lambda b, c=c: b["false"][c], weights, rng)
@@ -245,10 +548,26 @@ def session_score(blocks, of):
     m = matched_tables._matched_cut(curve)
     n = sum(len(b["tones"]) for b in blocks)
     cut = None if m["cut"] is None else next(c for c in matched.CUTS_OURS if str(c) == m["cut"])
-    got = None if cut is None else sum(t[cut] == "recovered" for b in blocks for t in b["tones"])
-    return {"cut": m["cut"], "planted": n, "recovered": got, "share": None if got is None else round(got / n, 4),
-            "lowest_rate": min(v["per_block"] for v in curve.values()),
-            "rates": {c: v["per_block"] for c, v in curve.items()}}
+    got = None if cut is None else sum(_recovered(b, cut) for b in blocks)
+    out = {"cut": m["cut"], "cut_interval": m["interval"], "planted": n, "recovered": got,
+           "share": None if got is None else round(got / n, 4),
+           "lowest_rate": min(v["per_block"] for v in curve.values()),
+           "rates": {c: v["per_block"] for c, v in curve.items()},
+           "rate_intervals": {c: v["interval"] for c, v in curve.items()}}
+    if cut is not None:
+        per = np.array([_recovered(b, cut) for b in blocks], float)
+        sizes = np.array([len(b["tones"]) for b in blocks], float)
+        idx = rng.integers(0, len(blocks), (BOOT, len(blocks)))
+        out["share_interval"] = [round(float(x), 4) for x in
+                                 np.percentile(per[idx].sum(1) / sizes[idx].sum(1), [2.5, 97.5])]
+        out["share_by_class"] = {c: round(sum(_recovered(b, cut) for b in blocks if b["class"] == c) /
+                                          max(1, sum(len(b["tones"]) for b in blocks if b["class"] == c)), 4)
+                                 for c in ("clean", "crowded")}
+        out["true_order_at_cut"] = round(sum(b.get("true_order", {}).get(cut, 0) for b in blocks) / len(blocks), 4)
+    out["refused_events"] = sum(b.get("refused", 0) for b in blocks)
+    out["cpu_s_a_call"] = round(sum(b.get("cpu_s", 0) for b in blocks) / max(1, sum(b.get("calls", 0) for b in blocks)), 4)
+    out["cpu_s_max_call"] = max((b.get("cpu_s_max", 0) for b in blocks), default=0)
+    return out
 
 
 def overall(sessions):
@@ -257,6 +576,55 @@ def overall(sessions):
     return [sum(s["cut"] is not None for s in sessions.values()), round(sum(shares) / len(shares), 4),
             -max(s["lowest_rate"] for s in sessions.values())]
 
+
+def paired(mine, base, cut_mine, cut_base, rng=None):
+    """A candidate against a baseline on the same blocks, each at its own matched cut: the difference in the share
+    of planted signals recovered, with a bootstrap interval over blocks (the same blocks drawn for both)."""
+    rng = rng or np.random.default_rng(0)
+    by = {b["block"]: b for b in base}
+    pairs = [(a, by[a["block"]]) for a in mine if a["block"] in by]
+    a = np.array([_recovered(x, cut_mine) if cut_mine is not None else 0 for x, _ in pairs], float)
+    b = np.array([_recovered(y, cut_base) if cut_base is not None else 0 for _, y in pairs], float)
+    n = np.array([len(x["tones"]) for x, _ in pairs], float)
+    idx = rng.integers(0, len(pairs), (BOOT, len(pairs)))
+    d = (a[idx].sum(1) - b[idx].sum(1)) / n[idx].sum(1)
+    return {"difference": round(float((a.sum() - b.sum()) / n.sum()), 4),
+            "interval": [round(float(x), 4) for x in np.percentile(d, [2.5, 97.5])], "blocks": len(pairs)}
+
+
+# --- the experiment's identity ----------------------------------------------------
+
+def experiment(plans, planting, times, sealed=False):
+    """Everything a score depends on, fingerprinted: the scoring code, the plan, each block's record and the
+    planting's (hashed; the looks' arrays by size), the planting and how times are shown. Written to
+    experiments/FINGERPRINT.json; trials of different fingerprints are not compared."""
+    blocks = hashlib.sha256()
+    for target, p in sorted(plans.items()):
+        for k in sorted(int(b) for b in p["blocks"]):
+            d = _dir(target, k)
+            blocks.update(f"{target}-{k}:{_sha(d / 'block.json')}".encode())
+            blocks.update(",".join(str((d / f"look{j}.npy").stat().st_size) for j in range(6)).encode())
+            if planting != "published":
+                blocks.update(_sha(d / f"planting_{planting}.json").encode())
+    rec = {"code": {f: _sha(ROOT / f) for f in CODE}, "plans": _sha_bytes(json.dumps(plans, sort_keys=True).encode()),
+           "blocks": blocks.hexdigest()[:16], "planting": planting, "times": times, "sealed": sealed,
+           "call_timeout_s": CALL_TIMEOUT_S, "call_mem_gb": CALL_MEM_GB}
+    fp = _sha_bytes(json.dumps(rec, sort_keys=True).encode())
+    yoke.write(OUT / "experiments" / f"{fp}.json", rec)
+    return fp, rec
+
+
+def check_passed():
+    """The recorded check pass, if its code, plan and blocks are today's: None otherwise."""
+    path = OUT / "check_pass.json"
+    if not path.exists():
+        return None
+    got = json.loads(path.read_text(encoding="utf-8"))
+    _, now = experiment(_plans(), "published", "real")
+    return got if all(got["experiment"][k] == now[k] for k in ("code", "plans", "blocks")) else None
+
+
+# --- commands ----------------------------------------------------------------------
 
 def load_judge(path):
     spec = importlib.util.spec_from_file_location("candidate", path)
@@ -267,20 +635,22 @@ def load_judge(path):
     return mod.judge
 
 
-def _sha(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
+def _sandboxed(path):
+    source = Path(path).read_text(encoding="utf-8")
+    return lambda cad, searched: Sandbox(source, cad, searched)
 
 
-def evaluate(plans, judge, say=print):
-    sessions = {}
+def evaluate(plans, make, say=print, planting="secret", times="chronological"):
+    sessions, per_block = {}, {}
     for target, p in plans.items():
         blocks = []
         for k in p["blocks"]:
             t = time.monotonic()
-            blocks.append(score_block(target, int(k), judge))
+            blocks.append(score_block(target, int(k), make, times, planting))
             say(f"  {target} block {k}: {time.monotonic() - t:.0f} s", flush=True)
         sessions[target] = session_score(blocks, p["of"])
-    return sessions
+        per_block[target] = blocks
+    return sessions, per_block
 
 
 def _log(name, entry):
@@ -290,11 +660,17 @@ def _log(name, entry):
 
 
 def score(path, note="", say=print):
-    plans = json.loads((OUT / "plan.json").read_text(encoding="utf-8"))["sessions"]
+    plans = _plans()
+    fp, _ = experiment(plans, "secret", "chronological")
     started = time.monotonic()
-    sessions = evaluate(plans, load_judge(path), say)
-    entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "candidate": str(path), "sha": _sha(path),
-             "note": note, "sessions": sessions, "score": overall(sessions),
+    try:
+        sessions, per_block = evaluate(plans, _sandboxed(path), say)
+    except CandidateFailed as e:
+        raise yoke.Refusal("INVALID_REQUEST", f"the candidate failed: {e}")
+    sha = _sha(path)
+    yoke.write(OUT / "trial_blocks" / f"{sha}_{fp}.json", per_block, indent=None)
+    entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "candidate": str(path), "sha": sha,
+             "experiment": fp, "note": note, "sessions": sessions, "score": overall(sessions),
              "seconds": round(time.monotonic() - started)}
     _log("trials.jsonl", entry)
     say(json.dumps({"score": entry["score"], **{t: {k: s[k] for k in ("cut", "share", "lowest_rate")}
@@ -302,38 +678,125 @@ def score(path, note="", say=print):
     return entry
 
 
-def final(path, say=print):
-    """The sealed blocks, once: refused if any candidate has been scored on them."""
+def trial_blocks(sha, fp):
+    path = OUT / "trial_blocks" / f"{sha}_{fp}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def _dev_trial(sha, fp):
+    rows = [json.loads(x) for x in (OUT / "trials.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()] \
+        if (OUT / "trials.jsonl").exists() else []
+    return next((t for t in reversed(rows) if t["sha"] == sha and t.get("experiment") == fp), None)
+
+
+def freeze(path, say=print):
+    """The sealed test fixed before it is run: the candidate, the production test and the two-ON-hit control,
+    each file's hash and each one's cut, taken from its development score (its matched cut in the sealed target's
+    own development session if there is one, else its highest matched cut, else the highest cut tested), and what
+    counts as the candidate doing better. Refused once the sealed test has been run or frozen."""
+    proto = OUT / "sealed_protocol.json"
+    if proto.exists() or (OUT / "sealed.jsonl").exists():
+        raise yoke.Refusal("INVALID_REQUEST", f"{proto} or sealed.jsonl exists: the protocol is fixed once")
+    fp, _ = experiment(_plans(), "secret", "chronological")
+    sealed = _plans(sealed=True)
+    tests = {"candidate": Path(path), "production": CONTROLS / "production.py",
+             "two_on_hits": CONTROLS / "two_on_hits.py"}
+    frozen = {}
+    for name, p in tests.items():
+        t = _dev_trial(_sha(p), fp)
+        if t is None:
+            raise yoke.Refusal("INVALID_REQUEST", f"{p} has no development score in experiment {fp}: score it first")
+        cuts = {}
+        for target in sealed:
+            s = t["sessions"].get(target)
+            dev_cuts = [float(v["cut"]) for v in t["sessions"].values() if v["cut"] is not None]
+            cuts[target] = (s["cut"] if s and s["cut"] is not None else
+                            str(max(dev_cuts)) if dev_cuts else str(max(matched.CUTS_OURS)))
+        frozen[name] = {"path": str(p), "sha": _sha(p), "cuts": cuts}
+    rec = {"made_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "development_experiment": fp,
+           "tests": frozen, "plantings": ["secret", "setigen"],
+           "criterion": "the candidate recovers more planted signals than the production test, each at its frozen "
+                        "cut, in every sealed session and in both plantings, with its false rate at that cut at or "
+                        "under 0.1 a block; differences with their paired intervals"}
+    yoke.write(proto, rec)
+    say(json.dumps(rec, indent=1))
+    return rec
+
+
+def _float_cut(c):
+    return next(x for x in matched.CUTS_OURS if float(x) == float(c))
+
+
+def final(say=print):
+    """The frozen protocol on the sealed blocks, once: refused if the sealed blocks have been scored, if there is
+    no protocol, or if any test's file has changed since it was frozen."""
     log = OUT / "sealed.jsonl"
     if log.exists() and log.read_text(encoding="utf-8").strip():
         raise yoke.Refusal("INVALID_REQUEST", f"{log} already holds a sealed result: the sealed blocks are used once")
-    p = json.loads((OUT / "sealed_plan.json").read_text(encoding="utf-8"))
-    sessions = evaluate({p["target"]: p}, load_judge(path), say)
-    entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "candidate": str(path), "sha": _sha(path),
-             "sessions": sessions}
+    proto_path = OUT / "sealed_protocol.json"
+    if not proto_path.exists():
+        raise yoke.Refusal("INVALID_REQUEST", "no sealed_protocol.json: run `freeze` first")
+    proto = json.loads(proto_path.read_text(encoding="utf-8"))
+    for name, t in proto["tests"].items():
+        if _sha(t["path"]) != t["sha"]:
+            raise yoke.Refusal("INVALID_REQUEST", f"{t['path']} has changed since the protocol was frozen")
+    plans = _plans(sealed=True)
+    results = {}
+    for planting in proto["plantings"]:
+        fp, _ = experiment(plans, planting, "chronological", sealed=True)
+        per = {}
+        for name, t in proto["tests"].items():
+            sessions, blocks = evaluate(plans, _sandboxed(t["path"]), say, planting=planting)
+            at = {}
+            for target, bl in blocks.items():
+                cut = _float_cut(t["cuts"][target])
+                rate = sessions[target]["rates"][str(cut)]
+                at[target] = {"frozen_cut": str(cut), "false_rate": rate,
+                              "false_interval": sessions[target]["rate_intervals"][str(cut)],
+                              "recovered": sum(_recovered(b, cut) for b in bl), "planted": sum(len(b["tones"]) for b in bl)}
+            per[name] = {"at_frozen_cuts": at, "sessions_matched_on_sealed (secondary)": sessions, "_blocks": blocks}
+        for name in ("candidate", "two_on_hits"):
+            for target in plans:
+                per[name]["at_frozen_cuts"][target]["against_production"] = paired(
+                    per[name]["_blocks"][target], per["production"]["_blocks"][target],
+                    _float_cut(proto["tests"][name]["cuts"][target]),
+                    _float_cut(proto["tests"]["production"]["cuts"][target]))
+        for name in per:
+            per[name].pop("_blocks")
+        results[planting] = {"experiment": fp, "tests": per}
+    entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "protocol": proto, "results": results}
     _log("sealed.jsonl", entry)
-    say(json.dumps(entry["sessions"]))
+    say(json.dumps(results, indent=1))
     return entry
 
 
 def check(say=print):
     """The production test (onoff.judge) through the scorer, block by block,
     against the matched run's own records of the same blocks: the false
-    counts and the three-look statuses at every cut should be equal."""
-    plans = json.loads((OUT / "plan.json").read_text(encoding="utf-8"))["sessions"]
+    counts and the three-look statuses at every cut should be equal. Real
+    times and the published planting, as the matched runs had them. A pass is
+    recorded with the experiment's fingerprint (`evolve.py run --live`
+    refuses without one)."""
+    plans = _plans()
     differ = 0
     for target, p in plans.items():
         base = matched.folder(target, p["session"])
         for k in p["blocks"]:
             k = int(k)
-            mine = score_block(target, k, onoff.judge)
+            mine = score_block(target, k, lambda cad, s: InProcess(onoff.judge, cad, s), "real", "published")
             rec = json.loads((base / f"block_{k:03d}.json").read_text(encoding="utf-8"))
             theirs_false = {c: len(matched.shared_hits(rec["ours"]["false"][str(c)])) for c in matched.CUTS_OURS}
             theirs_tones = [{c: t["ours"][str(c)]["three_looks"] for c in matched.CUTS_OURS} for t in rec["tones"]]
-            same = mine["false"] == theirs_false and mine["tones"] == theirs_tones
+            same = mine["false"] == theirs_false and mine["tones"] == theirs_tones and not mine["refused"]
             differ += not same
-            say(f"{target} block {k}: {'same' if same else 'DIFFERENT'}", flush=True)
+            say(f"{target} block {k}: {'same' if same else 'DIFFERENT'}"
+                + (f" ({mine['refused']} events refused)" if mine["refused"] else ""), flush=True)
     say(f"{differ} block(s) differ")
+    if not differ:
+        fp, rec = experiment(plans, "published", "real")
+        yoke.write(OUT / "check_pass.json", {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                                             "fingerprint": fp, "experiment": rec,
+                                             "blocks": sum(len(p["blocks"]) for p in plans.values())})
     return differ
 
 
@@ -342,27 +805,33 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("plan")
     p = sub.add_parser("plan-sealed")
-    p.add_argument("target")
+    p.add_argument("targets", nargs="+")
     p.add_argument("--unused-blocks", action="store_true")
     sub.add_parser("cache").add_argument("--sealed", action="store_true")
+    sub.add_parser("plant").add_argument("--sealed", action="store_true")
     sub.add_parser("check")
     s = sub.add_parser("score")
     s.add_argument("candidate")
     s.add_argument("--note", default="")
-    sub.add_parser("final").add_argument("candidate")
+    sub.add_parser("freeze").add_argument("candidate")
+    sub.add_parser("final")
     a = ap.parse_args(argv)
     if a.cmd == "plan":
         plan()
     elif a.cmd == "plan-sealed":
-        plan_sealed(a.target, a.unused_blocks)
+        plan_sealed(a.targets, a.unused_blocks)
     elif a.cmd == "cache":
         cache(sealed=a.sealed)
+    elif a.cmd == "plant":
+        plant(sealed=a.sealed)
     elif a.cmd == "check":
         sys.exit(1 if check() else 0)
     elif a.cmd == "score":
         score(a.candidate, a.note)
+    elif a.cmd == "freeze":
+        freeze(a.candidate)
     elif a.cmd == "final":
-        final(a.candidate)
+        final()
 
 
 if __name__ == "__main__":
