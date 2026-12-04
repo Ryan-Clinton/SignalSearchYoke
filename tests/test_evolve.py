@@ -59,6 +59,20 @@ class Spending(unittest.TestCase):
     def test_this_month_on_the_api_only(self):
         self.assertAlmostEqual(evolve.spent_this_month(), 99.0)
 
+    def test_weekly_stop_refuses_before_sending(self):
+        with self.path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"generator": "claude", "seven_day": {"utilization": 0.75,
+                                                                      "resetsAt": time.time() + 3600}}) + "\n")
+        self.assertEqual(evolve.weekly_reading()[0], 0.75)
+        with self.assertRaises(yoke.Refusal):
+            evolve.call_claude("text")
+
+    def test_an_ended_week_is_no_reading(self):
+        with self.path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"generator": "claude", "seven_day": {"utilization": 0.9,
+                                                                      "resetsAt": time.time() - 1}}) + "\n")
+        self.assertIsNone(evolve.weekly_reading())
+
     def test_cap_refuses_before_sending(self):
         with self.assertRaises(yoke.Refusal):
             evolve.call_api("fixed", "varying", cap=100.0)

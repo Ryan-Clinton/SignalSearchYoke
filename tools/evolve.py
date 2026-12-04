@@ -22,7 +22,9 @@ Generators:
   and dollars logged in calls.jsonl, and no call made that could take this
   month's spend past --monthly-cap-usd (100, the free credit);
 - claude: Claude Code headless on its subscription (`claude -p`, no tools,
-  no saved session), its JSON reply's cost logged;
+  no saved session), its reply's notional cost logged with the
+  subscription's weekly usage, which every call reports; no call is made
+  once the last reading is at or over --weekly-stop (0.75 of the week);
 - manual: the request is written to data/discovery/inbox/ for pasting into
   another assistant (ChatGPT); the answer saved beside it as NAME.answer.md
   is taken by `collect`.
@@ -31,7 +33,7 @@ Nothing calls a model without --live: a dry run writes the requests and
 says how long they are, so their cost can be judged first.
 
     python tools/evolve.py run [--generations N] [--live] [--generator api|claude|manual] [--model M]
-    python tools/evolve.py spent            dollars spent on the API this month
+    python tools/evolve.py spent            dollars spent on the API this month, the week's usage
     python tools/evolve.py collect          score the answers dropped in the inbox
     python tools/evolve.py board            the candidates by score
 
@@ -247,20 +249,52 @@ def take(answer, name, kind, say=print):
 
 # --- generators ----------------------------------------------------------------
 
-def call_claude(text, model=None, budget_usd=None):
-    cmd = ["claude", "-p", "--tools", "", "--no-session-persistence", "--output-format", "json"]
+WEEKLY_STOP = 0.75      # claude: no call once the subscription's week (all models) is this used
+
+
+def weekly_reading():
+    """The last weekly usage a claude call reported, (share used, resets at), or None
+    when there is none or its week has ended."""
+    p = OUT / "calls.jsonl"
+    if not p.exists():
+        return None
+    for c in reversed([json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()]):
+        w = c.get("seven_day")
+        if c.get("generator") == "claude" and w:
+            return (w["utilization"], w["resetsAt"]) if w["resetsAt"] > time.time() else None
+    return None
+
+
+def call_claude(text, model=None, budget_usd=None, stop=WEEKLY_STOP):
+    """One request through `claude -p`. Refused before it is sent when the last
+    reading of the week's usage is at or over `stop`; each call's own reading
+    (its stream's rate_limit_event) is logged for the next."""
+    last = weekly_reading()
+    if last and last[0] >= stop:
+        raise yoke.Refusal("INVALID_REQUEST", f"the subscription's week is {last[0]:.0%} used (stop at {stop:.0%}); "
+                                     f"it resets {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(last[1]))}")
+    cmd = ["claude", "-p", "--tools", "", "--no-session-persistence", "--output-format", "stream-json", "--verbose"]
     if model:
         cmd += ["--model", model]
     if budget_usd:
         cmd += ["--max-budget-usd", str(budget_usd)]
     got = subprocess.run(cmd, input=text, capture_output=True, text=True, encoding="utf-8", timeout=1800)
-    if got.returncode:
-        raise RuntimeError(f"claude -p failed: {got.stderr[-1000:]}")
-    reply = json.loads(got.stdout)
+    reply, windows = {}, {}
+    for line in got.stdout.splitlines():
+        try:
+            m = json.loads(line)
+        except ValueError:
+            continue
+        if m.get("type") == "rate_limit_event":
+            windows = m.get("rate_limit_info", {}).get("unifiedWindows") or windows
+        elif m.get("type") == "result":
+            reply = m
     _log("calls.jsonl", {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "generator": "claude",
-                         "chars_in": len(text),
-                         "chars_out": len(reply.get("result", "")), "cost_usd": reply.get("total_cost_usd"),
-                         "usage": reply.get("usage"), "model": model})
+                         "chars_in": len(text), "chars_out": len(reply.get("result") or ""),
+                         "cost_usd": reply.get("total_cost_usd"), "usage": reply.get("usage"), "model": model,
+                         "seven_day": windows.get("seven_day"), "five_hour": windows.get("five_hour")})
+    if got.returncode or not reply or reply.get("is_error"):
+        raise RuntimeError(f"claude -p failed: {(reply.get('result') or got.stderr)[-1000:]}")
     return reply.get("result", "")
 
 
@@ -327,13 +361,14 @@ def call_api(fixed, varying, model=None, cap=MONTHLY_CAP_USD, effort="high"):
     return "".join(b.text for b in msg.content if b.type == "text")
 
 
-def ask(fixed, varying, generator, model=None, cap=MONTHLY_CAP_USD, budget_usd=None):
+def ask(fixed, varying, generator, model=None, cap=MONTHLY_CAP_USD, budget_usd=None, stop=WEEKLY_STOP):
     if generator == "api":
         return call_api(fixed, varying, model, cap)
-    return call_claude(fixed + varying, model, budget_usd)
+    return call_claude(fixed + varying, model, budget_usd, stop)
 
 
-def run(generations, live=False, generator="api", model=None, budget_usd=None, cap=MONTHLY_CAP_USD, say=print):
+def run(generations, live=False, generator="api", model=None, budget_usd=None, cap=MONTHLY_CAP_USD, say=print,
+        stop=WEEKLY_STOP):
     INBOX.mkdir(parents=True, exist_ok=True)
     if live:
         _seed(say)
@@ -353,14 +388,16 @@ def run(generations, live=False, generator="api", model=None, budget_usd=None, c
             say(f"{name}: paste {INBOX / (name + '.md')} into the assistant; save its answer as {name}.answer.md")
             continue
         say(f"{name}: asking (about {(len(fixed) + len(varying)) // 4:,} tokens)", flush=True)
-        take(ask(fixed, varying, generator, model, cap, budget_usd), name, kind, say)
+        take(ask(fixed, varying, generator, model, cap, budget_usd, stop), name, kind, say)
         if gen % CRITIC_EVERY == 0 and board():
             (OUT / "notes").mkdir(parents=True, exist_ok=True)
             (OUT / "notes" / f"critic_{gen:03d}.md").write_text(
-                ask(*critic_request(), generator, model, cap, budget_usd), encoding="utf-8")
+                ask(*critic_request(), generator, model, cap, budget_usd, stop), encoding="utf-8")
             say(f"{name}: critic's notes written")
         if generator == "api":
             say(f"  ${spent_this_month():.2f} of ${cap:.2f} spent this month")
+        elif weekly_reading():
+            say(f"  the subscription's week {weekly_reading()[0]:.0%} used (stop at {stop:.0%})")
 
 
 def collect(say=print):
@@ -381,16 +418,24 @@ def main(argv=None):
     r.add_argument("--model")
     r.add_argument("--max-budget-usd", type=float, help="claude -p only: its own cap a call")
     r.add_argument("--monthly-cap-usd", type=float, default=MONTHLY_CAP_USD, help="api: no call past this a month")
+    r.add_argument("--weekly-stop", type=float, default=WEEKLY_STOP, help="claude: no call once the week is this used")
     sub.add_parser("collect")
     sub.add_parser("board")
     sub.add_parser("spent")
     a = ap.parse_args(argv)
     if a.cmd == "run":
-        run(a.generations, a.live, a.generator, a.model, a.max_budget_usd, a.monthly_cap_usd)
+        try:
+            run(a.generations, a.live, a.generator, a.model, a.max_budget_usd, a.monthly_cap_usd, stop=a.weekly_stop)
+        except yoke.Refusal as e:
+            print(f"stopped: {e}")
+            sys.exit(2)
     elif a.cmd == "collect":
         collect()
     elif a.cmd == "spent":
         print(f"${spent_this_month():.2f} spent on the API this month")
+        w = weekly_reading()
+        print(f"the subscription's week: {w[0]:.0%} used at the last claude call" if w else
+              "the subscription's week: no reading this week")
     else:
         for t in board():
             print(f"{Path(t['candidate']).name}: {_summary(t)}")
