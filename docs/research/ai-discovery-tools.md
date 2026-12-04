@@ -40,7 +40,7 @@ sessions of light (2017) and heavy (2016) interference.
 it has been run on real data: caching reads over the network and searches
 for hours, and the owner checks the budget first.
 
-1. **`plan`**: 10 clean and 10 crowded blocks from each of the 2017 and 2016
+1. **`plan`**: 30 clean and 30 crowded blocks from each of the 2017 and 2016
    matched runs (seed 11), with the class totals their rates are weighted
    by. Reads local records only.
 2. **`cache`**: each planned block's six looks kept on disk (float32, as the
@@ -48,8 +48,10 @@ for hours, and the owner checks the budget first.
    its planted signals (the published run's, by the same seed), and this
    search's hits on the plain and planted looks. The detector is held fixed,
    so it is searched once. About 2.5 minutes a block from the matched runs'
-   times (fetch about 20 s, two searches about 40 and 70 s), so about 1.7
-   hours for the 40 blocks; about 0.4 GB a block, 16 GB in all. No AI use.
+   times (fetch about 20 s, two searches about 40 and 70 s), so about 5
+   hours for the 120 blocks; about 0.4 GB a block, 48 GB in all. Thirty a
+   class, not ten: at 0.1 false candidates a block, 20 blocks a session
+   come down to 0, 1 or 2 events, too few to rank candidates by. No AI use.
 3. **`check`**: the production cadence test through the scorer, block by
    block, against the matched runs' own records: the false counts and every
    planted signal's status at every cut should be equal. Run before
@@ -92,7 +94,7 @@ every request opens with in [discovery-brief.md](discovery-brief.md).
   far, and the critic's last notes, so each request builds on every earlier
   result, failures included.
 - **Every fifth generation a critic** is asked to argue the best candidate
-  is wrong: tuned to the 40 blocks, a moved threshold, a published method,
+  is wrong: tuned to the 120 blocks, a moved threshold, a published method,
   a statistical fault. Its notes go into the next requests.
 - **Before scoring**, a candidate must pass a guard: only numeric and
   project imports, no file, process or network access. The planted signals

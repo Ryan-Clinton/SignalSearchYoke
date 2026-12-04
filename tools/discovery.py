@@ -62,9 +62,9 @@ import yoke              # noqa: E402
 
 OUT = yoke.DATA / "discovery"
 DEV = {"KIC8462852": "light interference (2017)", "HIP17147": "crowded (2016)"}
-PER_CLASS = 10          # development blocks a class a session: 40 in all
+PER_CLASS = 30          # development blocks a class a session: 120 in all (fewer gave 0-2 false events a session, too noisy to rank by)
 SEED = 11
-SEALED_PER_CLASS = 10
+SEALED_PER_CLASS = 30
 HEADER = ("fch1", "foff", "tsamp", "tstart", "first_channel", "coarse_channel", "target")
 
 

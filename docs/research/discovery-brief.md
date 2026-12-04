@@ -55,8 +55,8 @@ reuse or replace any part.
 
 ## How it is scored
 
-On 40 blocks held on disk, 20 from a session of light interference (2017)
-and 20 from a crowded one (2016), each with 110 planted signals in the ON
+On 120 blocks held on disk, 60 from a session of light interference (2017)
+and 60 from a crowded one (2016), each with 110 planted signals in the ON
 looks only, at known frequency, drift and strength:
 
 1. **False candidates**: every wrong choice of three ON looks (19 of
@@ -88,7 +88,7 @@ matched, then the mean share recovered, then the lowest false rate reached.
 
 ## Rules
 
-- Write for the problem, not for these 40 blocks: the best candidates are
+- Write for the problem, not for these 120 blocks: the best candidates are
   tested once, at the end, on blocks none of this has seen.
 - No reading of files, no processes, no network: only the imports listed.
 - Say what is new in the idea and what is already known, and if you do not
