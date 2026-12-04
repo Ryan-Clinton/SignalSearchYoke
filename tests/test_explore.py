@@ -328,7 +328,8 @@ def _fake_block(sources, hid, target, k, say):
 class Stages(_Temp):
     def setUp(self):
         super().setUp()
-        self.saved_fns = (explore._block_tests, explore.cached_blocks, explore.search_blocks)
+        self.saved_fns = (explore._block_tests, explore.cached_blocks, explore.search_blocks, explore.blocks_sha)
+        explore.blocks_sha = lambda blocks: "blocks"
         explore._block_tests = _fake_block
         explore.cached_blocks = lambda cls=None, target=None: [("T", 1), ("T", 2)]
         self.searched = []
@@ -341,7 +342,7 @@ class Stages(_Temp):
         (self.folder / "detector.py").write_text("DETECTOR")
 
     def tearDown(self):
-        explore._block_tests, explore.cached_blocks, explore.search_blocks = self.saved_fns
+        explore._block_tests, explore.cached_blocks, explore.search_blocks, explore.blocks_sha = self.saved_fns
         super().tearDown()
 
     def test_no_search_before_an_independent_version(self):
@@ -385,6 +386,21 @@ class Stages(_Temp):
         done = [{"target": "T", "block": 1, "plain": [{"frequency_mhz": 1.0, "score": 5.0}]}]
         got = explore.search_blocks("h", {"detector": "D"}, {"clean": 1.0}, done, lambda *a, **k: None)
         self.assertEqual((got["blocks"], got["n_leads"], got["not_searched"]), (1, 1, {"crowded": 1}))
+
+    def test_a_stored_stage_is_reused(self):
+        calls = []
+        explore._block_tests = lambda *a, **k: calls.append(1) or _fake_block(*a, **k)
+        explore.test_hypothesis(self.folder, say=lambda *a, **k: None)
+        n = len(calls)
+        self.assertGreater(n, 0)
+        explore.test_hypothesis(self.folder, say=lambda *a, **k: None)
+        self.assertEqual(len(calls), n, "the second test runs no block again")
+
+    def test_waiting_independent_versions_listed(self):
+        explore.test_hypothesis(self.folder, say=lambda *a, **k: None)
+        self.assertEqual([r["id"] for r in explore.pending_independents()], ["h1"])
+        explore.note("h1", independent_refused="no block")
+        self.assertEqual(explore.pending_independents(), [], "a refused one is not asked again")
 
     def test_a_failure_records_its_stage(self):
         explore._block_tests = lambda *a, **k: (_ for _ in ()).throw(explore.Failed("plant: broke"))

@@ -148,6 +148,12 @@ def tested_by():
     return _sha(measured_by() + Path(__file__).read_text(encoding="utf-8"))
 
 
+def blocks_sha(blocks):
+    """The fingerprint of the blocks' stored records (block.json: headers and the search's hits on the looks)."""
+    d = _discovery()
+    return _sha("".join((d._dir(t, k) / "block.json").read_text(encoding="utf-8") for t, k in blocks))
+
+
 def _sha(text):
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
@@ -409,7 +415,9 @@ def _pipeline_rate(blocks, cut, matched_):
 # --- the stages -----------------------------------------------------------------------
 
 def _cached(folder, stage, key, fn):
-    """A stage's result, reused when its code and blocks are the same as last time."""
+    """A stage's result, reused when its code and blocks are the same as last time. The key is compared as JSON
+    gives it back (tuples become lists)."""
+    key = json.loads(json.dumps(key))
     path = Path(folder) / "stages" / f"{stage}.json"
     if path.exists():
         got = json.loads(path.read_text(encoding="utf-8"))
@@ -424,7 +432,7 @@ def _cached(folder, stage, key, fn):
 def _signal_stage(name, folder, hid, sources, blocks, say, workers, thr=None):
     """Planting and detection on `blocks`: the threshold (from these blocks' controls unless given), the
     shares and the gap; recorded in the ledger."""
-    key = [_sha(sources["signal"]), _sha(sources["detector"]), blocks, thr, measured_by()]
+    key = [_sha(sources["signal"]), _sha(sources["detector"]), blocks, blocks_sha(blocks), thr, measured_by()]
 
     def run_():
         with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -450,7 +458,7 @@ def _signal_stage(name, folder, hid, sources, blocks, say, workers, thr=None):
 
 
 def _observation_stage(name, folder, hid, sources, blocks, say, workers):
-    key = [_sha(sources["measure"]), blocks, measured_by()]
+    key = [_sha(sources["measure"]), blocks, blocks_sha(blocks), measured_by()]
 
     def run_():
         with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -1053,6 +1061,15 @@ def take_independent(row, answer, model, say=print):
     return test_hypothesis(folder, say)
 
 
+def pending_independents():
+    """The latest register row of each signal hypothesis still waiting for an independent version, with neither
+    one saved nor one refused."""
+    return [r for r in register()
+            if r.get("stages", {}).get("independent", {}).get("status", "").startswith("pending")
+            and not r.get("notes", {}).get("independent_refused")
+            and not (Path(r["folder"]) / "signal_independent.py").exists()]
+
+
 PROPOSERS = ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5")   # in turn, unless one is named
 
 
@@ -1091,6 +1108,15 @@ def run(n_hyp, live=False, generator="claude", model=None, critic_model=None, sa
     def ask(text, who, tools=""):
         return evolve.call_api("", text, who, cap) if generator == "api" else \
             evolve.call_claude(text, who, budget_usd, stop, tools)
+
+    if live and generator != "manual":
+        for row in pending_independents():      # the waiting ones (the seeds' among them) before any new idea
+            other = _other_model(row.get("idea", {}).get("proposer"))
+            say(f"{row['id']}: asking {other} for its independent version", flush=True)
+            try:
+                take_independent(row, ask(independent_request(row), other), other, say)
+            except RuntimeError as e:
+                say(f"  {row['id']}: a call failed: {str(e)[-300:]}")
 
     have = [int(p.name[1:5]) for p in HYP.glob("x[0-9][0-9][0-9][0-9]_*")] if HYP.exists() else []
     start = 1 + max(have, default=0)

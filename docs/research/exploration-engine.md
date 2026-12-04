@@ -136,8 +136,10 @@ The first is in-sample: the threshold was set on the same control runs.
 
 Stored results carry a fingerprint of the code that made them (the
 worker, the search, the cadence test, the strengths and the control
-choices); a stage stored under another fingerprint is run again, and a
-register row made by other code is out of date.
+choices) and of the blocks' stored records (headers and the search's
+hits). A stage stored under another fingerprint is run again; one stored
+under the same is reused, not run again. A register row made by other
+code is out of date.
 The true order is not used to set it, because a real signal could be in
 it.
 
@@ -170,6 +172,10 @@ Two kinds answer questions queued in `data/explore/questions.jsonl`:
   store (a hit at the cut in one ON look (332) or two (57), nothing in
   the OFF looks), summarised by frequency, drift, S/N and the strongest
   40. Leads from any search are queued the same way.
+
+A live run first asks for every independent version still waiting (the
+seeds' among them), each from a model other than the proposer, before
+any new idea.
 
 After a signal hypothesis is tested, its proposer is shown the
 measurements and asked for lessons. Its answer must restate the outcome
