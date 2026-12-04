@@ -118,7 +118,7 @@ GAP_DETECTOR, GAP_CONVENTIONAL = 0.5, 0.2
 GAP_AGAINST = "this project's pipeline (searching.search and onoff.judge)"
 STARTUP_S = 600
 CALL_S = 120            # each child (one plant, one detect, one measure)
-OP_S = 1200             # one trial: the plant, the searches of the changed looks, the detector
+OP_S = 3600             # one trial: the plant, the searches of the changed looks, the detector
 MAX_LEADS = 200
 CRITIC_EVERY = 4
 RECORDS = {"signal": (("signal", "plant"), ("detector", "detect")), "observation": (("measure", "measure"),),
@@ -458,7 +458,7 @@ def test_hypothesis(folder, say=print, n_blocks=TEST_BLOCKS, workers=2, search=T
     record = idea.get("record", "signal")
     hid = folder.name
     row = {"id": hid, "utc": _now(), "record": record, "idea": idea, "folder": str(folder), "stages": {},
-           "gap_against": GAP_AGAINST}
+           "gap_against": GAP_AGAINST, "format": STAGE_FORMAT}
     t0 = time.monotonic()
     stage = "start"
     try:
@@ -1137,15 +1137,13 @@ def seed(say=print, n_blocks=TEST_BLOCKS, search=True):
     """The hand-made hypotheses in tools/explore_seeds, each copied to its folder and tested once; for each with a
     gap, the request for its independent version is written to the inbox (not sent)."""
     one_look_events()
-    done = {r["id"] for r in register()}
+    done = {r["id"] for r in register() if r.get("format") == STAGE_FORMAT}
     for src in sorted(p for p in SEEDS.iterdir() if p.is_dir()):
         hid = f"seed_{src.name}"
         if hid in done:
             continue
         folder = HYP / hid
-        if folder.exists():
-            shutil.rmtree(folder)
-        shutil.copytree(src, folder)
+        shutil.copytree(src, folder, dirs_exist_ok=True)     # stages already stored are kept: their keys check the code
         row = test_hypothesis(folder, say, n_blocks=n_blocks, search=search)
         if row.get("stages", {}).get("independent", {}).get("status", "").startswith("pending"):
             _write_request(f"{hid}.independent", independent_request(row),
