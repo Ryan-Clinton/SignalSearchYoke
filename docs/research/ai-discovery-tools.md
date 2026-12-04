@@ -89,7 +89,13 @@ evaluators of their own and are not built.
      a hit (one false candidate on the plain looks, inside 3 kHz) or reporting
      more whenever signals are planted would have cost nothing. The
      production test makes 0 to 2 such events a block of 110 signals (its
-     split events), so the count costs it about 1.5%;
+     split events), so the count costs it about 1.5%. The one event allowed
+     near a signal is allowed within 3 kHz, not within the 6 Hz of a
+     recovery: it gains nothing unless it recovers the signal, and a
+     slightly mismeasured event is then charged once (the signal missed),
+     not twice. Beside the 3 kHz count, the wrong choices' guesses are also
+     counted one by one, by frequency and drift together (cells of 6 Hz and
+     0.05 Hz/s), and reported, not ranked;
    - **production rules** (kept beside it): matched.py's count, with the
      evidence measured by the scorer itself: the event's strongest ON hit
      above the cut, every pair of its ON hits within the production test's
@@ -122,8 +128,10 @@ evaluators of their own and are not built.
    at two levels. **Better**: more planted signals found (less extra events)
    than **both** the production test and the control, each at its frozen
    cut, in every sealed session and in both plantings, with the candidate's
-   false rate at its cut at or under 0.1. **Demonstrated**: better, and every
-   one of those paired differences' 95% intervals over blocks above zero.
+   false rate at its cut at or under 0.1. **Demonstrated**: better, every
+   one of those paired differences' 95% intervals over blocks above zero,
+   and the upper end of the candidate's false-rate interval at its cut at
+   or under 0.1.
    Only the second is a result; the first is a lead.
    `final` runs all three once, on the same blocks, and refuses if anything
    moved since `freeze`. The owner decides when.
@@ -162,7 +170,13 @@ prevented. Hundreds of
 generations against one development set will fit it: the sealed test, run
 once, is the answer to that, not the development score.
 
-## The loop: built, not yet run
+**What it can find at all**: every planted signal is a steady tone in the
+ON looks drifting in a straight line, so the best the loop can find is a
+better detector of that signal. Questions outside it are in
+[beyond-conventional-seti.md](beyond-conventional-seti.md); the loop is not
+started until one of them gives it something else to look for.
+
+## The loop: built, not run
 
 `tools/evolve.py` (tested offline, `tests/test_evolve.py`), with the brief
 every request opens with in [discovery-brief.md](discovery-brief.md).

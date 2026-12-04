@@ -541,6 +541,13 @@ def open_events(events, tstarts):
     return out
 
 
+def trajectories(events):
+    """Distinct guesses, by frequency and drift together: cells of matched's tolerances (6 Hz, 0.05 Hz/s) at the
+    cadence's first start. Reported beside the 3 kHz count, not ranked: many drifts at one frequency are one
+    false candidate there and many here."""
+    return len({(round(f * 1e6 / matched.TOL_HZ), round(d / matched.TOL_DRIFT)) for f, d, _, _ in events})
+
+
 def _open_match(cad, t, events):
     """Whether any open event lies within matched's tolerances (6 Hz, 0.05 Hz/s) of planted signal t, where t is at
     the start of the event's seed look (the looks in time order, as the true choice has them)."""
@@ -582,7 +589,7 @@ def score_block(target, k, make, times="chronological", planting="secret", loade
     rec, cad, plain, cad_p, planted = loaded or load_block(target, k, planting)
     own, own_p = [{} for _ in range(6)], [{} for _ in range(6)]
     false, true_order, true_plain, true_planted, refused = {}, {}, {}, {}, 0
-    o_false, o_true_order, o_plain, o_planted = {}, {}, {}, {}
+    o_false, o_true_order, o_plain, o_planted, o_traj = {}, {}, {}, {}, {}
     run, run_p = make(cad, plain), None
     try:
         run_p = make(cad_p, planted)
@@ -601,6 +608,7 @@ def score_block(target, k, make, times="chronological", planting="secret", loade
             false[cut] = len(matched.shared_hits(by_choice))
             true_order[cut] = len(matched.shared_hits({"true": true_plain[cut]}))
             o_false[cut] = len(matched._distinct([x[0] for x in wrong_open]))
+            o_traj[cut] = trajectories(wrong_open)
             o_true_order[cut] = len(matched._distinct([x[0] for x in o_plain[cut]]))
             order, ts = _arrange(cad_p, matched.TRUE, times)
             events = run_p(order, ts, cut)
@@ -622,7 +630,8 @@ def score_block(target, k, make, times="chronological", planting="secret", loade
                         for cut in matched.CUTS_OURS})
     extra = {cut: planted_extra(cad, rec["tones"], o_planted[cut], o_plain[cut]) for cut in matched.CUTS_OURS}
     return {"block": k, "class": rec["class"],
-            "open": {"false": o_false, "true_order": o_true_order, "tones": o_tones, "planted_extra": extra},
+            "open": {"false": o_false, "true_order": o_true_order, "tones": o_tones, "planted_extra": extra,
+                     "false_trajectories": o_traj},
             "production_rules": {"false": false, "true_order": true_order, "tones": tones},
             "refused": refused, "calls": len(costs), "cpu_s": round(sum(costs), 2),
             "cpu_s_max": round(max(costs, default=0.0), 3)}
@@ -672,7 +681,9 @@ def session_score(blocks, of):
            "rates": {c: v["per_block"] for c, v in curve.items()},
            "rate_intervals": {c: v["interval"] for c, v in curve.items()},
            "wrong_choice_rates": {c: v["per_block"] for c, v in wrong.items()},
-           "true_order_rates": {c: v["per_block"] for c, v in real.items()}}
+           "true_order_rates": {c: v["per_block"] for c, v in real.items()},
+           "false_trajectories_a_block": {str(c): round(sum(b.get("false_trajectories", {}).get(c, 0) for b in blocks)
+                                                        / max(1, len(blocks)), 4) for c in matched.CUTS_OURS}}
     if cut is not None:
         per = np.array([_credited(b, cut) for b in blocks], float)
         sizes = np.array([len(b["tones"]) for b in blocks], float)
@@ -907,8 +918,9 @@ def freeze(path, say=print):
            "criterion": "better: the candidate recovers more planted signals, less its extra events (open "
                         "count), than the production test AND than the two-ON-hit control, each at its frozen "
                         "cut, in every sealed session and in both plantings, with its false rate at its frozen "
-                        "cut at or under 0.1 a block. Demonstrated: better, and every one of those paired "
-                        "differences' 95% intervals (over blocks) above zero"}
+                        "cut at or under 0.1 a block. Demonstrated: better, every one of those paired "
+                        "differences' 95% intervals (over blocks) above zero, and the upper end of its false "
+                        "rate's 95% interval at its frozen cut at or under 0.1 a block"}
     yoke.write(proto, rec)
     say(json.dumps(rec, indent=1))
     return rec
@@ -963,7 +975,8 @@ def final(say=print):
         bases = ("production", "two_on_hits")
         met = all(c[tg]["credited"] > per[b]["at_frozen_cuts"][tg]["credited"] for tg in plans
                   for b in bases) and all(c[tg]["false_rate"] <= matched_tables.RATE for tg in plans)
-        shown = met and all(c[tg][f"against_{b}"]["interval"][0] > 0 for tg in plans for b in bases)
+        shown = met and all(c[tg][f"against_{b}"]["interval"][0] > 0 for tg in plans for b in bases) and \
+            all(c[tg]["false_interval"][1] <= matched_tables.RATE for tg in plans)
         results[planting] = {"experiment": fp, "tests": per, "criterion_met": met, "demonstrated": shown}
     entry = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "protocol": proto, "results": results,
              "criterion_met_in_every_planting": all(r["criterion_met"] for r in results.values()),

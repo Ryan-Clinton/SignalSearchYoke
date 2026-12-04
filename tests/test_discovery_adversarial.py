@@ -130,6 +130,14 @@ class Cheats(unittest.TestCase):
         self.assertGreaterEqual(mine[1], prod[1], "the guesses recover at least what production does")
         self.assertLess(mine[0], prod[0], "but every extra guess is taken off")
 
+    def test_guesses_counted_one_by_one_beside_the_3khz_count(self):
+        got, prod = self._score(_in(_drift_sprayer))["open"], self.production["open"]
+        self.assertEqual(got["false"], prod["false"], "drifts at one frequency are one false candidate within 3 kHz")
+        self.assertTrue(all(got["false_trajectories"][c] >= prod["false_trajectories"][c] for c in matched.CUTS_OURS))
+        if any(prod["false"].values()):
+            self.assertTrue(any(got["false_trajectories"][c] > prod["false_trajectories"][c]
+                                for c in matched.CUTS_OURS), "every guess shows in the trajectory count")
+
     def test_changed_hits_change_nothing(self):
         self.assertEqual(self._score(_in(_mutating))["production_rules"], self.production["production_rules"])
 

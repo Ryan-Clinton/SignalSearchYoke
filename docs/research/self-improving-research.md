@@ -2,8 +2,10 @@
 
 Written on 4 December 2026, after the evolution loop over cadence tests
 ([ai-discovery-tools.md](ai-discovery-tools.md)) was built and its scorer
-hardened. A proposal only: nothing here is built, and whether this becomes
-the next piece of work is the owner's decision. The cadence-test loop has
+hardened. A proposal only: nothing here is built. The questions the
+project goes after first are in
+[beyond-conventional-seti.md](beyond-conventional-seti.md); this loop is a
+tool for them, not the aim. The cadence-test loop has
 not yet run a single generation, so every gain below is a question, not a
 result.
 
