@@ -179,7 +179,13 @@ def main():
              for pos, (j, t) in enumerate(zip(order, tstarts))]) if e["label"] == "candidate"]
 
     true_ts = [heads[j]["tstart"] for j in range(6)]
-    plain_cands = {c: [e["frequency_mhz"] for e in judged(plain_hits, flats, range(6), true_ts, c)] for c in CUTS}
+    plain_cands = {}        # the plain looks' candidates at each cut, made at the first trial (about 40 s a cut on a
+                            # crowded block): a worker that only detects never needs them
+
+    def plain_at(c):
+        if c not in plain_cands:
+            plain_cands[c] = [e["frequency_mhz"] for e in judged(plain_hits, flats, range(6), true_ts, c)]
+        return plain_cands[c]
     _hide()
     codes = {}
     for role, fn in (("signal", "plant"), ("detector", "detect"), ("measure", "measure")):
@@ -319,7 +325,7 @@ def main():
             found = conventional(arrays, changed)
             search_s = round(time.monotonic() - t1, 2)
             conv_at = {str(c): [any(lo <= e["frequency_mhz"] <= hi for e in found[c])  # a candidate the plain
-                                and not any(lo <= f <= hi for f in plain_cands[c])     # looks had at that cut
+                                and not any(lo <= f <= hi for f in plain_at(c))     # looks had at that cut
                                 for lo, hi in where] for c in CUTS}                    # is not a recovery
             dets, derr, dcost = detect(arrays, list(range(6)), [h["tstart"] for h in heads])
             if derr:

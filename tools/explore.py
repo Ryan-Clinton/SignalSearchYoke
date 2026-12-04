@@ -117,7 +117,7 @@ CONTROLS = 4            # wrong ON choices a block, for the detector's threshold
 RATE = 0.1              # control runs a block allowed over the threshold
 GAP_DETECTOR, GAP_CONVENTIONAL = 0.5, 0.2
 GAP_AGAINST = "this project's pipeline (searching.search and onoff.judge)"
-STARTUP_S = 600
+STARTUP_S = 3600        # loading and flattening a crowded block's six looks on a busy machine
 CALL_S = 120            # each child (one plant, one detect, one measure)
 OP_S = 3600             # one trial: the plant, the searches of the changed looks, the detector
 MAX_LEADS = 200
@@ -1184,7 +1184,7 @@ def seed(say=print, n_blocks=TEST_BLOCKS, search=True):
     """The hand-made hypotheses in tools/explore_seeds, each copied to its folder and tested once; for each with a
     gap, the request for its independent version is written to the inbox (not sent)."""
     one_look_events()
-    done = {r["id"] for r in register() if r.get("tested_by") == tested_by()}
+    done = {r["id"] for r in register() if r.get("tested_by") == tested_by() and r.get("outcome") != "failed"}
     for src in sorted(p for p in SEEDS.iterdir() if p.is_dir()):
         hid = f"seed_{src.name}"
         if hid in done:
