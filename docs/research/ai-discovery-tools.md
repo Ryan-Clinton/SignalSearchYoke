@@ -75,6 +75,28 @@ evaluators of their own and are not built.
    recorded with the experiment's fingerprint; `evolve.py run --live`
    refuses without one for today's code and blocks. On two blocks so far
    (2017 blocks 14 and 17) the production test came out the same.
+
+   The first full check (4 December 2026, 120 blocks) failed on 7 of
+   HIP 17147's crowded blocks (54, 60, 64, 78, 183, 189, 202). Every
+   other block came out the same, and on block 54 so did all 110 planted
+   signals. The difference was one false candidate in about 2,000 at cuts 8
+   and 10. The cause was the data, not the scorer. The matched records are
+   from 13 November. On 20 November the reader was corrected to blank the
+   DC bin at the coarse channel's middle; 2016's coarse channels are
+   1,033,216 channels and its storage chunks 2^20, and before then it
+   blanked by chunk. The cache read the blocks with the corrected rule. In
+   all 60 of HIP 17147's blocks the two rules blank different channels, so
+   the search's hit lists differ by a hit or two near the spike, and in 7
+   blocks that moves one candidate. Read again with the old rule, block 54's
+   hits sit at the record's indices for all 2,528 member hits of its six
+   looks. KIC 8462852 (2019) is unaffected.
+
+   So a block that differs, where the two rules blank different channels and
+   whose record predates the change, is read again as its record was. That
+   copy is kept apart in `data/discovery/check_blocks/` and used only by the
+   check. The block is then compared on it. The scorer keeps the corrected
+   reading for everything it scores. A pass lists the blocks compared this
+   way.
 5. **`score FILE.py`**: a candidate, run in the sandbox, on the hidden-seed
    planting. From the same calls two counts are kept:
    - **open** (what ranks): events are where the candidate says, by

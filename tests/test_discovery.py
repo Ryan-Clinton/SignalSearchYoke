@@ -3,6 +3,7 @@ exactly, the production cadence test scored through it, a candidate that
 keeps nothing scoring nothing, and the sealed blocks used once. No archive
 is read: the web read is replaced by synth's looks."""
 import json
+import os
 import shutil
 import unittest
 
@@ -48,6 +49,25 @@ class Discovery(unittest.TestCase):
         _, cad, _, _, _ = discovery.load_block("SYNTH", 1)
         for a, b in zip(cad, self.cad):
             np.testing.assert_array_equal(a["raw"], b["raw"])
+
+    def test_a_reference_copy_is_read_by_chunk_and_kept_apart(self):
+        seen, read = [], seti.read_looks
+
+        def spy(urls, lo, hi):
+            seen.append(os.environ.get("SSY_DC_BY_CHUNK"))
+            return read(urls, lo, hi)
+        seti.read_looks = spy
+        d = discovery.OUT / "check_blocks" / "SYNTH-001"
+        try:
+            self.assertTrue(discovery.cache_block("SYNTH", self.urls, 1, "clean", {1: (0.0, 1.0)}, d=d,
+                                                  dc_by_chunk=True))
+        finally:
+            seti.read_looks = read
+            shutil.rmtree(d, ignore_errors=True)
+        self.assertEqual(seen, ["1"])
+        self.assertNotIn("SSY_DC_BY_CHUNK", os.environ)      # put back as it was
+        # one coarse channel of synth.N_F: its middle is not a 2^20 chunk's
+        self.assertTrue(discovery.dc_rules_differ("SYNTH", 1))
 
     def test_cached_once(self):
         self.assertFalse(discovery.cache_block("SYNTH", self.urls, 1, "clean", {1: (0.0, 1.0)}))

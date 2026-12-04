@@ -205,14 +205,24 @@ def _dir(target, block):
     return OUT / "blocks" / f"{target}-{block:03d}"
 
 
-def cache_block(target, urls, k, cls, block_list):
+def cache_block(target, urls, k, cls, block_list, d=None, dc_by_chunk=False):
     """One block's six looks (float32, as the files hold them), its planted
     signals (matched.tones with matched.run's seed for the block, so they are
-    the published run's) and this search's hits on the plain and planted looks."""
-    d = _dir(target, k)
+    the published run's) and this search's hits on the plain and planted looks.
+    `d` and `dc_by_chunk`: a copy read as reads before 20 Nov 2026 were (the
+    DC bin blanked by storage chunk), for the check only (reference_copy)."""
+    d = d or _dir(target, k)
     if yoke.whole(d / "block.json"):
         return False
-    slices = seti.read_looks(urls, *block_list[k])
+    before = os.environ.get("SSY_DC_BY_CHUNK")
+    os.environ["SSY_DC_BY_CHUNK"] = "1" if dc_by_chunk else "0"
+    try:
+        slices = seti.read_looks(urls, *block_list[k])
+    finally:
+        if before is None:
+            os.environ.pop("SSY_DC_BY_CHUNK")
+        else:
+            os.environ["SSY_DC_BY_CHUNK"] = before
     cad = matched._cadence(slices, urls)
     d.mkdir(parents=True, exist_ok=True)
     for j, c in enumerate(cad):
@@ -303,11 +313,12 @@ def plant(sealed=False, say=print):
                     f"{time.monotonic() - t:.0f} s", flush=True)
 
 
-def load_block(target, k, planting="published"):
+def load_block(target, k, planting="published", d=None):
     """A cached block as matched.block has it: (record, cad, plain searched, planted cad, planted searched),
     each searched look (hits, flat spectra, complete). `planting` picks the planted signals: the published run's,
-    or a planting_KIND.json beside the block; the record's "tones" are then that planting's."""
-    d = _dir(target, k)
+    or a planting_KIND.json beside the block; the record's "tones" are then that planting's. `d`: another copy
+    of the block (reference_copy)."""
+    d = d or _dir(target, k)
     rec = json.loads((d / "block.json").read_text(encoding="utf-8"))
     if planting != "published":
         other = json.loads((d / f"planting_{planting}.json").read_text(encoding="utf-8"))
@@ -993,29 +1004,70 @@ def check(say=print):
     should be equal, with no event of its refused. Real times and the
     published planting, as the matched runs had them. A pass is recorded
     with the experiment's fingerprint (`evolve.py run --live` refuses
-    without one)."""
+    without one).
+
+    A matched record made before 20 Nov 2026 was read with the DC bin blanked
+    by storage chunk, which in 2016's files is not the coarse channel's middle
+    (seti.coarse_width). A block that differs, where the two rules blank
+    different channels and its record is that old, is read again as its
+    record was (reference_copy, kept apart in check_blocks/) and compared
+    on that copy; the scorer's own blocks keep the corrected reading. The
+    pass records which blocks were compared so."""
     plans = _plans()
-    differ = 0
+    differ, as_read = 0, []
+
+    def compare(target, k, rec, d=None):
+        loaded = load_block(target, k, "published", d) if d else None
+        got = score_block(target, k, lambda cad, s: InProcess(onoff.judge, cad, s), "real", "published", loaded)
+        mine = got["production_rules"]
+        theirs_false = {c: len(matched.shared_hits(rec["ours"]["false"][str(c)])) for c in matched.CUTS_OURS}
+        theirs_tones = [{c: t["ours"][str(c)]["three_looks"] for c in matched.CUTS_OURS} for t in rec["tones"]]
+        return mine["false"] == theirs_false and mine["tones"] == theirs_tones and not got["refused"], got["refused"]
+
     for target, p in plans.items():
         base = matched.folder(target, p["session"])
         for k in p["blocks"]:
             k = int(k)
-            got = score_block(target, k, lambda cad, s: InProcess(onoff.judge, cad, s), "real", "published")
-            mine = got["production_rules"]
             rec = json.loads((base / f"block_{k:03d}.json").read_text(encoding="utf-8"))
-            theirs_false = {c: len(matched.shared_hits(rec["ours"]["false"][str(c)])) for c in matched.CUTS_OURS}
-            theirs_tones = [{c: t["ours"][str(c)]["three_looks"] for c in matched.CUTS_OURS} for t in rec["tones"]]
-            same = mine["false"] == theirs_false and mine["tones"] == theirs_tones and not got["refused"]
+            same, refused = compare(target, k, rec)
+            note = f" ({refused} events refused)" if refused else ""
+            if not same and dc_rules_differ(target, k) and rec.get("finished_utc", "") < DC_RULE_CHANGED:
+                say(f"{target} block {k}: different; read again as its record was (DC bin by chunk)", flush=True)
+                same, refused = compare(target, k, rec, reference_copy(target, p, k))
+                note = " (on the block read as its record was)" + (f" ({refused} events refused)" if refused else "")
+                as_read += [f"{target}-{k}"] if same else []
             differ += not same
-            say(f"{target} block {k}: {'same' if same else 'DIFFERENT'}"
-                + (f" ({got['refused']} events refused)" if got["refused"] else ""), flush=True)
-    say(f"{differ} block(s) differ")
+            say(f"{target} block {k}: {'same' if same else 'DIFFERENT'}{note}", flush=True)
+    say(f"{differ} block(s) differ" + (f"; {len(as_read)} compared as their records were read" if as_read else ""))
     if not differ:
         fp, rec = experiment(plans, "published", "real")
         yoke.write(OUT / "check_pass.json", {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                                              "fingerprint": fp, "experiment": rec,
-                                             "blocks": sum(len(p["blocks"]) for p in plans.values())})
+                                             "blocks": sum(len(p["blocks"]) for p in plans.values()),
+                                             "compared_as_their_records_were_read": as_read})
     return differ
+
+
+DC_RULE_CHANGED = "2026-11-20T05:57:22Z"    # fc76dd2: the DC bin by coarse channel, not storage chunk
+
+
+def dc_rules_differ(target, k):
+    """Whether blanking the DC bin by storage chunk (2^20 channels) and by the coarse channel blank different
+    channels in this block's slice."""
+    d = _dir(target, k)
+    h = json.loads((d / "block.json").read_text(encoding="utf-8"))["headers"][0]
+    n = np.load(d / "look0.npy", mmap_mode="r").shape[1]
+    row = np.zeros((1, n))
+    return seti.blank_dc(row, h["first_channel"], h["coarse_channel"]) != seti.blank_dc(row, h["first_channel"], 2 ** 20)
+
+
+def reference_copy(target, p, k):
+    """The block read again as reads before 20 Nov 2026 were (DC bin by storage chunk), searched and planted as
+    the cache does, in check_blocks/: for the check only, never scored."""
+    d = OUT / "check_blocks" / f"{target}-{k:03d}"
+    block_list = seti.blocks(seti.reading.prepare(p["urls"][:1])[0])
+    cache_block(target, p["urls"], k, p["blocks"][str(k)], block_list, d=d, dc_by_chunk=True)
+    return d
 
 
 def main(argv=None):
