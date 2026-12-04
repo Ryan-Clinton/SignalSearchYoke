@@ -2,6 +2,9 @@
 
 ![SignalSearchYoke: a row of radio dishes at sunset](docs/logo/SignalSearchYoke%20Sunset%20Array.png)
 
+> *Do not optimise the system to find the alien signals we imagine.
+> Optimise its ability to discover what we have not yet imagined.*
+
 A search for narrowband radio signals in Breakthrough Listen's open data,
 with an ON-OFF cadence test that asks whether a signal comes from the target
 or is local interference (its false rate failed in a crowded 2016 session),
