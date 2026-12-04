@@ -320,13 +320,17 @@ def threshold(control_scores, n_blocks):
 def pipeline_cut(blocks):
     """The pipeline's cut at the detector's false rate: the lowest cut at which at most RATE a block of its control
     runs (the same wrong choices) give a candidate. (cut, matched): the production cut and False if none does,
-    and None if the blocks hold no pipeline controls."""
+    None if the blocks hold no pipeline controls, and "at the lowest cut tried" if that is the cut (a lower one
+    might also have passed)."""
     runs = [r for b in blocks for r in b.get("pipeline_controls") or []]
     if not runs:
         return PRODUCTION_CUT, None
     allowed = int(math.floor(RATE * len(blocks) + 1e-9))
     ok = [c for c in runs[0] if sum(1 for r in runs if r[c] > 0) <= allowed]
-    return (min(ok, key=float), True) if ok else (PRODUCTION_CUT, False)
+    if not ok:
+        return PRODUCTION_CUT, False
+    low = min(ok, key=float)
+    return low, ("at the lowest cut tried" if low == min(runs[0], key=float) else True)
 
 
 def _conv(trial, cut):

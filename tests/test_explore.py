@@ -188,6 +188,8 @@ class Scoring(unittest.TestCase):
         quiet = [(0, 0, 3)] * 4
         blocks = [block(quiet, ([False], [True], [True])) for _ in range(10)]
         self.assertEqual(explore.pipeline_cut(blocks), ("8.0", True), "one run in ten blocks may pass: 6 lets 40")
+        self.assertEqual(explore.pipeline_cut([block([(0, 0, 0)] * 4, ([False],) * 3)] * 10),
+                         ("6.0", "at the lowest cut tried"))
         sh = explore.shares(blocks, 0.0, "8.0")
         self.assertEqual(sh[300.0][0], 1.0, "the pipeline's share at its matched cut")
         self.assertEqual(explore.shares(blocks, 0.0)[300.0][0], 0.0, "and at the production cut")

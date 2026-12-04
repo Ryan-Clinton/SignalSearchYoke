@@ -21,7 +21,7 @@ tools/judge_worker.py is. It
      detect(looks), in another child that is given the planted looks and
      nothing else, and the best score it gives on each planted signal.
      The cadence test is run at each cut in CUTS, from the production
-     cut down to where the search stops keeping hits, so tools/explore.py
+     cut down to 6, so tools/explore.py
      can compare the two at the same false rate;
    - "detect": the detector on the plain looks, in the order asked (the
      true one for a search, a wrong choice of ON looks for a control);
@@ -55,7 +55,8 @@ MAX_DETECTIONS = 1000
 MAX_BAND_MHZ = 0.1          # a planted signal's band is at most 100 kHz: wider says nothing about where it is
 TOL_MHZ = 6e-6              # matched's frequency tolerance, for a signal given as one frequency
 CUT = 10.0                  # the production search's cut: hits under it are shadow hits
-CUTS = (10.0, 9.0, 8.0, 7.0, 6.0, 5.0)  # the cadence test's cuts, down to the search's shadow floor (5)
+CUTS = (10.0, 9.0, 8.0, 7.0, 6.0)  # the cadence test's cuts. Not 5, the search's shadow floor: no shadow hits are
+                                   # left there, and its cadence test takes about 75 s a call against 3 s at 6
 
 
 def _reply(out, obj):

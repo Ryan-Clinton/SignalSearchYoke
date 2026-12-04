@@ -72,10 +72,13 @@ Each stage is recorded. A failure records the stage it failed at.
      count.
    - **The same false rate for both.** The pipeline's candidates are
      counted on the same wrong choices, at each cut from 10 (production)
-     down to 5 (where the search stops keeping hits). Its cut is the
-     lowest at which at most 0.1 of those runs a block give a candidate,
-     the detector's rule. If no cut gets there, the production cut is used
-     and marked unmatched. Its share at the production cut is kept beside
+     down to 6. Its cut is the lowest at which at most 0.1 of those runs a
+     block give a candidate, the detector's rule. If no cut gets there,
+     the production cut is used and marked unmatched; if 6 passes, it is
+     marked as the lowest cut tried, since a lower one might pass too.
+     Cut 5 is left out: at the search's shadow floor no shadow hits are
+     left, and its cadence test took about 75 s a call against 3 s at 6,
+     which made a block 5-10 times slower. Its share at the production cut is kept beside
      it. Both are matched on the share of control runs with anything over
      the line, not on the number of false detections: those are counted
      for both (below) but not matched.
