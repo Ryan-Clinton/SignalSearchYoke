@@ -29,18 +29,27 @@ its stage:
    signal is planted; the worker runs this project's search and cadence
    test on the planted looks (a candidate on it?) and the detector (over
    its threshold on it?). A signal either finds on the plain looks already
-   is not counted. The gap, against this project's pipeline: a strength at
-   which the detector finds at least half and the pipeline at most a fifth.
+   is not counted. The pipeline is compared at the same false rate: its
+   cut is the lowest of the worker's CUTS at which its own candidates on
+   the same wrong choices pass at most 0.1 a block (the production cut,
+   10, if none does). The gap, against this project's pipeline: a strength
+   at which the detector finds at least half and the pipeline at most a
+   fifth.
 2. crowded: the same on HIP 17147's crowded cached blocks, with their own
-   threshold.
+   threshold and pipeline cut.
 3. independent: another model writes its own signal.py from the idea's
    words alone; the gap counts only at strengths where the detector also
    finds that version and the pipeline does not.
-4. search: with a counted gap, the detector on every cached block's plain
-   looks in true order; what passes its threshold is a lead, exploratory.
+4. search: with a counted gap, the detector on the cached blocks' plain
+   looks in true order, each class with its own stage's threshold: clean
+   blocks at the clean threshold, crowded blocks only if the crowded stage
+   showed a gap, at its threshold. What passes is a lead, exploratory.
 
 Every test and search goes in data/explore/ledger.jsonl with its
-threshold and its control false rate (with the Poisson 95% upper bound).
+threshold and its control false rates, each with the Poisson 95% upper
+bound: the control runs with anything over the threshold, the false
+detections over it in all, and the true order's own count over it (the
+work a search would make), for the detector and the pipeline alike.
 Each detector with a gap is also run on the planted signals of up to three
 earlier hypotheses (data/explore/cross.json). Results are measures kept
 apart (gap, crowded gap, independent gap, the critic's plausibility 1-5
@@ -100,6 +109,8 @@ SEEDS = ROOT / "tools" / "explore_seeds"
 STRENGTHS = (0.3, 1.2, 4.8, 19.0, 75.0, 300.0)
 TEST_BLOCKS = 10
 CROWDED_TARGET = "HIP17147"
+STAGE_FORMAT = 2        # what a block's stored results hold; a stage stored in another format is run again
+PRODUCTION_CUT = "10.0"
 CROSS_BLOCKS, CROSS_MAX = 3, 3
 CONTROLS = 4            # wrong ON choices a block, for the detector's threshold
 RATE = 0.1              # control runs a block allowed over the threshold
@@ -255,13 +266,18 @@ def _block_tests(sources, hid, target, k, say):
     try:
         ts = _tstarts(target, k)
         plain = w.ask({"op": "detect", "order": list(range(6)), "tstarts": ts})
-        controls = [w.ask({"op": "detect", "order": _arranged(c), "tstarts": ts})["max_score"] for c in _controls()]
+        runs = [w.ask({"op": "detect", "order": _arranged(c), "tstarts": ts}) for c in _controls()]
+        pipe_plain = w.ask({"op": "pipeline", "order": list(range(6)), "tstarts": ts})["candidates"]
+        pipe_controls = [w.ask({"op": "pipeline", "order": _arranged(c), "tstarts": ts})["candidates"]
+                         for c in _controls()]
         trials = [w.ask({"op": "trial", "strength": s, "seed": _seed_of(hid, target, k, i)})
                   for i, s in enumerate(STRENGTHS)]
     finally:
         w.close()
     say(f"  {hid} {target} block {k}: {time.monotonic() - t0:.0f} s", flush=True)
-    return {"target": target, "block": k, "plain": plain["detections"], "controls": controls, "trials": trials,
+    return {"target": target, "block": k, "plain": plain["detections"], "controls": [r["max_score"] for r in runs],
+            "control_scores": [[d_["score"] for d_ in r["detections"]] for r in runs],
+            "pipeline_plain": pipe_plain, "pipeline_controls": pipe_controls, "trials": trials,
             "seconds": round(time.monotonic() - t0, 1)}
 
 
@@ -286,15 +302,32 @@ def threshold(control_scores, n_blocks):
     return s[allowed] if allowed < len(s) else -math.inf
 
 
-def shares(blocks, thr):
-    """{strength: (pipeline share, detector share, signals)} over the blocks' trials."""
+def pipeline_cut(blocks):
+    """The pipeline's cut at the detector's false rate: the lowest cut at which at most RATE a block of its control
+    runs (the same wrong choices) give a candidate. (cut, matched): the production cut and False if none does,
+    and None if the blocks hold no pipeline controls."""
+    runs = [r for b in blocks for r in b.get("pipeline_controls") or []]
+    if not runs:
+        return PRODUCTION_CUT, None
+    allowed = int(math.floor(RATE * len(blocks) + 1e-9))
+    ok = [c for c in runs[0] if sum(1 for r in runs if r[c] > 0) <= allowed]
+    return (min(ok, key=float), True) if ok else (PRODUCTION_CUT, False)
+
+
+def _conv(trial, cut):
+    return trial.get("conventional_at", {}).get(cut, trial["conventional"]) if cut else trial["conventional"]
+
+
+def shares(blocks, thr, cut=None):
+    """{strength: (pipeline share, detector share, signals)} over the blocks' trials; the pipeline at `cut` (the
+    production cut if not given)."""
     out = {}
     for i, s in enumerate(STRENGTHS):
         conv = det = n = 0
         for b in blocks:
             t = b["trials"][i]
             n += t["signals"]
-            conv += sum(t["conventional"])
+            conv += sum(_conv(t, cut))
             plain_over = [x["frequency_mhz"] for x in b["plain"] if x["score"] > thr]
             for band, best in zip(t["bands"], t["detector_best"]):
                 if best is not None and best > thr and not any(band[0] <= f <= band[1] for f in plain_over):
@@ -321,11 +354,37 @@ def _ledger(hid, stage, **row):
     _append(LEDGER, {"id": hid, "stage": stage, "utc": _now(), **row})
 
 
-def _control_rate(scores, thr, n_blocks):
+def _rate(k, n_blocks):
+    return {"count": k, "per_block": round(k / max(1, n_blocks), 4),
+            "per_block_upper95": round(poisson_upper(k) / max(1, n_blocks), 4)}
+
+
+def _control_rate(blocks, thr):
+    """The detector's control false rates at `thr`, kept apart: control runs with anything over it, false
+    detections over it in all, and the true order's own count over it (the work a search would make)."""
+    n = len(blocks)
+    scores = [x for b in blocks for x in b["controls"]]
     k = sum(1 for x in scores if x is not None and x > thr)
-    return {"control_runs": len(scores), "over_threshold": k, "per_block": round(k / max(1, n_blocks), 4),
-            "per_block_upper95": round(poisson_upper(k) / max(1, n_blocks), 4),
-            "note": "in-sample: the threshold was set on these runs"}
+    out = {"control_runs": len(scores), "over_threshold": k, "per_block": round(k / max(1, n), 4),
+           "per_block_upper95": round(poisson_upper(k) / max(1, n), 4),
+           "note": "in-sample: the threshold was set on these runs"}
+    if all("control_scores" in b for b in blocks):
+        out["false_detections"] = _rate(sum(1 for b in blocks for r in b["control_scores"] for x in r if x > thr), n)
+        out["true_order_over"] = _rate(sum(1 for b in blocks for x in b["plain"] if x["score"] > thr), n)
+    return out
+
+
+def _pipeline_rate(blocks, cut, matched_):
+    """The pipeline's control false rates at `cut`, as the detector's."""
+    if matched_ is None:
+        return {"cut": float(cut), "matched": None, "note": "no pipeline controls in these blocks' results"}
+    n = len(blocks)
+    runs = [r for b in blocks for r in b["pipeline_controls"]]
+    k = sum(1 for r in runs if r[cut] > 0)
+    return {"cut": float(cut), "matched": matched_, "control_runs": len(runs), "with_candidates": k,
+            "per_block": round(k / max(1, n), 4), "per_block_upper95": round(poisson_upper(k) / max(1, n), 4),
+            "false_candidates": _rate(sum(r[cut] for r in runs), n),
+            "true_order_candidates": _rate(sum(b["pipeline_plain"][cut] for b in blocks), n)}
 
 
 # --- the stages -----------------------------------------------------------------------
@@ -346,7 +405,7 @@ def _cached(folder, stage, key, fn):
 def _signal_stage(name, folder, hid, sources, blocks, say, workers, thr=None):
     """Planting and detection on `blocks`: the threshold (from these blocks' controls unless given), the
     shares and the gap; recorded in the ledger."""
-    key = [_sha(sources["signal"]), _sha(sources["detector"]), blocks, thr, list(STRENGTHS)]
+    key = [_sha(sources["signal"]), _sha(sources["detector"]), blocks, thr, list(STRENGTHS), STAGE_FORMAT]
 
     def run_():
         with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -354,17 +413,20 @@ def _signal_stage(name, folder, hid, sources, blocks, say, workers, thr=None):
     done = _cached(folder, name, key, run_)
     controls = [x for b in done for x in b["controls"]]
     t = threshold(controls, len(done)) if thr is None else thr
-    sh = shares(done, t)
+    cut, matched_ = pipeline_cut(done)
+    sh = shares(done, t, cut)
+    prod = shares(done, t, PRODUCTION_CUT)
     g = gap(sh)
     out = {"blocks": [[b["target"], b["block"]] for b in done], "threshold": t if t > -math.inf else None,
-           "by_strength": {str(s): {"pipeline": c, "detector": d_, "signals": n} for s, (c, d_, n) in sh.items()},
-           "gap": g, "false_rate": _control_rate(controls, t, len(done)),
+           "by_strength": {str(s): {"pipeline": c, "pipeline_production_cut": prod[s][0], "detector": d_,
+                                    "signals": n} for s, (c, d_, n) in sh.items()},
+           "gap": g, "false_rate": _control_rate(done, t), "pipeline": _pipeline_rate(done, cut, matched_),
            "cost": {"block_seconds": [b["seconds"] for b in done],
                     "search_s": round(sum(tr["cost"].get("search_s", 0) for b in done for tr in b["trials"]), 1),
                     "child_cpu_s": round(sum(tr["cost"][k].get("cpu_s", 0) for b in done for tr in b["trials"]
                                              for k in ("plant", "detect")), 1)}}
     _ledger(hid, name, blocks=out["blocks"], threshold=out["threshold"], gap=g, gap_against=GAP_AGAINST,
-            false_rate=out["false_rate"])
+            false_rate=out["false_rate"], pipeline=out["pipeline"])
     return out, done
 
 
@@ -429,8 +491,12 @@ def test_hypothesis(folder, say=print, n_blocks=TEST_BLOCKS, workers=2, search=T
             else:
                 thr = st["threshold"] if st["threshold"] is not None else -math.inf
                 stage = "crowded"
+                thrs = {"clean": thr}
                 if crowded:
-                    row["stages"]["crowded"] = _signal_stage("crowded", folder, hid, sources, crowded, say, workers)[0]
+                    cst = _signal_stage("crowded", folder, hid, sources, crowded, say, workers)[0]
+                    row["stages"]["crowded"] = cst
+                    if cst["gap"] and cst["threshold"] is not None:
+                        thrs["crowded"] = cst["threshold"]
                 stage = "independent"
                 ind = folder / "signal_independent.py"
                 if ind.exists():
@@ -449,7 +515,7 @@ def test_hypothesis(folder, say=print, n_blocks=TEST_BLOCKS, workers=2, search=T
                     row["outcome"] = "gap not confirmed by the independent version"
                 elif search:
                     stage = "search"
-                    row["stages"]["search"] = search_blocks(hid, sources, thr, done, say, workers)
+                    row["stages"]["search"] = search_blocks(hid, sources, thrs, done, say, workers)
                     row["outcome"] = "gap, leads (exploratory)" if row["stages"]["search"]["n_leads"] else \
                         "gap, nothing over the threshold"
                 else:
@@ -475,13 +541,19 @@ def measures(row):
     return {k: v for k, v in m.items() if v is not None}
 
 
-def search_blocks(hid, sources, thr, done, say, workers=2):
-    """The detector, at its threshold, on every cached block's plain looks in true order (the clean stage's runs
-    reused). Every lead is exploratory: found with a threshold set on these data, by one of many hypotheses."""
+def search_blocks(hid, sources, thrs, done, say, workers=2):
+    """The detector on the cached blocks' plain looks in true order (the clean stage's runs reused), each class of
+    block at its own stage's threshold (`thrs`: {"clean": t, "crowded": t}); a class with no threshold there (no
+    gap shown in it) is not searched. Every lead is exploratory: found with a threshold set on these data, by one
+    of many hypotheses."""
     d = _discovery()
     have = {(b["target"], b["block"]): b["plain"] for b in done}
+    by_class = {cls: cached_blocks(cls) for cls in ("clean", "crowded")}
+    skipped = {cls: len(v) for cls, v in by_class.items() if cls not in thrs}
+    todo = [(tk, thrs[cls]) for cls, v in by_class.items() if cls in thrs for tk in v]
 
-    def one(tk):
+    def one(job):
+        tk, thr = job
         if tk in have:
             dets = have[tk]
         else:
@@ -491,18 +563,21 @@ def search_blocks(hid, sources, thr, done, say, workers=2):
             finally:
                 w.close()
         return [{"target": tk[0], "block": tk[1], "exploratory": True, **x} for x in dets if x["score"] > thr]
-    blocks = cached_blocks()
+    blocks = [tk for tk, _ in todo]
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        leads = sorted((x for got in pool.map(one, blocks) for x in got), key=lambda x: -x["score"])
-    say(f"  {hid}: searched {len(blocks)} blocks, {len(leads)} over the threshold")
-    _ledger(hid, "search", blocks=len(blocks), threshold=thr, leads=len(leads), exploratory=True)
+        leads = sorted((x for got in pool.map(one, todo) for x in got), key=lambda x: -x["score"])
+    say(f"  {hid}: searched {len(blocks)} blocks, {len(leads)} over the threshold"
+        + (f"; not searched (no gap shown there): {skipped}" if skipped else ""))
+    _ledger(hid, "search", blocks=len(blocks), thresholds=thrs, not_searched=skipped, leads=len(leads),
+            exploratory=True)
     if leads:
         ask_question("explain-observation", f"leads:{hid}", [hid],
                      f"{hid}'s detector, at its threshold, passed {len(leads)} places in the plain looks of "
                      f"{len(blocks)} cached blocks (exploratory). The strongest: "
                      + json.dumps(leads[:20]) + ". What could they be? Propose hypotheses that would tell.",
                      {"leads": len(leads)})
-    return {"blocks": len(blocks), "n_leads": len(leads), "leads": leads[:MAX_LEADS], "exploratory": True}
+    return {"blocks": len(blocks), "thresholds": thrs, "not_searched": skipped, "n_leads": len(leads),
+            "leads": leads[:MAX_LEADS], "exploratory": True}
 
 
 def cross_tests(hid, sources, thr, say, workers=2):
@@ -516,7 +591,8 @@ def cross_tests(hid, sources, thr, say, workers=2):
         alt = dict(sources, signal=(Path(r["folder"]) / "signal.py").read_text(encoding="utf-8"))
         with ThreadPoolExecutor(max_workers=workers) as pool:
             done = list(pool.map(lambda tk: _block_tests(alt, f"{hid}x{r['id']}", *tk, say), blocks))
-        got[r["id"]] = {str(s): {"pipeline": c, "detector": d_} for s, (c, d_, _) in shares(done, thr).items()}
+        got[r["id"]] = {str(s): {"pipeline": c, "detector": d_}
+                        for s, (c, d_, _) in shares(done, thr, pipeline_cut(done)[0]).items()}
         own = r.get("stages", {}).get("clean", {}).get("by_strength", {})
         hits = [s for s, v in got[r["id"]].items() if v["detector"] >= SURPRISE_DETECTOR
                 and own.get(s, {}).get("pipeline", 1.0) <= SURPRISE_PIPELINE]
@@ -957,10 +1033,18 @@ def take_independent(row, answer, model, say=print):
     return test_hypothesis(folder, say)
 
 
+PROPOSERS = ("claude-opus-5-5", "claude-sonnet-5-5")    # in turn, request by request, unless one is named
+
+
 def _other_model(model):
     import evolve
     m = model or evolve.DEFAULT_MODEL
     return "claude-sonnet-5-5" if "opus" in m else "claude-opus-5-5"
+
+
+def proposer(n, model=None):
+    """The model asked for request n: the one named, or PROPOSERS in turn."""
+    return model or PROPOSERS[n % len(PROPOSERS)]
 
 
 def _write_request(name, text, meta, say):
@@ -980,8 +1064,8 @@ def run(n_hyp, live=False, generator="claude", model=None, critic_model=None, sa
         if not _discovery().check_passed():
             raise yoke.Refusal("INVALID_REQUEST", "no check pass for today's code and blocks: run "
                                                   "`discovery.py check` first (it must pass)")
-        if (critic_model or evolve.DEFAULT_MODEL) == (model or evolve.DEFAULT_MODEL):
-            say(f"warning: the critic is the generator's own model ({model or evolve.DEFAULT_MODEL})")
+        if critic_model and model and critic_model == model:
+            say(f"warning: the critic is the generator's own model ({model})")
 
     def ask(text, who, tools=""):
         return evolve.call_api("", text, who, cap) if generator == "api" else \
@@ -991,6 +1075,8 @@ def run(n_hyp, live=False, generator="claude", model=None, critic_model=None, sa
     start = 1 + max(have, default=0)
     for n in range(start, start + n_hyp):
         text, meta = request(n)
+        who_proposes = proposer(n, model)
+        meta = dict(meta, proposer=who_proposes if generator != "manual" else "by hand")
         name = f"x{n:04d}_{meta['kind']}"
         if not live or generator == "manual":
             _write_request(name, text, dict(meta, request="hypothesis"), say)
@@ -1000,20 +1086,20 @@ def run(n_hyp, live=False, generator="claude", model=None, critic_model=None, sa
         say(f"{name}: asking ({meta['kind']}, {meta['viewpoint']}, register {'shown' if meta['saw_register'] else 'not shown'})",
             flush=True)
         try:
-            row = take(ask(text, model), name, meta, say)
+            row = take(ask(text, who_proposes), name, meta, say)
             if row and row.get("stages", {}).get("independent", {}).get("status", "").startswith("pending"):
-                other = _other_model(model)
+                other = _other_model(who_proposes)
                 row = take_independent(row, ask(independent_request(row), other), other, say) or row
             if row and row.get("outcome") != "failed" and row.get("record") != "reasoning":
-                lessons, ok, why = check_lessons(row, ask(lessons_request(row), model))
+                lessons, ok, why = check_lessons(row, ask(lessons_request(row), who_proposes))
                 note(row["id"], lessons=lessons, lessons_checked=ok, lessons_mismatch=why)
             if row and (row.get("record") == "reasoning" or n % CRITIC_EVERY == 0):
-                who = critic_model or evolve.DEFAULT_MODEL
+                who = critic_model or _other_model(who_proposes)
                 tools = evolve.CRITIC_TOOLS if generator == "claude" else ""
                 crit = ask(critic_request(row), who, tools)
                 NOTES.mkdir(parents=True, exist_ok=True)
                 (NOTES / f"critic_{n:04d}.md").write_text(
-                    f"<!-- critic: {who}; generator: {model or evolve.DEFAULT_MODEL} ({generator}); web search: "
+                    f"<!-- critic: {who}; generator: {who_proposes} ({generator}); web search: "
                     f"{'yes' if tools else 'no'} -->\n" + crit, encoding="utf-8")
                 note(row["id"], critic_model=who, **parse_critic(crit))
         except RuntimeError as e:

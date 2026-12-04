@@ -19,11 +19,17 @@ tools/judge_worker.py is. It
      look and the production cadence test on the six, and says for each
      planted signal whether a candidate lies on it; then the detector's
      detect(looks), in another child that is given the planted looks and
-     nothing else, and the best score it gives on each planted signal;
+     nothing else, and the best score it gives on each planted signal.
+     The cadence test is run at each cut in CUTS, from the production
+     cut down to where the search stops keeping hits, so tools/explore.py
+     can compare the two at the same false rate;
    - "detect": the detector on the plain looks, in the order asked (the
      true one for a search, a wrong choice of ON looks for a control);
    - "measure": an observation's measure(looks) on the plain looks, in the
-     order asked: one number, nothing planted.
+     order asked: one number, nothing planted;
+   - "pipeline": the production cadence test on the plain looks' own hits,
+     in the order asked, at each cut in CUTS: its candidate counts (a
+     wrong order is the pipeline's control, the true order its workload).
 
 A planted signal the conventional search already had a candidate on in
 the plain looks is not counted as found by it; tools/explore.py does the
@@ -49,6 +55,7 @@ MAX_DETECTIONS = 1000
 MAX_BAND_MHZ = 0.1          # a planted signal's band is at most 100 kHz: wider says nothing about where it is
 TOL_MHZ = 6e-6              # matched's frequency tolerance, for a signal given as one frequency
 CUT = 10.0                  # the production search's cut: hits under it are shadow hits
+CUTS = (10.0, 9.0, 8.0, 7.0, 6.0, 5.0)  # the cadence test's cuts, down to the search's shadow floor (5)
 
 
 def _reply(out, obj):
@@ -162,9 +169,16 @@ def main():
         flats.append(f)
     plain_hits = rec["hits"]
     shape = raws[0].shape
-    plain_cands = [e["frequency_mhz"] for e in onoff.judge(
-        [onoff.Look([dict(x, shadow=x["snr"] < CUT) for x in plain_hits[j]], heads[j]["tstart"], heads[j]["fch1"],
-                    heads[j]["foff"], heads[j]["tsamp"], flats[j], j) for j in range(6)]) if e["label"] == "candidate"]
+
+    def judged(hits_by_look, flats_by_look, order, tstarts, cut):
+        """The cadence test's candidates at `cut`, look order[pos] at position pos with start time tstarts[pos]."""
+        return [e for e in onoff.judge(
+            [onoff.Look([dict(x, shadow=x["snr"] < cut) for x in hits_by_look[j]], t, heads[j]["fch1"],
+                        heads[j]["foff"], heads[j]["tsamp"], flats_by_look[j], pos)
+             for pos, (j, t) in enumerate(zip(order, tstarts))]) if e["label"] == "candidate"]
+
+    true_ts = [heads[j]["tstart"] for j in range(6)]
+    plain_cands = {c: [e["frequency_mhz"] for e in judged(plain_hits, flats, range(6), true_ts, c)] for c in CUTS}
     _hide()
     codes = {}
     for role, fn in (("signal", "plant"), ("detector", "detect"), ("measure", "measure")):
@@ -273,19 +287,15 @@ def main():
         return out_
 
     def conventional(arrays, changed):
-        """The production search on every changed look and the cadence test on the six, in true order."""
-        looks = []
-        for j in range(6):
-            h = heads[j]
-            if j in changed:
-                details = {}
-                hits = searching.search(arrays[j].astype(np.float64), h["foff"], h["tsamp"], h["fch1"], details=details)
-                flat = details["flat"]
-            else:
-                hits, flat = plain_hits[j], flats[j]
-            looks.append(onoff.Look([dict(x, shadow=x["snr"] < CUT) for x in hits], h["tstart"], h["fch1"],
-                                    h["foff"], h["tsamp"], flat, j))
-        return [e for e in onoff.judge(looks) if e["label"] == "candidate"]
+        """The production search on every changed look and the cadence test on the six, in true order, at each
+        cut: {cut: candidates}."""
+        hits, fl = list(plain_hits), list(flats)
+        for j in changed:
+            h, details = heads[j], {}
+            hits[j] = searching.search(arrays[j].astype(np.float64), h["foff"], h["tsamp"], h["fch1"],
+                                       details=details)
+            fl[j] = details["flat"]
+        return {c: judged(hits, fl, range(6), true_ts, c) for c in CUTS}
 
     for line in sys.stdin:
         if not line.strip():
@@ -307,14 +317,16 @@ def main():
             t1 = time.monotonic()
             found = conventional(arrays, changed)
             search_s = round(time.monotonic() - t1, 2)
-            conv = [any(lo <= e["frequency_mhz"] <= hi for e in found)          # a candidate the plain looks had
-                    and not any(lo <= f <= hi for f in plain_cands) for lo, hi in where]     # is not a recovery
+            conv_at = {str(c): [any(lo <= e["frequency_mhz"] <= hi for e in found[c])  # a candidate the plain
+                                and not any(lo <= f <= hi for f in plain_cands[c])     # looks had at that cut
+                                for lo, hi in where] for c in CUTS}                    # is not a recovery
             dets, derr, dcost = detect(arrays, list(range(6)), [h["tstart"] for h in heads])
             if derr:
                 _reply(out, {"error": f"detect: {derr}", "cost": {"plant": cost, "detect": dcost}})
                 continue
             best = [max((d["score"] for d in dets if lo <= d["frequency_mhz"] <= hi), default=None) for lo, hi in where]
-            _reply(out, {"signals": len(where), "bands": where, "changed": changed, "conventional": conv,
+            _reply(out, {"signals": len(where), "bands": where, "changed": changed,
+                         "conventional": conv_at[str(CUT)], "conventional_at": conv_at,
                          "detector_best": best,
                          "cost": {"plant": cost, "detect": dcost, "search_s": search_s,
                                   "wall_s": round(time.monotonic() - t0, 2)}})
@@ -342,6 +354,10 @@ def main():
             dets.sort(key=lambda d: -d["score"])
             _reply(out, {"detections": dets, "max_score": dets[0]["score"] if dets else None,
                          "cost": {"detect": dcost}})
+        elif req.get("op") == "pipeline":
+            order = [int(j) for j in req["order"]]
+            tstarts = [float(t) for t in req["tstarts"]]
+            _reply(out, {"candidates": {str(c): len(judged(plain_hits, flats, order, tstarts, c)) for c in CUTS}})
         else:
             _reply(out, {"error": f"unknown op {req.get('op')!r}"})
 

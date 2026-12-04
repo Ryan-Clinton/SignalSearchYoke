@@ -175,6 +175,43 @@ class Scoring(unittest.TestCase):
         self.assertEqual(explore.gap(explore.shares([blocked], 1.5)), [],
                          "a band the detector already fires on in the plain looks is not a recovery")
 
+    def test_the_pipeline_at_the_detectors_false_rate(self):
+        cuts = ["10.0", "8.0", "6.0"]
+
+        def block(counts, conv):
+            return {"plain": [], "controls": [None] * 4, "control_scores": [[]] * 4,
+                    "pipeline_plain": dict.fromkeys(cuts, 1),
+                    "pipeline_controls": [dict(zip(cuts, c)) for c in counts],
+                    "trials": [{"signals": 1, "bands": [[1.0, 1.1]], "conventional": [False],
+                                "conventional_at": dict(zip(cuts, conv)), "detector_best": [None]}
+                               for _ in explore.STRENGTHS]}
+        quiet = [(0, 0, 3)] * 4
+        blocks = [block(quiet, ([False], [True], [True])) for _ in range(10)]
+        self.assertEqual(explore.pipeline_cut(blocks), ("8.0", True), "one run in ten blocks may pass: 6 lets 40")
+        sh = explore.shares(blocks, 0.0, "8.0")
+        self.assertEqual(sh[300.0][0], 1.0, "the pipeline's share at its matched cut")
+        self.assertEqual(explore.shares(blocks, 0.0)[300.0][0], 0.0, "and at the production cut")
+        noisy = [block([(1, 1, 1)] * 4, ([False],) * 3) for _ in range(10)]
+        self.assertEqual(explore.pipeline_cut(noisy), ("10.0", False), "no cut matches: production, marked")
+        self.assertEqual(explore.pipeline_cut([{"controls": []}]), ("10.0", None))
+        rate = explore._pipeline_rate(blocks, "6.0", True)
+        self.assertEqual((rate["with_candidates"], rate["false_candidates"]["count"],
+                          rate["true_order_candidates"]["count"]), (40, 120, 10))
+
+    def test_false_detections_counted_apart_from_runs(self):
+        blocks = [{"controls": [9.0, None], "control_scores": [[9.0] * 1000, []],
+                   "plain": [{"frequency_mhz": 1.0, "score": 5.0}, {"frequency_mhz": 2.0, "score": 1.0}]}]
+        r = explore._control_rate(blocks, 2.0)
+        self.assertEqual(r["over_threshold"], 1, "one control run passes")
+        self.assertEqual(r["false_detections"]["count"], 1000, "with a thousand false detections")
+        self.assertEqual(r["true_order_over"]["count"], 1, "the true order's own work")
+
+    def test_proposers_take_turns(self):
+        self.assertEqual({explore.proposer(n) for n in range(4)}, set(explore.PROPOSERS))
+        self.assertNotEqual(explore.proposer(1), explore.proposer(2))
+        self.assertEqual(explore.proposer(3, "m"), "m", "a named model is used for every request")
+        self.assertNotEqual(explore._other_model(explore.proposer(1)), explore.proposer(1))
+
     def test_poisson_upper(self):
         self.assertAlmostEqual(explore.poisson_upper(0), 2.9957, places=3)
         self.assertAlmostEqual(explore.poisson_upper(1), 4.7439, places=3)
@@ -260,8 +297,8 @@ def _fake_block(sources, hid, target, k, say):
     trials = [{"signals": 1, "bands": [[1000.0, 1000.01]], "conventional": [False],
                "detector_best": [10.0 if found and s >= 4.8 else None],
                "cost": {"plant": {"cpu_s": 0.1}, "detect": {"cpu_s": 0.1}, "search_s": 1.0}} for s in explore.STRENGTHS]
-    return {"target": target, "block": k, "plain": [], "controls": [1.0] * explore.CONTROLS, "trials": trials,
-            "seconds": 1.0}
+    return {"target": target, "block": k, "plain": [], "controls": [1.0] * explore.CONTROLS,
+            "control_scores": [[1.0]] * explore.CONTROLS, "trials": trials, "seconds": 1.0}
 
 
 class Stages(_Temp):
@@ -302,6 +339,28 @@ class Stages(_Temp):
         self.assertEqual(row["outcome"], "gap, nothing over the threshold")
         self.assertEqual(row["measures"]["independent_gap"], list(explore.STRENGTHS[2:]))
         self.assertEqual(self.searched, ["h1"])
+
+    def test_crowded_blocks_searched_only_with_a_crowded_gap(self):
+        (self.folder / "signal_independent.py").write_text("SIGNAL, written again")
+        seen = {}
+        explore.search_blocks = lambda hid, sources, thrs, *a, **k: seen.update(thrs) or             {"blocks": 2, "n_leads": 0, "leads": [], "exploratory": True}
+        explore.test_hypothesis(self.folder, say=lambda *a, **k: None)
+        self.assertEqual(set(seen), {"clean", "crowded"}, "a gap in both: each class at its own threshold")
+        crowded_fails = lambda src, hid, target, k, say: _fake_block(
+            dict(src, signal="NOTHING") if ":" not in hid and target == "C" else src, hid, target, k, say)
+        explore._block_tests = crowded_fails
+        explore.cached_blocks = lambda cls=None, target=None: [("C", 1), ("C", 2)] if cls == "crowded" else             [("T", 1), ("T", 2)]
+        seen.clear()
+        row = explore.test_hypothesis(self.folder, say=lambda *a, **k: None)
+        self.assertEqual(row["stages"]["crowded"]["gap"], [])
+        self.assertEqual(set(seen), {"clean"}, "no crowded gap: crowded blocks are not searched")
+
+    def test_search_blocks_by_class(self):
+        explore.search_blocks = self.saved_fns[2]
+        explore.cached_blocks = lambda cls=None, target=None: [("C", 1)] if cls == "crowded" else [("T", 1)]
+        done = [{"target": "T", "block": 1, "plain": [{"frequency_mhz": 1.0, "score": 5.0}]}]
+        got = explore.search_blocks("h", {"detector": "D"}, {"clean": 1.0}, done, lambda *a, **k: None)
+        self.assertEqual((got["blocks"], got["n_leads"], got["not_searched"]), (1, 1, {"crowded": 1}))
 
     def test_a_failure_records_its_stage(self):
         explore._block_tests = lambda *a, **k: (_ for _ in ()).throw(explore.Failed("plant: broke"))
