@@ -4,6 +4,8 @@
 
 > *Do not optimise the system to find the alien signals we imagine.
 > Optimise its ability to discover what we have not yet imagined.*
+>
+> We're building the capacity to investigate scientific possibilities continuously.
 
 A search for narrowband radio signals in Breakthrough Listen's open data,
 with an ON-OFF cadence test that asks whether a signal comes from the target
