@@ -109,7 +109,8 @@ SEEDS = ROOT / "tools" / "explore_seeds"
 STRENGTHS = (0.3, 1.2, 4.8, 19.0, 75.0, 300.0)
 TEST_BLOCKS = 10
 CROWDED_TARGET = "HIP17147"
-STAGE_FORMAT = 2        # what a block's stored results hold; a stage stored in another format is run again
+STAGE_FORMAT = 2        # what a block's stored results hold (see measured_by)
+MEASURING = ("tools/explore_worker.py", "searching.py", "onoff.py")   # the code that makes a block's results
 PRODUCTION_CUT = "10.0"
 CROSS_BLOCKS, CROSS_MAX = 3, 3
 CONTROLS = 4            # wrong ON choices a block, for the detector's threshold
@@ -131,6 +132,20 @@ VIEWPOINTS = ("information theory", "radar", "telecommunications engineering", "
 ASSUMPTIONS = ("the signal is narrowband", "its drift is linear", "it is in the ON looks and not the OFF looks",
                "it is steady through the cadence", "each event stands alone", "power is the evidence",
                "communication is the purpose", "it sits where the processing looks")
+
+
+def measured_by():
+    """The fingerprint of what a block's stored results depend on besides the hypothesis's own code and the
+    blocks: the worker, the search and the cadence test it runs, the strengths, the control choices and the
+    format. A stage stored under another fingerprint is run again."""
+    code = "".join((ROOT / f).read_text(encoding="utf-8") for f in MEASURING)
+    return _sha(json.dumps([code, list(STRENGTHS), _controls(), STAGE_FORMAT]))
+
+
+def tested_by():
+    """measured_by and this file (how stored results are turned into thresholds, shares and gaps): a register row
+    of another fingerprint is out of date; testing it again reuses its stored stages."""
+    return _sha(measured_by() + Path(__file__).read_text(encoding="utf-8"))
 
 
 def _sha(text):
@@ -405,7 +420,7 @@ def _cached(folder, stage, key, fn):
 def _signal_stage(name, folder, hid, sources, blocks, say, workers, thr=None):
     """Planting and detection on `blocks`: the threshold (from these blocks' controls unless given), the
     shares and the gap; recorded in the ledger."""
-    key = [_sha(sources["signal"]), _sha(sources["detector"]), blocks, thr, list(STRENGTHS), STAGE_FORMAT]
+    key = [_sha(sources["signal"]), _sha(sources["detector"]), blocks, thr, measured_by()]
 
     def run_():
         with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -431,7 +446,7 @@ def _signal_stage(name, folder, hid, sources, blocks, say, workers, thr=None):
 
 
 def _observation_stage(name, folder, hid, sources, blocks, say, workers):
-    key = [_sha(sources["measure"]), blocks]
+    key = [_sha(sources["measure"]), blocks, measured_by()]
 
     def run_():
         with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -458,7 +473,8 @@ def test_hypothesis(folder, say=print, n_blocks=TEST_BLOCKS, workers=2, search=T
     record = idea.get("record", "signal")
     hid = folder.name
     row = {"id": hid, "utc": _now(), "record": record, "idea": idea, "folder": str(folder), "stages": {},
-           "gap_against": GAP_AGAINST, "format": STAGE_FORMAT}
+           "gap_against": GAP_AGAINST, "format": STAGE_FORMAT, "measured_by": measured_by(),
+           "tested_by": tested_by()}
     t0 = time.monotonic()
     stage = "start"
     try:
@@ -1033,13 +1049,14 @@ def take_independent(row, answer, model, say=print):
     return test_hypothesis(folder, say)
 
 
-PROPOSERS = ("claude-opus-5-5", "claude-sonnet-5-5")    # in turn, request by request, unless one is named
+PROPOSERS = ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5")   # in turn, unless one is named
 
 
 def _other_model(model):
+    """The model after `model` in PROPOSERS (Opus for one not in it): the independent version and the critic."""
     import evolve
     m = model or evolve.DEFAULT_MODEL
-    return "claude-sonnet-5-5" if "opus" in m else "claude-opus-5-5"
+    return PROPOSERS[(PROPOSERS.index(m) + 1) % len(PROPOSERS)] if m in PROPOSERS else "claude-opus-5-5"
 
 
 def proposer(n, model=None):
@@ -1137,7 +1154,7 @@ def seed(say=print, n_blocks=TEST_BLOCKS, search=True):
     """The hand-made hypotheses in tools/explore_seeds, each copied to its folder and tested once; for each with a
     gap, the request for its independent version is written to the inbox (not sent)."""
     one_look_events()
-    done = {r["id"] for r in register() if r.get("format") == STAGE_FORMAT}
+    done = {r["id"] for r in register() if r.get("tested_by") == tested_by()}
     for src in sorted(p for p in SEEDS.iterdir() if p.is_dir()):
         hid = f"seed_{src.name}"
         if hid in done:

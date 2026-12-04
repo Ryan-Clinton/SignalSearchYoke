@@ -212,6 +212,28 @@ class Scoring(unittest.TestCase):
         self.assertEqual(explore.proposer(3, "m"), "m", "a named model is used for every request")
         self.assertNotEqual(explore._other_model(explore.proposer(1)), explore.proposer(1))
 
+    def test_stored_results_fingerprinted_by_the_code_that_made_them(self):
+        fp = explore.measured_by()
+        self.assertEqual(fp, explore.measured_by())
+        self.assertNotEqual(explore.tested_by(), fp)
+        saved = explore.STRENGTHS
+        try:
+            explore.STRENGTHS = saved + (1000.0,)
+            self.assertNotEqual(explore.measured_by(), fp, "other strengths: stored stages are run again")
+        finally:
+            explore.STRENGTHS = saved
+        saved = explore.MEASURING
+        try:
+            explore.MEASURING = saved + ("tools/explore.py",)
+            self.assertNotEqual(explore.measured_by(), fp, "the measuring code is in the fingerprint")
+        finally:
+            explore.MEASURING = saved
+
+    def test_the_other_model_is_never_the_proposer(self):
+        for m in explore.PROPOSERS:
+            self.assertNotEqual(explore._other_model(m), m)
+        self.assertIn("claude-fable-5-2", explore.PROPOSERS)
+
     def test_poisson_upper(self):
         self.assertAlmostEqual(explore.poisson_upper(0), 2.9957, places=3)
         self.assertAlmostEqual(explore.poisson_upper(1), 4.7439, places=3)

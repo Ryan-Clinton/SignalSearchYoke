@@ -76,7 +76,9 @@ Each stage is recorded. A failure records the stage it failed at.
      lowest at which at most 0.1 of those runs a block give a candidate,
      the detector's rule. If no cut gets there, the production cut is used
      and marked unmatched. Its share at the production cut is kept beside
-     it.
+     it. Both are matched on the share of control runs with anything over
+     the line, not on the number of false detections: those are counted
+     for both (below) but not matched.
    - **The gap**: a strength where the detector finds at least half and
      the pipeline, at its matched cut, at most a fifth. The gap is against
      this project's pipeline (`searching.search` and `onoff.judge`). A
@@ -128,6 +130,11 @@ pipeline at its cut, each with its Poisson 95% upper bound a block:
   would make.
 
 The first is in-sample: the threshold was set on the same control runs.
+
+Stored results carry a fingerprint of the code that made them (the
+worker, the search, the cadence test, the strengths and the control
+choices); a stage stored under another fingerprint is run again, and a
+register row made by other code is out of date.
 The true order is not used to set it, because a real signal could be in
 it.
 
@@ -170,9 +177,9 @@ A critic, on the model that did not propose, with web search on the
 claude route, runs on every fourth hypothesis and on every reasoning
 record.
 
-Proposers take turns, Opus then Sonnet, request by request, unless one
-model is named. The independent version and the critic go to the model
-that did not propose. Ideas from other providers' models (ChatGPT,
+Proposers take turns, Fable, Opus, then Sonnet, request by request,
+unless one model is named. The independent version and the critic go to
+the next model in that turn, never the proposer. Ideas from other providers' models (ChatGPT,
 Gemini) come in by hand: the request in the inbox is pasted to them and
 the answer saved beside it, and `collect` tests it like any other. Each
 record names its proposer.
@@ -243,5 +250,7 @@ planted looks is most of it: 6 strengths, up to 3 changed looks each),
 up to 20 minutes on the busiest crowded blocks. Clean and crowded stages
 took 70 minutes in all. With the independent version and three
 cross-tests, a signal hypothesis is about 2-2.5 hours of machine time:
-10 in a day, 100 in about 10 days. Model calls are a few thousand tokens
+10 in a day, 100 in about 10 days, if every one went the whole way. One
+with no clean gap stops after the clean stage, about 20-40 minutes, and
+most are expected to stop there. Model calls are a few thousand tokens
 a request. Where the time goes is in each stage's `cost`.
