@@ -49,6 +49,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -273,12 +274,32 @@ def call_claude(text, model=None, budget_usd=None, stop=WEEKLY_STOP):
     if last and last[0] >= stop:
         raise yoke.Refusal("INVALID_REQUEST", f"the subscription's week is {last[0]:.0%} used (stop at {stop:.0%}); "
                                      f"it resets {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(last[1]))}")
+    for attempt in range(3):
+        try:
+            return _claude_once(text, model, budget_usd)
+        except RuntimeError:
+            five = _last_window("five_hour")
+            if attempt == 2 or not five or five.get("status") == "allowed" and five["utilization"] < 0.98:
+                raise
+            wait = max(60.0, five["resetsAt"] - time.time() + 60)
+            print(f"  the five-hour window is used up: waiting {wait / 60:.0f} min", flush=True)
+            time.sleep(wait)
+
+
+def _last_window(name):
+    p = OUT / "calls.jsonl"
+    rows = [json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.strip()] if p.exists() else []
+    return next((c[name] for c in reversed(rows) if c.get("generator") == "claude" and c.get(name)), None)
+
+
+def _claude_once(text, model, budget_usd):
     cmd = ["claude", "-p", "--tools", "", "--no-session-persistence", "--output-format", "stream-json", "--verbose"]
     if model:
         cmd += ["--model", model]
     if budget_usd:
         cmd += ["--max-budget-usd", str(budget_usd)]
-    got = subprocess.run(cmd, input=text, capture_output=True, text=True, encoding="utf-8", timeout=1800)
+    got = subprocess.run(cmd, input=text, capture_output=True, text=True, encoding="utf-8", timeout=1800,
+                         cwd=tempfile.gettempdir())     # away from this project: its memory and notes are not sent
     reply, windows = {}, {}
     for line in got.stdout.splitlines():
         try:
@@ -373,6 +394,7 @@ def run(generations, live=False, generator="api", model=None, budget_usd=None, c
     if live:
         _seed(say)
     start = 1 + max((int(p.stem[1:4]) for p in POP.glob("g[0-9][0-9][0-9]_*.py")), default=0) if POP.exists() else 1
+    failures = 0
     for gen in range(start, start + generations):
         kind = ("refine", "combine", "explore")[gen % 3]
         name = f"g{gen:03d}_{kind}"
@@ -388,7 +410,16 @@ def run(generations, live=False, generator="api", model=None, budget_usd=None, c
             say(f"{name}: paste {INBOX / (name + '.md')} into the assistant; save its answer as {name}.answer.md")
             continue
         say(f"{name}: asking (about {(len(fixed) + len(varying)) // 4:,} tokens)", flush=True)
-        take(ask(fixed, varying, generator, model, cap, budget_usd, stop), name, kind, say)
+        try:
+            take(ask(fixed, varying, generator, model, cap, budget_usd, stop), name, kind, say)
+            failures = 0
+        except RuntimeError as e:      # one failed call is skipped; three in a row end the run
+            failures += 1
+            say(f"  {name}: {str(e)[-300:]}")
+            _log("rejected.jsonl", {"name": name, "why": "the call failed", "error": str(e)[-1000:]})
+            if failures >= 3:
+                raise
+            continue
         if gen % CRITIC_EVERY == 0 and board():
             (OUT / "notes").mkdir(parents=True, exist_ok=True)
             (OUT / "notes" / f"critic_{gen:03d}.md").write_text(
