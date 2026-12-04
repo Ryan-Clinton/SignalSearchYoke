@@ -12,6 +12,10 @@ the field's formula: a steady narrowband tone, drifting in a straight line,
 present in the ON looks and absent from the OFF looks. This document is
 about the formula itself.
 
+These hypotheses are the first entries of a register that the
+exploration engine ([exploration-engine.md](exploration-engine.md)) adds
+to and tests, not the project's chosen direction.
+
 Nothing here is a result. Every "untried" below means "not found in the
 literature checked on 4 December 2026" (sources at the end, each read at
 its source); it is a claim to be disproved, not a priority.
@@ -72,28 +76,42 @@ when to stop.
 Earth, so its drift changes across the cadence by an amount set by the
 target's position, the telescope's site and the time. Computed here for
 the 2017 KIC 8462852 cadence at 1.84 GHz: Earth's rotation gives a drift of
-+0.082 to +0.091 Hz/s across the six looks, changing by about 0.01 Hz/s in
-27 minutes, which bends the track about 7 Hz (2.5 channels) away from a
-straight line over the cadence. A transmitter on the ground has none of
-that; a satellite has its own, unrelated to the target.
++0.082 to +0.091 Hz/s across the six looks, a change of about 0.009 Hz/s
+in 27 minutes (a second derivative of about 5.6e-6 Hz/s^2). Against the
+straight line a search would fit, that bend leaves at most about 1.2 Hz
+(f''T^2/12 at the ends, half that in the middle): under half a 2.79 Hz
+channel. Each look's own drift carries the change too (0.009 Hz/s against
+a per-look drift step of about 0.0096 Hz/s). A transmitter on the ground
+has none of it; a satellite has its own, unrelated to the target. (An
+earlier version of this page said 7 Hz: that is the bend against the
+first look's drift extended, not against the best line.)
 
 **Challenges:** the ON-OFF cadence as the only test of where a signal comes
 from.
 
-**Closest work:** the blc1 analysis did this once, by eye, for one signal
-(its drift did not match Proxima's); Li et al. 2022 predict drift curves
-over hours. **Not found:** a test that predicts the cadence-wide curve for
-the target and scores every candidate against it, with a stated power.
+**Closest work:** SETI@home (Anderson et al. 2025) corrects every
+detection for the receiver's motion and drops groups whose barycentric
+frequency varies more than their topocentric one, but does not fit
+curvature and says its checks do not ensure a plausible
+sum-of-sinusoids fit; Project META corrected for Earth's motion (Horowitz &
+Sagan 1993); the blc1 analysis compared one signal's drift with Proxima's,
+by eye; Li et al. 2022 predict drift curves over hours. Using the
+receiver's motion is not new. **Not found:** how much localisation
+information the curvature within one discontinuous cadence holds, and a
+test built on it with a stated power.
 
 **Might be new:** a localisation test that works on signals the cadence
 throws away (present in an OFF look through a sidelobe, or in one ON look
 only), and a second, independent test on those it keeps.
 
-**Against:** the transmitter's own planet adds curvature of its own, of the
-same order for an Earth-like rotation and unknown in sign, so the test can
-reject (wrong curvature for any plausible source frame) more easily than it
-can confirm; 7 Hz over 27 minutes needs strong signals; local oscillators
-drift nonlinearly too.
+**Against, and first to be settled:** identifiability. The transmitter's
+own planet adds curvature of the same order for an Earth-like rotation,
+unknown in sign, so over one cadence the receiver's term and the source's
+may not be separable at all; the test may only reject (curvature no
+plausible source frame gives). A bend of about 1 Hz needs high S/N; local
+oscillators drift nonlinearly too; a signal in one look shows no
+cadence-wide bend. Longer spans, another hour angle or another epoch break
+the ambiguity, and the first question is how much each would.
 
 **Prediction:** planted sky-fixed signals show the predicted curvature
 within their measured error; strong ground interference in the 2016 and
@@ -130,7 +148,9 @@ common; drift is poorly measured at low S/N.
 **Prediction:** in our sessions the groups found are interference
 families, with fractional drifts unlike the target's prediction; planted
 multi-tone sources are recovered as groups at their planted value, at a
-measured false-group rate in frequency-shuffled controls.
+measured false-group rate. The controls must keep interference's own
+structure (harmonics of one oscillator share a fractional drift too):
+hits from another session or another target, not shuffled frequencies.
 
 **Data:** the hit store (every hit's frequency and drift, every look).
 
@@ -146,8 +166,12 @@ planet or a sweeping beam make a steady transmitter look intermittent, so
 
 **Challenges:** persistence across the cadence.
 
-**Closest work:** the 1997 paper; Brzycki et al. 2023 (scintillation
-within a scan); Gray 2020 (planetary days). **Not found:** one model
+**Closest work:** the 1997 paper, and its test: Lazio, Tarter & Backus
+2002 re-observed 9 of META's 11 candidates and ruled out steady sources
+seen through scintillation at 97.8% or more (99% for the strengths the
+1997 paper favoured), leaving intrinsically intermittent transmitters
+open; Brzycki et al. 2023 (scintillation within a scan); Gray 2020
+(planetary days); SETI@home 2025 groups detections across epochs. **Not found:** one model
 joining scintillation with rotation or beam sweep into a probability that
 a one-look event repeats, used to design a search.
 
@@ -240,13 +264,12 @@ investigated.
 
 ## Order
 
-1. H1's numbers: the curvature error against S/N from planted signals, and
-   the measured curvature of the sessions' strong events. Hours, with what
-   is on disk.
-2. H2's histogram over the hit store.
-3. H3's timescales for the targets held.
-4. H4 and H5 as planting experiments, once 1-3 have said which questions
-   are alive.
+None of these is the project's priority over the others. They go into the
+exploration engine's register ([exploration-engine.md](exploration-engine.md))
+beside the hypotheses it generates, and are tested the same way: H4 and
+H5 fit its test as they stand (a signal planted, a detector, the gap
+against the conventional search); H1 first needs its identifiability
+worked out, H2 its controls, H3 the targets' scintillation timescales.
 
 ## Sources (read 4 December 2026)
 
@@ -266,5 +289,8 @@ investigated.
 - Li et al. 2022 (long-term drift): https://arxiv.org/abs/2208.02511
 - Choza et al. 2024: https://arxiv.org/abs/2312.03943
 - Harp et al. 2018, ApJ 869, 66: https://arxiv.org/abs/1506.00055
+- Anderson et al. 2025, SETI@home: Data Analysis and Findings: https://arxiv.org/abs/2506.14737
+- Lazio, Tarter & Backus 2002, META candidates: https://arxiv.org/abs/astro-ph/0203516
+- Horowitz & Sagan 1993, ApJ 415, 218: https://ntrs.nasa.gov/citations/19930072472
 - Garrett 2026 (broadband): https://arxiv.org/abs/2605.10212
 - Croft 2026 (wideband, VLASS): https://arxiv.org/abs/2611.31943
