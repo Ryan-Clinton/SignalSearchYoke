@@ -108,6 +108,11 @@ That belongs in common's engine. Common has put it to Ryan as his decision, for 
 6. **Ryan's go** for the live calls.
 
 Added on 5 December, before the cell:
+- the cell runs in the second pass's folder (`data/explore_common_pass2`), agreed with common: flat band's owed
+  independent version is asked first, and the edge tone, refused at planting, is owed nothing. It runs on common
+  `d33376b` or later, whose sandbox dies with its engine however the engine ends. The second pass's pin,
+  `7c1f70f`, could leave workers running after a stop; on a stop, check with `pgrep -af ssy-judge` and kill
+  them.
 - plantings within the search's blind ends (about 420 channels at each end of the slice) are refused, and the
   brief says so. The edge tone's gap was that blind spot, so its owed independent version tests nothing new.
   Asking for it would spend a model call on a refused idea.
