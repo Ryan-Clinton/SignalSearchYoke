@@ -9,9 +9,11 @@ Run the engine inside WSL, on the judge's Python (numpy, Python 3.14), sandboxed
     wsl -d Ubuntu-26.04 -- ~/.venvs/ssy-judge/bin/python ~/common/research/engine.py \
         --domain /mnt/c/Projects/SignalSearchYoke/tools/research_domain.py register
 
-The settings are the ones closest to the old engine (a gap required in the clean class and replicated there, the
-false-rate verdict recorded but blocking nothing, controls split by arrangement); the project's own settings are
-chosen later, with Ryan.
+The settings are the project's own, agreed by Ryan on 5 December 2026 (research-engine-readiness.md): a gap
+required and replicated in the clean class, searched for where it showed, controls split by arrangement and
+shaped like a real search (research_adapter.control_choices), and a hypothesis stopped when its false rate is
+shown to be over RATE (one search of one block). The comparison with the old engine ran with FALSE_RATE_GATE =
+"record" and the old engine's controls (research-engine-migration.md).
 """
 import hashlib
 import json
@@ -36,13 +38,15 @@ DEPENDS = (ROOT / "searching.py", ROOT / "onoff.py")
 CLASSES = ("clean", "crowded")
 CROWDED_TARGET = "HIP17147"                     # the crowded class: HIP 17147's crowded blocks (2016)
 CONTROL_SPLIT = "arrangement"
-FALSE_RATE_GATE = "record"                      # the old engine recorded its false rates and gated nothing on them
+FALSE_RATE_GATE = "stop_failed"                 # a "failed" verdict stops a hypothesis; "insufficient" goes on
+REQUIRED = REPLICATE = ("clean",)
+SEARCH = "where_gap"
+SCREEN = None
+RECEIVE = True
 PUBLISH = False
 WORKERS = 4                                     # measured 5 Dec: 2.6 GB a worker, at most 3.2 (research-engine-readiness.md)
 # Ryan's rotation (4 December 2026): Fable with Opus and Sonnet.
 PROPOSERS = ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5")
-# REQUIRED, REPLICATE and SEARCH are left at the engine's defaults (a gap required and replicated in the main
-# class, clean; searched where a gap showed), which is what the old engine did; Ryan decides them.
 
 STRENGTHS = (0.3, 1.2, 4.8, 19.0, 75.0, 300.0)
 TEST_BLOCKS = 10
@@ -182,7 +186,8 @@ whole about 27 minutes (Green Bank Telescope, Breakthrough Listen's public data)
 apart, over one coarse channel of 1,048,575 channels of 2.79 Hz (about 2.9 MHz). Power only: there is no phase.
 The sessions used are KIC 8462852 at 1.1-2.7 GHz (2017) and HIP 17147 at L band (2016, crowded with
 interference). The classes of block: clean, and crowded (HIP 17147's busiest blocks). The control arrangements
-are wrong choices of three ON looks, shown with the cadence's start times in order, as the true one is."""
+are wrong choices of three ON looks shaped like a real search (each ON look next to its OFF look in time, never
+the session's first half against its second), shown with the cadence's start times in order, as the true one is."""
 
 BRIEF_CODE = """signal.py defines `plant(looks, rng, strength)`. `looks` is a list of six dicts: "spectra" (numpy
 float32, shape (16, n_channels), raw power with the instrument's band shape in it), "fch1" (MHz of channel 0),

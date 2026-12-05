@@ -37,9 +37,19 @@ CUTS = (10.0, 9.0, 8.0, 7.0, 6.0)   # the old engine's cadence-test cuts, the pr
 N_CONTROLS = 4              # wrong choices of ON looks a block, as explore.CONTROLS
 
 
+def search_shaped(ons):
+    """A choice of ON looks shaped like a real search: arranged ON, OFF, ON, OFF, ON, OFF, each ON look sits next
+    to its OFF look in time, as in the true cadence (0, 2, 4). A half-split such as (0, 1, 2) against (3, 4, 5)
+    is not: it sets the session's first half against its second, which no search in the true cadence does, and
+    a block that changes between its halves scores far over everything else there (HIP 17147 blocks 53, 54)."""
+    offs = [j for j in range(6) if j not in ons]
+    return all(abs(a - b) == 1 for a, b in zip(ons, offs))
+
+
 def control_choices():
-    """N_CONTROLS wrong choices of ON looks, spread over the 19 (explore._controls)."""
-    wrong = [c for c in itertools.combinations(range(6), 3) if c != (0, 2, 4)]
+    """N_CONTROLS wrong choices of ON looks, spread over the 7 shaped like a real search (Ryan, 5 December 2026:
+    the half-splits out). The old engine (explore._controls) spread them over all 19."""
+    wrong = [c for c in itertools.combinations(range(6), 3) if c != (0, 2, 4) and search_shaped(c)]
     return [wrong[i * len(wrong) // N_CONTROLS] for i in range(N_CONTROLS)]
 
 

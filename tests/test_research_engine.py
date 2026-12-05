@@ -262,7 +262,22 @@ class Domain(unittest.TestCase):
         self.assertEqual(dom.OUT.name, "explore_common")
         self.assertNotEqual(dom.OUT, ROOT / "data" / "explore")
         self.assertEqual({Path(p).name for p in dom.DEPENDS}, {"searching.py", "onoff.py"})
-        self.assertEqual((dom.CONTROL_SPLIT, dom.FALSE_RATE_GATE, dom.PUBLISH), ("arrangement", "record", False))
+        self.assertEqual((dom.CONTROL_SPLIT, dom.FALSE_RATE_GATE, dom.PUBLISH), ("arrangement", "stop_failed", False))
+        self.assertEqual((dom.REQUIRED, dom.REPLICATE, dom.SEARCH), (("clean",), ("clean",), "where_gap"))
+        self.assertEqual(dom.PROPOSERS, ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5"))
+
+    def test_controls_are_shaped_like_a_search(self):
+        import research_adapter as ad
+        got = ad.control_choices()
+        self.assertEqual(len(got), ad.N_CONTROLS)
+        self.assertNotIn((0, 2, 4), got)                         # never the true arrangement
+        for half in ((0, 1, 2), (3, 4, 5), (1, 2, 3), (2, 3, 4)):  # never a split of the session into halves
+            self.assertNotIn(half, got)
+            self.assertFalse(ad.search_shaped(half))
+        for c in got:                                             # each ON look next to its OFF look in time
+            arr = ad.arranged(c)
+            self.assertTrue(all(abs(arr[i] - arr[i + 1]) == 1 for i in (0, 2, 4)), c)
+        self.assertEqual(got, [(0, 2, 5), (0, 3, 4), (1, 2, 4), (1, 3, 4)])
 
     def test_held_out(self):
         plan = {"KIC8462852": {"blocks": {"17": "clean", "6": "crowded"}}, "HIP17147": {"blocks": {"3": "crowded"}}}

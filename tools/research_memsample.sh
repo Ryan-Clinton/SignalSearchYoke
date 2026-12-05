@@ -1,12 +1,12 @@
 #!/bin/bash
-# usage: research_memsample.sh [OUT_TSV]
+# usage: research_memsample.sh [OUT_TSV] [PATTERN]  (PATTERN: the pinned engine's path, default common-b8ec42f/research)
 # Samples every 5 s the summed resident memory of the pinned engine's processes (engine, workers, forked
 # children), and the largest single process, until no such process is left. One line a sample.
 out=${1:-/mnt/c/Projects/SignalSearchYoke/data/explore_common_small/memory.tsv}
 echo -e "utc\tprocesses\ttotal_rss_mb\tlargest_rss_mb" > "$out"
 seen=0
 while :; do
-  pids=$(pgrep -f "common-b8ec42f/research" || true)
+  pids=$(pgrep -f "${2:-common-b8ec42f/research}" || true)
   if [ -z "$pids" ]; then
     [ "$seen" = 1 ] && break
     sleep 5; continue
