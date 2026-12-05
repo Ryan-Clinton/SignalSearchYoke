@@ -25,7 +25,7 @@ import research_adapter as ad  # noqa: E402
 import research_domain as dom  # noqa: E402
 
 DISTRO = os.environ.get("SSY_JUDGE_DISTRO", "Ubuntu-26.04")
-COMMON = "/home/facepipe/common/research"
+COMMON = os.environ.get("SSY_COMMON", "/home/facepipe/common/research")     # a pinned worktree for a comparison
 JUDGE = "/home/facepipe/.venvs/ssy-judge/bin/python"
 BLOCK = dom.BLOCKS / "KIC8462852-017"
 SECRET_FILE = dom.DISCOVERY / "secret.json"
