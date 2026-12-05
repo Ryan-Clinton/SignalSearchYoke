@@ -41,10 +41,11 @@ shorten it if memory allows (below).
 
 ## Model calls
 
-Three or four a hypothesis: the proposal, the lessons, the critic (with web search), and an independent version
-when there is a gap. That is 18-24 for the cell, through the Claude subscription, which stops at 75% of the weekly
-limit. Two independent versions are already waiting from the seeds (edge tone and flat band). The engine asks
-for those first.
+Each hypothesis gets a proposal and, unless it fails, its lessons. An independent version is asked for when
+there is a gap. The critic (with web search) runs on every fourth request, not every hypothesis. That is 13-19
+calls for six hypotheses, plus the two independent versions the seeds are owed (edge tone and flat band): 15-21
+for the cell. They go through the Claude subscription, which stops at 75% of the weekly limit. From common
+`e9a0d48` a live run asks for every waiting independent version first.
 
 ## Settings proposed for the cell (step 4: Ryan decides)
 
@@ -72,7 +73,7 @@ three blocks and none on all ten.
 
 What could show it is a larger detector-only check for hypotheses with a gap. It would freeze the threshold, use
 blocks kept apart from development, plant nothing new, and leave the sealed blocks for `discovery.py final`.
-That belongs in common's engine, and common has been told; nothing for the first cell.
+That belongs in common's engine. Common has put it to Ryan as his decision, for after the cell; it is not built.
 
 ## Still to finish before the cell
 
@@ -80,8 +81,9 @@ That belongs in common's engine, and common has been told; nothing for the first
    engine, against the old engine's stored run, every difference explained. Its memory figures set the number
    of workers. Then the same with the settings common chooses.
 2. **The settings, with Ryan** (step 4): above.
-3. **Common's newer commit**, `d61729d`, after the comparison: exact Poisson bounds at large counts, and a seed
-   retested when what it rests on changes. Then rerun the engine tests and the sandbox probes. Its FORMAT is still
+3. **Common's newer commit**, `e9a0d48` or later, after the comparison. `d61729d` brings exact Poisson bounds
+   at large counts, and a seed retested when what it rests on changes. `e9a0d48` makes a live run ask for
+   waiting independent versions first (item 5). Then rerun the engine tests and the sandbox probes. Its FORMAT is still
    3, and a stored block's key holds neither the engine's stage arithmetic nor the domain file. So the
    comparison's block measurements are reused, not run again; only the stage summaries are recomputed.
 4. **The domain's questions()**: built (`tools/research_questions.py`). It gives the old engine's question word
@@ -89,11 +91,11 @@ That belongs in common's engine, and common has been told; nothing for the first
    against `explore.one_look_events`). The domain calls it, and sets PROPOSERS, once the comparison ends. Common
    records the domain file's hash with every run, so editing it during the comparison would show in its
    provenance.
-5. **The seeds' two independent versions.** A live run in common asks for an independent version only for the
-   hypothesis it has just taken. It does not first ask for the ones already waiting, which the old engine did
-   (`explore.pending_independents`). Common has been asked to add that. Until then, the two requests
-   (`inbox/seed_edge_tone.independent.md`, `seed_flat_band.independent.md`) need answering before new
-   hypotheses, through `collect`.
+5. **The seeds' two independent versions.** At `b8ec42f` a live run asked for an independent version only for
+   the hypothesis it had just taken. The old engine asked for the waiting ones first
+   (`explore.pending_independents`). Common added this in `e9a0d48`: a live run first asks every row whose
+   independent stage is pending, a seed's from the proposers in turn and any other's from a model other than
+   its proposer, and marks its inbox request taken. Pinning `e9a0d48` or later (item 3) closes this.
 6. **Ryan's go** for the live calls.
 
 Not blocking the cell:
