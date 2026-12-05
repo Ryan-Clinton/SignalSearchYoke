@@ -84,7 +84,8 @@ That belongs in common's engine. Common has put it to Ryan as his decision, for 
 
 ## Still to finish before the cell
 
-1. **The full comparison** (step 3): done on 5 December. Every measurement is the same on all 60 blocks, and
+1. **The full comparison** (step 3): done on 5 December. Every measurement compared is the same on all 60 blocks (scores within 1e-9, counts,
+   changed looks, verdicts; the planted arrays not byte for byte), and
    every stage difference is explained. One is a rule that differs by design: the false rate counts runs in
    common and blocks in the old engine. That rule gives the edge tone a crowded gap (above). Then comes the
    second pass, with the settings common chooses. Its memory figures set four workers (above).

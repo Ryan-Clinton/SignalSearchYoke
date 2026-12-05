@@ -196,8 +196,8 @@ stage) runs next under cj, into `data/explore_common_full/`.
 
 ## Step 3, the full comparison (5 December 2026)
 
-The four seeds through common `b8ec42f` on the old engine's ten blocks a class: KIC 8462852 blocks 0, 15, 30,
-45, 60, 72, 108, 113, 119, 121 and HIP 17147 blocks 3, 12, 22, 23, 30, 41, 44, 53, 54, 60. The settings were as
+The four seeds through common `b8ec42f` on the old engine's ten blocks a class: KIC 8462852 blocks 17, 32, 39, 54,
+68, 72, 108, 113, 119, 121 and HIP 17147 blocks 3, 12, 22, 23, 30, 41, 44, 53, 54, 60. The settings were as
 in the small comparison: the engine's defaults, `FALSE_RATE_GATE = "record"`, two workers. It ran under cj as
 `ssy-full-comparison`, 08:36 to 19:35 UT, with memory sampled from the start. It sent no model calls. The
 independent versions edge tone and flat band are owed were written to the inbox and not sent.
@@ -210,7 +210,14 @@ independent versions edge tone and flat band are owed were written to the inbox 
 | textbook tone | no gap | the same | 28 min |
 
 **Block by block** (`tools/research_compare.py data/explore_common_full`): 60 blocks (the two that stop at
-clean on 10, the two that go on also on 10 crowded), every measurement the same:
+clean on 10, the two that go on also on 10 crowded), every measurement compared the same.
+
+What "the same" covers: the detector's scores, equal within a relative tolerance of 1e-9; the pipeline's
+candidate counts at each cut; the looks each planting changed and how many signals it planted; whether each
+planted signal was found; and the outcomes and verdicts. The planted arrays themselves were not compared byte
+for byte. Their agreement is inferred from the scores on them.
+
+
 
 | Compared | Same | Different |
 |---|---|---|
@@ -296,7 +303,14 @@ What the data say about it:
 
 ## Not done yet
 
-- Step 3's second pass, with the settings common chooses, once the false rate's unit is settled.
+- Step 3's second pass, with the settings Ryan agreed on 5 December (20eeda1), running under cj as `ssy-pass2`
+  into `data/explore_common_pass2`. It includes the new controls, shaped like a real search.
+- **The new controls need a check of their own.** They were chosen after the edge tone's results were seen, so
+  the false rates they give on these blocks are not evidence that they are better. The definition is frozen
+  (`research_adapter.control_choices`, 20eeda1). Its check is the four seeds on blocks that played no part in
+  choosing it: the next 20 of each class in plan order. The false rate is recorded there. The half-split
+  arrangements stay as a diagnostic that gates nothing. The full comparison above holds them for the four
+  seeds on its 20 blocks; recording them for new hypotheses would need a hook in common's engine.
 - The old engine queued one unexplained observation for its proposers (the KIC 8462852 session's unconfirmed
   events, `explore.one_look_events`); the domain has no `questions()` yet.
 - `ready()`, which a live run calls, asks the Windows environment whether `discovery.py check` has passed for
