@@ -131,17 +131,74 @@ block (KIC 8462852 block 17), the guard bypassed on purpose so the sandbox holds
 Run unsandboxed (`SANDBOX = "none"`), the same reading probe saw the home and drive folders, read the secret
 and block files through 190 paths and read 48 other processes' files: the probes can fail.
 
+## Step 3, the small comparison (5 December 2026)
+
+Common pinned at `b8ec42f` ("a project's own kind can ask a stream in order", FORMAT 3), in a worktree of its own
+(`~/common-b8ec42f`), so common's own checkout is not touched. Our engine tests and common's sandbox probes pass
+on it (15 tests; `SSY_COMMON` points the tests at the worktree).
+
+**The old side is not rerun.** It is the old engine's seed run of 4-5 December (commit `fdd909e`, `tested_by`
+`8791290ed7579de3`). Its stored stages (`data/explore/hypotheses/*/stages/`) keep every block's raw results. The
+720 look arrays it read were hashed during the run (`data/explore/look-arrays-during-seed-run.sha256`). They
+hashed the same after it, and none was written after the run began.
+
+**The new side:** `engine.py seed --blocks 3 --no-search` under cj, writing only to
+`data/explore_common_small/`. It ran all four seeds on the first three blocks of each class in plan order:
+KIC 8462852 blocks 17, 32 and 39, and HIP 17147 blocks 3, 12 and 22. That is every strength, with SCREEN off,
+`CONTROL_SPLIT = "arrangement"` and `FALSE_RATE_GATE = "record"`. It took 2 h 20 min.
+
+**Block by block** (`tools/research_compare.py`), every one of the 18 seed-block pairs, both engines:
+
+| Compared | Same | Different |
+|---|---|---|
+| the detector's score on each control arrangement | 18 blocks | 0 |
+| the detector's scores on the plain looks | 18 blocks | 0 |
+| the pipeline's candidates on each control, at each of the cuts 10 to 6 | 360 | 0 |
+| the pipeline's candidates on the plain looks, at each cut | 90 | 0 |
+| the looks each planting changed, and how many signals it planted | 108 + 108 | 0 |
+| the detector's score on each planted signal | 108 | 0 |
+| whether the pipeline found each planted signal, at each cut | 540 | 0 |
+
+**Stage by stage** (`tools/research_compare_stages.py`): the old engine's rules on its own stored results for
+the same three blocks, against common's stage record:
+
+| Seed, class | Outcome and gap | Shares at every strength | Threshold, old rule / common | Pipeline cut, old rule / common |
+|---|---|---|---|---|
+| edge tone, clean | gap at 19, 75, 300, both | same | 0.432 / 0.058 | 9 / none (all candidates) |
+| edge tone, crowded | gap at 19, 75, 300, both | same | 0.221 / 0.020 | 6 (lowest tried) / none |
+| flat band, clean | gap at 75, 300, both | same | 38.33 / 38.33 | 9 / none |
+| flat band, crowded | no gap, both | same | 918.0 / 918.0 | 6 (lowest tried) / none |
+| noise only, clean | no gap, both | same | 38.33 / 38.33 | 9 / none |
+| textbook tone, clean | no gap, both | same | 1.150 / 0.873 | 9 / none |
+
+Every difference, with its cause:
+
+- **The threshold.** Common sets it on the even control runs of each block and tests it on the odd ones. The old
+  engine set it on all four. With three blocks, at most 0.1 of the runs may pass, which is none, so the threshold
+  is the highest control score: of the six even runs in common, of all twelve in the old engine. Where that
+  highest score is an odd run (edge tone, textbook tone), common's threshold is lower. It is exactly the even
+  runs' highest in every row, checked. Where the highest is an even run (flat band, noise only), they are equal.
+  No share changed: no planted signal scored between the two thresholds.
+- **The pipeline's cut.** Common cuts the baseline at the score over which at most 0.1 of the even control runs
+  go. On these blocks no even run has a pipeline candidate at any cut, so the cut is minus infinity (stored as
+  none) and every candidate down to cut 6 counts. The old engine took the lowest cut at which at most 0.1 a
+  block of all its runs had a candidate. One odd run of each clean block set has a candidate at cut 8, so its
+  cut was 9. No share changed: every planted signal the pipeline found, it found at cut 9 or above.
+- **The false rates.** Common measures them on the odd runs only (6 a class here) and gives a verdict
+  ("insufficient": showing 0.1 a run needs 30). The old engine recorded them on all runs, in-sample. These are
+  different measures by design; neither gates anything under `FALSE_RATE_GATE = "record"`.
+- **Not seen here.** On HIP 17147 blocks 3, 12 and 22 no control has a pipeline candidate. On the old engine's
+  ten crowded blocks 13 of 40 control runs had one at cut 10. The busy blocks come later in plan order, so the
+  full comparison is where the crowded cut gets tested.
+
+Every difference is explained. The full comparison (10 blocks a class, the same settings, with the search
+stage) runs next under cj, into `data/explore_common_full/`.
+
 ## Not done yet
 
-- Step 3: the four seeds through both engines, the old one rerun in a copy of its own, every difference
-  explained. The differences expected, from how the engines differ: the threshold set on half the control runs
-  (the even ones) and the false rate measured on the other half, where the old engine set it and measured it on
-  all four; the pipeline's cut taken from the same calibration runs by the engine's rule (the score over which at
-  most 0.1 of the runs go), where the old engine took the lowest of its cuts at which at most 0.1 a block of all
-  its control runs had a candidate, and used the production cut when none did; a block's results keyed by its
-  content; and the crowded searches, which the old engine ran on every crowded block and the new one runs on
-  HIP 17147's only, as its crowded stage was.
+- Step 3's full comparison (running), then the same with the settings common chooses.
 - The old engine queued one unexplained observation for its proposers (the KIC 8462852 session's unconfirmed
   events, `explore.one_look_events`); the domain has no `questions()` yet.
 - `ready()`, which a live run calls, asks the Windows environment whether `discovery.py check` has passed for
-  today's code and blocks, as the old engine did; it has not been run.
+  today's code and blocks, as the old engine did. The check passed on 5 December (all 120 blocks); `ready()`
+  itself has not been called yet.
