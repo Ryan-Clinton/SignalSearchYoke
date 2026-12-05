@@ -141,6 +141,35 @@ def truth(value):
     return out
 
 
+def blind_ends(head, n_t):
+    """Channels at each end of a look's slice that the production search never looks at: searching.search blanks
+    its best scores there (most + wmax + WINDOW_CHANNELS), since a line starting there runs off the slice."""
+    p = searching.Plane(np.zeros((n_t, 8), np.float32), head["tsamp"], head["foff"])
+    return p.most + p.wmax + searching.WINDOW_CHANNELS
+
+
+def verify(state, plain, planted, items):
+    """A planting is refused if it changes any channel the production search never looks at (the slice's blind
+    ends). A signal there is missed by any search, so the detector beating the pipeline on it measures where the
+    search does not look, not what it cannot see. The rule is about place, not kind: a signal of a shape the search
+    was not built for (broad, fast drifting, pulsed) is planted anywhere else and counts. (The edge tone seed, 4
+    December, measured this blind spot on purpose; common's lesson from SungrazerYoke, 5 December.)"""
+    for j, (a, b) in enumerate(zip(plain, planted)):
+        a, b = np.asarray(a), np.asarray(b)
+        if a.shape != b.shape or a.ndim != 2:
+            continue
+        cols = np.flatnonzero((a != b).any(axis=0))
+        if not cols.size:
+            continue
+        n_t, n_f = a.shape
+        edge = blind_ends(state["heads"][j], n_t)
+        if cols[0] < edge or cols[-1] >= n_f - edge:
+            return (f"look {j} was changed within {edge} channels of an end of the slice (channels "
+                    f"{int(cols[0])}-{int(cols[-1])} of {n_f}), where the production search never looks; plant "
+                    "signals where it does look")
+    return None
+
+
 def hit(item, d):
     f = d.get("frequency_mhz")
     return f is not None and item["lo"] <= f <= item["hi"]

@@ -50,6 +50,9 @@ PROPOSERS = ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5")
 
 STRENGTHS = (0.3, 1.2, 4.8, 19.0, 75.0, 300.0)
 TEST_BLOCKS = 10
+# Blocks of each class passed over, for a check on blocks that played no part in choosing the settings (the
+# controls were chosen after seeing results on the first TEST_BLOCKS): SSY_RESEARCH_SKIP=10 starts at the 11th.
+SKIP = int(os.environ.get("SSY_RESEARCH_SKIP", "0"))
 RATE = 0.1
 GAP_DETECTOR, GAP_BASELINE = 0.5, 0.2
 CALL_S, OP_S, MEM_GB = 120, 3600, 6
@@ -119,7 +122,7 @@ def blocks(cls):
             folder = BLOCKS / f"{target}-{int(k):03d}"
             if c == cls and (folder / "look5.npy").exists() and (folder / "block.json").exists():
                 out.append(str(folder))
-    return out
+    return out[SKIP:]
 
 
 def block_key(block):
@@ -194,7 +197,9 @@ float32, shape (16, n_channels), raw power with the instrument's band shape in i
 "foff" (MHz a channel, negative), "tsamp" (s), "tstart" (MJD), "position" (0-5), "on" (bool). Change
 looks[j]["spectra"] in place or replace it with an array of the same shape. `rng` is a numpy Generator. Return a
 list of 1-50 dicts, each {"frequency_mhz": f} or {"band": [lo, hi]} (MHz, at most 0.1 MHz wide), saying where
-each signal you planted is.
+each signal you planted is. A planting that changes any channel within about 420 channels of either end of the
+slice is refused: the production search never looks there, so a signal there says nothing about what it cannot
+see. Plant anywhere else.
 
 detector.py defines `detect(looks)`: the same six dicts (nothing about any signal, perhaps a wrong choice of ON
 looks), returning a list of up to 1000 {"frequency_mhz": f, "score": s}, higher score more confident. A detection

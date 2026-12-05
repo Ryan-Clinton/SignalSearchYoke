@@ -279,6 +279,29 @@ class Domain(unittest.TestCase):
             self.assertTrue(all(abs(arr[i] - arr[i + 1]) == 1 for i in (0, 2, 4)), c)
         self.assertEqual(got, [(0, 2, 5), (0, 3, 4), (1, 2, 4), (1, 3, 4)])
 
+    def test_plantings_in_the_blind_ends_are_refused(self):
+        import numpy as np
+        import research_adapter as ad
+        head = {"tsamp": 18.253611008, "foff": -2.7939677238464355e-06}
+        state = {"heads": [head] * 6}
+        edge = ad.blind_ends(head, 16)
+        self.assertEqual(edge, 421)
+        plain = [np.zeros((16, 5000), np.float32) for _ in range(6)]
+        for col, refused in ((edge - 1, True), (edge, False), (2500, False), (5000 - edge - 1, False),
+                             (5000 - edge, True)):
+            planted = [x.copy() for x in plain]
+            planted[2][:, col] += 1.0
+            self.assertEqual(bool(ad.verify(state, plain, planted, [{}])), refused, col)
+        self.assertIsNone(ad.verify(state, plain, [x.copy() for x in plain], [{}]))   # nothing changed
+
+    def test_skip(self):
+        self.assertEqual(dom.SKIP, 0)
+        plan = {"KIC8462852": {"blocks": {str(k): "clean" for k in range(5)}}}
+        with mock.patch.object(dom, "_plan", lambda name: plan),                 mock.patch.object(Path, "exists", lambda self: True):
+            whole = dom.blocks("clean")
+            with mock.patch.object(dom, "SKIP", 2):
+                self.assertEqual(dom.blocks("clean"), whole[2:])
+
     def test_held_out(self):
         plan = {"KIC8462852": {"blocks": {"17": "clean", "6": "crowded"}}, "HIP17147": {"blocks": {"3": "crowded"}}}
         sealed = {"HIP17147": {"blocks": {"3": "crowded"}}, "HIP99": {"blocks": {"5": "clean"}}}

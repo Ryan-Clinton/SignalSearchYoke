@@ -305,6 +305,15 @@ What the data say about it:
 
 - Step 3's second pass, with the settings Ryan agreed on 5 December (20eeda1), running under cj as `ssy-pass2`
   into `data/explore_common_pass2`. It includes the new controls, shaped like a real search.
+- **Plantings where the search never looks are refused** (`research_adapter.verify`, 5 December). The
+  production search blanks its scores within `most + wmax + WINDOW_CHANNELS` channels of each end of the slice
+  (421 on KIC 8462852, 409 on HIP 17147). A signal there is missed by any search, so a detector that beats the
+  pipeline on it measures where the search does not look. The rule is about place, not kind: a signal of a
+  shape the search was not built for still counts anywhere else. The brief tells proposers. It follows a lesson
+  from SungrazerYoke, passed on by common: one of its ideas won only by planting where production does not
+  search. The edge tone seed is that case on purpose (80-220 channels from an end). Its clean gap was the blind
+  spot, as the exploration engine's notes said, and under this rule its plantings are refused. The second pass
+  was restarted for it (the adapter is part of every stored block's key).
 - **The new controls need a check of their own.** They were chosen after the edge tone's results were seen, so
   the false rates they give on these blocks are not evidence that they are better. The definition is frozen
   (`research_adapter.control_choices`, 20eeda1). Its check is the four seeds on blocks that played no part in

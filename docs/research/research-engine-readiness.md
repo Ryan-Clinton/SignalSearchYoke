@@ -107,6 +107,13 @@ That belongs in common's engine. Common has put it to Ryan as his decision, for 
    its proposer, and marks its inbox request taken. Closed by the pin (item 3).
 6. **Ryan's go** for the live calls.
 
+Added on 5 December, before the cell:
+- plantings within the search's blind ends (about 420 channels at each end of the slice) are refused, and the
+  brief says so. The edge tone's gap was that blind spot, so its owed independent version tests nothing new.
+  Asking for it would spend a model call on a refused idea.
+- the new controls are checked on the next 20 blocks of each class (`SSY_RESEARCH_SKIP=10`), which played no
+  part in choosing them.
+
 Not blocking the cell:
 - the four sandbox holes in this project's old workers (`judge_worker.py`, `explore_worker.py`). Common's
   engine has its own hardened sandbox, which its probes test on this project's data, and the cell runs there.
