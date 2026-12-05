@@ -46,21 +46,55 @@ when there is a gap. That is 18-24 for the cell, through the Claude subscription
 limit. Two independent versions are already waiting from the seeds (edge tone and flat band). The engine asks
 for those first.
 
+## Settings proposed for the cell (step 4: Ryan decides)
+
+| Setting | Proposed | In the comparison | Note |
+|---|---|---|---|
+| CLASSES | clean, crowded | the same | crowded is HIP 17147 only |
+| REQUIRED | clean | clean (engine default) | a gap in crowded data is recorded apart, not required |
+| REPLICATE | clean | clean (engine default) | the independent version is tested on clean blocks |
+| SEARCH | where_gap | where_gap (default) | |
+| CONTROL_SPLIT | arrangement | arrangement | the runs that test the threshold come from the same blocks, so they are correlated |
+| FALSE_RATE_GATE | stop_failed | record | stops a hypothesis only on a "failed" verdict; "insufficient" goes on |
+| TEST_BLOCKS, RATE | 10, 0.1 | 10, 0.1 | |
+| SCREEN | off | off | |
+| PUBLISH, RECEIVE | off, on | off, on (default) | |
+| PROPOSERS | Fable, Opus, Sonnet | not set: common's default is Opus and Sonnet | Ryan put Fable in the rotation on 4 December; the domain sets it after the comparison |
+
+Ten blocks a class is screening, not proof. The edge tone shows why: it had a crowded gap on HIP 17147's first
+three blocks and none on all ten.
+
+**The false rate cannot be shown at 0.1 with these blocks.**
+- With "arrangement", 10 blocks give 20 runs that test the threshold. Twenty runs with none over give an upper
+  bound of 2.996/20 = 0.15 a run, not 0.1; showing 0.1 needs 30 runs with none over.
+- The runs come from the same blocks, so they are not independent.
+- With "block", one run of each odd block tests it: 30 independent runs need about 60 blocks.
+
+What could show it is a larger detector-only check for hypotheses with a gap. It would freeze the threshold, use
+blocks kept apart from development, plant nothing new, and leave the sealed blocks for `discovery.py final`.
+That belongs in common's engine, and common has been told; nothing for the first cell.
+
 ## Still to finish before the cell
 
 1. **The full comparison** (step 3, running under cj): the four seeds on 10 blocks a class through common's
-   engine, against the old engine's stored run, every difference explained. Then the same with the settings
-   common chooses.
-2. **The settings, with Ryan** (step 4): the classes (crowded is HIP 17147 only), REQUIRED, REPLICATE,
-   CONTROL_SPLIT and FALSE_RATE_GATE. With CONTROL_SPLIT "arrangement" and 10 blocks, 20 control runs test
-   the threshold. Showing a false rate of 0.1 a run needs 30, so every verdict will read "insufficient" unless
-   that changes.
-3. **Common's newer commit**, `d61729d`, after the comparison. It has fixes this project already has: Poisson
-   bounds past a count of about 745, and seeds retried by what they rest on. Pin it, then rerun the engine tests
-   and probes.
-4. **The domain's questions()**: the old engine gave its proposers one unexplained observation, the KIC 8462852
-   session's 389 unconfirmed events. The domain does not yet.
-5. **Ryan's go** for the live calls.
+   engine, against the old engine's stored run, every difference explained. Its memory figures set the number
+   of workers. Then the same with the settings common chooses.
+2. **The settings, with Ryan** (step 4): above.
+3. **Common's newer commit**, `d61729d`, after the comparison: exact Poisson bounds at large counts, and a seed
+   retested when what it rests on changes. Then rerun the engine tests and the sandbox probes. Its FORMAT is still
+   3, and a stored block's key holds neither the engine's stage arithmetic nor the domain file. So the
+   comparison's block measurements are reused, not run again; only the stage summaries are recomputed.
+4. **The domain's questions()**: built (`tools/research_questions.py`). It gives the old engine's question word
+   for word: the KIC 8462852 session's 389 unconfirmed events, 332 seen in one ON look and 57 in two (tested
+   against `explore.one_look_events`). The domain calls it, and sets PROPOSERS, once the comparison ends. Common
+   records the domain file's hash with every run, so editing it during the comparison would show in its
+   provenance.
+5. **The seeds' two independent versions.** A live run in common asks for an independent version only for the
+   hypothesis it has just taken. It does not first ask for the ones already waiting, which the old engine did
+   (`explore.pending_independents`). Common has been asked to add that. Until then, the two requests
+   (`inbox/seed_edge_tone.independent.md`, `seed_flat_band.independent.md`) need answering before new
+   hypotheses, through `collect`.
+6. **Ryan's go** for the live calls.
 
 Not blocking the cell:
 - the four sandbox holes in this project's old workers (`judge_worker.py`, `explore_worker.py`). Common's

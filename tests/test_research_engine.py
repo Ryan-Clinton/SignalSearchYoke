@@ -372,3 +372,26 @@ class Probes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Questions(unittest.TestCase):
+    """The domain's unexplained observation is the old engine's, word for word."""
+
+    def test_the_old_engines_question(self):
+        import explore
+        import research_questions as rq
+        if not rq.STORE.exists():
+            self.skipTest("no store")
+        got = rq.questions()
+        self.assertEqual(len(got), 1)
+        asked = []
+        with mock.patch.object(explore, "ask_question", lambda *a: asked.append(a)):
+            explore.one_look_events()
+        kind, qid, parents, text, trigger = asked[0]
+        self.assertEqual((got[0]["qid"], got[0]["text"]), (qid, text))
+        self.assertEqual(got[0]["trigger"]["events"], trigger["events"])
+        self.assertEqual(trigger["seen_in_one_on_look"] + trigger["seen_in_two_on_looks"], trigger["events"])
+
+    def test_no_store_no_question(self):
+        import research_questions as rq
+        self.assertEqual(rq.questions(Path(tempfile.gettempdir()) / "no-such-store.sqlite"), [])
