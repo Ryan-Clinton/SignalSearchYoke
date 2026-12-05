@@ -97,6 +97,12 @@ evaluators of their own and are not built.
    check. The block is then compared on it. The scorer keeps the corrected
    reading for everything it scores. A pass lists the blocks compared this
    way.
+
+   Run again on 5 December 2026: 113 blocks came out the same as read, and
+   the 7 came out the same on their re-read copies, so 0 of 120 differ,
+   with no events refused. The pass is recorded in
+   `data/discovery/check_pass.json`. It lets `evolve.py run --live` start,
+   but starting the loop is still Ryan's decision.
 5. **`score FILE.py`**: a candidate, run in the sandbox, on the hidden-seed
    planting. From the same calls two counts are kept:
    - **open** (what ranks): events are where the candidate says, by
