@@ -226,8 +226,28 @@ on 4 December 2026:
 - **flat_band**, **textbook_tone**, **noise_only**: stopped part-way for
   the matched comparison.
 
-All four are being run again with the pipeline matched; the results
-replace these.
+Run again with the pipeline matched, 4-5 December 2026 (fdd909e, tested_by
+8791290ed7579de3):
+
+- **edge_tone**: a clean gap at strengths 19, 75 and 300. The pipeline
+  found none at its matched cut (7). The detector's threshold, 0.54, had
+  1 of 40 control runs over it. Crowded blocks: no gap. Its threshold rose
+  to 71. Awaiting an independent version.
+- **flat_band**: a clean gap at 75 and 300 (threshold 39). Crowded blocks:
+  no gap (threshold 582). Awaiting an independent version.
+- **textbook_tone**: no gap. The pipeline finds it from strength 19, as a
+  control should.
+- **noise_only**: no gap and no recoveries, as a control should.
+
+On the crowded blocks no pipeline cut down to 6 keeps the control runs
+with a candidate at 0.1 a block (13 of 40 at cut 10). So the crowded
+pipeline is unmatched there and shown at the production cut.
+
+These rows' Poisson upper bound on the crowded pipeline's false
+candidates is wrong: 74.5 a block, under the 211.4 counted. Past a mean of
+about 745, exp(-mean) is 0 in floats. The bound is now summed in logs,
+and 2,114 gives 219.1 a block. No threshold, cut or gap depends on the
+bound; every smaller count in the rows is right.
 
 ## What it can and cannot claim
 

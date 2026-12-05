@@ -164,12 +164,12 @@ def _now():
 
 def poisson_upper(k, cl=0.95):
     """The one-sided upper bound on a Poisson mean, k events seen."""
-    def cdf(lam):
-        term = total = math.exp(-lam)
-        for i in range(1, k + 1):
-            term *= lam / i
-            total += term
-        return total
+    def cdf(lam):               # summed in logs: exp(-lam) is 0 in floats past lam of about 745
+        if lam <= 0:
+            return 1.0
+        logs = [-lam + i * math.log(lam) - math.lgamma(i + 1) for i in range(k + 1)]
+        top = max(logs)
+        return math.exp(top) * sum(math.exp(x - top) for x in logs)
     lo, hi = 0.0, k + 10 + 10 * math.sqrt(k + 1)
     for _ in range(100):
         mid = (lo + hi) / 2

@@ -240,6 +240,8 @@ class Scoring(unittest.TestCase):
         self.assertAlmostEqual(explore.poisson_upper(0), 2.9957, places=3)
         self.assertAlmostEqual(explore.poisson_upper(1), 4.7439, places=3)
         self.assertAlmostEqual(explore.poisson_upper(10), 17.0, delta=0.05)
+        # a crowded block's thousands: past where exp(-mean) is 0 in floats, still above the count
+        self.assertAlmostEqual(explore.poisson_upper(2114), 2191.21, delta=0.05)
 
     def test_interval(self):
         mean, ci = explore.interval([1.0, 1.1, 0.9, 1.0, 1.05])
