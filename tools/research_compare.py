@@ -68,8 +68,6 @@ def compare(new_out):
                     got = sum(1 for s in n["baseline_plain"] if s >= float(c))
                     tally("pipeline candidates on the plain looks at a cut", o["pipeline_plain"][c] == got,
                           f"{where} cut {c}: old {o['pipeline_plain'][c]}, new {got}")
-                for t in o["trials"]:
-                    pass
                 for i, (key, nt) in enumerate(sorted(n["trials_by"].items(), key=lambda kv: int(kv[0].split(":")[0]))):
                     ot = o["trials"][i]
                     strength = key.split(":")[1]
@@ -81,8 +79,10 @@ def compare(new_out):
                             break
                         tally("detector on a planted signal", close(ot["detector_best"][j], it["detector"]),
                               f"{w} signal {j}: old {ot['detector_best'][j]}, new {it['detector']}")
-                        for c in CUTS:
-                            mine = it["baseline"] is not None and it["baseline"] >= float(c)
+                        for c in CUTS:       # found: a candidate there, and none there on the plain looks (as both engines count it)
+                            plain = it.get("baseline_plain")
+                            mine = (it["baseline"] is not None and it["baseline"] >= float(c)
+                                    and not (plain is not None and plain >= float(c)))
                             tally("pipeline finds a planted signal at a cut", bool(ot["conventional_at"][c][j]) == mine,
                                   f"{w} signal {j} cut {c}: old {ot['conventional_at'][c][j]}, new baseline {it['baseline']}")
     return counts, diffs

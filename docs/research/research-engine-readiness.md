@@ -1,43 +1,44 @@
 # Ready for a first live cell? (common's MIGRATING.md step 6)
 
-Written 5 December 2026, for Ryan's decision. The cell would be six hypotheses, two each from Fable, Opus and
+Written 5 December 2026 and updated with the full comparison the same day, for Ryan's decision. The cell would be six hypotheses, two each from Fable, Opus and
 Sonnet, through common's research engine on this project's blocks. Nothing here starts it: model calls need
 Ryan's go.
 
 ## What a hypothesis costs here
 
-Measured in the small comparison ([research-engine-migration.md](research-engine-migration.md)). It ran on
-common `b8ec42f`, with two block workers and the machine otherwise quiet. The blocks were three clean and three
-crowded (HIP 17147 blocks 3, 12, 22).
+Measured in the full comparison ([research-engine-migration.md](research-engine-migration.md)): the four seeds
+on ten blocks a class through common `b8ec42f`, two block workers, 5 December. The machine was shared with
+another project's jobs.
 
-| | Wall time a block | Of which the pipeline (baseline) |
+| | Time a block, first hypothesis on it | Later hypotheses (pipeline reused) |
 |---|---|---|
-| clean (KIC 8462852) | 8-12 min | about 70% |
-| crowded (HIP 17147 3, 12, 22) | 10-23 min | about 70% |
+| clean (KIC 8462852, 10 blocks) | 4-24 min | 1-10 min |
+| crowded (HIP 17147, 10 blocks) | 10-32 min; blocks 41, 53, 54: 0.7-0.9 h; block 60: 4.0 h | block 60: 1.8 h |
 
-HIP 17147's busiest blocks (41, 53, 54) took the old engine 30-50 minutes each. The three blocks here are not
-the busiest, so the crowded figures are a floor. The pipeline on the plain looks and the controls now runs once
-a block and is reused by later hypotheses. On the same six blocks, flat band took 20% less time than edge tone,
-which ran first.
+The pipeline on a block's plain looks and controls runs once and is reused by every later hypothesis, so the
+first hypothesis on a block pays most.
 
-A hypothesis at the engine's 10 blocks a class, two workers:
+- **Stops at the clean stage** (no gap, the usual case): 8-30 min wall at two workers (noise only, textbook tone).
+- **Goes the whole way** (crowded stage, then waits for an independent version): 3.5 h (flat band) to 6.9 h
+  (edge tone, which ran first and paid for the pipeline). HIP 17147 block 60 sets the length, since one block
+  runs on one worker. The old engine took 5.3 h and 6.3 h.
 
-- **Stops at the clean stage** (no gap, the usual case): about 45-60 min wall, about 1.5 CPU-hours.
-- **Goes the whole way** (crowded stage, an independent version on clean blocks, three cross-tests): about 3-5 h
-  wall and 6-9 CPU-hours. The old engine took 5.3 h (edge tone) and 6.3 h (flat band) while sharing the machine.
-
-For the cell of six: about 8-12 h wall if four stop at the clean stage and two go the whole way, and up to about
-30 h if all six go the whole way. That is at two workers. The machine has 32 threads, and more workers would
-shorten it if memory allows (below).
+For the cell of six, on blocks the comparison has already run: about 8 h wall if four stop at the clean stage
+and two go the whole way, and about 21 h if all six do (hypotheses run one after another). That excludes the independent versions' tests
+and the cross-tests, each a clean-stage run.
 
 ## Memory
 
-- **Each sandboxed call**, from the engine's own record of every call: at most 1.6 GB (planting, which holds
-  copies of the six looks), 0.8 GB for a detector. The limit is 6 GB a call.
-- **The whole tree** (engine, two workers, their children), sampled every 5 s: at most 4.4 GB and 9 processes.
-  The sampler started late, so it covered only the last 30 minutes of the run: noise only, textbook tone and a
-  cross-test, on clean blocks. The full comparison is sampled from its start
-  (`data/explore_common_full/memory.tsv`), crowded blocks included, and its peak will replace this figure.
+- **Each sandboxed call**: at most 1.7 GB (planting, which holds copies of the six looks), 0.8 GB for a
+  detector. The limit is 6 GB a call.
+- **The whole tree** (engine, two workers, their children), sampled every 5 s for the whole 11-hour run, crowded
+  blocks included: at most 5.3 GB and 9 processes, about 2.6 GB a worker.
+- **The machine**: WSL has 35 GB, about 31 GB free when quiet, and 16 threads.
+
+**Workers: four.** At the measured 2.6 GB a worker (3.2 GB if a worker and its largest call peak together),
+four take 10-13 GB. SungrazerYoke's five workers have peaked at 16.4 GB, so both projects at once would take
+about 27 GB of WSL's 35. Six (16-19 GB) would fit only on an otherwise quiet machine. More workers shorten the crowded
+stage only up to block 60, which takes one worker 2-4 h on its own.
 
 ## Model calls
 
@@ -56,14 +57,20 @@ for the cell. They go through the Claude subscription, which stops at 75% of the
 | REPLICATE | clean | clean (engine default) | the independent version is tested on clean blocks |
 | SEARCH | where_gap | where_gap (default) | |
 | CONTROL_SPLIT | arrangement | arrangement | the runs that test the threshold come from the same blocks, so they are correlated |
-| FALSE_RATE_GATE | stop_failed | record | stops a hypothesis only on a "failed" verdict; "insufficient" goes on |
-| TEST_BLOCKS, RATE | 10, 0.1 | 10, 0.1 | |
+| FALSE_RATE_GATE | stop_failed | record | stops a hypothesis only on a "failed" verdict; "insufficient" goes on. In the full comparison the edge tone's clean verdict was "failed" (7 of 20 held-out runs over), so this gate would have stopped it at the clean stage |
+| TEST_BLOCKS, RATE | 10, 0.1 | 10, 0.1 | RATE is a run in common (by design: one search of one block) and was a block in the old engine (four runs), so common allows four times as many runs over. Which suits this data is Ryan's choice (below) |
 | SCREEN | off | off | |
 | PUBLISH, RECEIVE | off, on | off, on (default) | |
 | PROPOSERS | Fable, Opus, Sonnet | not set: common's default is Opus and Sonnet | Ryan put Fable in the rotation on 4 December; the domain sets it after the comparison |
 
-Ten blocks a class is screening, not proof. The edge tone shows why: it had a crowded gap on HIP 17147's first
-three blocks and none on all ten.
+Ten blocks a class is screening, not proof. The edge tone shows why. It had a crowded gap on HIP 17147's
+first three blocks in the old engine and none on all ten. In common's engine it has one on all ten, but only
+because RATE counts runs rather than blocks: two control runs, arrangement 0 of blocks 53 and 54, score far over
+the rest. If those are false alarms a search would really meet, counting runs is right and the gap stands. If they
+are a property of those two blocks, counting blocks is right and the gap goes. Common has put this to Ryan. The
+data lean to a property of the blocks. Arrangement 0 contrasts the session's first half with its second. On the
+true, interleaved cadence the detector scores under 1 on both blocks
+([research-engine-migration.md](research-engine-migration.md)).
 
 **The false rate cannot be shown at 0.1 with these blocks.**
 - With "arrangement", 10 blocks give 20 runs that test the threshold. Twenty runs with none over give an upper
@@ -77,25 +84,26 @@ That belongs in common's engine. Common has put it to Ryan as his decision, for 
 
 ## Still to finish before the cell
 
-1. **The full comparison** (step 3, running under cj): the four seeds on 10 blocks a class through common's
-   engine, against the old engine's stored run, every difference explained. Its memory figures set the number
-   of workers. Then the same with the settings common chooses.
-2. **The settings, with Ryan** (step 4): above.
-3. **Common's newer commit**, `e9a0d48` or later, after the comparison. `d61729d` brings exact Poisson bounds
-   at large counts, and a seed retested when what it rests on changes. `e9a0d48` makes a live run ask for
-   waiting independent versions first (item 5). Then rerun the engine tests and the sandbox probes. Its FORMAT is still
-   3, and a stored block's key holds neither the engine's stage arithmetic nor the domain file. So the
-   comparison's block measurements are reused, not run again; only the stage summaries are recomputed.
+1. **The full comparison** (step 3): done on 5 December. Every measurement is the same on all 60 blocks, and
+   every stage difference is explained. One is a rule that differs by design: the false rate counts runs in
+   common and blocks in the old engine. That rule gives the edge tone a crowded gap (above). Then comes the
+   second pass, with the settings common chooses. Its memory figures set four workers (above).
+2. **The settings, with Ryan** (step 4): above, with the false rate's unit for this data.
+3. **Common's newer commit**: done. `7c1f70f` is pinned in `~/common-7c1f70f` (5 December), and the engine
+   tests and sandbox probes pass against it (17 of 17, questions() included). It brings exact Poisson bounds at
+   large counts, a seed retested when what it rests on changes, and waiting independent versions asked for first
+   (item 5). Its FORMAT is still 3, and a stored block's key holds neither the stage arithmetic nor the domain
+   file. So the second pass reuses the comparison's block measurements, and only the stage summaries are
+   recomputed. The domain sets WORKERS = 4.
 4. **The domain's questions()**: built (`tools/research_questions.py`). It gives the old engine's question word
    for word: the KIC 8462852 session's 389 unconfirmed events, 332 seen in one ON look and 57 in two (tested
-   against `explore.one_look_events`). The domain calls it, and sets PROPOSERS, once the comparison ends. Common
-   records the domain file's hash with every run, so editing it during the comparison would show in its
-   provenance.
+   against `explore.one_look_events`). Done: the domain calls it and sets PROPOSERS (Fable, Opus, Sonnet),
+   checked inside WSL. It was held back while the comparison ran, since common records the domain file's hash.
 5. **The seeds' two independent versions.** At `b8ec42f` a live run asked for an independent version only for
    the hypothesis it had just taken. The old engine asked for the waiting ones first
    (`explore.pending_independents`). Common added this in `e9a0d48`: a live run first asks every row whose
    independent stage is pending, a seed's from the proposers in turn and any other's from a model other than
-   its proposer, and marks its inbox request taken. Pinning `e9a0d48` or later (item 3) closes this.
+   its proposer, and marks its inbox request taken. Closed by the pin (item 3).
 6. **Ryan's go** for the live calls.
 
 Not blocking the cell:

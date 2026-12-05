@@ -38,6 +38,9 @@ CROWDED_TARGET = "HIP17147"                     # the crowded class: HIP 17147's
 CONTROL_SPLIT = "arrangement"
 FALSE_RATE_GATE = "record"                      # the old engine recorded its false rates and gated nothing on them
 PUBLISH = False
+WORKERS = 4                                     # measured 5 Dec: 2.6 GB a worker, at most 3.2 (research-engine-readiness.md)
+# Ryan's rotation (4 December 2026): Fable with Opus and Sonnet.
+PROPOSERS = ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5")
 # REQUIRED, REPLICATE and SEARCH are left at the engine's defaults (a gap required and replicated in the main
 # class, clean; searched where a gap showed), which is what the old engine did; Ryan decides them.
 
@@ -56,6 +59,18 @@ PYTHON = str(_JUDGE) if sys.platform != "win32" and _JUDGE.exists() else sys.exe
 
 BASELINE = ("this project's pipeline (searching.search on every changed look and the onoff.judge cadence test on "
             "the six)")
+
+
+# --- what is unexplained -------------------------------------------------------------------------
+
+def questions():
+    """The unexplained observations for the proposers: the old engine's one question (the KIC 8462852 session's
+    unconfirmed events), word for word, from tools/research_questions.py."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ssy_research_questions", HERE / "research_questions.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.questions()
 
 
 # --- the blocks ----------------------------------------------------------------------------------

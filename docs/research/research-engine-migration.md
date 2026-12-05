@@ -194,9 +194,109 @@ Every difference, with its cause:
 Every difference is explained. The full comparison (10 blocks a class, the same settings, with the search
 stage) runs next under cj, into `data/explore_common_full/`.
 
+## Step 3, the full comparison (5 December 2026)
+
+The four seeds through common `b8ec42f` on the old engine's ten blocks a class: KIC 8462852 blocks 0, 15, 30,
+45, 60, 72, 108, 113, 119, 121 and HIP 17147 blocks 3, 12, 22, 23, 30, 41, 44, 53, 54, 60. The settings were as
+in the small comparison: the engine's defaults, `FALSE_RATE_GATE = "record"`, two workers. It ran under cj as
+`ssy-full-comparison`, 08:36 to 19:35 UT, with memory sampled from the start. It sent no model calls. The
+independent versions edge tone and flat band are owed were written to the inbox and not sent.
+
+| Seed | Outcome, common | Outcome, old engine | Wall time |
+|---|---|---|---|
+| edge tone | gap at 19, 75, 300 (clean); crowded gap at 19, 75, 300 | gap at 19, 75, 300 (clean); no crowded gap | 6.9 h |
+| flat band | gap at 75, 300 (clean); no crowded gap | the same | 3.5 h |
+| noise only | no gap | the same | 8 min |
+| textbook tone | no gap | the same | 28 min |
+
+**Block by block** (`tools/research_compare.py data/explore_common_full`): 60 blocks (the two that stop at
+clean on 10, the two that go on also on 10 crowded), every measurement the same:
+
+| Compared | Same | Different |
+|---|---|---|
+| the detector's score on each control arrangement, and every control score | 60, 60 | 0 |
+| the detector's score on the plain looks | 60 | 0 |
+| the pipeline's candidates on each control at each cut 6-10 | 1200 | 0 |
+| the pipeline's candidates on the plain looks at each cut | 300 | 0 |
+| the looks each planting changed, and the signals planted | 360, 360 | 0 |
+| the detector's score on each planted signal | 360 | 0 |
+| whether the pipeline found each planted signal, at each cut | 1800 | 0 |
+
+The comparison first showed 5 differences, all one weak flat band signal on HIP 17147 block 54. The pipeline
+had a candidate where it was planted, and so did the plain looks: both engines count that as not found. The
+comparison script had left out the plain looks' exclusion, which common's record keeps as `baseline_plain`. With
+it put in, the 5 agree, and the small comparison still agrees everywhere (540 of 540).
+
+**Stage by stage** (`tools/research_compare_stages.py data/explore_common_full`):
+
+| Seed, class | Threshold, old rule / common | Pipeline cut, old rule / common | Shares |
+|---|---|---|---|
+| edge tone, clean | 0.544 / 0.168 | 7 / none | same |
+| edge tone, crowded | 70.86 / 0.380 | 10 (unmatched) / 10 | detector differs at 19, 75, 300 |
+| flat band, clean | 39.35 / 30.78 | 7 / none | same |
+| flat band, crowded | 582.1 / 447.5 | 10 (unmatched) / 10 | same |
+| noise only, clean | 39.35 / 30.78 | 7 / none | same |
+| textbook tone, clean | 1.056 / 0.821 | 7 / none | detector 0.5 / 0.6 at 300 |
+
+Every difference, with its cause:
+
+- **The false rate's unit.** The old engine let `floor(RATE x blocks)` control runs go over the threshold, out of
+  all of them: at 10 blocks, 1 run in 40. Common lets `floor(RATE x runs)` go over, out of the runs that set it:
+  2 of the 20 even runs. A block has four control arrangements, so common's limit is four times looser a run. At
+  three blocks both allow none, which is why the small comparison did not show it. Common's per-run rule on the
+  even runs gives each of its six thresholds exactly, checked.
+- **The edge tone's crowded gap** comes from that alone. Two even runs score far over every other control on
+  HIP 17147: 116.1 (block 53) and 70.86 (block 54), both arrangement 0. The old rule allows one run over, so its
+  threshold is 70.86, and no planted edge tone reaches it. Common's allows two, so its threshold is the third
+  highest, 0.380. The detector then finds half the signals at 19 and all at 75 and 300, and the pipeline none.
+  The held-out (odd) runs have none over 0.380 (0 of 20), so common's verdict is "insufficient", not "failed".
+  Under the per-block rule on the same even runs the threshold would be 70.86 again, and the gap would not be there.
+- **The textbook tone at 300**: common's lower threshold counts one more block (0.6 against 0.5). Neither
+  reaches a gap: the pipeline finds the textbook tone at 19 and above.
+- **The other thresholds** (edge tone clean, flat band, noise only) are lower in common for the same reason, and
+  no share changes.
+- **The pipeline's cut on clean blocks**: as in the small comparison. No even run has a candidate at any cut,
+  so common keeps every candidate down to cut 6. The old engine's cut was 7. No share changed. **On crowded
+  blocks**, which the small comparison could not test, both give cut 10. The old engine had marked its cut
+  unmatched (more control runs than allowed have a candidate even at 10).
+- **The false rates.** These were measured on the held-out runs (20 a class) with a verdict each. The edge
+  tone's clean verdict is "failed": 7 of 20 runs over 0.168, lower bound 0.16 a run. Under `"record"` it goes
+  on. Under the `"stop_failed"` gate proposed for the cell it would stop at the clean stage. Every other
+  verdict is "insufficient".
+
+Each difference has a cause. One is a rule that differs by design: the unit of the false rate. Common's RATE is
+the false rate of one search of one block, and each control arrangement stands in for one such search, so it
+counts runs (common's README, settings table, 81cac2c). The old engine counted blocks. The edge tone's crowded
+gap rests on that choice alone. Its held-out verdict is "insufficient" (0 of 20 runs over), and the two runs
+that score far over the rest are arrangement 0 of HIP 17147 blocks 53 and 54, no others. Which reading is right
+for this data is this project's question. If arrangement 0 of those blocks is a false alarm a search would
+really meet, per run is right. If it is a property of those two blocks, per block is. Common has put the
+choice to Ryan rather than add a setting now.
+
+What the data say about it:
+- Arrangement 0 calls looks 0, 1 and 2 ON and 3, 4 and 5 OFF, so it contrasts the first half of the session
+  with the second. The other three arrangements and the true cadence (0, 2, 4) interleave the looks.
+- On blocks 53 and 54 the edge tone detector scores 116.1 and 70.86 on that split. On the true cadence it
+  scores -1.41 and 0.87, and on the other arrangements under 0.3.
+- On block 53 the split also has a second run far over the rest (60.9). These two blocks seem to change between
+  the session's halves.
+- A search in the true, interleaved cadence did not meet that change on either block. Arrangement 0 meets it
+  every time.
+- That points to a property of these two blocks, which favours counting blocks, but it is evidence for Ryan's
+  choice, not a test of it.
+
+**Cost and memory.**
+- Crowded blocks are uneven: HIP 17147 block 60 took 4.0 h for the edge tone (the old engine 3.4 h) and 1.8 h for
+  the flat band. For the edge tone, blocks 41, 53 and 54 took 0.7-0.9 h, the rest 10-32 min. Clean blocks took
+  4-24 min for the first hypothesis on them.
+- The first hypothesis on a block pays for the pipeline on its plain looks and controls, and later ones reuse
+  it. That is why noise only took 8 minutes.
+- The whole tree peaked at 5.3 GB and 9 processes with two workers. The largest sandboxed call was 1.7 GB
+  (planting) and a detector 0.8 GB.
+
 ## Not done yet
 
-- Step 3's full comparison (running), then the same with the settings common chooses.
+- Step 3's second pass, with the settings common chooses, once the false rate's unit is settled.
 - The old engine queued one unexplained observation for its proposers (the KIC 8462852 session's unconfirmed
   events, `explore.one_look_events`); the domain has no `questions()` yet.
 - `ready()`, which a live run calls, asks the Windows environment whether `discovery.py check` has passed for
