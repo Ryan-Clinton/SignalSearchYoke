@@ -6,10 +6,7 @@ Ryan's go.
 
 ## When live research runs
 
-Only in the last two or three days of the usage week, and only if Ryan has spare credits then. The week
-resets on Sunday at 16:00 (UK time). Outside that window the work is what needs no model calls: comparisons,
-fixes, write-ups. In the window a cell still starts only on Ryan's go, after a fresh reading of the week's
-usage. (Ryan, 6 December 2026: research shut down for the rest of that week at 16:00.)
+Only in the last two or three days of the week, if Ryan has spare credits. The week resets on Sunday at 16:00.
 
 ## What a hypothesis costs here
 
