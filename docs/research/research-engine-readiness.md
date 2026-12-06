@@ -108,8 +108,10 @@ That belongs in common's engine. Common has put it to Ryan as his decision, for 
 6. **Ryan's go** for the live calls.
 
 Added on 5 December, before the cell:
-- the cell runs in the second pass's folder (`data/explore_common_pass2`), agreed with common: flat band's owed
-  independent version is asked first, and the edge tone, refused at planting, is owed nothing. It runs on common
+- the cell runs in the second pass's folder (`data/explore_common_pass2`), agreed with common. There no seed is
+  owed anything: the edge tone was refused at planting, and the flat band was stopped by its failed false rate
+  (a stopped row has no independent stage, confirmed in common's code). So the cell is new proposals only:
+  13-19 model calls, not 15-21. It runs on common
   `d33376b` or later, whose sandbox dies with its engine however the engine ends. The second pass's pin,
   `7c1f70f`, could leave workers running after a stop; on a stop, check with `pgrep -af ssy-judge` and kill
   them.

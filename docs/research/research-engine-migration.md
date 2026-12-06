@@ -332,6 +332,15 @@ runs. The verdict depends on which side of the even/odd split they fall. The gat
 the definition it was given. Whether these blocks are false alarms a search would meet is the question the
 fresh blocks (below) can begin to answer.
 
+**What those three blocks hold.** Their broadband power rises through the session: relative to look 0, the
+looks run 1.00, 0.98, 1.04, 1.04, 1.09, 1.04 (block 39), 1.00, 0.99, 1.04, 1.06, 1.12, 1.06 (block 54) and 1.00, 0.99, 1.03, 1.05,
+1.09, 1.05 (block 108). In the quiet blocks 17 and 72 look 4 is only 1.03 and 1.04. In the true cadence every ON look
+comes just before its OFF look, so a rising gain lowers ON minus OFF by three steps of the rise. Each of the new
+controls swaps one pair (an OFF look before its ON look), which lowers it by only one step. So where the gain
+rises through a session the controls run hotter than the truth, and where it falls they run cooler. The
+flat band's detector compares band power, so it feels this most. The fresh blocks will show how often clean
+sessions rise like this.
+
 The flat band's gap now includes strength 19: the new controls give a lower threshold (11.84 against 30.78).
 
 ## Not done yet
