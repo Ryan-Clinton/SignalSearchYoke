@@ -343,6 +343,35 @@ sessions rise like this.
 
 The flat band's gap now includes strength 19: the new controls give a lower threshold (11.84 against 30.78).
 
+## The new controls on fresh blocks (6 December 2026)
+
+The four seeds on blocks 11-30 of each class in plan order (`SSY_RESEARCH_SKIP=10`, `seed --blocks 20`), which
+played no part in choosing the controls, on common `d33376b`, into `data/explore_common_fresh`. It ran under cj
+as `ssy-fresh` and `ssy-fresh-retry`, 00:18 to 11:41 UT, with no model calls. Two problems on the way, neither in
+the data:
+- The first start ran out of memory: another project's jobs held 27 GB of WSL's 35. The job now waits for 14 GB
+  free (`tools/research_when_memory.sh`).
+- A look file read short over `/mnt/c` while memory was tight. All 720 look files are whole. The retry reran
+  the failed seeds, reusing the blocks already stored.
+
+| Seed | Fresh blocks (20 a class) | First ten (second pass) |
+|---|---|---|
+| edge tone | refused at planting | refused at planting |
+| flat band | gap at 19, 75, 300 (clean), false rate insufficient (6 of 40 runs over 6.78); no crowded gap, insufficient (5 of 40). Awaits an independent version | gap at 19, 75, 300, false rate failed (6 of 20): stopped |
+| noise only | no gap; insufficient | no gap; failed |
+| textbook tone | no gap; insufficient | no gap; insufficient |
+
+On the fresh clean blocks one block holds high control scores in every arrangement: KIC 8462852 block 227
+(60.7-105.6). There the true cadence scores high too (60.0), so a real search would meet that alarm. Block 207
+is high in one arrangement only. No fresh clean block is like blocks 39, 54 and 108, where the controls ran hot
+and the truth did not. So the failed verdict on the first ten came from three blocks. The fresh blocks do not
+show it, and the frozen controls hold there. A 40-run verdict is still only "insufficient": 30 runs with none
+over would be needed to show 0.1.
+
+The fresh blocks' flat band row is owed an independent version (its request is in
+`data/explore_common_fresh/inbox`, not sent). The cell runs in `data/explore_common_pass2`, where it is owed
+nothing.
+
 ## Not done yet
 
 - The fresh-block check (below), queued under cj as `ssy-fresh` on common `d33376b`: the four seeds on blocks
