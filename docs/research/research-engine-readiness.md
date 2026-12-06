@@ -44,9 +44,9 @@ stage only up to block 60, which takes one worker 2-4 h on its own.
 
 Each hypothesis gets a proposal and, unless it fails, its lessons. An independent version is asked for when
 there is a gap. The critic (with web search) runs on every fourth request, not every hypothesis. That is 13-19
-calls for six hypotheses, plus the two independent versions the seeds are owed (edge tone and flat band): 15-21
-for the cell. They go through the Claude subscription, which stops at 75% of the weekly limit. From common
-`e9a0d48` a live run asks for every waiting independent version first.
+calls for the cell. No seed is owed an independent version any more: the edge tone is refused at planting and the
+flat band was stopped by its false rate. They go through the Claude subscription, which stops at 75% of the
+weekly limit.
 
 ## Settings proposed for the cell (step 4: Ryan decides)
 
