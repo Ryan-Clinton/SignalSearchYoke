@@ -4,6 +4,13 @@ Written 5 December 2026 and updated with the full comparison the same day, for R
 Sonnet, through common's research engine on this project's blocks. Nothing here starts it: model calls need
 Ryan's go.
 
+## When live research runs
+
+Only in the last two or three days of the usage week, and only if Ryan has spare credits then. The week
+resets on Sunday at 16:00 (UK time). Outside that window the work is what needs no model calls: comparisons,
+fixes, write-ups. In the window a cell still starts only on Ryan's go, after a fresh reading of the week's
+usage. (Ryan, 6 December 2026: research shut down for the rest of that week at 16:00.)
+
 ## What a hypothesis costs here
 
 Measured in the full comparison ([research-engine-migration.md](research-engine-migration.md)): the four seeds
