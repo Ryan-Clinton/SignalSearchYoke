@@ -301,10 +301,43 @@ What the data say about it:
 - The whole tree peaked at 5.3 GB and 9 processes with two workers. The largest sandboxed call was 1.7 GB
   (planting) and a detector 0.8 GB.
 
+## Step 3, the second pass (5-6 December 2026)
+
+The settings Ryan agreed (20eeda1) and the blind-end rule (ac92828), on common `7c1f70f`, four workers, the same
+ten blocks a class, into `data/explore_common_pass2`. It ran under cj as `ssy-pass2b`, 22:38 to 23:59 UT, with no
+model calls. The tree peaked at 8.2 GB and 17 processes.
+
+| Seed | Second pass | Full comparison (old controls, gate "record") |
+|---|---|---|
+| edge tone | failed: refused at planting (look 0 changed at channels 1048351-1048355 of 1048575, within the 421 blind channels) | gap at 19, 75, 300; crowded gap |
+| flat band | gap at 19, 75, 300, but its clean false rate failed: stopped there | gap at 75, 300; no crowded gap |
+| noise only | no gap; false rate failed | no gap; insufficient |
+| textbook tone | no gap; insufficient | no gap; insufficient |
+
+**Why the flat band's false rate failed.** The flat band and noise only share one detector (ON-OFF band power).
+With the new controls its threshold is 11.84 (the third highest of the 20 even runs), and 6 of the 20 odd runs
+go over it. All the high control scores come from three of the ten clean blocks, in every arrangement:
+
+| KIC 8462852 block | Control scores (four arrangements) | True cadence, best |
+|---|---|---|
+| 39 | 19.1, 16.0, 11.8, 20.1 | 9.0 |
+| 54 | 32.4, 29.9, 10.4, 36.5 | 5.8 |
+| 108 | 11.6, 13.6, 6.0, 17.1 | 4.5 |
+| the other seven | 4.0-6.5 | 4.5-5.1 |
+
+As with HIP 17147 blocks 53 and 54, the alarms belong to blocks, not to one arrangement. These three blocks
+have something broadband that changes from look to look. In these blocks it falls so that the true cadence
+scores low, and in any wrong choice of ON looks it scores high. Counting runs, the three blocks are 12 of the 40
+runs. The verdict depends on which side of the even/odd split they fall. The gate is doing what it says, on
+the definition it was given. Whether these blocks are false alarms a search would meet is the question the
+fresh blocks (below) can begin to answer.
+
+The flat band's gap now includes strength 19: the new controls give a lower threshold (11.84 against 30.78).
+
 ## Not done yet
 
-- Step 3's second pass, with the settings Ryan agreed on 5 December (20eeda1), running under cj as `ssy-pass2`
-  into `data/explore_common_pass2`. It includes the new controls, shaped like a real search.
+- The fresh-block check (below), queued under cj as `ssy-fresh` on common `d33376b`: the four seeds on blocks
+  11-30 of each class (`SSY_RESEARCH_SKIP=10`, `seed --blocks 20`) into `data/explore_common_fresh`.
 - **Plantings where the search never looks are refused** (`research_adapter.verify`, 5 December). The
   production search blanks its scores within `most + wmax + WINDOW_CHANNELS` channels of each end of the slice
   (421 on KIC 8462852, 409 on HIP 17147). A signal there is missed by any search, so a detector that beats the

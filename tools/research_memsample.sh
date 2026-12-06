@@ -6,7 +6,7 @@ out=${1:-/mnt/c/Projects/SignalSearchYoke/data/explore_common_small/memory.tsv}
 echo -e "utc\tprocesses\ttotal_rss_mb\tlargest_rss_mb" > "$out"
 seen=0
 while :; do
-  pids=$(pgrep -f "${2:-common-b8ec42f/research}" || true)
+  pids=$(pgrep -f "${2:-common-b8ec42f/research}/(engine|worker)" || true)   # never this script, whose arguments hold the pattern
   if [ -z "$pids" ]; then
     [ "$seen" = 1 ] && break
     sleep 5; continue
