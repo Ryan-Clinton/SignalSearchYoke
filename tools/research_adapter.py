@@ -6,9 +6,11 @@ tools/explore_worker.py does for the local exploration engine:
   looks' raw spectra (float32, the receiver's spike blanked as seti.blank_dc does), their headers and the
   production search's hits on them, kept in block.json;
 - the arrays planting may change are the six looks' spectra, in file order;
-- the controls are wrong choices of three ON looks (the same four of the 19 explore.py uses), each arranged
+- the controls are wrong choices of three ON looks shaped like a real search (control_choices: four of the
+  seven where each ON look sits next to its OFF look; explore.py spread its four over all 19), each arranged
   ON, OFF, ON, OFF, ON, OFF. Every arrangement, the true one too, is shown with the cadence's start times in
   order (chronological), as explore.py does, so nothing in a view says which arrangement is the true one;
+- a planting that changes a channel in the search's blind ends is refused (verify);
 - the view is the list of six look dicts the old engine gave a hypothesis ("spectra", "fch1", "foff", "tsamp",
   "tstart", "position", "on"), so its seeds run unchanged;
 - a planted signal is a band of at most 100 kHz (a single frequency is given 6 Hz either side), and a hit is a

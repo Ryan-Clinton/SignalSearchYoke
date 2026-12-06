@@ -44,6 +44,19 @@ four take 10-13 GB. SungrazerYoke's five workers have peaked at 16.4 GB, so both
 about 27 GB of WSL's 35. Six (16-19 GB) would fit only on an otherwise quiet machine. More workers shorten the crowded
 stage only up to block 60, which takes one worker 2-4 h on its own.
 
+**Shared memory: the safeguard so far.** On 6 December WSL ran out of memory. Another project's backtest
+held 16.7 GB and five `research.stream` processes about 10.5 GB, leaving 2 GB of 35. The fresh-block check
+died at its first block, and a later read of a look file over `/mnt/c` came back short. WSL later stopped
+answering for hours, and the computer had to be restarted.
+- cj shares CPU threads between projects but not memory. `bigmem` is one project's own exclusive resource, not
+  a shared measure.
+- Until cj has one, every engine job here starts through `tools/research_when_memory.sh 14`, which waits until
+  WSL has 14 GB free: four workers at the measured 2.6-3.2 GB each.
+- The engine's own limit (MEM_GB 6 a call) stops one call running away, not several projects at once.
+- The fix that covers every project is a memory reservation in cj, like its CPU one: `--needs mem:GB`, started
+  only when what is reserved fits and that much is free. That is common's code; it goes to common when its session is next running.
+- A ceiling on WSL itself (`.wslconfig`) would cover every project on the computer, so it is Ryan's call.
+
 ## Model calls
 
 Each hypothesis gets a proposal and, unless it fails, its lessons. An independent version is asked for when

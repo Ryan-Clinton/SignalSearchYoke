@@ -332,14 +332,34 @@ runs. The verdict depends on which side of the even/odd split they fall. The gat
 the definition it was given. Whether these blocks are false alarms a search would meet is the question the
 fresh blocks (below) can begin to answer.
 
-**What those three blocks hold.** Their broadband power rises through the session: relative to look 0, the
-looks run 1.00, 0.98, 1.04, 1.04, 1.09, 1.04 (block 39), 1.00, 0.99, 1.04, 1.06, 1.12, 1.06 (block 54) and 1.00, 0.99, 1.03, 1.05,
-1.09, 1.05 (block 108). In the quiet blocks 17 and 72 look 4 is only 1.03 and 1.04. In the true cadence every ON look
-comes just before its OFF look, so a rising gain lowers ON minus OFF by three steps of the rise. Each of the new
-controls swaps one pair (an OFF look before its ON look), which lowers it by only one step. So where the gain
-rises through a session the controls run hotter than the truth, and where it falls they run cooler. The
-flat band's detector compares band power, so it feels this most. The fresh blocks will show how often clean
-sessions rise like this.
+**What those three blocks hold.** The band's shape changes through the session, unevenly across frequency.
+- At the channels where the controls score highest (block 54: about 95,600, 499,300, 527,100, 557,300), the
+  level runs 0.93, 0.92, 0.99, 1.03, 1.10, 1.02 of its mean from look 0 to look 5. Across the band as a whole
+  the rise is only 4-6%. Blocks 39 and 108 are the same.
+- The true cadence puts each ON look just before its OFF look, so the change largely cancels in ON against OFF.
+  Wrong choices of ON looks that take look 3 or 5 as ON do not cancel it.
+- It is not a gain change of the whole look: scaling each look to the same level changes the controls' scores
+  by under 5% (block 54: 36.5 to 35.1). An earlier note here called it a rising gain; that was wrong.
+
+**Can it be corrected? Measured, 6 December** (`tools/gain_trend_study.py`, `data/gain_trend_study.json`).
+The test removed each channel's trend across the six looks, fitted to the looks' true start times (which only
+the adapter knows), after planting, in two variants (linear and quadratic). It ran the flat band's detector on
+the true cadence and the four controls, and planted one flat band a strength a block, on the 30 clean blocks
+(the first ten and the twenty fresh):
+
+| 30 clean blocks | raw | linear trend out | quadratic trend out |
+|---|---|---|---|
+| held-out control runs over the threshold | 8 of 60 | 8 of 60 | 11 of 60 |
+| blocks whose true cadence goes over it | 1 | 5 | 5 |
+| planted flat bands found at 19 / 75 / 300 | 1.0 / 1.0 / 1.0 | 1.0 / 0.97 / 1.0 | 1.0 / 0.97 / 0.97 |
+
+Neither correction cools the controls. Both make the true cadence alarm where it did not (block 54: 5.8 to 21.8;
+block 108: 4.5 to 11.9), and both cost a little recovery. The band-shape change sits on the same channel scales
+as a flat band (thousands of channels), so a per-look correction cannot remove one without the other. Only the
+cadence separates them, and the true cadence already does.
+- **No correction is made.**
+- What remains is that on some blocks (3 of the first ten clean blocks, none of the next twenty) the controls run
+  hotter than the true cadence for band-power detectors. It shows as a failed false rate on those block sets.
 
 The flat band's gap now includes strength 19: the new controls give a lower threshold (11.84 against 30.78).
 
@@ -371,6 +391,39 @@ over would be needed to show 0.1.
 The fresh blocks' flat band row is owed an independent version (its request is in
 `data/explore_common_fresh/inbox`, not sent). The cell runs in `data/explore_common_pass2`, where it is owed
 nothing.
+
+## Step 7, retiring the old engine: what it would take (6 December 2026)
+
+Retiring the old engine needs Ryan's agreement (MIGRATING.md step 7). This is what it touches.
+
+**What still uses it:**
+- `tools/explore_worker.py`: only `tools/explore.py`.
+- `tools/explore.py`:
+  - `tools/research_compare_stages.py`, which applies the old engine's stage rules for the comparisons above;
+  - `tests/test_explore.py`;
+  - one test in `tests/test_research_engine.py`, which checks the domain's `questions()` word for word against
+    `explore.one_look_events`.
+- `tools/evolve.py` only names it in comments. It does not import it.
+
+**What retiring would mean:**
+- Delete `tools/explore.py`, `tools/explore_worker.py`, `tools/explore_seeds/` and `tests/test_explore.py`.
+- Retire `tools/research_compare_stages.py` with them: the comparisons are done and recorded above.
+- Pin the `questions()` test to its recorded result: 389 events, 332 seen in one ON look and 57 in two.
+- Keep the old engine's records (`data/explore`, 654 KB), which the comparisons cite.
+- Git keeps the code.
+
+**What it does to the four sandbox holes.** It removes them from `explore_worker.py` only.
+- `tools/judge_worker.py` has the same four holes. It is not part of the old engine: it is the discovery
+  scorer's sandbox (`discovery.py score` and `final`), and `evolve.py` uses it too.
+- Today it runs only this project's own hand-written cadence tests. `final` never runs without Ryan, and the
+  evolve loop is not started, so the holes are not reached by model-written code.
+- They must be closed before `evolve.py` runs anything a model wrote. The smaller change then is to run its
+  candidates in common's sandbox (`~/common/research/worker.py`), whose probes this project already runs
+  (`tests/test_research_engine.py`, Probes), rather than patching a second sandbox.
+
+**Recommendation: retire it.** Common's engine reproduced every one of its measurements on 60 blocks. The
+cell runs on common's engine, and nothing measures with the old one any more. Keeping it means two sandboxes
+to maintain, one with known holes.
 
 ## Not done yet
 
