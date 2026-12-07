@@ -1,2 +1,3 @@
 config/*.tsv -text
 docs/zenodo/** -text
+docker/*.sh text eol=lf

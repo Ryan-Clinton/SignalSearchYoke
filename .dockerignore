@@ -1,0 +1,14 @@
+# Kept out of the image (docker/Dockerfile): the data, which comes from the evidence package,
+# local environments, job logs, caches and local settings. .git stays in: records are stamped
+# with the commit.
+data/
+.venv/
+.jobs/
+publish/
+pickles/
+.claude/
+.env
+.env.*
+**/__pycache__/
+.ruff_cache/
+.pytest_cache/

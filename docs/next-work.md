@@ -39,6 +39,13 @@ What is missing:
    field with their records. `tools/fresh_replay.py` and
    `tools/regress_step10.py` already do this for two blocks outside a
    container. BLISS stays out: it needs a particular GPU toolkit.
+   *Built 7 December 2026 (`docker/Dockerfile`, `docker/entry.sh`;
+   [reproducing-results.md](reproducing-results.md), "In a container"). Run
+   in WSL's Docker: the image builds, both environments install, turboSETI
+   2.3.2 imports in its own and meets `seti.py`'s pins, and report 1.13's
+   package, downloaded from Zenodo inside the container, matched its SHA-256
+   and passed `evidence.py check`. The `blocks` regression has not been run
+   in it yet.*
 3. **The guide in the order a stranger needs it:** the two commands first, how
    long they take, how much to download (262 MB), and what a pass prints.
    *Done 7 December 2026: [reproducing-results.md](reproducing-results.md)

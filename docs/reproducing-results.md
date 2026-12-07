@@ -231,6 +231,38 @@ records a block only when it is whole.
 | Step 10 | `python independent.py check`, `sweep`, `choose`, `measure`, `curved`, `verdict` | 121 blocks, 3 workers a stage |
 | Step 11 | `python matched.py bliss KIC8462852`, `bliss-judge`, `bliss-control`, then `matched_tables.py bliss` | about 20 minutes a block on a GTX 1080 |
 
+### In a container
+
+`docker/Dockerfile` makes an image with the core environment (Python 3.12,
+`requirements.txt` with `core-windows.txt` as constraints) and turboSETI
+2.3.2's own environment (the freeze in `turboseti-windows.txt`, installed as
+it is; the build stops if it does not meet `seti.py`'s pins). BLISS is not in
+it. Build it from the repository's folder:
+
+```
+docker build -f docker/Dockerfile -t signalsearchyoke .
+```
+
+Then one command, with two volumes so the package is downloaded and unpacked
+only once:
+
+```
+docker run --rm -v ssy-package:/package -v ssy-data:/data signalsearchyoke check
+docker run --rm -v ssy-package:/package -v ssy-data:/data signalsearchyoke blocks
+```
+
+- `check` takes report 1.13's package from `/package` (put a copy there to
+  skip the download) or else downloads it from Zenodo, checks its SHA-256
+  against `docs/zenodo/1.13/SHA256SUMS.txt`, unpacks it as the data folder
+  and runs `evidence.py check`. About a minute with the download.
+- `blocks` does the same, then `tools/regress_step10.py`: two of step 10's
+  blocks read again from the archive (about 1 GB), measured, and compared
+  field by field with their records. It ends with PASS or FAIL and exits 0
+  or 1; the record is `data/analysis/regress_step10.json` in the `ssy-data`
+  volume.
+- `versions` prints both environments' versions. Anything else is run as
+  given, for example `signalsearchyoke python matched.py tables KIC8462852`.
+
 Step 10 refuses to run if the code it rests on has changed since
 `config/step10.json` was frozen (its fingerprint), unless a stage is given
 `--deviation "why"`, which is logged in `data/step10/deviations.json` and
