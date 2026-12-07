@@ -164,15 +164,29 @@ evaluators of their own and are not built.
    `final` runs all three once, on the same blocks, and refuses if anything
    moved since `freeze`. The owner decides when.
 
-**The sandbox** (`tools/judge_worker.py`): a candidate runs in WSL, in user,
-mount, network and process namespaces of its own: the Windows disks (where
-the planted signals' record and the sealed blocks are), /home, /root, /run
-and /tmp hidden under empty file systems, no network, a /proc of its own.
-The worker holds one set of looks, plain or planted, never both. Each call
-is a child forked for it alone, the candidate's module run in that child, so
-nothing a candidate keeps survives to the next call (otherwise it could
-tell a planted call from a plain one by comparing them); a call has 120 s
-and 6 GB, and its CPU time is logged. Only each event's label, frequency,
+**The sandbox** (`tools/judge_worker.py`): a candidate runs in WSL, started
+with an empty environment, in user, mount, network and process namespaces of
+its own: the Windows disks (where the planted signals' record and the sealed
+blocks are), /home, /root, /run, /tmp, /srv, /opt, /var/tmp and /dev/shm
+hidden under empty file systems, no network, a /proc of its own. The worker
+holds one set of looks, plain or planted, never both. Before it reads any
+look it forks a judge, which holds only the candidate's compiled source. Each
+call is a child of the judge forked for it alone and given only that call's
+looks, pickled, through a pipe made for the call: never the request, the
+order, the other looks or an earlier answer (which would tell it a planted
+call from a plain one, or a wrong choice of ON looks from the true one). Its
+answer goes straight back to the worker. The child's stdin and stdout are
+/dev/null and every other descriptor is closed (a print cannot forge an
+answer); it can write no file and fork nothing. Both processes hide their
+files and then lock that in (a nested user and mount namespace, an
+unprivileged id, no capabilities, no new privileges), so the hiding cannot be
+undone even through ctypes, and neither can be read through /proc. A call has
+120 s and 6 GB, and its CPU time is logged. `tests/test_discovery_adversarial.py`
+probes each of these: unmounting the hiding, searching memory for the request
+or other looks, forging an answer line, writing or forking, reading other
+processes. Each probe got through the worker before 7 December 2026 and is
+stopped now (the design and probes are common's research engine's,
+`research/worker.py`). Only each event's label, frequency,
 drift, seed position and matches come back. On a real 2017 block the
 production test gave the same counts in the sandbox as in the scorer's
 process, in 35 s a block (10 s in process, which keeps a track cache a

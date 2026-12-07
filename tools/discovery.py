@@ -37,8 +37,9 @@ What a candidate cannot do (each has a test in tests/test_discovery_adversarial.
   scorer measures it along the strongest hit, as onoff.measure_event does;
 - keep anything from one call to the next, read a file or use the network:
   `score` and `final` run it in tools/judge_worker.py, in WSL namespaces of
-  its own, one forked child a call, holding one set of looks (plain or
-  planted, never both) and no record of the planted signals;
+  its own, one forked child a call given only that call's looks (one set,
+  plain or planted, never both; no request, order or earlier answer) and no
+  record of the planted signals;
 - guess many times around a signal, or report more when signals are
   planted, for free: the planted looks' extra events are taken off
   (planted_extra), and how many signals a block holds varies;
@@ -395,7 +396,8 @@ class Sandbox:
                 "hits": [x[0] for x in searched]}), encoding="utf-8")
             worker = matched._wsl_path(ROOT / "tools" / "judge_worker.py")
             cmd = ["wsl.exe", "-d", JUDGE_DISTRO, "--exec", "bash", "-c",      # --exec: no shell between, args kept
-                   f'exec unshare --user --map-root-user --net --mount --pid --fork --mount-proc '
+                   f'exec env -i PATH=/usr/bin:/bin LANG=C.UTF-8 unshare --user --map-root-user --net --mount --pid --fork '
+                   f'--mount-proc '
                    f'{JUDGE_PYTHON} -I "$0"', worker]
             self.err = open(OUT / "worker.err", "a", encoding="utf-8")
             self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err, text=True,

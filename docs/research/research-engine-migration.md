@@ -412,18 +412,19 @@ Retiring the old engine needs Ryan's agreement (MIGRATING.md step 7). This is wh
 - Keep the old engine's records (`data/explore`, 654 KB), which the comparisons cite.
 - Git keeps the code.
 
-**What it does to the four sandbox holes.** It removes them from `explore_worker.py` only.
-- `tools/judge_worker.py` has the same four holes. It is not part of the old engine: it is the discovery
-  scorer's sandbox (`discovery.py score` and `final`), and `evolve.py` uses it too.
-- Today it runs only this project's own hand-written cadence tests. `final` never runs without Ryan, and the
-  evolve loop is not started, so the holes are not reached by model-written code.
-- They must be closed before `evolve.py` runs anything a model wrote. The smaller change then is to run its
-  candidates in common's sandbox (`~/common/research/worker.py`), whose probes this project already runs
-  (`tests/test_research_engine.py`, Probes), rather than patching a second sandbox.
+**What it does to the four sandbox holes.** It removes them from `explore_worker.py`, the only worker left
+with them.
+- `tools/judge_worker.py` had the same four. It is not part of the old engine: it is the discovery scorer's
+  sandbox (`discovery.py score` and `final`), and `evolve.py` uses it too.
+- They were closed on 7 December 2026, before any model-written code ran in it. The worker was rebuilt on
+  common's design (`research/worker.py`): a judge forked before the looks are read, and each call's child given
+  only its own looks. Probes for each hole are in `tests/test_discovery_adversarial.py`. Each got through
+  the old worker and is stopped by the new one. The section on the sandbox in `ai-discovery-tools.md` says
+  what each stops.
 
 **Recommendation: retire it.** Common's engine reproduced every one of its measurements on 60 blocks. The
-cell runs on common's engine, and nothing measures with the old one any more. Keeping it means two sandboxes
-to maintain, one with known holes.
+cell runs on common's engine, and nothing measures with the old one any more. Keeping it means a sandbox with known
+holes left in the tree.
 
 ## Not done yet
 

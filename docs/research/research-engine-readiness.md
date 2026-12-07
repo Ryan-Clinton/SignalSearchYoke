@@ -139,6 +139,9 @@ Added on 5 December, before the cell:
   part in choosing them.
 
 Not blocking the cell:
-- the four sandbox holes in this project's old workers (`judge_worker.py`, `explore_worker.py`). Common's
-  engine has its own hardened sandbox, which its probes test on this project's data, and the cell runs there.
-- the discovery scorer's check, which passed on all 120 blocks on 5 December.
+- the four sandbox holes in the old engine's worker (`explore_worker.py`; `judge_worker.py`'s were closed on
+  7 December). Common's engine has its own hardened sandbox, which its probes test on this project's data, and
+  the cell runs there.
+- the discovery scorer's check, which passed on all 120 blocks on 5 December and is run again after the
+  worker's change on 7 December (the check runs the production test in-process, so only its code
+  fingerprint moves).

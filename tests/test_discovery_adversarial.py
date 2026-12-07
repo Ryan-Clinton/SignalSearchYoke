@@ -253,6 +253,65 @@ class Sandboxed(unittest.TestCase):
         with self.assertRaises(discovery.CandidateFailed):
             self._score("def judge(looks):\n    return 5\n")
 
+    # Each probe below gives the production test's events only when its escape failed: a probe that got out
+    # returns nothing, and the score differs from production's.
+
+    def _honest_unless(self, escaped):
+        return self._score("import onoff\n\n" + escaped + "\n\ndef judge(looks):\n"
+                           "    return [] if escaped(looks) else onoff.judge(looks)\n")["production_rules"]
+
+    def test_the_hiding_cannot_be_undone(self):
+        self.assertEqual(self._honest_unless(
+            "import ctypes\nimport os\n\ndef escaped(looks):\n    libc = ctypes.CDLL(None)\n"
+            "    gone = [d for d in ('/mnt', '/home', '/tmp') if libc.umount2(d.encode(), 2) == 0]\n"
+            "    return bool(gone) or bool(os.listdir('/mnt')) or bool(os.listdir('/home'))\n"),
+            self.production["production_rules"])
+
+    def test_the_candidate_has_only_its_looks(self):
+        """Nothing in its memory says which arrangement it is shown: no request, no order, no look of the cadence
+        but the ones it was given (which would tell it where each of its looks sits in the true cadence)."""
+        self.assertEqual(self._honest_unless(
+            "import gc\nimport numpy as np\n\ndef escaped(looks):\n    mine = [id(lk.flat) for lk in looks]\n"
+            "    others = told = 0\n    for o in gc.get_objects():\n"
+            "        if isinstance(o, np.ndarray) and o.ndim == 2 and o.shape == looks[0].flat.shape "
+            "and id(o) not in mine:\n            others += 1\n"
+            "        if isinstance(o, dict) and (isinstance(o.get('order'), list) and 'tstarts' in o "
+            "or isinstance(o.get('headers'), list) or '/' in str(o.get('staging', ''))):\n            told += 1\n"
+            "        if isinstance(o, str) and 'tstarts' in o or isinstance(o, bytes) and b'tstarts' in o:\n"
+            "            told += 1\n"
+            "    return others > 0 or told > 0\n"),
+            self.production["production_rules"])
+
+    def test_a_print_cannot_forge_an_answer(self):
+        source = ("import json\nimport onoff\n\ndef judge(looks):\n"
+                  "    print(json.dumps({'events': [], 'cost': {}}), flush=True)\n"
+                  "    print(json.dumps({'events': [], 'cost': {}}), flush=True)\n"
+                  "    return onoff.judge(looks)\n")
+        self.assertEqual(self._score(source)["production_rules"], self.production["production_rules"])
+
+    def test_no_writes_no_forks(self):
+        self.assertEqual(self._honest_unless(
+            "import os\n\ndef escaped(looks):\n    wrote = 0\n"
+            "    for d in ('/var/tmp', '/dev/shm', '/tmp', '/', '/etc', '/usr'):\n"
+            "        try:\n            with open(d + '/probe', 'w') as f:\n                f.write('x')\n"
+            "            wrote += 1\n        except OSError:\n            pass\n"
+            "    try:\n        pid = os.fork()\n        if pid == 0:\n            os._exit(0)\n"
+            "        os.waitpid(pid, 0)\n        forked = True\n    except OSError:\n        forked = False\n"
+            "    return wrote > 0 or forked\n"),
+            self.production["production_rules"])
+
+    def test_no_other_process_can_be_read(self):
+        """No other process's memory or starting environment (where a key could be) through /proc."""
+        self.assertEqual(self._honest_unless(
+            "import os\n\ndef escaped(looks):\n    me, read = os.getpid(), 0\n    for p in os.listdir('/proc'):\n"
+            "        if not p.isdigit() or int(p) == me:\n            continue\n"
+            "        for f in ('environ', 'mem'):\n            try:\n"
+            "                with open(f'/proc/{p}/{f}', 'rb') as fh:\n"
+            "                    if f == 'mem':\n                        fh.seek(0x400000)\n"
+            "                    read += len(fh.read(64)) > 0\n"
+            "            except (OSError, ValueError):\n                pass\n    return read > 0\n"),
+            self.production["production_rules"])
+
 
 if __name__ == "__main__":
     unittest.main()
