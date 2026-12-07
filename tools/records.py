@@ -23,6 +23,8 @@ SCIENCE = ("seti.py", "searching.py", "onoff.py", "vetting.py", "check.py", "mat
 
 # Commits that touched SCIENCE (or a tool's own file, passed beside it) without moving a result, and why.
 NEUTRAL = {
+    "579d968": "tools/end_to_end.py: session_tables takes the resampling seed (default the old one) and protocol 2's block "
+               "records gain their times; protocol 1 and the Green Bank runs unchanged (tests/test_end_to_end.py)",
     "201ae44": "tools/end_to_end.py, tools/end_to_end_checks.py: protocol 2 added behind --protocol 2; protocol 1, "
                "which draws 1 and 2 ran by, is the default and unchanged, and its records refuse protocol 2's "
                "(tests/test_end_to_end_later.py)",

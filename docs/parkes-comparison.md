@@ -97,4 +97,17 @@ resampled; with no candidate left in 64 blocks the Poisson interval reaches
 
 ## Changes after this was fixed
 
-None yet.
+### 7 December 2026, before any validation spectra were read
+
+What the text above left open, settled by the runner (`tools/parkes_comparison.py`):
+
+- The block draw starts `default_rng(20261207)` afresh for each cadence and
+  draws the crowded blocks first.
+- Both cadences' blocks get their signals from the seed [20261207, block],
+  as written above, so the same block number has the same signals in both.
+- turboSETI's search time includes the diagnostic runs of
+  `tools/turbo_diag.py` beyond the published pipeline, so it is an upper
+  bound. "What else was running" is recorded as the number of the
+  comparison's own lanes; anything else is noted here by hand.
+- The real cadences' false candidates (step 1) are counted from their store,
+  apart from the comparison's tables.
