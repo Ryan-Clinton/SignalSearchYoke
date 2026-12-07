@@ -85,6 +85,26 @@ At S/N 100, 8 of the 13 against 1.7 to 3.9% of the planted signals kept. Every o
 twelve the first lead removes, so the second adds nothing over the first on these candidates. It might on others.
 The same caution holds: found by looking at the thirteen, so a test only on cadences not read before.
 
+## The comb, measured (step 2)
+
+`tools/comb_measure.py` (record: `data/analysis/comb_measure.json`; test: `tests/test_comb_measure.py`). In each
+look: the hits at the candidate's drift within 0.5 MHz, and the largest set evenly spaced through the candidate
+(consecutive steps, each within one channel, spacings from 3 channels to 0.5 MHz). Its chance rate comes from
+200 draws with the look's other hits moved at random in the window. Over a whole candidate, the best of six
+looks is set against the best of six in each draw, so choosing the look is paid for.
+
+**The known case is found, untuned.** HIP 194's block 42 (control B, AGBT16B_999_61) holds 110 candidates now,
+86 of them at S/N 30 and over. For those 86, the median set is 11.5 lines (up to 37) at a median spacing of
+500 Hz. Their median chance share is 0.0, and 79 are at or under 0.01. Under chance the median set is 4. The
+spacings found are 100, 200, 500 and 1,000 Hz. Every look of that block reached the hit cap, so the comb is
+measured on cut-off hits.
+
+**Of the thirteen, one sits on a comb:** control B's AGBT16B_999_61 block 137, at 2,200.942247 MHz. It has 13
+lines 500 Hz apart in look 4 (chance share 0.0, median under chance 2), and shorter combs in looks 2, 3 and 5.
+The others have sets of 1 to 3, within chance (a set of 2 is one other hit and says nothing about spacing). Block
+137 is also one of the twelve the first lead removes. So on these candidates the comb names a cause for one
+and removes nothing new.
+
 ## What follows, and what does not
 
 None of this is a check. A check built from these thirteen would be tuned on the candidates it is meant to

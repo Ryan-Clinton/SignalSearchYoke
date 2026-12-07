@@ -95,6 +95,9 @@ and a check only if the diagnosis finds something:
    evenly spaced set it belongs to in a look, against the same count with the
    block's other hits moved at random (the chance rate). HIP 194's block 42 is
    the known case it must find.
+   *Built 7 December 2026 (`tools/comb_measure.py`, [leftover-diagnosis.md](leftover-diagnosis.md)): it
+   finds HIP 194's block 42 untuned (median 11.5 lines, chance share 0.0), and of the thirteen only control
+   B's block 137 (13 lines at 500 Hz), which the two-ON-look lead removes already.*
 3. **Its price.** A real signal in a crowded block will sometimes fall on a
    comb by chance. The share of control B's and C's planted candidates it would
    cost is reported before any threshold is chosen.
