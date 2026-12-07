@@ -221,6 +221,11 @@ Not frozen. No Parkes spectra have been read.
    block 69) are all called interference by version 6: ten likely (zero
    drift, look-alikes, crowding), two shown by recurrence in the cadence's
    reference looks.*
+   *Step 12's compatibility gate passed on its layout (2f7c148,
+   `tools/parkes_gate.py`, `data/analysis/parkes_gate.json`): the layout is
+   Green Bank's but for the channel width's sign, so the upward band was
+   measured afresh. 383 of 1,100 planted signals recovered in all three ON
+   looks at S/N 30 (0.348), against 0.314 needed (Green Bank 0.349).*
 2. **Two cadences for validation,** drawn by a fixed seed from the other runs,
    in the listing's sorted order: different stars, more than 30 days apart,
    121 blocks or more, neither of Proxima Centauri nor of the development
