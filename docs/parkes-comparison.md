@@ -97,7 +97,7 @@ resampled; with no candidate left in 64 blocks the Poisson interval reaches
 
 ## Changes after this was fixed
 
-### 7 December 2026, before any validation spectra were read
+### 7 December 2026, before the blocks were drawn (step 1 running, none of its results looked at)
 
 What the text above left open, settled by the runner (`tools/parkes_comparison.py`):
 
