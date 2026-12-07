@@ -1396,7 +1396,11 @@ def main():
         w(f"The session was chosen by a rule fixed before any listing was read: Breakthrough Listen's target list "
           f"(Isaacson et al. 2017), telescopes and bands in a fixed order, the first session with a whole ON-OFF "
           f"cadence and a file layout on which planted signals are recovered as on Green Bank's (checked on "
-          f"synthetic noise). No Parkes session qualified; this is Green Bank at C band, one recording node's "
+          f"synthetic noise). No Parkes session qualified under the rule as written, but not for want of data: the "
+          f"rule named the product by file name (.0000.h5 or .0000.fil), and Breakthrough Listen's Parkes files of "
+          f"2016 to 2018 are named otherwise (..._S_fine.h5 and ..._R_fine.h5), so it passed over 1,129 whole Parkes "
+          f"runs in the replies it saved. The rule was applied as written, so the choice stands; a Parkes evaluation "
+          f"is fixed separately (docs/parkes-comparison.md). This is Green Bank at C band, one recording node's "
           f"{s12['blocks']} blocks, all measured. (A first run of the rule, on a shorter target list, found no "
           f"session; the list was then extended once, before anything else was read.)")
         w("")

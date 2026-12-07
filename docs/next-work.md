@@ -150,6 +150,8 @@ read (`tools/parkes_listing.py`, `data/analysis/parkes_listing.json`). The
 rule was applied as written, so the choice, the frozen config and step 12's
 verdict stand. Report 1.13's "No Parkes session qualified" is true of the rule
 and misleading without this. The next version of the report is to say so.
+*7 December 2026: `tools/report.py` says so; it appears in the next version
+when that is made. Report 1.13 as deposited is unchanged.*
 
 | In step 12's saved replies | |
 |---|---|
