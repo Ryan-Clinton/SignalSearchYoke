@@ -131,3 +131,19 @@ all of them are taken and clean ones fill the 64.
 
 - **HIP23452** (43 crowded and 196 clean in all): 32 crowded, 2, 11, 23, 26, 44, 60, 66, 70, 77, 87, 91, 104, 127, 136, 138, 147, 151, 155, 161, 164, 172, 177, 194, 215, 224, 228, 229, 231, 233, 234, 236, 237; 32 clean, 9, 10, 12, 13, 20, 47, 49, 50, 54, 79, 81, 83, 100, 102, 112, 120, 131, 140, 154, 156, 160, 176, 185, 190, 191, 196, 199, 200, 209, 210, 219, 230.
 - **HIP1599** (29 crowded and 210 clean in all): 29 crowded, 2, 19, 23, 44, 60, 66, 70, 87, 91, 95, 104, 106, 108, 121, 130, 138, 147, 151, 164, 172, 194, 215, 225, 233, 234, 235, 236, 237, 238; 35 clean, 0, 10, 11, 12, 13, 14, 15, 21, 22, 49, 51, 56, 57, 84, 88, 109, 112, 118, 128, 140, 146, 162, 168, 173, 184, 192, 195, 200, 201, 204, 209, 210, 220, 221, 232.
+
+## Step 1's result: the real cadences (7 December 2026)
+
+Both cadences searched whole, 239 blocks each (`tools/parkes_sweep.py val`;
+store `data/parkes_val/`), then every candidate judged by checks version 6,
+and counted (`tools/parkes_false.py`, `data/parkes_val/analysis/parkes_false.json`):
+
+| | HIP 23452 | HIP 1599 |
+|---|---|---|
+| Crowded blocks (more than 20 hits) | 43 | 29 |
+| Events the cadence test calls interference (at S/N 30 or more) | 3,666 (2,285) | 1,317 (324) |
+| Candidates at S/N 10 (at S/N 30) | 2 (0) | 0 (0) |
+| What the checks call them | likely interference, both | - |
+| Left unexplained, a block, with its exact 95% interval | 0 (0 to 0.015) | 0 (0 to 0.015) |
+
+No candidate of either real cadence is left unexplained at S/N 10 or 30.
