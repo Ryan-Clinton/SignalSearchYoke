@@ -111,3 +111,12 @@ What the text above left open, settled by the runner (`tools/parkes_comparison.p
   comparison's own lanes; anything else is noted here by hand.
 - The real cadences' false candidates (step 1) are counted from their store,
   apart from the comparison's tables.
+
+### 7 December 2026: step 1's first fault
+
+The sweep of the validation cadences stopped at 14:31 UT, at block 159 of
+HIP 23452's, when the archive's connection broke mid-read
+(`ChunkedEncodingError`). It was run without waiting out outages. It was
+started again at once with waiting on, resuming at the block it had not
+finished; the Parkes runners now wait by default (b20b212). No block's
+result was looked at.
