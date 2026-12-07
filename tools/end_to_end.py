@@ -27,13 +27,16 @@ in the store left out of check 6 (`own`, as a sweep's candidates have it: wrong 
 not in the store); a planted signal matched to the closest fitting candidate, whatever the candidates' order
 (closest_fit); and each turboSETI candidate with member hits that have no twin in the evidence judged again without
 them, its kept and left counts so recorded beside the others (turbo_without_twinless). Its records go to
-drawN_protocol2/ and trial_protocol2/, and carry "protocol": 2.
+drawN_protocol2/ and trial_protocol2/, and carry "protocol": 2, and each pipeline's computing time on the block apart
+("seconds": its search, for turboSETI the files written for it and tools/turbo_diag.py's whole run; its candidates
+made and checked; of that, the checks), for tools/parkes_comparison.py.
 """
 import argparse
 import json
 import os
 import shutil
 import sys
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -281,6 +284,7 @@ class Checker:
         self.db, self.session, self.target, self.hits, self.block, self.seen = db, session, target, hits, block, {}
         self.calls = 0
         self.protocol = protocol
+        self.seconds = Counter()        # time spent judging, by pipeline (protocol 2 records it)
 
     def verdict(self, pipeline, kind, ons, cand_looks, members, evidence):
         import check
@@ -291,7 +295,9 @@ class Checker:
         if key not in self.seen:
             self.calls += 1
             if self.protocol != PROTOCOL:
+                t0 = time.perf_counter()
                 self.seen[key] = self._later(pipeline, kind, ons, cand_looks, members, evidence)
+                self.seconds[pipeline] += time.perf_counter() - t0
                 return self.seen[key]
             looks, mem = on_evidence(evidence, cand_looks, members)
             event = onoff.measure_event(looks, mem)
@@ -387,6 +393,7 @@ def one_block(target, session, urls, base, b, cls, block_list, ctx, say=print, p
     import matched
     import seti
     import turbo_checks as tc
+    t_start = time.perf_counter()
     rec = json.loads((base / f"block_{b:03d}.json").read_text(encoding="utf-8"))
     cad = matched._cadence(seti.read_looks(urls, *block_list[b]), urls)
     if [c["s"]["tstart"] for c in cad] != rec["tstarts"]:
@@ -395,10 +402,15 @@ def one_block(target, session, urls, base, b, cls, block_list, ctx, say=print, p
     cad_p = [dict(c, spectra=p["spectra"]) for c, p in zip(cad, matched.plant(cad, ts))]
     work = OUT / f"work_{os.getpid()}_{target}_{b:03d}"
     shutil.rmtree(work, ignore_errors=True)
+    spent = {p: Counter() for p in PIPELINES}       # seconds, by pipeline and stage (protocol 2 records them)
+    t_read = time.perf_counter()
     try:
         paths = {k: [seti.save(dict(c["s"], spectra=c["spectra"]), work / k / f"{j}.h5") for j, c in enumerate(cs)]
                  for k, cs in (("plain", cad), ("planted", cad_p))}
+        t_saved = time.perf_counter()
         s_plain, s_planted = matched.our_search(cad), matched.our_search(cad_p)
+        t_ours = time.perf_counter()
+        spent["ours"]["search"] = t_ours - t_saved
         foff = cad[0]["s"]["foff"]
 
         def ours_list(searched):
@@ -407,8 +419,16 @@ def one_block(target, session, urls, base, b, cls, block_list, ctx, say=print, p
         diag = tc._diag({"planted": [str(p) for p in paths["planted"]], "plain": [str(p) for p in paths["plain"]],
                          "cuts": list(cuts()), "ours": {"planted": ours_list(s_planted), "plain": ours_list(s_plain)}},
                         work / "diag.json")
+        spent["turbo"]["search"] = (t_saved - t_read) + (time.perf_counter() - t_ours)
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+    def timed(p, f, *a):
+        t0 = time.perf_counter()
+        try:
+            return f(*a)
+        finally:
+            spent[p]["candidates_and_checks"] += time.perf_counter() - t0
     th_plain = tc._turbo_hits_as_ours(cad, diag["plain"]["native"]["hits"], [x[1] for x in s_plain])
     th_planted = tc._turbo_hits_as_ours(cad_p, diag["planted"]["native"]["hits"], [x[1] for x in s_planted])
     c_plain, c_planted = [{} for _ in range(6)], [{} for _ in range(6)]
@@ -431,11 +451,14 @@ def one_block(target, session, urls, base, b, cls, block_list, ctx, say=print, p
     wrong = [ons for ons in tc.CHOICES if ons != true]
     for c in cuts():
         ck, cf = str(c), str(float(c))
-        ours_p = _ours(cad_p, s_planted, true, c, c_planted, checker, "planted", evidence("planted", true))
-        ours_u = [k for k, _ in _ours(cad, s_plain, true, c, c_plain, checker, "plain", evidence("plain", true))]
+        ours_p = timed("ours", _ours, cad_p, s_planted, true, c, c_planted, checker, "planted",
+                       evidence("planted", true))
+        ours_u = [k for k, _ in timed("ours", _ours, cad, s_plain, true, c, c_plain, checker, "plain",
+                                      evidence("plain", true))]
         rows_p = diag["planted"]["native"]["events"][tc.TRUE_KEY][cf]
         rows_u = diag["plain"]["native"]["events"][tc.TRUE_KEY][cf]
-        turbo_p = _turbo(cad_p, th_planted, rows_p, true, c, c_planted, checker, "planted", evidence("planted", true))
+        turbo_p = timed("turbo", _turbo, cad_p, th_planted, rows_p, true, c, c_planted, checker, "planted",
+                        evidence("planted", true))
         kept_nt = 0
         for t, sig in zip(ts, signals):
             t_f, t_ft = tc._t_f(cad, t)
@@ -458,10 +481,11 @@ def one_block(target, session, urls, base, b, cls, block_list, ctx, say=print, p
         # the 19 wrong choices on the unplanted block: distinct candidates, and those the checks leave unexplained
         by = {p: {} for p in PIPELINES}
         for ons in wrong:
-            by["ours"][str(ons)] = _ours(cad, s_plain, ons, c, c_plain, checker, "plain", evidence("plain", ons))
+            by["ours"][str(ons)] = timed("ours", _ours, cad, s_plain, ons, c, c_plain, checker, "plain",
+                                         evidence("plain", ons))
             key = ",".join(map(str, ons))
-            by["turbo"][str(ons)] = _turbo(cad, th_plain, diag["plain"]["native"]["events"][key][cf], ons, c,
-                                           c_plain, checker, "plain", evidence("plain", ons))
+            by["turbo"][str(ons)] = timed("turbo", _turbo, cad, th_plain, diag["plain"]["native"]["events"][key][cf],
+                                          ons, c, c_plain, checker, "plain", evidence("plain", ons))
         for p in PIPELINES:
             candidates[p][ck] = len(matched.shared_hits({ch: [k for k, _ in v] for ch, v in by[p].items()}))
             left[p][ck] = len(matched.shared_hits({ch: [k for k, v_ in v if _unexplained(v_)]
@@ -480,7 +504,18 @@ def one_block(target, session, urls, base, b, cls, block_list, ctx, say=print, p
     return {"target": target, "session": session, "block": b, "class": cls, "versions": _versions_now(),
             "protocol": protocol, "evidence": evidence_of(protocol), "signals": signals, "left": left,
             "wrong_choice_candidates": candidates, "turbo_without_twinless": dict(no_twin, **_twinless_counts(checker)),
-            "kind": "measured"}
+            "seconds": _seconds(spent, checker, t_read - t_start, time.perf_counter() - t_start), "kind": "measured"}
+
+
+def _seconds(spent, checker, read, whole):
+    """A block's computing time (protocol 2), each pipeline apart: its search ("search"; turboSETI's includes the
+    files written for it and every run of tools/turbo_diag.py), its candidates made and checked at every cut and
+    choice ("candidates_and_checks"), and of that the checks alone ("checks"); the block read and planted, and the
+    whole block, scoring included."""
+    out = {p: {k: round(spent[p][k], 2) for k in ("search", "candidates_and_checks")} for p in PIPELINES}
+    for p in PIPELINES:
+        out[p]["checks"] = round(checker.seconds[p], 2)
+    return dict(out, read_and_plant=round(read, 2), block=round(whole, 2))
 
 
 def _no_twin(v):
@@ -637,11 +672,11 @@ def reading(pair, cut_o, cut_t):
     return READINGS["neither"]
 
 
-def session_tables(blocks):
-    """One session's result from its block records."""
+def session_tables(blocks, seed=SEED):
+    """One session's result from its block records (`seed`: the resampling's)."""
     import matched_tables
     from injection_checks import _drift_bin
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     ks = [str(c) for c in cuts()]
     sigs = [s for b in blocks for s in b["signals"]]
     out = {"blocks": len(blocks), "signals": len(sigs), "pipelines": {}}
@@ -668,7 +703,7 @@ def session_tables(blocks):
     if at["ours"] is not None and at["turbo"] is not None:
         pair = paired([sum(s["at"][at["ours"]]["ours"]["kept"] for s in b["signals"]) for b in blocks],
                       [sum(s["at"][at["turbo"]]["turbo"]["kept"] for s in b["signals"]) for b in blocks],
-                      [len(b["signals"]) for b in blocks])
+                      [len(b["signals"]) for b in blocks], seed=seed)
     else:
         pair = None
     out["paired_difference"] = pair
