@@ -41,6 +41,8 @@ What is missing:
    container. BLISS stays out: it needs a particular GPU toolkit.
 3. **The guide in the order a stranger needs it:** the two commands first, how
    long they take, how much to download (262 MB), and what a pass prints.
+   *Done 7 December 2026: [reproducing-results.md](reproducing-results.md)
+   opens with them.*
 
 Linux and Windows may differ in a sum's last figure. If they do, that is
 reported, and `reproduce` is not loosened to hide it.

@@ -1,5 +1,35 @@
 # Reproducing the results
 
+## In ten minutes
+
+With Python 3.11.4 or later, git and about 2 GB of disk:
+
+```
+git clone https://github.com/Ryan-Clinton/SignalSearchYoke
+cd SignalSearchYoke
+python -m pip install -r requirements.txt
+curl -L -o ssy-evidence-f988bf9.zip "https://zenodo.org/records/24709150/files/ssy-evidence-f988bf9.zip?download=1"
+python tools/evidence.py check ssy-evidence-f988bf9.zip
+python tools/evidence.py reproduce ssy-evidence-f988bf9.zip
+```
+
+The download is report 1.13's evidence package, 262 MB. Its SHA-256 is in
+`docs/zenodo/1.13/SHA256SUMS.txt`.
+
+- `check` takes a few seconds. It refuses a copy with any record missing or
+  changed.
+- `reproduce` takes about 7 minutes. It makes every table and the report again
+  from the package alone, with the code of the commit the package was built at.
+  A pass ends with "1219 page(s) and record(s) the same (apart from when and by
+  which commit), 0 different, 0 missing, 0 new", and the command exits 0.
+
+Report 1.13's package has passed on the Windows PC that made it and on GitHub's
+Linux machine (below). Both used this project's own code and records, so
+neither is an independent reproduction. What each level means, and how to run
+the searches again, follows.
+
+## The levels
+
 Three levels, from cheapest to dearest:
 
 1. **Check a number against its record.** Every number in the report and
