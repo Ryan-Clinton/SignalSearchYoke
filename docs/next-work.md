@@ -160,8 +160,11 @@ Green Bank's 2017 and 2019 files. What differs:
   right, but the search measured its noise on lines that rise in frequency
   where `foff` > 0, so S/N differed by a few per cent. Fixed in 278a6b4
   (unchanged for Green Bank); a band and its mirror now give the same hits,
-  events, labels and recovery. Still to check on a real Parkes file: whether
-  the DC spike sits at the same channel of each coarse channel.*
+  events, labels and recovery. The DC spike was checked on the development
+  cadence's first look (`tools/parkes_dc.py`, four coarse channels from the
+  middle, 200 MB read): it is at channel `per // 2` of each coarse channel in
+  file order, 900 to 1,600 times its neighbours, exactly where
+  `seti.blank_dc` blanks it, and nothing at the mirror channel.*
 - **`telescope_id` can't be relied on.** Two headers say 6, which the code
   takes as Green Bank, and one says 4. The telescope must come from the
   listing.
