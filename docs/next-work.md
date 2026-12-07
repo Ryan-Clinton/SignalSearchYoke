@@ -156,6 +156,12 @@ Green Bank's 2017 and 2019 files. What differs:
 
 - `foff` is positive: the band runs upward. Whether the search, the cadence
   test and the planting treat that the same has to be shown.
+  *Shown 7 December 2026 (`tests/test_ascending_band.py`): every sign was
+  right, but the search measured its noise on lines that rise in frequency
+  where `foff` > 0, so S/N differed by a few per cent. Fixed in 278a6b4
+  (unchanged for Green Bank); a band and its mirror now give the same hits,
+  events, labels and recovery. Still to check on a real Parkes file: whether
+  the DC spike sits at the same channel of each coarse channel.*
 - **`telescope_id` can't be relied on.** Two headers say 6, which the code
   takes as Green Bank, and one says 4. The telescope must come from the
   listing.
