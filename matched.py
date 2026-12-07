@@ -443,8 +443,9 @@ def block(k, cls, slices, urls, work, source, vet, rng):
         t_f = {j: where(cad, tone, j)[1] for j in TRUE}
         r = {k2: tone[k2] for k2 in ("x0", "drift", "s_in", "bin", "position")}
         r["f_mhz"] = round(t_f[0], 6)
-        r["flux_jy_hz"] = round(injection.flux_jy_hz(tone["s_in"], cad[0]["raw"].shape[0],
-                                                      abs(cad[0]["s"]["foff"]) * 1e6, cad[0]["s"]["tsamp"]), 2)
+        r["flux_jy_hz"] = injection._rounded(injection.flux_jy_hz(
+            tone["s_in"], cad[0]["raw"].shape[0], abs(cad[0]["s"]["foff"]) * 1e6, cad[0]["s"]["tsamp"],
+            telescope=cad[0]["s"].get("telescope")), 2)
         r["ours"] = {str(c): _status(t_f, tone["drift"], ours_true_planted[str(c)], ours_true_plain[str(c)])
                      for c in CUTS_OURS}
         # turboSETI's frequency is the channel in the first spectrum: where the signal is on average over

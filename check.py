@@ -30,6 +30,7 @@ import json
 import numpy as np
 
 import occupancy
+import reading
 import store
 import vetting
 import yoke
@@ -104,11 +105,17 @@ def recurrence_files(db, session, on_positions=None):
     other sessions (`session` is the cadence's key). With `on_positions` (a
     candidate judged with other looks as ON), the cadence's looks at the
     other positions instead. Another cadence of the same session counts as
-    another session's looks: its files are other scans."""
-    own = {f["file_id"]: f["cadence_position"] for f in store.cadence_rows(db, session)}
+    another session's looks: its files are other scans. Only files of the
+    cadence's own telescope (reading.telescope, from the files' names): a
+    Green Bank hit says nothing of Parkes' interference, nor the reverse."""
+    rows = store.cadence_rows(db, session)
+    own = {f["file_id"]: f["cadence_position"] for f in rows}
+    tel = reading.telescope(rows[0]["url"]) if rows else None
     archive = store.cadence_session(db, session)
     out = []
-    for r in db.execute("SELECT file_id, tstart_mjd, target, session, cadence_position FROM files"):
+    for r in db.execute("SELECT file_id, tstart_mjd, target, session, cadence_position, url FROM files"):
+        if tel is not None and reading.telescope(r["url"]) != tel:
+            continue                     # another telescope's file
         pos = own.get(r["file_id"])
         if pos is not None and (pos % 2 == 0 if on_positions is None else pos in on_positions):
             continue                     # the cadence's own ON looks (or the looks taken as ON)
@@ -174,8 +181,14 @@ def session_hits(db, session):
 
 
 def target_of(db, session):
+    """The cadence's target as the checks take it; `telescope` (reading.telescope) only where it is not Green
+    Bank, which check 5 takes as its observatory when none is named."""
     on = store.cadence_rows(db, session)[0]
-    return {"name": on["cadence_target"] or on["target"], "ra_hours": on["ra_hours"], "dec_deg": on["dec_degrees"]}
+    out = {"name": on["cadence_target"] or on["target"], "ra_hours": on["ra_hours"], "dec_deg": on["dec_degrees"]}
+    tel = reading.telescope(on["url"])
+    if tel != reading.GREEN_BANK:
+        out["telescope"] = tel
+    return out
 
 
 def vet_from_store(db, e, looks, session, target, own=(), on_positions=None, hits=None, report_dir=None,

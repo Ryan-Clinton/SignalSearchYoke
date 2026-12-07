@@ -58,6 +58,11 @@ IN_FORCE_BANDS_AS_CONTEXT = True
 N_CHECKS = 10                                   # the checks vet() makes on every candidate
 C = 299792458.0
 GBT_LAT, GBT_LON = 38.4331, -79.8398            # degrees (north, east)
+# Each observatory's place, degrees north and east and metres up, by reading.telescope's names. Parkes: the
+# "parkes" entry of astropy's site registry (astropy-data, coordinates/sites.json: -32.99840639865134,
+# 148.2635100132104, 414.76 m, fetched 7 Dec 2026). The height is kept for reference: the drift
+# below takes the Earth as a sphere.
+SITES = {"GBT": (GBT_LAT, GBT_LON, 807.0), "Parkes": (-32.998406, 148.263510, 414.8)}
 EARTH_OMEGA, EARTH_R = 7.2921159e-5, 6.371e6    # rad/s, m
 SUN_PULL = 5.93e-3                              # m/s^2: the Sun's pull at 1 AU
 OBLIQUITY = math.radians(23.439)
@@ -122,17 +127,19 @@ class LookInfo:
         self.on = position % 2 == 0
 
 
-def expected_drift(f_mhz, mjd, ra_hours, dec_deg):
+def expected_drift(f_mhz, mjd, ra_hours, dec_deg, site="GBT"):
     """The drift the Earth's turning and orbit give a signal fixed in the
-    target's frame, at Green Bank, Hz/s: (total, rotation, orbit)."""
+    target's frame, at the observatory `site` (SITES; Green Bank unless
+    named), Hz/s: (total, rotation, orbit)."""
+    lat, lon = SITES[site][:2]
     jd = mjd + 2400000.5
     d = jd - 2451545.0
     gmst = (18.697374558 + 24.06570982441908 * d) % 24
-    lst = (gmst + GBT_LON / 15) % 24
+    lst = (gmst + lon / 15) % 24
     h = math.radians((lst - ra_hours) * 15)
     dec, ra = math.radians(dec_deg), math.radians(ra_hours * 15)
     f = f_mhz * 1e6
-    rot = -f * EARTH_OMEGA ** 2 * EARTH_R * math.cos(math.radians(GBT_LAT)) * math.cos(dec) * math.cos(h) / C
+    rot = -f * EARTH_OMEGA ** 2 * EARTH_R * math.cos(math.radians(lat)) * math.cos(dec) * math.cos(h) / C
     g = math.radians((357.528 + 0.9856003 * d) % 360)
     lam = math.radians((280.460 + 0.9856474 * d + 1.915 * math.sin(g) + 0.020 * math.sin(2 * g)) % 360)
     sun = np.array([math.cos(lam), math.cos(OBLIQUITY) * math.sin(lam), math.sin(OBLIQUITY) * math.sin(lam)])
@@ -350,10 +357,13 @@ def vet(event, looks, target=None, others=(), session_hits=(), report_dir=None, 
 
     # 5. drift against the Earth's
     if target and target.get("ra_hours") is not None:
-        total, rot, orb = expected_drift(f, l0.tstart, target["ra_hours"], target["dec_deg"])
+        # The observatory the cadence was recorded at (check.target_of names it where it is not Green Bank).
+        site = target.get("telescope") or "GBT"
+        total, rot, orb = expected_drift(f, l0.tstart, target["ra_hours"], target["dec_deg"], site)
         checks.append(_check(5, "drift against the Earth's", f"observed {drift:+.4f}, Earth's {total:+.4f} Hz/s, "
                              f"difference {drift - total:+.4f}", None, observed=drift, expected=round(total, 4),
-                             rotation=round(rot, 4), orbit=round(orb, 4), difference=round(drift - total, 4)))
+                             rotation=round(rot, 4), orbit=round(orb, 4), difference=round(drift - total, 4),
+                             **({} if site == "GBT" else {"observatory": site})))
     else:
         checks.append(_check(5, "drift against the Earth's", "target position unknown", None))
 

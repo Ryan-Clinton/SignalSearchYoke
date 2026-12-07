@@ -162,13 +162,21 @@ SEFD_JY = 10.0          # Green Bank at L and S band (Price et al. 2020): assume
 N_POL = 2
 
 
-def flux_jy_hz(s_in, n_t, width_hz, tsamp, sefd_jy=None):
+def flux_jy_hz(s_in, n_t, width_hz, tsamp, sefd_jy=None, telescope=None):
     """A planted signal's flux in Jy Hz (1e-26 W m^-2), from its S_in and the
     radiometer equation with `sefd_jy` (SEFD_JY if not given): one channel's
     noise in one spectrum is SEFD / sqrt(n_pol x channel width x tsamp) Jy,
-    and S_in = h x sqrt(n_t) / sigma."""
+    and S_in = h x sqrt(n_t) / sigma. None (not available) for another
+    telescope's looks than Green Bank's (`telescope`, as reading.telescope
+    names it) when no SEFD is given: SEFD_JY is Green Bank's."""
+    if sefd_jy is None and telescope not in (None, "GBT"):
+        return None
     sigma_jy = (sefd_jy or SEFD_JY) / math.sqrt(N_POL * width_hz * tsamp)
     return s_in / math.sqrt(n_t) * sigma_jy * width_hz
+
+
+def _rounded(x, digits):
+    return None if x is None else round(x, digits)
 
 
 def dc_tone(cadence, rng, s_in=60):
@@ -212,9 +220,10 @@ def kept(t):
     return t["label"] == "candidate" and not str(t.get("verdict") or "").startswith("interference")
 
 
-def tables(rows, n_t, width_hz, tsamp):
+def tables(rows, n_t, width_hz, tsamp, telescope=None):
     """Completeness by drift bin and S_in, through each stage, with Wilson
-    intervals; by position; and the in-all signals wrongly kept."""
+    intervals; by position; and the in-all signals wrongly kept. The flux of
+    each strength is Green Bank's (flux_jy_hz): None for another `telescope`."""
     out = {"by_cell": [], "by_position": [], "in_all": None}
     on = [t for t in rows if t["where"] == "on" and t["position"] != "dc"]
     for b, (lo, hi) in enumerate(measure.DRIFT_BINS):
@@ -228,7 +237,7 @@ def tables(rows, n_t, width_hz, tsamp):
             k = sum(kept(t) for t in cell)
             likely = sum(t["label"] == "candidate" and str(t.get("verdict") or "").startswith("likely") for t in cell)
             out["by_cell"].append({
-                "drift_hz_s": [lo, hi], "s_in": st, "flux_jy_hz": round(flux_jy_hz(st, n_t, width_hz, tsamp), 1),
+                "drift_hz_s": [lo, hi], "s_in": st, "flux_jy_hz": _rounded(flux_jy_hz(st, n_t, width_hz, tsamp, telescope=telescope), 1),
                 "planted": n, "found_in_a_look": found, "candidate": cand, "kept": k,
                 "kept_rate": round(k / n, 3), "kept_interval": measure.wilson(k, n),
                 "marked_likely_interference": likely,

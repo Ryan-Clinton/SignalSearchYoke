@@ -174,12 +174,13 @@ def flux_3c295(f_mhz):
     return 10 ** sum(a * lg ** i for i, a in enumerate(PB2017_3C295))
 
 
-def elevation(mjd, ra_hours, dec_deg):
-    """Degrees above the horizon at Green Bank."""
+def elevation(mjd, ra_hours, dec_deg, site="GBT"):
+    """Degrees above the horizon at the observatory `site` (vetting.SITES; Green Bank unless named)."""
     import vetting
+    lat_deg, lon = vetting.SITES[site][:2]
     gmst = (18.697374558 + 24.06570982441908 * (mjd + 2400000.5 - 2451545.0)) % 24
-    h = math.radians(((gmst + vetting.GBT_LON / 15) % 24 - ra_hours) * 15)
-    lat, dec = math.radians(vetting.GBT_LAT), math.radians(dec_deg)
+    h = math.radians(((gmst + lon / 15) % 24 - ra_hours) * 15)
+    lat, dec = math.radians(lat_deg), math.radians(dec_deg)
     return math.degrees(math.asin(math.sin(lat) * math.sin(dec) + math.cos(lat) * math.cos(dec) * math.cos(h)))
 
 

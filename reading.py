@@ -51,6 +51,24 @@ MAX_THREADS = 8                # never more, whatever is asked
 INDEX_VERSION = 1
 BITSHUFFLE = 32008             # the HDF5 filter id of bitshuffle
 
+GREEN_BANK, PARKES = "GBT", "Parkes"
+TELESCOPES = (GREEN_BANK, PARKES)
+
+
+def telescope(source, given=None):
+    """The telescope a file was recorded at: `given` where the caller names it; else from the file's name as
+    the archive lists it (Breakthrough Listen's Parkes files of 2016 to 2018 are Parkes_MJD_SECONDS_STAR_S_fine.h5
+    and ..._R_fine.h5, and a slice saved here keeps the name); else Green Bank, as every file searched before
+    was. Never from the header's telescope_id: Parkes files say 6 (Green Bank's) as often as 4
+    (docs/next-work.md, section 3)."""
+    if given is not None:
+        if given not in TELESCOPES:
+            raise yoke.Refusal("INVALID_REQUEST", f"telescope {given!r}: one of {', '.join(TELESCOPES)}")
+        return given
+    name = str(source).replace("\\", "/").rsplit("/", 1)[-1]
+    return PARKES if name.startswith("Parkes_") else GREEN_BANK
+
+
 _local = threading.local()
 _gate = threading.BoundedSemaphore(THREADS)
 _gate_size = THREADS

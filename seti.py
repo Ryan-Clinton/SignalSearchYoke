@@ -115,6 +115,29 @@ def query(get=requests.get, **params):
 _LOOK = re.compile(r'href="([^"]*guppi_(\d+)_(\d+)_(.+?)_(\d{4})\.gpuspec\.0000\.h5)"')
 
 
+# Breakthrough Listen's Parkes files of November 2016 to January 2018: the source (S) and its reference (R),
+# 0.5 degrees away in declination, every session's files in one folder (docs/next-work.md, section 3).
+# `find` and `folder` do not look for them; a Parkes cadence's six URLs are given (`sweep(files=...)`).
+_PARKES = re.compile(r"Parkes_(\d+)_(\d+)_(.+?)_([SR])_fine\.h5$")
+
+
+def _parkes_target(url):
+    """A Parkes file's target as check 6 compares it: the star for its source look (S), the star with _R for
+    its reference (R), as the archive's listing names it; None for any other file."""
+    m = _PARKES.search(str(url))
+    return None if not m else unquote(m.group(3)) + ("_R" if m.group(4) == "R" else "")
+
+
+def parkes_session(urls):
+    """The session key a Parkes cadence is kept under: its first look's name less the look's own part,
+    Parkes_MJD_SECONDS_STAR (Parkes_57708_67476_HIP27072 for the development cadence). The archive's
+    Parkes files sit in one folder, so the folder is no session (`_session` would give "dl" for all)."""
+    m = _PARKES.search(str(urls[0]))
+    if not m:
+        raise yoke.Refusal("INVALID_REQUEST", f"{urls[0]} is not named as a Parkes file (Parkes_MJD_SECONDS_STAR_S_fine.h5)")
+    return f"Parkes_{m.group(1)}_{m.group(2)}_{unquote(m.group(3))}"
+
+
 def _bare(name):
     """A target's name as compared: DIAG_ (a diagnostic look) taken off, any case."""
     return str(name).removeprefix("DIAG_").upper()
@@ -186,13 +209,17 @@ def channels(fch1, foff, nchans, low, high):
     return first, last
 
 
-def coarse_width(attrs, chunk_width):
+def coarse_width(attrs, chunk_width, telescope=None):
     """Channels in one coarse channel: a saved slice's own record of it; at Green Bank (telescope 6) the
     coarse channel's 187.5/64 MHz over the channel width (2^20 channels at 2.79 Hz in 2017 and 2019,
     1,033,216 at 2.84 Hz in 2016, whose 2^20-channel storage chunks do not follow the coarse channels);
-    otherwise the file's chunk width."""
+    otherwise the file's chunk width. A Parkes file (`telescope`, from reading.telescope: its header's
+    telescope_id says 6 as often as 4) takes its chunk width, 2^20 channels, where tools/parkes_dc.py found
+    its DC spike at the middle; any other file is judged by telescope_id, as before."""
     if "coarse_channel" in attrs:
         return int(attrs["coarse_channel"])
+    if telescope == reading.PARKES:
+        return int(chunk_width)
     if int(attrs.get("telescope_id", 0)) == 6:
         return int(round(GBT_COARSE_MHZ / abs(float(attrs["foff"]))))
     return int(chunk_width)
@@ -252,7 +279,9 @@ def read_looks(urls, low, high):
         a, first = index["attrs"], want[url][0]
         # The DC spikes sit at the coarse channels' middles, which need not be the storage chunks' (2016).
         # SSY_DC_BY_CHUNK=1 blanks by chunk as reads before 20 Nov 2026 did, to remake their records exactly.
-        per = index["chunk_shape"][2] if os.environ.get("SSY_DC_BY_CHUNK") == "1" else coarse_width(a, index["chunk_shape"][2])
+        tel = reading.telescope(url)
+        per = (index["chunk_shape"][2] if os.environ.get("SSY_DC_BY_CHUNK") == "1"
+               else coarse_width(a, index["chunk_shape"][2], tel))
         spectra = got.pop(url).astype(np.float64)
         finite_or_refuse(spectra, url)
         blank_dc(spectra, first, per)
@@ -260,7 +289,16 @@ def read_looks(urls, low, high):
                     "tsamp": float(a["tsamp"]), "first_channel": first, "coarse_channel": per,
                     "tstart": start_mjd(a, url), "target": str(a.get("source_name", "")),
                     "fetched_mb": round(moved[url] / 1e6, 1)}
+        _mark_telescope(out[url], tel)
     return out
+
+
+def _mark_telescope(s, tel):
+    """A slice from another telescope than Green Bank carries its name (`telescope`), so a copy saved from it
+    says where it was recorded; Green Bank's slices are left exactly as they were."""
+    if tel != reading.GREEN_BANK:
+        s["telescope"] = tel
+    return s
 
 
 def read_slice(source, low, high):
@@ -279,14 +317,16 @@ def read_slice(source, low, high):
         # Otherwise Green Bank's coarse channels are 187.5/64 MHz wide (2^20
         # channels at 2.79 Hz); a file's chunks need not be one coarse channel
         # (the Voyager 1 file's are 16384 channels).
-        per = coarse_width(attrs, (data.chunks or data.shape)[-1])
+        # a Parkes slice saved here names its telescope (`save`); any other file goes by its name
+        tel = reading.PARKES if attrs.get("telescope") == reading.PARKES else reading.telescope(source)
+        per = coarse_width(attrs, (data.chunks or data.shape)[-1], tel)
         whole_first = int(attrs.get("first_channel", 0)) + first
     finite_or_refuse(spectra, str(source))
     blank_dc(spectra, whole_first, per)
-    return {"spectra": spectra, "fch1": fch1 + first * foff, "foff": foff, "tsamp": float(attrs["tsamp"]),
-            "first_channel": whole_first, "coarse_channel": per,
-            "tstart": start_mjd(attrs, str(source)), "target": str(attrs.get("source_name", "")),
-            "fetched_mb": None}
+    return _mark_telescope({"spectra": spectra, "fch1": fch1 + first * foff, "foff": foff,
+                            "tsamp": float(attrs["tsamp"]), "first_channel": whole_first, "coarse_channel": per,
+                            "tstart": start_mjd(attrs, str(source)), "target": str(attrs.get("source_name", "")),
+                            "fetched_mb": None}, tel)
 
 
 def save(s, path):
@@ -305,6 +345,9 @@ def save(s, path):
                   "source_name": s["target"] or "unknown", "src_raj": 0.0, "src_dej": 0.0,
                   "az_start": 0.0, "za_start": 0.0, "ibeam": 0, "nbeams": 1,
                   "first_channel": s.get("first_channel", 0), "coarse_channel": s.get("coarse_channel", n_f)}
+        if s.get("telescope") == reading.PARKES:
+            # sigproc's telescope_id 4 is Parkes; the name is what read_slice goes by (Parkes headers can say 6)
+            header.update(telescope_id=4, telescope=reading.PARKES)
         for key, value in header.items():
             data.attrs[key] = value
     return path
@@ -556,7 +599,8 @@ def dc_rule():
 def dc_rules_differ(indexes):
     """Whether the two DC rules blank different channels in these files (their storage chunks are not
     their coarse channels, as in 2016); where not, searches made under either agree."""
-    return any(coarse_width(ix["attrs"], ix["chunk_shape"][2]) != ix["chunk_shape"][2] for ix in indexes)
+    return any(coarse_width(ix["attrs"], ix["chunk_shape"][2], reading.telescope(ix.get("url", "")))
+               != ix["chunk_shape"][2] for ix in indexes)
 
 
 def search_params():
@@ -578,7 +622,8 @@ def _cadence_files(db, target, get, say, files=None):
     if files:
         session, urls = files
         names = [re.search(r"guppi_\d+_\d+_(.+?)_\d{4}\.", u) for u in urls]
-        scans = [{"target": unquote(m.group(1)).removeprefix("DIAG_") if m else None} for m in names]
+        scans = [{"target": unquote(m.group(1)).removeprefix("DIAG_") if m else _parkes_target(u)}
+                 for m, u in zip(names, urls)]
         return session, list(urls), scans
     found = find(target, get=get, say=lambda *_: None)
     session = next((s for s in found["sessions"] if s["complete"]), None)
@@ -765,7 +810,7 @@ def completeness(files=(), runs=13, false_too=True, say=print, which=None, add=F
         rows = kept_before["rows"] + rows
     first = read_slice(groups[0][0], -1e12, 1e12)
     n_t = first["spectra"].shape[0]
-    tables = injection.tables(rows, n_t, abs(first["foff"]) * 1e6, first["tsamp"])
+    tables = injection.tables(rows, n_t, abs(first["foff"]) * 1e6, first["tsamp"], first.get("telescope"))
     record = {"cadences": [g[0] for g in groups], "runs": runs, "signals": len(rows), "tables": tables,
               "sefd_jy": injection.SEFD_JY, "method": PLANTING, "rows": rows, "kind": "measured"}
     if kept_before:

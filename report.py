@@ -95,6 +95,13 @@ def build(target, session):
                (session, target))
     if len(files) != 6:
         raise yoke.Refusal("INVALID_REQUEST", f"No swept cadence of {target} in {session} in the store.")
+    others = sorted({seti.reading.telescope(f["url"]) for f in files} - {seti.reading.GREEN_BANK})
+    if others:
+        # Its SEFD, channel response, notch, elevations and page are Green Bank's: none is to be given for
+        # another telescope's looks as if it were theirs.
+        raise yoke.Refusal("INVALID_REQUEST", f"{target} {session} is a {', '.join(others)} cadence: this report "
+                                              "is written with Green Bank's SEFD, channel response, notch filter "
+                                              "and site, which are not available for it.")
     version = seti.SEARCH_VERSION
     blocks = _q(db, "SELECT b.*, r.search_version, r.git_commit, r.libraries, r.params, r.host FROM blocks b"
                     " JOIN runs r ON r.run_id = b.run_id WHERE b.session=? ORDER BY b.block_idx", (session,))
