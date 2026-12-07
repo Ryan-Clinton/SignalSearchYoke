@@ -110,6 +110,32 @@ def _draw2():
     return out
 
 
+def price():
+    """Of the planted signals the checks kept in controls B and C (each control's own injection records), how many
+    the search hit in only one ON look at the cut: what a rule asking for two would cost. By control, version of
+    the checks (control C's records keep version 6's verdict beside the one in force), cut and block class."""
+    out = {}
+    for control, folder, versions in (("b", "negative_controls", {"in force": "verdict"}),
+                                      ("c", "negative_controls_c", {"in force": "verdict",
+                                                                     "version 6": "verdict_context"})):
+        for name, key in versions.items():
+            for cut in ("30", "10"):
+                by = {}
+                for path in sorted((yoke.DATA / "analysis" / folder / "injection").glob("*_*.json")):
+                    rec = json.loads(path.read_text(encoding="utf-8"))
+                    for t in rec.get("tones", []):
+                        a = t["at"].get(cut)
+                        if a and a["candidate"] and not a["already_in_the_block"] and                                 str(a.get(key, "")).startswith("unexplained"):
+                            c = by.setdefault(rec["class"], Counter())
+                            c[str(a["hit_looks"])] += 1
+                total = sum((c for c in by.values()), Counter())
+                out[f"control {control.upper()}, {name}, S/N {cut}"] = {
+                    "kept_by_on_looks_hit": {k: dict(sorted(v.items())) for k, v in sorted(by.items())},
+                    "kept": sum(total.values()), "one_look": total["1"],
+                    "one_look_share": round(total["1"] / max(sum(total.values()), 1), 4)}
+    return out
+
+
 def run(say=print):
     found = []
     for control, cut in CUTS.items():
@@ -135,7 +161,8 @@ def run(say=print):
                           **describe(db, session[0], rec["block"], ev["frequency_mhz"], ev["drift_hz_s"])})
     finally:
         db.close()
-    rec = {"kind": "measured", "window_mhz": WINDOW_MHZ, "drift_tol_hz_s": DRIFT_TOL, "candidates": found}
+    rec = {"kind": "measured", "window_mhz": WINDOW_MHZ, "drift_tol_hz_s": DRIFT_TOL, "candidates": found,
+           "price_of_one_on_look": price()}
     yoke.write(OUT, rec, indent=1, stamp=True)
     for c in found:
         looks = c["by_look"]
@@ -146,6 +173,8 @@ def run(say=print):
         o = c["other_sessions"]
         say(f"  elsewhere: {o['hits']} hits in {o['sessions']} of {o['of']} other sessions, {o['at_its_drift']} at "
             f"its drift in {o['sessions_with_its_drift']}; OFF track S/N {c['event'].get('off_snr_max')}")
+    for k, v in rec["price_of_one_on_look"].items():
+        say(f"{k}: {v['one_look']} of {v['kept']} kept planted signals hit in one ON look ({v['one_look_share']})")
     return rec
 
 

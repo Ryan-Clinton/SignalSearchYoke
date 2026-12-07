@@ -48,13 +48,32 @@ appears in none. The 2016 three appear in none of the 2 other sessions of the pr
    [audits.md](audits.md)). For some, a large share of the stamp's channels is flagged too: 0.875 for block
    187's first, 0.75 for block 177's. It is recorded, but the verdict does not weigh it.
 
+## The price of the first lead, measured
+
+The planted signals of controls B and C (`docs/control-injection.md`) record, for each signal at each cut, in how
+many ON looks the search hit it at or over the cut (`hit_looks`). Of those the checks kept:
+
+| Control, checks | S/N 30: kept, hit in one ON look | S/N 10: kept, hit in one ON look |
+|---|---|---|
+| B, in force | 27 of 533 (5.1%) | 34 of 1,021 (3.3%) |
+| C, in force | 30 of 512 (5.9%) | 21 of 965 (2.2%) |
+| C, version 6 | 57 of 883 (6.5%) | 39 of 1,649 (2.4%) |
+
+A leftover's "found" counts member hits at any S/N, so it found in one look has at most one at the cut too. A
+rule asking for the search's hit in two ON looks at the cut would therefore remove twelve of the thirteen, and
+cost 2 to 6.5% of the planted signals the checks keep. By block class, at S/N 30 under version 6 in control C,
+it is 34 of 554 in complete blocks and 23 of 329 in capped ones.
+
+This rule was found by looking at the thirteen, so these numbers do not test it. Adopting it would be a new
+version of the checks, judged on cadences not read before (a control D by control B's selection rule), as step
+4 of the plan says.
+
 ## What follows, and what does not
 
 None of this is a check. A check built from these thirteen would be tuned on the candidates it is meant to
-remove, and would prove nothing. Each is a lead whose price must be measured first, as step 3 of the plan says:
-- the share of planted signals the checks kept that the search found in only one ON look;
-- the share with bright emission at other drifts within 50 kHz;
-- both, in controls B and C's planted records, before any threshold is chosen.
+remove, and would prove nothing. Each is a lead whose price must be measured first, as step 3 of the plan says. The first is measured above.
+The second, the share of kept planted signals with bright emission at other drifts within 50 kHz, is not yet:
+it needs each planted signal's frequency in each look, from the planting's own records.
 
 Spacings between hits at the candidate's drift are kept in the record as they are. Whether they repeat more
 often than chance is step 2's measurement, with a chance rate. They are not judged here.

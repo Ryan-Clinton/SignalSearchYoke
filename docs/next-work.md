@@ -84,7 +84,8 @@ and a check only if the diagnosis finds something:
    *Done 7 December 2026: [leftover-diagnosis.md](leftover-diagnosis.md). Twelve of the thirteen were found
    by the search in one ON look only, kept by the track measured in the others, mostly just over S/N 5; most
    sit beside brighter emission at other drifts. Neither is used by the checks. Their price on planted
-   signals is next (step 3), before any change.*
+   signals is next (step 3), before any change. The first is measured: needing the search's hit in two ON
+   looks would remove twelve of the thirteen and cost 2 to 6.5% of the planted signals the checks keep.*
 2. **The comb as a measurement, not a check.** For each candidate, the largest
    evenly spaced set it belongs to in a look, against the same count with the
    block's other hits moved at random (the chance rate). HIP 194's block 42 is
