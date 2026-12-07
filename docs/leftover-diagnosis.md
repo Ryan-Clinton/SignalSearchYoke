@@ -1,0 +1,60 @@
+# The candidates the checks leave unexplained, looked at again
+
+7 December 2026. This is step 1 of section 2 of [next-work.md](next-work.md): before any new check, is there
+anything about the candidates the checks leave unexplained that the ten checks do not use? Made by
+`tools/leftover_diagnosis.py` from hits already searched (record: `data/analysis/leftover_diagnosis.json`).
+Nothing was read from the archive. No verdict, check or threshold is changed, and nothing here is a result
+about real signals.
+
+## The thirteen
+
+- Control B: the nine at S/N 10 and over that version 6 of the checks leaves unexplained.
+- Control C: the one at S/N 30 and over that version 6 leaves unexplained.
+- The 2016 session's draw 2: the three at S/N 30 and over left unexplained. Each comes from a wrong choice of
+  ON looks.
+
+| Where | Block | MHz | Hz/s | S/N | ON looks the search found it in | Track S/N in the ON looks | Data sanity | Hits within 50 kHz, any drift, brightest |
+|---|---|---|---|---|---|---|---|---|
+| Control B, AGBT16A_999_224 | 187 | 1574.651884 | -0.2653 | 17.2 | 1 (look 4) | 9.6, 5.1, 12.2 | not sound | 129 to 182 a look, up to S/N 355 |
+| Control B, AGBT16A_999_224 | 187 | 1574.104889 | -0.2551 | 14.0 | 1 (look 4) | 14.2, 5.4, 12.3 | not sound | 128 to 182 a look, up to S/N 464 |
+| Control B, AGBT16A_999_224 | 187 | 1574.557892 | -0.2653 | 13.4 | 1 (look 4) | 7.2, 5.6, 13.4 | not sound | 77 to 127 a look, up to S/N 294 |
+| Control B, AGBT16A_999_224 | 187 | 1574.652884 | -0.2653 | 11.7 | 1 (look 4) | 13.3, 5.3, 12.1 | not sound | 126 to 183 a look, up to S/N 355 |
+| Control B, AGBT16B_999_102 | 60 | 1200.838024 | -0.7449 | 10.9 | 1 (look 4) | 5.4, 5.4, 7.8 | not sound | 68 to 98 a look, up to S/N 46 |
+| Control B, AGBT16B_999_102 | 202 | 1618.460217 | -0.0204 | 10.8 | 1 (look 4) | 6.4, 18.8, 9.9 | sound | 43 to 279 a look, up to S/N 49 |
+| Control B, AGBT16B_999_102 | 205 | 1625.651300 | -0.1122 | 11.0 | 1 (look 0) | 12.5, 5.5, 6.1 | not sound | 118 to 328 a look, up to S/N 263 |
+| Control B, AGBT16A_999_244 | 177 | 1542.946561 | -0.0204 | 26.1 | 1 (look 2) | 15.0, 27.7, 5.1 | not sound | 2 to 220 a look, all at its drift |
+| Control B, AGBT16B_999_61 | 137 | 2200.942247 | +0.0204 | 11.7 | 1 (look 4) | 8.1, 8.2, 12.5 | sound | 53 to 66 a look, 38 to 55 at its drift in every look, ON and OFF |
+| Control C, AGBT16A_999_248 | 192 | 1587.696054 | -0.2245 | 54.0 | 1 (look 0) | 57.0, 12.8, 5.5 | not sound | 3 to 12 a look, up to S/N 54 |
+| 2016 draw 2, ON (0, 1, 2) | 63 | 1212.252815 | -0.2312 | 174.8 | 1 | see its record | sound | 23 to 60 a look, up to S/N 175 |
+| 2016 draw 2, ON (3, 4, 5) | 192 | 1595.883351 | -0.2417 | 44.1 | 2 | see its record | sound | 10 to 18 a look, up to S/N 1,286 |
+| 2016 draw 2, ON (3, 4, 5) | 202 | 1624.997781 | -0.0210 | 130.4 | 1 | see its record | sound | 46 to 130 a look, up to S/N 35,379 |
+
+The same place in the store's other sessions, within 50 kHz: block 177's appears in 2 of 3 other sessions, with
+1,588 hits at its drift. Block 187's four appear in 2 of 3, with 89 to 113 hits at their drift. Block 137's
+appears in none. The 2016 three appear in none of the 2 other sessions of the project's store.
+
+## What the checks do not use
+
+1. **How many ON looks the search itself found it in.** Twelve of the thirteen were found by the search in one ON
+   look. The cadence test kept them because the track, measured along the seed's drift, reached S/N 5 or more in
+   the other ON looks. In eight of the ten from the controls the weakest of those is between 5.1 and 5.6, just
+   over the cadence test's floor (`onoff.ON_MIN`). Control B's AGBT16A_999_224 block 187 alone gives four of them.
+2. **Strong emission near it at other drifts.** Check 9 (crowding) and check 7 (look-alikes) count hits at the
+   candidate's drift. Within 50 kHz the looks around most of these hold dozens to hundreds of hits at other
+   drifts, some far brighter than the candidate (S/N 355 to 35,379). The 2016 block 202 candidate sits beside
+   Iridium-band emission that is bright in every look.
+3. **Data sanity is not sound** for eight of the ten from the controls. In each case its evidence says not every
+   look was complete (a look reached the hit cap, as for nearly all of control B's candidates at 30; see
+   [audits.md](audits.md)). For some, a large share of the stamp's channels is flagged too: 0.875 for block
+   187's first, 0.75 for block 177's. It is recorded, but the verdict does not weigh it.
+
+## What follows, and what does not
+
+None of this is a check. A check built from these thirteen would be tuned on the candidates it is meant to
+remove, and would prove nothing. Each is a lead whose price must be measured first, as step 3 of the plan says:
+- the share of planted signals the checks kept that the search found in only one ON look;
+- the share with bright emission at other drifts within 50 kHz;
+- both, in controls B and C's planted records, before any threshold is chosen.
+
+Spacings between hits at the candidate's drift are kept in the record as they are. Whether they repeat more
+often than chance is step 2's measurement, with a chance rate. They are not judged here.
