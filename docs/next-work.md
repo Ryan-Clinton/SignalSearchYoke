@@ -104,6 +104,15 @@ and a check only if the diagnosis finds something:
 4. **Only then a version 7:** one change, adopted or not by a rule fixed
    beforehand, on cadences not read before (a control D by control B's
    selection rule).
+   *Recommendation, 7 December 2026: not now. Version 6, in force since control
+   C, left 1 real candidate unexplained in 1,267 blocks at S/N 30 (0.0008 a
+   block against a limit of 0.02), and control B none. The best lead (the
+   search's hit in two ON looks) would cost 2 to 6.5% of the real-looking
+   signals the checks keep. Four new cadences could not show a gain that
+   small, so a control D for it would spend days of sweeps on a result decided
+   in advance. Kept for when a control or a new telescope shows unexplained
+   candidates near the limit; until then the two leads are reported beside
+   each leftover, as context.*
 
 Not in it:
 
