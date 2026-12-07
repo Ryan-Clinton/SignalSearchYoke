@@ -32,6 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VAL_DATA = ROOT / "data" / "parkes_val"
+os.environ.setdefault("SSY_WAIT_FOR_NETWORK", "1")   # a long run waits out the archive's outages
 os.environ.setdefault("SSY_DATA", str(VAL_DATA))
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))

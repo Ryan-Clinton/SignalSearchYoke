@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VAL = sys.argv[1:2] == ["val"]
+os.environ.setdefault("SSY_WAIT_FOR_NETWORK", "1")   # a long run waits out the archive's outages
 os.environ.setdefault("SSY_DATA", str(ROOT / "data" / ("parkes_val" if VAL else "parkes_dev")))
 sys.path.insert(0, str(ROOT))
 
