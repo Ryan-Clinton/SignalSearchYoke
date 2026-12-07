@@ -88,7 +88,9 @@ and a check only if the diagnosis finds something:
    by the search in one ON look only, kept by the track measured in the others, mostly just over S/N 5; most
    sit beside brighter emission at other drifts. Neither is used by the checks. Their price on planted
    signals is next (step 3), before any change. The first is measured: needing the search's hit in two ON
-   looks would remove twelve of the thirteen and cost 2 to 6.5% of the planted signals the checks keep.*
+   looks would remove twelve of the thirteen and cost 2 to 6.5% of the planted signals the checks keep. A
+   neighbour at another drift of S/N 100+ within 50 kHz: 8 of the 13 (all among those twelve) against 1.7 to
+   3.9%. Either is a version 7 to judge on a control D, not on these.*
 2. **The comb as a measurement, not a check.** For each candidate, the largest
    evenly spaced set it belongs to in a look, against the same count with the
    block's other hits moved at random (the chance rate). HIP 194's block 42 is

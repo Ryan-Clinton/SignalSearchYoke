@@ -68,12 +68,27 @@ This rule was found by looking at the thirteen, so these numbers do not test it.
 version of the checks, judged on cadences not read before (a control D by control B's selection rule), as step
 4 of the plan says.
 
+## The price of the second lead, measured
+
+The brightest hit at another drift (more than 0.0306 Hz/s from its own) within 50 kHz, in any of the block's six
+looks. For the thirteen: 355, 464, 294, 355, 46, 49, 263, 32, 13, 14, 123, 622 and 35,379. For the planted
+signals the checks kept at S/N 10, in the unplanted block (from each control's store; a planted signal's place
+from the planting record):
+
+| | Kept | Beside S/N 20+ | 50+ | 100+ | 1,000+ |
+|---|---|---|---|---|---|
+| The thirteen leftovers | 13 | 11 | 8 | 8 | 1 |
+| Control B, in force | 1,021 | 74 (7.2%) | 32 (3.1%) | 17 (1.7%) | 2 |
+| Control C, version 6 | 1,649 | 265 (16.1%) | 132 (8.0%) | 65 (3.9%) | 5 |
+
+At S/N 100, 8 of the 13 against 1.7 to 3.9% of the planted signals kept. Every one of those 8 is also one of the
+twelve the first lead removes, so the second adds nothing over the first on these candidates. It might on others.
+The same caution holds: found by looking at the thirteen, so a test only on cadences not read before.
+
 ## What follows, and what does not
 
 None of this is a check. A check built from these thirteen would be tuned on the candidates it is meant to
-remove, and would prove nothing. Each is a lead whose price must be measured first, as step 3 of the plan says. The first is measured above.
-The second, the share of kept planted signals with bright emission at other drifts within 50 kHz, is not yet:
-it needs each planted signal's frequency in each look, from the planting's own records.
+remove, and would prove nothing. Each is a lead whose price must be measured first, as step 3 of the plan says. Both are measured above.
 
 Spacings between hits at the candidate's drift are kept in the record as they are. Whether they repeat more
 often than chance is step 2's measurement, with a chance rate. They are not judged here.

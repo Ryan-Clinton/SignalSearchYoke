@@ -136,6 +136,48 @@ def price():
     return out
 
 
+def brightest_other_drift(db, session, block, f_mhz, drift):
+    """The brightest hit of the block's six looks within WINDOW_MHZ of f_mhz at a drift more than DRIFT_TOL from
+    `drift`: emission beside it that is not it (0.0 if none)."""
+    got = db.execute("SELECT max(snr) FROM hits WHERE session=? AND block_idx=? AND superseded_run IS NULL "
+                     "AND f_start_mhz BETWEEN ? AND ? AND abs(drift_hz_s - ?) > ?",
+                     (session, block, f_mhz - WINDOW_MHZ, f_mhz + WINDOW_MHZ, drift, DRIFT_TOL)).fetchone()[0]
+    return round(got or 0.0, 2)
+
+
+NEIGHBOUR_LEVELS = (20, 50, 100, 1000)
+
+
+def neighbour_price():
+    """For the planted signals the checks kept at S/N 10 (control B in force, control C version 6), the brightest
+    emission at another drift within WINDOW_MHZ in the unplanted block (from the control's store), as the share at
+    or over each of NEIGHBOUR_LEVELS. A planted signal's MHz is the block's first channel (its top: the band runs
+    down) plus x0 channels; its drift moves it under 2 kHz over a cadence, well inside the window."""
+    out = {}
+    for control, folder, key in (("b", "negative_controls", "verdict"), ("c", "negative_controls_c", "verdict_context")):
+        db = _db(yoke.DATA / ("controls" if control == "b" else f"controls_{control}") / "ssy.sqlite")
+        try:
+            values = []
+            for path in sorted((yoke.DATA / "analysis" / folder / "injection").glob("*_*.json")):
+                rec = json.loads(path.read_text(encoding="utf-8"))
+                lo, hi = db.execute("SELECT f_lo_mhz, f_hi_mhz FROM blocks WHERE session=? AND block_idx=?",
+                                    (rec["session"], rec["block"])).fetchone()
+                foff = db.execute("SELECT foff_mhz FROM files WHERE session=? LIMIT 1", (rec["session"],)).fetchone()[0]
+                top = hi if foff < 0 else lo
+                for t in rec.get("tones", []):
+                    a = t["at"].get("10")
+                    if a and a["candidate"] and not a["already_in_the_block"] and                             str(a.get(key, "")).startswith("unexplained"):
+                        f = top + t["x0"] * foff
+                        if not lo - 1e-3 <= f <= hi + 1e-3:
+                            raise ValueError(f"{path.name}: a planted signal at {f} MHz, outside its block")
+                        values.append(brightest_other_drift(db, rec["session"], rec["block"], f, t["drift"]))
+        finally:
+            db.close()
+        out[f"control {control.upper()}, {'in force' if key == 'verdict' else 'version 6'}, S/N 10"] = {
+            "kept": len(values), **{f"at_or_over_{x}": sum(v >= x for v in values) for x in NEIGHBOUR_LEVELS}}
+    return out
+
+
 def run(say=print):
     found = []
     for control, cut in CUTS.items():
@@ -147,6 +189,8 @@ def run(say=print):
                               "frequency_mhz": e["frequency_mhz"], "drift_hz_s": e["drift_hz_s"], "snr": e["snr"],
                               "verdict": e["verdict"], "event": _event(db, e["event_id"]),
                               "checks": _checks(db, e["event_id"]),
+                              "brightest_other_drift": brightest_other_drift(db, e["session"], e["block"],
+                                                                             e["frequency_mhz"], e["drift_hz_s"]),
                               **describe(db, e["session"], e["block"], e["frequency_mhz"], e["drift_hz_s"])})
         finally:
             db.close()
@@ -158,11 +202,13 @@ def run(say=print):
             found.append({"source": "2016 draw 2, a wrong choice of ON looks " + e["as_on"], "session": session[0],
                           "block": rec["block"], "frequency_mhz": ev["frequency_mhz"], "drift_hz_s": ev["drift_hz_s"],
                           "snr": ev["snr"], "verdict": e["verdict"], "event": ev, "checks": e["checks"],
+                          "brightest_other_drift": brightest_other_drift(db, session[0], rec["block"],
+                                                                         ev["frequency_mhz"], ev["drift_hz_s"]),
                           **describe(db, session[0], rec["block"], ev["frequency_mhz"], ev["drift_hz_s"])})
     finally:
         db.close()
     rec = {"kind": "measured", "window_mhz": WINDOW_MHZ, "drift_tol_hz_s": DRIFT_TOL, "candidates": found,
-           "price_of_one_on_look": price()}
+           "price_of_one_on_look": price(), "price_of_a_bright_neighbour": neighbour_price()}
     yoke.write(OUT, rec, indent=1, stamp=True)
     for c in found:
         looks = c["by_look"]
@@ -173,6 +219,11 @@ def run(say=print):
         o = c["other_sessions"]
         say(f"  elsewhere: {o['hits']} hits in {o['sessions']} of {o['of']} other sessions, {o['at_its_drift']} at "
             f"its drift in {o['sessions_with_its_drift']}; OFF track S/N {c['event'].get('off_snr_max')}")
+    say("brightest at another drift within 50 kHz, the leftovers: "
+        + ", ".join(str(c["brightest_other_drift"]) for c in found))
+    for k, v in rec["price_of_a_bright_neighbour"].items():
+        say(f"{k}: of {v['kept']} kept planted signals, " + ", ".join(
+            f"{v[f'at_or_over_{x}']} beside S/N {x}+" for x in NEIGHBOUR_LEVELS))
     for k, v in rec["price_of_one_on_look"].items():
         say(f"{k}: {v['one_look']} of {v['kept']} kept planted signals hit in one ON look ({v['one_look_share']})")
     return rec
