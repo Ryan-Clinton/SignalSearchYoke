@@ -191,6 +191,15 @@ cases, for compatibility or diagnosis and never as blind validation.
 | `instrument.py`: the channel response and SEFD | measured at Green Bank | no flux density can be given |
 | `tools/bliss_curves.py` | Green Bank's channel response | BLISS would need Parkes' own |
 
+*7 December 2026 (ac92a65): the rows above are dealt with for Parkes files,
+known by their names, with Green Bank's path unchanged. Check 5 and the
+elevation take Parkes' place; check 6 counts only the cadence's own telescope;
+a Parkes coarse channel is its chunk width. Files are found by passing a
+cadence's six URLs to `seti.sweep`, under the session key
+`seti.parkes_session`. Check 3 has no bands above 2.5 GHz, and no Parkes SEFD
+or channel response is known, so no flux in Jy is given and the session
+report is refused for Parkes. `tools/bliss_curves.py` is untouched.*
+
 ### A selection and evaluation, proposed
 
 Not frozen. No Parkes spectra have been read.
