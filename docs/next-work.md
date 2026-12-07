@@ -248,6 +248,17 @@ Not frozen. No Parkes spectra have been read.
    The 19 wrong choices left at S/N 30: 0 and 0 in block 10, 0 for this
    search and 6 for turboSETI in block 66. Block 66 took about two hours
    beside other jobs, most of it before turboSETI started.*
+   *The comparison's runner (`tools/parkes_comparison.py`, protocol 2) then
+   ran whole on the same two blocks (`tools/parkes_comparison_trial.py`,
+   records in `data/parkes_dev/analysis/parkes_comparison/`), with no
+   fault. Planted signals found in all three ON looks, and kept by the
+   checks, at S/N 10: block 10, this search 73 (69), turboSETI 15 (15);
+   block 66, 21 (17) and 10 (9). No wrong-choice candidate left by either at
+   any cut. Judged without its member hits that have no twin in this
+   search's, turboSETI keeps 11 and 7: in block 10, 10 of its 34 planted
+   candidates have no twin at all. Time a block, this search then
+   turboSETI: block 10, search 124 s and 289 s, candidates and checks 409 s
+   and 9 s; block 66, 3,924 s and 985 s, 937 s and 26 s.*
 2. **Two cadences for validation,** drawn by a fixed seed from the other runs,
    in the listing's sorted order: different stars, more than 30 days apart,
    121 blocks or more, neither of Proxima Centauri nor of the development
