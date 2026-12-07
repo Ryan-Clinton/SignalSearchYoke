@@ -289,6 +289,9 @@ Not frozen. No Parkes spectra have been read.
    the protocol is committed.
    *The protocol for Parkes is [parkes-comparison.md](parkes-comparison.md),
    committed 7 December 2026 before the validation cadences are read.*
+   *Its step 1 is done (both cadences searched whole: no candidate left
+   unexplained in 478 blocks), its 128 blocks are drawn, and both pipelines
+   are running on them in four lanes from 7 December 2026, 17:53 UT.*
    *The five points are built (201ae44, protocol 2). The comparison's
    sessions and draws are still Green Bank's two; Parkes' are added with the
    selection.*
