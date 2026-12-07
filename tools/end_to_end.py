@@ -20,6 +20,14 @@ candidates the checks left unexplained.
 
 Records: data/analysis/end_to_end/drawN/ (choice.json, TARGET_BLOCK.json, tables.json); the first run of draw 1 in
 data/analysis/end_to_end/first_run/ with its SHA256SUMS.txt.
+
+--protocol 2 (docs/end-to-end.md, "For a later comparison"; 1, the protocol draws 1 and 2 were run and read by, is the
+default and unchanged): each look's completeness carried into the common evidence (check 1); a candidate's own hits
+in the store left out of check 6 (`own`, as a sweep's candidates have it: wrong choices; a planted cadence's hits are
+not in the store); a planted signal matched to the closest fitting candidate, whatever the candidates' order
+(closest_fit); and each turboSETI candidate with member hits that have no twin in the evidence judged again without
+them, its kept and left counts so recorded beside the others (turbo_without_twinless). Its records go to
+drawN_protocol2/ and trial_protocol2/, and carry "protocol": 2.
 """
 import argparse
 import json
@@ -47,6 +55,9 @@ DC_BY_CHUNK = {"HIP17147"}          # its matched records were read under the ea
 PIPELINES = ("ours", "turbo")
 OUT = yoke.DATA / "analysis" / "end_to_end"
 OWN = ("tools/end_to_end.py", "tools/turbo_checks.py", "tools/turbo_diag.py")
+PROTOCOL = 1                        # the default: the protocol of 27 Nov as changed on 30 Nov, which draws 1 and 2 ran by
+LATER = 2                           # the five points of "For a later comparison" (docs/end-to-end.md)
+PROTOCOLS = (PROTOCOL, LATER)
 READINGS = {"ours": "this search's lead survives the same checks", "turbo": "turboSETI keeps more",
             "neither": "not shown either way"}
 
@@ -82,8 +93,8 @@ def draw(classes, excluded, seed=SEED, n=0, per_class=PER_CLASS):
     return dict(sorted(out.items()))
 
 
-def folder(n_draw):
-    return OUT / f"draw{n_draw}"
+def folder(n_draw, protocol=PROTOCOL):
+    return OUT / (f"draw{n_draw}" if protocol == PROTOCOL else f"draw{n_draw}_protocol{protocol}")
 
 
 def chosen_for(target, n_draw=1):
@@ -126,6 +137,15 @@ EVIDENCE_CUT = 10.0                 # searching.SNR_MIN: the store's hits at the
 EVIDENCE = ("this search's hits at the search's cut (S/N 10, shadow below), as the store holds them, for every "
             "candidate of both pipelines at every cut; a candidate's own hits in place of their twins by look, "
             "frequency and drift; one verdict cache a block")
+EVIDENCE_LATER = EVIDENCE + ("; each look's completeness carried; a candidate's own hits in the store left out of its "
+                             "checks (wrong choices); a planted signal matched to the closest fitting candidate")
+
+
+def evidence_of(protocol):
+    """The evidence a record of `protocol` names."""
+    if protocol not in PROTOCOLS:
+        raise yoke.Refusal("INVALID_REQUEST", f"no protocol {protocol}")
+    return EVIDENCE if protocol == PROTOCOL else EVIDENCE_LATER
 
 
 def _looks(cad, per_look, ons, cut, caches):
@@ -164,13 +184,20 @@ def turbo_members(ev, looks, order, cad):
     return out
 
 
-def evidence_looks(cad, searched, ons, caches):
+def evidence_looks(cad, searched, ons, caches, complete=False):
     """The cadence evidence every candidate is measured and checked against, whichever pipeline found it and at
     whatever cut: this search's hits at the search's own cut, shadow below it, as the store holds them and as the
-    session's occupancy (check 7's measured chance) counts them."""
+    session's occupancy (check 7's measured chance) counts them.
+
+    With `complete` (protocol 2) each look carries whether its search ran whole (searched[j][2]), which check 1
+    reads. Without it (protocol 1) the looks carry none, and check 1 takes every look as complete."""
     import searching
     assert EVIDENCE_CUT == searching.SNR_MIN
-    return _looks(cad, searched, ons, EVIDENCE_CUT, caches)[0]
+    looks, order = _looks(cad, searched, ons, EVIDENCE_CUT, caches)
+    if complete:
+        for lk, j in zip(looks, order):
+            lk.complete = None if searched[j][2] is None else bool(searched[j][2])
+    return looks
 
 
 def same_hit(a, b, lk):
@@ -201,15 +228,59 @@ def on_evidence(evidence, cand_looks, members):
     return out, mem
 
 
+def own_hit_ids(db, files, looks, mem, ons):
+    """The store's hits that are the candidate's member hits, by look, frequency and drift (same_hit); `files`
+    {cadence position: file_id}."""
+    offs = [j for j in range(6) if j not in ons]
+    order = [x for pair in zip(ons, offs) for x in pair]
+    out = set()
+    for pos, i in mem.items():
+        h, lk = looks[pos].hits[i], looks[pos]
+        w = 2 * lk.width_hz / 1e6
+        for r in db.execute("SELECT hit_id, f_start_mhz, drift_hz_s FROM hits WHERE file_id=? AND superseded_run IS NULL"
+                            " AND f_start_mhz BETWEEN ? AND ?",
+                            (files[order[pos]], h["frequency_mhz"] - w, h["frequency_mhz"] + w)):
+            if same_hit({"frequency_mhz": r["f_start_mhz"], "drift_hz_s": r["drift_hz_s"]}, h, lk):
+                out.add(r["hit_id"])
+    return out
+
+
+def twinless(evidence, cand_looks, members):
+    """The positions of the member hits that have no twin (same_hit) among the evidence's hits of their look."""
+    return sorted(p for p, i in members.items()
+                  if not any(same_hit(x, cand_looks[p].hits[i], evidence[p]) for x in evidence[p].hits))
+
+
+NO_TWIN_AT_ALL = "not measured without them (no member hit has a twin)"
+
+
+class Verdict(str):
+    """A verdict of protocol 2, as the records read it (a string), with what was found on the way: how many of the
+    store's hits were the candidate's own and left out, and for a turboSETI candidate how many of its member hits
+    had no twin and the verdict without them (`without_twinless`; the verdict itself when all had one)."""
+    own_ids = 0
+    n_twinless = 0
+    without_twinless = None
+    result = None
+    measured = None
+
+
 class Checker:
     """The checks in force on a pipeline's candidates, one block at a time. A candidate is measured
     (onoff.measure_event) and checked on the common evidence (on_evidence), so its verdict depends only on the
     block's cadence (planted or not), the ON looks, its own hits and the evidence, never on the cut; it is
-    remembered under all of those."""
+    remembered under all of those.
 
-    def __init__(self, db, session, target, hits, block=None):
+    `protocol` 2 (LATER): the candidate's own hits in the store are left out of its checks (wrong choices: a
+    planted cadence's hits are not in the store), and a turboSETI candidate whose member hits include some with no
+    twin in the evidence is judged a second time with only those that have one (Verdict)."""
+
+    files = None                        # {cadence position: file_id}, read from the store when first needed
+
+    def __init__(self, db, session, target, hits, block=None, protocol=PROTOCOL):
         self.db, self.session, self.target, self.hits, self.block, self.seen = db, session, target, hits, block, {}
         self.calls = 0
+        self.protocol = protocol
 
     def verdict(self, pipeline, kind, ons, cand_looks, members, evidence):
         import check
@@ -219,12 +290,67 @@ class Checker:
         key = (self.block, kind, pipeline, tuple(ons), EVIDENCE_CUT, own)
         if key not in self.seen:
             self.calls += 1
+            if self.protocol != PROTOCOL:
+                self.seen[key] = self._later(pipeline, kind, ons, cand_looks, members, evidence)
+                return self.seen[key]
             looks, mem = on_evidence(evidence, cand_looks, members)
             event = onoff.measure_event(looks, mem)
             v = check.vet_from_store(self.db, event, looks, self.session, self.target, own=(),
                                      on_positions=set(ons), hits=self.hits)
             self.seen[key] = v["verdict"]
         return self.seen[key]
+
+    def _own(self, kind, looks, mem, ons):
+        if kind != "plain":
+            return set()
+        if self.files is None:
+            import store
+            self.files = {r["cadence_position"]: r["file_id"] for r in store.cadence_rows(self.db, self.session)}
+        return own_hit_ids(self.db, self.files, looks, mem, ons)
+
+    def _judge(self, kind, ons, cand_looks, members, evidence):
+        import check
+        import onoff
+        looks, mem = on_evidence(evidence, cand_looks, members)
+        event = onoff.measure_event(looks, mem)
+        ids = self._own(kind, looks, mem, ons)
+        res = check.vet_from_store(self.db, event, looks, self.session, self.target, own=ids,
+                                   on_positions=set(ons), hits=self.hits)
+        return res, event, ids
+
+    def _later(self, pipeline, kind, ons, cand_looks, members, evidence):
+        res, event, ids = self._judge(kind, ons, cand_looks, members, evidence)
+        v = Verdict(res["verdict"])
+        v.result, v.measured, v.own_ids = res, event, len(ids)
+        v.without_twinless = str(v)
+        if pipeline == "turbo":
+            alone = twinless(evidence, cand_looks, members)
+            v.n_twinless = len(alone)
+            if alone:
+                rest = {p: i for p, i in members.items() if p not in alone}
+                v.without_twinless = (self._judge(kind, ons, cand_looks, rest, evidence)[0]["verdict"] if rest
+                                      else NO_TWIN_AT_ALL)
+        return v
+
+
+def closest_fit(t_f, t_drift, cands, test, tracks=False):
+    """The verdict of the candidate that fits a planted signal best, by a rule that does not depend on the
+    candidates' order (protocol 2): of the candidates `test` accepts (matched._event_fit), the one whose ON members
+    (with `tracks`, also its tracks) lie closest to the signal, as the mean of (frequency off / TOL_HZ)^2 +
+    (drift off / TOL_DRIFT)^2 over them; a tie goes to the candidate first in the order of its members' frequencies
+    and drifts, then of its verdict. None when none fits. cands: [(kept event, verdict)]."""
+    import matched
+    best = None
+    for k, v in cands:
+        if not test(*matched._event_fit(t_f, t_drift, k, tracks)):
+            continue
+        looks = [m[:1] + m[2:4] for m in k["members"]] + ([x[:3] for x in k.get("tracks", [])] if tracks else [])
+        d = [((f - t_f[j]) * 1e6 / matched.TOL_HZ) ** 2 + ((dd - t_drift) / matched.TOL_DRIFT) ** 2
+             for j, f, dd in looks if j in t_f]
+        key = (sum(d) / len(d), tuple(sorted((int(j), round(f, 9), round(dd, 6)) for j, f, dd in looks)), str(v))
+        if best is None or key < best[0]:
+            best = (key, v)
+    return None if best is None else best[1]
 
 
 def _ours(cad, searched, ons, cut, caches, checker, kind, evidence):
@@ -257,7 +383,7 @@ def _turbo(cad, th, rows, ons, cut, caches, checker, kind, evidence):
     return out
 
 
-def one_block(target, session, urls, base, b, cls, block_list, ctx, say=print):
+def one_block(target, session, urls, base, b, cls, block_list, ctx, say=print, protocol=PROTOCOL):
     import matched
     import seti
     import turbo_checks as tc
@@ -286,19 +412,22 @@ def one_block(target, session, urls, base, b, cls, block_list, ctx, say=print):
     th_plain = tc._turbo_hits_as_ours(cad, diag["plain"]["native"]["hits"], [x[1] for x in s_plain])
     th_planted = tc._turbo_hits_as_ours(cad_p, diag["planted"]["native"]["hits"], [x[1] for x in s_planted])
     c_plain, c_planted = [{} for _ in range(6)], [{} for _ in range(6)]
-    checker = Checker(*ctx, block=b)                  # a block's own: no verdict carried from another block
+    later = protocol != PROTOCOL
+    evidence_of(protocol)
+    checker = Checker(*ctx, block=b, protocol=protocol)   # a block's own: no verdict carried from another block
     ev = {}
 
     def evidence(kind, ons):
         if (kind, ons) not in ev:
             cad_k, s_k, c_k = (cad_p, s_planted, c_planted) if kind == "planted" else (cad, s_plain, c_plain)
-            ev[(kind, ons)] = evidence_looks(cad_k, s_k, ons, c_k)
+            ev[(kind, ons)] = evidence_looks(cad_k, s_k, ons, c_k, complete=later)
         return ev[(kind, ons)]
     true = matched.TRUE
     test = matched.RECOVERY[3][2]                    # three looks
     strict = matched.RECOVERY[1][2]
     signals = [{"x0": t["x0"], "drift": t["drift"], "s_in": t["s_in"], "bin": t["bin"], "at": {}} for t in ts]
     left, candidates = {p: {} for p in PIPELINES}, {p: {} for p in PIPELINES}
+    no_twin = {"kept": {}, "left": {}}                # protocol 2: turboSETI's verdicts without its twinless hits
     wrong = [ons for ons in tc.CHOICES if ons != true]
     for c in cuts():
         ck, cf = str(c), str(float(c))
@@ -307,16 +436,25 @@ def one_block(target, session, urls, base, b, cls, block_list, ctx, say=print):
         rows_p = diag["planted"]["native"]["events"][tc.TRUE_KEY][cf]
         rows_u = diag["plain"]["native"]["events"][tc.TRUE_KEY][cf]
         turbo_p = _turbo(cad_p, th_planted, rows_p, true, c, c_planted, checker, "planted", evidence("planted", true))
+        kept_nt = 0
         for t, sig in zip(ts, signals):
             t_f, t_ft = tc._t_f(cad, t)
             found_o = matched._status(t_f, t["drift"], [k for k, _ in ours_p], ours_u)["three_looks"] == "recovered"
-            v_o = next((v for k, v in ours_p if test(*matched._event_fit(t_f, t["drift"], k, True))), None)
+            if later:
+                v_o = closest_fit(t_f, t["drift"], ours_p, test, tracks=True)
+            else:
+                v_o = next((v for k, v in ours_p if test(*matched._event_fit(t_f, t["drift"], k, True))), None)
             found_t, _ = tc._turbo_found(t_ft, t["drift"], rows_p, rows_u, diag["planted"]["native"]["hits"], c)
-            v_t = next((v for k, v in turbo_p if strict(*matched._event_fit(t_ft, t["drift"], k))), None)
+            if later:
+                v_t = closest_fit(t_ft, t["drift"], turbo_p, strict)
+            else:
+                v_t = next((v for k, v in turbo_p if strict(*matched._event_fit(t_ft, t["drift"], k))), None)
             sig["at"][ck] = {"ours": {"found": found_o, "verdict": v_o if found_o else None,
                                       "kept": bool(found_o and _unexplained(v_o))},
                              "turbo": {"found": bool(found_t), "verdict": v_t if found_t else None,
                                        "kept": bool(found_t and _unexplained(v_t))}}
+            if later:
+                kept_nt += bool(found_t and _unexplained(_no_twin(v_t)))
         # the 19 wrong choices on the unplanted block: distinct candidates, and those the checks leave unexplained
         by = {p: {} for p in PIPELINES}
         for ons in wrong:
@@ -328,16 +466,53 @@ def one_block(target, session, urls, base, b, cls, block_list, ctx, say=print):
             candidates[p][ck] = len(matched.shared_hits({ch: [k for k, _ in v] for ch, v in by[p].items()}))
             left[p][ck] = len(matched.shared_hits({ch: [k for k, v_ in v if _unexplained(v_)]
                                                    for ch, v in by[p].items()}))
+        if later:
+            no_twin["left"][ck] = len(matched.shared_hits({ch: [k for k, v_ in v if _unexplained(_no_twin(v_))]
+                                                           for ch, v in by["turbo"].items()}))
+            no_twin["kept"][ck] = kept_nt
         say(f"  {target} block {b} at {c}: kept ours {sum(s['at'][ck]['ours']['kept'] for s in signals)}, "
             f"turbo {sum(s['at'][ck]['turbo']['kept'] for s in signals)}; left ours {left['ours'][ck]}, "
             f"turbo {left['turbo'][ck]} ({checker.calls} checked)", flush=True)
+    if not later:
+        return {"target": target, "session": session, "block": b, "class": cls, "versions": _versions_now(),
+                "evidence": EVIDENCE, "signals": signals, "left": left, "wrong_choice_candidates": candidates,
+                "kind": "measured"}
     return {"target": target, "session": session, "block": b, "class": cls, "versions": _versions_now(),
-            "evidence": EVIDENCE, "signals": signals, "left": left, "wrong_choice_candidates": candidates, "kind": "measured"}
+            "protocol": protocol, "evidence": evidence_of(protocol), "signals": signals, "left": left,
+            "wrong_choice_candidates": candidates, "turbo_without_twinless": dict(no_twin, **_twinless_counts(checker)),
+            "kind": "measured"}
 
 
-def record_problems(rec, target, b, cls, matched_rec, code=records.code_problems):
+def _no_twin(v):
+    """A verdict as it would be without the candidate's twinless member hits (protocol 2); the verdict itself for
+    anything else."""
+    w = getattr(v, "without_twinless", None)
+    return str(v) if w is None else w
+
+
+def _twinless_counts(checker):
+    """Over every turboSETI candidate the block's checker judged: how many had member hits with no twin, how many
+    of those were judged differently without them, and how many changed between unexplained and not."""
+    out = {"candidates": Counter(), "with_twinless": Counter(), "verdict_changed": Counter(),
+           "unexplained_changed": Counter(), "no_twin_at_all": Counter()}
+    for key, v in checker.seen.items():
+        if key[2] != "turbo" or not isinstance(v, Verdict):
+            continue
+        kind = key[1]
+        out["candidates"][kind] += 1
+        if v.n_twinless:
+            out["with_twinless"][kind] += 1
+            out["verdict_changed"][kind] += v.without_twinless != str(v)
+            out["unexplained_changed"][kind] += _unexplained(v.without_twinless) != _unexplained(v)
+            out["no_twin_at_all"][kind] += v.without_twinless == NO_TWIN_AT_ALL
+    return {k: {kind: c.get(kind, 0) for kind in ("planted", "plain")} for k, c in out.items()}
+
+
+def record_problems(rec, target, b, cls, matched_rec, code=records.code_problems, protocol=PROTOCOL):
     """Why a block record is not this block's whole result under the protocol: its session, block and class, every
-    signal the matched record's in order, every cut with both pipelines, the versions in force, and the code."""
+    signal the matched record's in order, every cut with both pipelines, the versions in force, and the code. A
+    record of protocol 1 carries no "protocol"; one of protocol 2 says so, and holds turboSETI's counts without its
+    twinless hits at every cut."""
     name = f"{target} block {b}"
     if not isinstance(rec, dict):
         return [f"{name}: no record"]
@@ -354,16 +529,21 @@ def record_problems(rec, target, b, cls, matched_rec, code=records.code_problems
         out.append(f"{name}: a signal is not scored at every cut for both pipelines")
     if any(set(rec.get(k, {}).get(p, {})) != ks for k in ("left", "wrong_choice_candidates") for p in PIPELINES):
         out.append(f"{name}: the wrong choices are not counted at every cut for both pipelines")
-    if rec.get("evidence") != EVIDENCE:
-        out.append(f"{name}: not made on the common evidence ({EVIDENCE})")
+    if rec.get("protocol", PROTOCOL) != protocol:
+        out.append(f"{name}: made under protocol {rec.get('protocol', PROTOCOL)}, not {protocol}")
+    if rec.get("evidence") != evidence_of(protocol):
+        out.append(f"{name}: not made on the common evidence ({evidence_of(protocol)})")
+    if protocol != PROTOCOL and any(set((rec.get("turbo_without_twinless") or {}).get(k, {})) != ks
+                                    for k in ("kept", "left")):
+        out.append(f"{name}: turboSETI's counts without its twinless hits are not at every cut")
     if rec.get("versions") != _versions_now():
         out.append(f"{name}: made by versions {rec.get('versions')}, not {_versions_now()}")
     out += [f"{name}: {x}" for x in code(rec.get("provenance"), own=OWN)]
     return out
 
 
-def _whole(target, b, cls, matched_rec):
-    return lambda r: not record_problems(r, target, b, cls, matched_rec)
+def _whole(target, b, cls, matched_rec, protocol=PROTOCOL):
+    return lambda r: not record_problems(r, target, b, cls, matched_rec, protocol=protocol)
 
 
 def _ctx(target, session):
@@ -373,7 +553,7 @@ def _ctx(target, session):
     return db, check.target_of(db, session), check.session_hits(db, session)
 
 
-def _run_blocks(target, todo, folder, say):
+def _run_blocks(target, todo, folder, say, protocol=PROTOCOL):
     import seti
     if target in DC_BY_CHUNK:
         os.environ["SSY_DC_BY_CHUNK"] = "1"
@@ -385,20 +565,21 @@ def _run_blocks(target, todo, folder, say):
         for b, cls in todo:
             out = folder / f"{target}_{b:03d}.json"
             mrec = json.loads((base / f"block_{b:03d}.json").read_text(encoding="utf-8"))
-            if out.exists() and not yoke.whole(out, _whole(target, b, cls, mrec)):
-                got = record_problems(json.loads(out.read_text(encoding="utf-8")), target, b, cls, mrec)
+            if out.exists() and not yoke.whole(out, _whole(target, b, cls, mrec, protocol)):
+                got = record_problems(json.loads(out.read_text(encoding="utf-8")), target, b, cls, mrec,
+                                      protocol=protocol)
                 raise yoke.Refusal("INVALID_REQUEST", f"{out.name} is not this run's whole result ({'; '.join(got)}): "
                                                       "move it aside")
             with records.claim(out) as mine:
-                if not mine or yoke.whole(out, _whole(target, b, cls, mrec)):
+                if not mine or yoke.whole(out, _whole(target, b, cls, mrec, protocol)):
                     continue
-                got = one_block(target, session, urls, base, b, cls, block_list, ctx, say)
+                got = one_block(target, session, urls, base, b, cls, block_list, ctx, say, protocol=protocol)
                 yoke.write(out, got, indent=None, stamp=True)
     finally:
         db.close()
 
 
-def run(n_draw, say=print, from_end=False, only=None):
+def run(n_draw, say=print, from_end=False, only=None, protocol=PROTOCOL):
     path = folder(n_draw) / "choice.json"
     if not path.exists():
         raise yoke.Refusal("INVALID_REQUEST", "No choice.json: run `choose` first.")
@@ -408,10 +589,10 @@ def run(n_draw, say=print, from_end=False, only=None):
         if {int(k): v for k, v in saved["sessions"][target]["blocks"].items()} != chosen:
             raise yoke.Refusal("INVALID_REQUEST", "The recorded choice is not the protocol's draw.")
         todo = list(chosen.items())
-        _run_blocks(target, todo[::-1] if from_end else todo, folder(n_draw), say)
+        _run_blocks(target, todo[::-1] if from_end else todo, folder(n_draw, protocol), say, protocol)
 
 
-def trial(b, target="KIC8462852", say=print):
+def trial(b, target="KIC8462852", say=print, protocol=PROTOCOL):
     """One block outside the draw and outside turbo_checks' 16, to show the tool runs end to end: not part of the
     result, kept apart in trial/."""
     chosen, excluded = chosen_for(target, max(DRAWS))
@@ -420,7 +601,8 @@ def trial(b, target="KIC8462852", say=print):
     classes = _session(target)[3]
     if b not in classes:
         raise yoke.Refusal("INVALID_REQUEST", f"block {b} is not in the matched run")
-    _run_blocks(target, [(b, classes[b])], OUT / "trial", say)
+    _run_blocks(target, [(b, classes[b])], OUT / ("trial" if protocol == PROTOCOL else f"trial_protocol{protocol}"),
+                say, protocol)
 
 
 # ----------------------------------------------------------------------------- tables
@@ -494,11 +676,26 @@ def session_tables(blocks):
     return out
 
 
-def tables(n_draw, say=print):
+def twinless_tables(blocks):
+    """Protocol 2: what turboSETI's member hits with no twin in the evidence do to its verdicts, over one session's
+    blocks: its kept and left at every cut with and without them, and the verdicts they change. It decides nothing."""
+    ks = [str(c) for c in cuts()]
+    out = {"kept": {k: sum(s["at"][k]["turbo"]["kept"] for b in blocks for s in b["signals"]) for k in ks},
+           "kept_without_twinless": {k: sum(b["turbo_without_twinless"]["kept"][k] for b in blocks) for k in ks},
+           "left": {k: sum(b["left"]["turbo"][k] for b in blocks) for k in ks},
+           "left_without_twinless": {k: sum(b["turbo_without_twinless"]["left"][k] for b in blocks) for k in ks}}
+    for name in ("candidates", "with_twinless", "verdict_changed", "unexplained_changed", "no_twin_at_all"):
+        out[name] = {kind: sum(b["turbo_without_twinless"][name][kind] for b in blocks) for kind in ("planted", "plain")}
+    return out
+
+
+def tables(n_draw, say=print, protocol=PROTOCOL):
     path = folder(n_draw) / "choice.json"
     saved = json.loads(path.read_text(encoding="utf-8"))
-    out = {"protocol": "docs/end-to-end.md", "draw": n_draw, "seed": DRAWS[n_draw], "evidence": EVIDENCE,
+    out = {"protocol": "docs/end-to-end.md", "draw": n_draw, "seed": DRAWS[n_draw], "evidence": evidence_of(protocol),
            "sessions": {}}
+    if protocol != PROTOCOL:
+        out["protocol_version"] = protocol
     for target in SESSIONS:
         chosen, _ = chosen_for(target, n_draw)
         if {int(k): v for k, v in saved["sessions"][target]["blocks"].items()} != chosen:
@@ -506,19 +703,21 @@ def tables(n_draw, say=print):
         _, _, base, _ = _session(target)
         blocks = []
         for b, cls in chosen.items():
-            p = folder(n_draw) / f"{target}_{b:03d}.json"
+            p = folder(n_draw, protocol) / f"{target}_{b:03d}.json"
             mrec = json.loads((base / f"block_{b:03d}.json").read_text(encoding="utf-8"))
-            if not yoke.whole(p, _whole(target, b, cls, mrec)):
-                got = record_problems(json.loads(p.read_text(encoding="utf-8")), target, b, cls, mrec) \
-                    if p.exists() else []
+            if not yoke.whole(p, _whole(target, b, cls, mrec, protocol)):
+                got = record_problems(json.loads(p.read_text(encoding="utf-8")), target, b, cls, mrec,
+                                      protocol=protocol) if p.exists() else []
                 raise yoke.Refusal("INVALID_REQUEST", f"{target} block {b} not done or not whole"
                                                       + (f": {'; '.join(got)}" if got else ""))
             blocks.append(json.loads(p.read_text(encoding="utf-8")))
         out["sessions"][target] = session_tables(blocks)
+        if protocol != PROTOCOL:
+            out["sessions"][target]["turbo_without_twinless"] = twinless_tables(blocks)
         s = out["sessions"][target]
         say(f"{target}: matched cuts ours {s['pipelines']['ours']['matched_cut']}, turbo "
             f"{s['pipelines']['turbo']['matched_cut']}; {s['reading']}")
-    yoke.write(folder(n_draw) / "tables.json", dict(out, kind="measured"), indent=1, stamp=True)
+    yoke.write(folder(n_draw, protocol) / "tables.json", dict(out, kind="measured"), indent=1, stamp=True)
     return out
 
 
@@ -529,19 +728,21 @@ def main(argv=None):
     ap.add_argument("--target", choices=SESSIONS)
     ap.add_argument("--from-end", action="store_true")
     ap.add_argument("--draw", type=int, choices=sorted(DRAWS), default=None)
+    ap.add_argument("--protocol", type=int, choices=PROTOCOLS, default=PROTOCOL,
+                    help="1 (the default): as draws 1 and 2 were run; 2: the later comparison's five points")
     args = ap.parse_args(argv)
     if args.what in ("choose", "run", "tables") and args.draw is None:
         ap.error(f"{args.what} needs --draw (1 or 2)")
     if args.what == "choose":
         choose(args.draw)
     elif args.what == "run":
-        run(args.draw, from_end=args.from_end, only=args.target)
+        run(args.draw, from_end=args.from_end, only=args.target, protocol=args.protocol)
     elif args.what == "trial":
         if args.block is None:
             ap.error("trial needs a block")
-        trial(args.block, args.target or "KIC8462852")
+        trial(args.block, args.target or "KIC8462852", protocol=args.protocol)
     else:
-        tables(args.draw)
+        tables(args.draw, protocol=args.protocol)
 
 
 if __name__ == "__main__":

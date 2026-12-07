@@ -16,6 +16,13 @@ Each block is run again by tools/end_to_end.py's own code, with bookkeeping adde
 - planted signals matched by more than one candidate, and those whose result depends on which is taken first;
 - the wrong-choice candidates left unexplained at S/N 30 and over, with all their checks.
 
+Each record also keeps the rerun's own counts (`rerun`: its signals, left counts and wrong-choice counts), so its
+match with the kept record can be checked again from the two records alone; records made before 7 Dec 2026 hold only
+the left counts and are read as before.
+
+--protocol 2 runs the block as tools/end_to_end.py --protocol 2 does and compares it with that protocol's kept record
+(drawN_protocol2/); its records go to checks/drawN_protocol2/ and must hold `rerun`.
+
 Records: data/analysis/end_to_end/checks/drawN/TARGET_BLOCK.json; totals, checks/drawN_totals.json.
 """
 import argparse
@@ -43,20 +50,11 @@ class Verdict(str):
     event = None
 
 
-def own_hit_ids(db, files, looks, mem, ons):
-    """The store's hits that are the candidate's member hits, by look, frequency and drift (e2e.same_hit)."""
-    offs = [j for j in range(6) if j not in ons]
-    order = [x for pair in zip(ons, offs) for x in pair]
-    out = set()
-    for pos, i in mem.items():
-        h, lk = looks[pos].hits[i], looks[pos]
-        w = 2 * lk.width_hz / 1e6
-        for r in db.execute("SELECT hit_id, f_start_mhz, drift_hz_s FROM hits WHERE file_id=? AND superseded_run IS NULL"
-                            " AND f_start_mhz BETWEEN ? AND ?",
-                            (files[order[pos]], h["frequency_mhz"] - w, h["frequency_mhz"] + w)):
-            if e2e.same_hit({"frequency_mhz": r["f_start_mhz"], "drift_hz_s": r["drift_hz_s"]}, h, lk):
-                out.add(r["hit_id"])
-    return out
+own_hit_ids = e2e.own_hit_ids       # the store's hits that are the candidate's member hits (moved, unchanged)
+RERUN = ("signals", "left", "wrong_choice_candidates")
+
+
+VERDICTS = (Verdict, e2e.Verdict)    # the bookkept verdicts: protocol 1's made here, protocol 2's by e2e.Checker
 
 
 class Checker(e2e.Checker):
@@ -64,18 +62,33 @@ class Checker(e2e.Checker):
     files = None
     twins = None
 
+    def _count_twins(self, pipeline, kind, cand_looks, members, evidence):
+        for p, i in members.items():
+            h = cand_looks[p].hits[i]
+            k = sum(e2e.same_hit(x, h, evidence[p]) for x in evidence[p].hits)
+            self.twins[f"{pipeline} {kind} {'several' if k > 1 else k}"] += 1
+
     def verdict(self, pipeline, kind, ons, cand_looks, members, evidence):
         import check
         import onoff
         own = tuple(sorted((p, round(cand_looks[p].hits[i]["frequency_mhz"], 9),
                             round(cand_looks[p].hits[i]["drift_hz_s"], 6)) for p, i in members.items()))
         key = (self.block, kind, pipeline, tuple(ons), e2e.EVIDENCE_CUT, own)
+        if self.protocol != e2e.PROTOCOL:
+            # protocol 2: the verdict is already made with the own hits left out; the bookkeeping is added to it
+            new = key not in self.seen
+            v = super().verdict(pipeline, kind, ons, cand_looks, members, evidence)
+            if new:
+                self._count_twins(pipeline, kind, cand_looks, members, evidence)
+                v.own_out = str(v)
+                v.checks = [{k: c[k] for k in ("n", "name", "result", "strength")} for c in v.result["checks"]
+                            if c["n"] != 10]
+                v.event = {k: v.measured[k] for k in ("frequency_mhz", "drift_hz_s", "snr", "off_snr_max",
+                                                      "on_snr_min", "drift_spread_steps", "dot_max")}
+            return v
         if key not in self.seen:
             self.calls += 1
-            for p, i in members.items():
-                h = cand_looks[p].hits[i]
-                k = sum(e2e.same_hit(x, h, evidence[p]) for x in evidence[p].hits)
-                self.twins[f"{pipeline} {kind} {'several' if k > 1 else k}"] += 1
+            self._count_twins(pipeline, kind, cand_looks, members, evidence)
             looks, mem = e2e.on_evidence(evidence, cand_looks, members)
             event = onoff.measure_event(looks, mem)
             args = dict(on_positions=set(ons), hits=self.hits)
@@ -93,7 +106,7 @@ class Checker(e2e.Checker):
         return self.seen[key]
 
 
-def again(target, b, cls, ctx, urls, base, block_list, kept, say):
+def again(target, b, cls, ctx, urls, base, block_list, kept, say, protocol=e2e.PROTOCOL):
     """One block run by e2e.one_block with the bookkeeping: the diagnostic record."""
     import matched
     import store
@@ -114,12 +127,14 @@ def again(target, b, cls, ctx, urls, base, block_list, kept, say):
     e2e._ours = keep("ours", real["_ours"], 3, 6, 2)
     e2e._turbo = keep("turbo", real["_turbo"], 4, 7, 3)
     try:
-        rec = e2e.one_block(target, session, urls, base, b, cls, block_list, ctx, say=lambda *a, **k: None)
+        rec = e2e.one_block(target, session, urls, base, b, cls, block_list, ctx, say=lambda *a, **k: None,
+                            protocol=protocol)
     finally:
         for k, v in real.items():
             setattr(e2e, k, v)
     cuts = [str(c) for c in e2e.cuts()]
-    same = {k: json.loads(json.dumps(rec[k])) == kept[k] for k in ("signals", "left", "wrong_choice_candidates")}
+    rerun = {k: json.loads(json.dumps(rec[k])) for k in RERUN}
+    same = {k: rerun[k] == kept[k] for k in RERUN}
 
     def left_of(v):
         return getattr(v, "own_out", None) or str(v)
@@ -131,7 +146,7 @@ def again(target, b, cls, ctx, urls, base, block_list, kept, say):
                                                     for o, out in by[p][c].items()})) for c in cuts} for p in by}
     changed, reasons, own_found = Counter(), Counter(), Counter()
     for p in by:
-        seen = {id(v): v for c in cuts for out in by[p][c].values() for _, v in out if isinstance(v, Verdict)}
+        seen = {id(v): v for c in cuts for out in by[p][c].values() for _, v in out if isinstance(v, VERDICTS)}
         for v in seen.values():
             own_found[f"{p} {'some' if v.own_ids else 'none'}"] += 1
             if v.own_out != str(v):
@@ -146,7 +161,7 @@ def again(target, b, cls, ctx, urls, base, block_list, kept, say):
             for ons, out in by[p][c].items():
                 high += [{"pipeline": p, "cut": c, "as_on": ons, "members": k["members"], "verdict": str(v),
                           "own_out": v.own_out, "own_ids": v.own_ids, "event": v.event, "checks": v.checks}
-                         for k, v in out if isinstance(v, Verdict) and e2e._unexplained(v)]
+                         for k, v in out if isinstance(v, VERDICTS) and e2e._unexplained(v)]
     # planted signals: every candidate that matches, not the first only
     ts = json.loads((base / f"block_{b:03d}.json").read_text(encoding="utf-8"))["tones"]
     test, strict = matched.RECOVERY[3][2], matched.RECOVERY[1][2]
@@ -164,11 +179,14 @@ def again(target, b, cls, ctx, urls, base, block_list, kept, say):
                 if len({e2e._unexplained(v) for v in fits}) > 1:
                     order[f"{p} {c}"] += 1
     mrec = json.loads((base / f"block_{b:03d}.json").read_text(encoding="utf-8"))
-    out = {"target": target, "block": b, "class": cls, "same_as_record": same, "looks_complete": mrec["complete"],
+    out = {"target": target, "block": b, "class": cls, "same_as_record": same, "rerun": rerun,
+           "looks_complete": mrec["complete"],
            "left": rec["left"], "left_own_out": left_own_out, "own_hits_in_store": dict(own_found),
            "verdicts_changed_own_out": dict(changed), "unexplained_wrong_choice": dict(reasons),
            "twins": dict(Checker.twins), "matched_by_several": {k: v for k, v in several.items() if v},
            "depends_on_order": dict(order), "high": high, "kind": "measured"}
+    if protocol != e2e.PROTOCOL:
+        out["protocol"] = protocol
     say(f"{target} {b} {cls}: same {same}; own out changes {dict(changed)}; left at 100 {rec['left']['ours']['100']} -> "
         f"{left_own_out['ours']['100']}; depends on order {dict(order)}; twins {dict(Checker.twins)}", flush=True)
     return out
@@ -184,24 +202,30 @@ def _setup(target):
     return (db, session, tgt, hits), urls, base, seti.blocks(seti.reading.prepare(urls[:1])[0])
 
 
-def do(target, todo, n_draw, say=print):
-    folder = e2e.OUT / "checks" / f"draw{n_draw}"
+def folder(n_draw, protocol=e2e.PROTOCOL):
+    return e2e.OUT / "checks" / e2e.folder(n_draw, protocol).name
+
+
+def do(target, todo, n_draw, say=print, protocol=e2e.PROTOCOL):
+    folder_ = folder(n_draw, protocol)
     ctx, urls, base, block_list = _setup(target)
     try:
         for b, cls in todo:
-            out = folder / f"{target}_{b:03d}.json"
+            out = folder_ / f"{target}_{b:03d}.json"
             with records.claim(out) as mine:
                 if not mine or out.exists():
                     continue
-                kept = json.loads((e2e.folder(n_draw) / f"{target}_{b:03d}.json").read_text(encoding="utf-8"))
-                yoke.write(out, again(target, b, cls, ctx, urls, base, block_list, kept, say), indent=None, stamp=True)
+                kept = json.loads((e2e.folder(n_draw, protocol) / f"{target}_{b:03d}.json").read_text(encoding="utf-8"))
+                yoke.write(out, again(target, b, cls, ctx, urls, base, block_list, kept, say, protocol=protocol),
+                           indent=None, stamp=True)
     finally:
         ctx[0].close()
 
 
-def record_problems(rec, target, b, cls, kept):
+def record_problems(rec, target, b, cls, kept, protocol=e2e.PROTOCOL):
     """Why a diagnostic record is not a whole one of this block, made by committed code, that reproduced the block's
-    kept record: [] when it is."""
+    kept record: [] when it is. A record that keeps the rerun's own counts (`rerun`) is checked against the kept
+    record by them, not only by what it says; under protocol 2 it must keep them."""
     name = f"{target} block {b}"
     pv = rec.get("provenance") or {}
     out = []
@@ -212,6 +236,13 @@ def record_problems(rec, target, b, cls, kept):
         out.append(f"{name}: the block's kept record was not reproduced")
     if rec.get("left") != kept["left"]:
         out.append(f"{name}: its left counts are not the kept record's")
+    if rec.get("protocol", e2e.PROTOCOL) != protocol:
+        out.append(f"{name}: made under protocol {rec.get('protocol', e2e.PROTOCOL)}, not {protocol}")
+    rerun = rec.get("rerun")
+    if rerun is None and protocol != e2e.PROTOCOL:
+        out.append(f"{name}: the rerun's own counts are not kept")
+    elif rerun is not None and (set(rerun) != set(RERUN) or any(rerun[k] != kept.get(k) for k in RERUN)):
+        out.append(f"{name}: the rerun's own counts are not the kept record's")
     if pv.get("code_changed_while_running"):
         out.append(f"{name}: the code changed while it ran")
     return out + [f"{name}: {x}" for x in records.code_problems(pv, own=e2e.OWN)]
@@ -247,25 +278,27 @@ def session_totals(recs):
             "left_at_30_and_over": [cand[k] for k in sorted(cand)]}
 
 
-def totals(n_draw, say=print):
+def totals(n_draw, say=print, protocol=e2e.PROTOCOL):
     """The draw's totals, from its block records alone; refused unless every one is whole."""
     recs, bad = {}, []
     for target in e2e.SESSIONS:
         recs[target] = []
         for b, cls in e2e.chosen_for(target, n_draw)[0].items():
-            p = e2e.OUT / "checks" / f"draw{n_draw}" / f"{target}_{b:03d}.json"
+            p = folder(n_draw, protocol) / f"{target}_{b:03d}.json"
             if not p.exists():
                 bad.append(f"{target} block {b}: not done")
                 continue
-            kept = json.loads((e2e.folder(n_draw) / f"{target}_{b:03d}.json").read_text(encoding="utf-8"))
+            kept = json.loads((e2e.folder(n_draw, protocol) / f"{target}_{b:03d}.json").read_text(encoding="utf-8"))
             rec = json.loads(p.read_text(encoding="utf-8"))
-            bad += record_problems(rec, target, b, cls, kept)
+            bad += record_problems(rec, target, b, cls, kept, protocol=protocol)
             recs[target].append(rec)
     if bad:
         raise yoke.Refusal("INVALID_REQUEST", "; ".join(bad))
     out = {"draw": n_draw, "block_commits": sorted({r["provenance"]["git_commit"] for v in recs.values() for r in v}),
            "sessions": {t: session_totals(v) for t, v in recs.items()}, "kind": "measured"}
-    yoke.write(e2e.OUT / "checks" / f"draw{n_draw}_totals.json", out, indent=1, stamp=True)
+    if protocol != e2e.PROTOCOL:
+        out["protocol"] = protocol
+    yoke.write(e2e.OUT / "checks" / f"{folder(n_draw, protocol).name}_totals.json", out, indent=1, stamp=True)
     for t, s in out["sessions"].items():
         say(f"{t}: {json.dumps(s)}")
     return out
@@ -278,9 +311,10 @@ def main(argv=None):
     ap.add_argument("--target", choices=e2e.SESSIONS)
     ap.add_argument("--draw", type=int, choices=sorted(e2e.DRAWS), default=2)
     ap.add_argument("--from-end", action="store_true")
+    ap.add_argument("--protocol", type=int, choices=e2e.PROTOCOLS, default=e2e.PROTOCOL)
     a = ap.parse_args(argv)
     if a.what == "totals":
-        totals(a.draw)
+        totals(a.draw, protocol=a.protocol)
         return
     for target in ((a.target,) if a.target else e2e.SESSIONS):
         chosen = e2e.chosen_for(target, a.draw)[0]
@@ -289,7 +323,7 @@ def main(argv=None):
             if not a.target or a.block not in chosen:
                 ap.error("block needs --target and a block of the draw")
             todo = [(a.block, chosen[a.block])]
-        do(target, todo, a.draw)
+        do(target, todo, a.draw, protocol=a.protocol)
 
 
 if __name__ == "__main__":
