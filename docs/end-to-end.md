@@ -269,3 +269,13 @@ later comparison, on blocks not used here, is to:
   candidates' order;
 - keep each rerun's own counts in its diagnostic record, so that a match with
   the kept record can be checked again later.
+
+*7 December 2026 (201ae44): all five are built as protocol 2
+(`--protocol 2` on `tools/end_to_end.py` and `tools/end_to_end_checks.py`),
+beside protocol 1, which stays the default and which draws 1 and 2 ran by.
+Protocol 2's records go to folders of their own and carry `"protocol": 2`;
+each protocol's record checks refuse the other's. Building the second point
+showed that under protocol 1 check 1 took every look as complete: the looks
+it was given carry no completeness, and a missing value is read as complete.
+Protocol 2 gives each look the completeness its search recorded. It has
+been tested on synthetic cadences only (`tests/test_end_to_end_later.py`).*

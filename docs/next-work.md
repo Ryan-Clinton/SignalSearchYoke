@@ -213,6 +213,14 @@ Not frozen. No Parkes spectra have been read.
    HIP 27072, MJD 57708.781 to 57708.801 (15 November 2016), centred at
    3,137 MHz, six looks of 6.43 GB on blpd8. It is development data from now
    on, and never a validation cadence.*
+   *Searched whole the same day (868cc11, `tools/parkes_sweep.py`, its own
+   store in `data/parkes_dev`): 128 blocks, 38.6 GB read, about 108 s a block
+   beside another job. 18,742 interference events, 17,016 of them at S/N 30
+   or more, almost all in blocks 64 to 69 (3,137 to 3,155 MHz). No candidate
+   at S/N 30. The 12 below it (S/N 10 to 16, all at zero drift, all in
+   block 69) are all called interference by version 6: ten likely (zero
+   drift, look-alikes, crowding), two shown by recurrence in the cadence's
+   reference looks.*
 2. **Two cadences for validation,** drawn by a fixed seed from the other runs,
    in the listing's sorted order: different stars, more than 30 days apart,
    121 blocks or more, neither of Proxima Centauri nor of the development
@@ -227,6 +235,9 @@ Not frozen. No Parkes spectra have been read.
    [end-to-end.md](end-to-end.md)'s protocol, with the five points of its "For
    a later comparison" built in first, and the checks' version in force when
    the protocol is committed.
+   *The five points are built (201ae44, protocol 2). The comparison's
+   sessions and draws are still Green Bank's two; Parkes' are added with the
+   selection.*
 5. **Reported whatever comes out:** planted signals recovered and kept, by
    drift and strength; false candidates before and after the checks, with
    intervals; each matched cut, or that there is none; computing time a block
