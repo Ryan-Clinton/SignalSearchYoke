@@ -232,6 +232,14 @@ Not frozen. No Parkes spectra have been read.
    URL, SHA-256 `54560fcd6bdabcb5...b083f8b6b46` (in the tool as
    `LIST_SHA256`), seed 20261207, numpy's `default_rng` permutation. Blocks
    are counted from the first look's HDF5 index only.*
+   *Drawn the same day (`tools/parkes_selection.py draw`,
+   `data/analysis/parkes_selection/draw.json`), the first two of the
+   permutation taken, none passed over: **HIP 23452**, MJD 57859.227
+   (20 April 2017), and **HIP 1599**, MJD 57936.837 (6 July 2017), 78 days
+   apart. Both are centred at 3,094 MHz, with 239 blocks from 2,744 MHz
+   upward, and have the development cadence's layout (channel width, spectrum
+   time, 16 spectra, 2^20 channels a block), so its compatibility gate
+   holds for them. Only their first looks' HDF5 indexes have been read.*
 3. **At least 64 blocks of each,** half crowded and half clean where there are
    that many. Sixteen were too few: with no candidate left in 16 blocks, the
    exact 95% Poisson interval still reaches 0.23 a block. It reaches 0.1 with
