@@ -190,6 +190,11 @@ Not frozen. No Parkes spectra have been read.
    in the listing by MJD. The points above are settled on it and on synthetic
    data, and step 12's compatibility gate (at least 0.9 of Green Bank's share
    of planted signals) is passed on its layout.
+   *Fixed 7 December 2026 from the saved listing, no spectra read
+   (`tools/parkes_listing.py develop`, `data/analysis/parkes_development.json`):
+   HIP 27072, MJD 57708.781 to 57708.801 (15 November 2016), centred at
+   3,137 MHz, six looks of 6.43 GB on blpd8. It is development data from now
+   on, and never a validation cadence.*
 2. **Two cadences for validation,** drawn by a fixed seed from the other runs,
    in the listing's sorted order: different stars, more than 30 days apart,
    121 blocks or more, neither of Proxima Centauri nor of the development

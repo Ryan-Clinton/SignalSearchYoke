@@ -2,6 +2,7 @@
 --headers, three files' headers. No spectra are read.
 
     python tools/parkes_listing.py [--headers]
+    python tools/parkes_listing.py develop      the development cadence (docs/next-work.md, section 3, step 1)
 
 Step 12's rule named its product by file name (`.0000.h5` or `.0000.fil`). Breakthrough Listen's Parkes files of 2016
 to 2018 are named `Parkes_MJD_SECONDS_STAR_S_fine.h5` (the source) and `..._R_fine.h5` (its reference), so the rule
@@ -79,8 +80,22 @@ def headers(found):
     return out
 
 
+def development(found):
+    """The development cadence, set aside for good: the earliest whole run by MJD (its first look's), ties by URL."""
+    star, rows = min(found, key=lambda x: (x[1][0]["mjd"], x[1][0]["url"]))
+    return {"rule": "the earliest whole run in the listing by MJD (docs/next-work.md, section 3, step 1)",
+            "star": star, "mjd": [rows[0]["mjd"], rows[-1]["mjd"]], "centre_mhz": rows[0]["center_freq"],
+            "size": rows[0]["size"], "looks": [{"url": r["url"], "target": r["target"], "mjd": r["mjd"],
+                                                "size": r["size"]} for r in rows]}
+
+
 def main():
     files = saved()
+    if sys.argv[1:2] == ["develop"]:
+        rec = development(runs(files.values()))
+        yoke.write(yoke.DATA / "analysis" / "parkes_development.json", rec, indent=1, stamp=True)
+        print(json.dumps(rec, indent=1))
+        return
     found = runs(files.values())
     rec = {"files": len(files), "stars": len({re.sub(r"_[SR]$", "", r["target"]) for r in files.values()}),
            "whole_runs": len(found), "stars_with_one": len({s for s, _ in found}),
