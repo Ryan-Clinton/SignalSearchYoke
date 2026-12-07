@@ -44,8 +44,12 @@ What is missing:
    in WSL's Docker: the image builds, both environments install, turboSETI
    2.3.2 imports in its own and meets `seti.py`'s pins, and report 1.13's
    package, downloaded from Zenodo inside the container, matched its SHA-256
-   and passed `evidence.py check`. The `blocks` regression has not been run
-   in it yet.*
+   and passed `evidence.py check`. The `blocks` regression then ran in it
+   (commit 8b2139c): two of step 10's blocks read again from the archive and
+   measured, both the same as their records, field by field. Its first run
+   failed on block 72, and so would have anywhere: the regression judged with
+   the checks in force, version 6, and step 10's records were made by
+   version 5. It now judges with version 5.*
 3. **The guide in the order a stranger needs it:** the two commands first, how
    long they take, how much to download (262 MB), and what a pass prints.
    *Done 7 December 2026: [reproducing-results.md](reproducing-results.md)
