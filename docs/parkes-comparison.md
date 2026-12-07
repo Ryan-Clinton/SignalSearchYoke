@@ -120,3 +120,14 @@ HIP 23452's, when the archive's connection broke mid-read
 started again at once with waiting on, resuming at the block it had not
 finished; the Parkes runners now wait by default (b20b212). No block's
 result was looked at.
+
+### 7 December 2026: the blocks drawn
+
+Drawn after step 1 had searched both cadences whole and before any block
+was run (`tools/parkes_comparison.py draw`; its record
+`data/parkes_val/analysis/parkes_comparison/draw.json`, SHA-256
+`89f514f2341d5121...5fe121c038a6`). HIP 1599 has fewer than 32 crowded blocks, so
+all of them are taken and clean ones fill the 64.
+
+- **HIP23452** (43 crowded and 196 clean in all): 32 crowded, 2, 11, 23, 26, 44, 60, 66, 70, 77, 87, 91, 104, 127, 136, 138, 147, 151, 155, 161, 164, 172, 177, 194, 215, 224, 228, 229, 231, 233, 234, 236, 237; 32 clean, 9, 10, 12, 13, 20, 47, 49, 50, 54, 79, 81, 83, 100, 102, 112, 120, 131, 140, 154, 156, 160, 176, 185, 190, 191, 196, 199, 200, 209, 210, 219, 230.
+- **HIP1599** (29 crowded and 210 clean in all): 29 crowded, 2, 19, 23, 44, 60, 66, 70, 87, 91, 95, 104, 106, 108, 121, 130, 138, 147, 151, 164, 172, 194, 215, 225, 233, 234, 235, 236, 237, 238; 35 clean, 0, 10, 11, 12, 13, 14, 15, 21, 22, 49, 51, 56, 57, 84, 88, 109, 112, 118, 128, 140, 146, 162, 168, 173, 184, 192, 195, 200, 201, 204, 209, 210, 220, 221, 232.
