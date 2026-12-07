@@ -6,7 +6,7 @@ compared with the one step 10 wrote, every field but the timings. A step
 12 freeze requires this to pass (comparable.md step 12): it shows the
 measurement step 12 would run is the one step 10 ran, not that any result
 agrees. Writes data/analysis/regress_step10.json; nothing of step 10's is
-changed.
+changed. The checks are version 5's, as step 10's records were judged.
 
     python tools/regress_step10.py
 """
@@ -68,6 +68,10 @@ def main():
     base = matched.folder(TARGET, session)
     block_list = seti.blocks(seti.reading.prepare(urls[:1])[0])
     source, _ = pipelines.pickles_source()
+    # Step 10's records were judged by checks version 5 (a listed band a sign of interference); version 6, in
+    # force since 27 Nov 2026, makes the band context only. The measurement is compared, so its own version.
+    import vetting
+    vetting.IN_FORCE_BANDS_AS_CONTEXT = False
     vet = measure.vet_hook()
     results = []
     for k in picks:
