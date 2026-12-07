@@ -226,6 +226,12 @@ Not frozen. No Parkes spectra have been read.
    121 blocks or more, neither of Proxima Centauri nor of the development
    star. The order, the seed and the list's hash are committed first. If a
    file can't be read, the next of the draw is taken and that is written down.
+   *Committed 7 December 2026 before the draw (`tools/parkes_selection.py
+   list`): 1,109 runs (the listing's 1,129 less the development star's 20;
+   no Proxima Centauri run is listed), sorted by the first look's MJD then
+   URL, SHA-256 `54560fcd6bdabcb5...b083f8b6b46` (in the tool as
+   `LIST_SHA256`), seed 20261207, numpy's `default_rng` permutation. Blocks
+   are counted from the first look's HDF5 index only.*
 3. **At least 64 blocks of each,** half crowded and half clean where there are
    that many. Sixteen were too few: with no candidate left in 16 blocks, the
    exact 95% Poisson interval still reaches 0.23 a block. It reaches 0.1 with
