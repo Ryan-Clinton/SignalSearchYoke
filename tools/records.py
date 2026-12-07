@@ -23,6 +23,9 @@ SCIENCE = ("seti.py", "searching.py", "onoff.py", "vetting.py", "check.py", "mat
 
 # Commits that touched SCIENCE (or a tool's own file, passed beside it) without moving a result, and why.
 NEUTRAL = {
+    "201ae44": "tools/end_to_end.py, tools/end_to_end_checks.py: protocol 2 added behind --protocol 2; protocol 1, "
+               "which draws 1 and 2 ran by, is the default and unchanged, and its records refuse protocol 2's "
+               "(tests/test_end_to_end_later.py)",
     "ac92a65": "seti.py, reading.py, vetting.py, check.py, injection.py, matched.py: the telescope from the file's "
                "name (Parkes_...), never telescope_id; a Parkes file's coarse channel is its chunk width, check 5 and "
                "the elevation use Parkes' place, check 6 counts only the cadence's own telescope, no Green Bank SEFD "
