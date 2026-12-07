@@ -28,6 +28,9 @@ What is missing:
    `docs/zenodo/`, and runs the two commands. A pass shows that the tables do
    not rest on this PC. It is not an independent reproduction, since the code
    and the records are the same.
+   *Built and run 7 December 2026 (`.github/workflows/reproduce.yml`): report
+   1.13's package passed on Linux, 1,219 outputs the same, 0 different,
+   missing or new ([reproducing-results.md](reproducing-results.md)).*
 2. **A container, for level 3.** For the first two levels a container replaces
    four packages and adds Docker as a requirement. The hard setup is
    turboSETI's: numpy 1, old pinned packages, and a freeze that does not

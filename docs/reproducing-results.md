@@ -180,6 +180,13 @@ The pages are written into the checkout's `docs/`, so `git diff` shows at
 once whether they came out the same; `tools/evidence.py reproduce` runs all
 of these in a separate copy and does the comparison.
 
+**On another machine.** `.github/workflows/reproduce.yml`, started by hand from the Actions tab, does this on
+GitHub's Linux machine: it downloads a deposited package from Zenodo, checks its SHA-256 against
+`docs/zenodo/VERSION/SHA256SUMS.txt`, and runs `check` and `reproduce`. Report 1.13's package passed on
+7 December 2026 (run 47766135167): 1,219 pages and records the same, 0 different, 0 missing, 0 new, with
+Python 3.12.16 against 3.12.10 here. The code and the records are the same as here, so this shows the tables
+do not rest on this PC. It is not an independent reproduction.
+
 ## Running it again (level 3)
 
 These read the archive and take hours. Each resumes where it stopped, and
