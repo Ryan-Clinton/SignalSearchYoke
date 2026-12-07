@@ -1,0 +1,100 @@
+# Both pipelines through the same checks at Parkes: the protocol
+
+Written on 7 December 2026 and committed before any spectra of the two
+validation cadences are read. Any change after that is logged at the end
+of this file, with its date and its reason. This is section 3 of
+[next-work.md](next-work.md), points 3 to 6, by the protocol of
+[end-to-end.md](end-to-end.md).
+
+## The question
+
+Does the method carry to a second telescope's sky and band? At Parkes,
+on two cadences, are planted signals recovered and kept by this search and
+by turboSETI, and how many false candidates does each leave, before and
+after the same checks?
+
+## What is fixed already
+
+- **The development cadence:** HIP 27072, 15 November 2016. Everything
+  below is tried on it first, and it is never part of the result.
+- **The two validation cadences,** drawn from a committed list
+  (`tools/parkes_selection.py`): HIP 23452 (MJD 57859.227) and HIP 1599
+  (MJD 57936.837), each six looks of 239 blocks from 2,744 MHz up.
+- **The compatibility gate,** passed on their layout: 0.348 of planted
+  signals recovered at S/N 30, against 0.314 needed.
+
+## What is run
+
+1. **Each cadence searched whole** by the search as it is, into a store of
+   shared by the two (`data/parkes_val/`, never the project's own). This gives the
+   store of hits the checks read, and the false candidates of the real
+   cadence, before and after the checks.
+2. **The blocks:** from each cadence, by the class matched.py gives a block
+   (crowded: more than 20 hits at the cut, six looks together), 32 crowded
+   and 32 clean, drawn with seed 20261207 by class alone. Where a class has
+   fewer than 32, all of it is taken and the other class fills the 64. The
+   draw is written down with its blocks before any is run.
+3. **The signals:** 110 a block, `matched.tones` with the seed
+   [20261207, block], so the same places, drifts and strengths for both
+   pipelines. Their strength is in noise units only: Parkes has no flux
+   scale here.
+4. **The pipelines:** this search and turboSETI 2.3.2, each whole, at the
+   cuts of `tools/turbo_checks.py` (S/N 5 to 100), through
+   `tools/end_to_end.py` under protocol 2 (the five points of
+   end-to-end.md's "For a later comparison"). Nothing of the pipelines or
+   of protocol 2 is changed for Parkes beyond adding the cadences.
+5. **The checks:** version 6, in force since 27 November 2026, on every
+   candidate of both pipelines, planted and false alike, on the common
+   evidence as end-to-end.md describes.
+6. **False candidates:** the 19 wrong choices of three ON looks on each
+   block without its planted signals, as in end-to-end.md.
+
+## How it is read, fixed now
+
+As end-to-end.md, by cadence:
+
+- **Kept:** planted signals found in all three ON looks, within the
+  published tolerances, whose candidate the checks leave unexplained
+  (strong or weak).
+- **Left:** wrong-choice candidates the checks leave unexplained, a block.
+- **Each pipeline's matched cut:** the lowest cut at which "left" is at
+  most 0.1 a block, there and at every higher cut.
+- **The measure:** this search's share kept less turboSETI's, each at its
+  matched cut, paired by block, with a 95% interval over blocks resampled
+  (4,000 draws, seed 20261207).
+- **The reading:** if the interval's lower end is above 0, this search's
+  lead survives the same checks in that cadence; if its upper end is below
+  0, turboSETI keeps more; otherwise not shown either way. A pipeline with
+  no matched cut in a cadence is that cadence's result for it.
+
+Given beside it, deciding nothing: the exact 95% Poisson interval of
+"left" a block at each matched cut, and its interval over blocks
+resampled; with no candidate left in 64 blocks the Poisson interval reaches
+0.058 a block.
+
+## What is reported, whatever comes out
+
+- Planted signals recovered and kept, by drift range and strength, at
+  every cut, for both pipelines.
+- False candidates of the real cadences (step 1) and of the wrong choices,
+  before and after the checks, with intervals.
+- Each matched cut, or that there is none.
+- Computing time a block for each pipeline, on this PC, with what else was
+  running.
+- Every fault, deviation and failed run. A crash is fixed and logged here
+  as a deviation; the run goes on.
+
+## Limits known now
+
+- Two cadences, both from 2017 and the same band. They say whether the
+  method carries to Parkes there, not across its bands.
+- The checks were built at Green Bank. Check 3 lists no band above
+  2.5 GHz, and check 6 counts only Parkes files: the two cadences, which
+  share one store.
+- The planted signals are this project's own, as at Green Bank.
+- The common evidence is this search's hits: equal treatment, not a
+  detector-neutral one.
+
+## Changes after this was fixed
+
+None yet.
