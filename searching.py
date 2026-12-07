@@ -155,13 +155,16 @@ class Plane:
         return (self.width[k], k == 0)
 
     def _sample(self, group):
-        """The drift whose summed lines give a group's noise."""
+        """The drift whose summed lines give a group's noise: lines falling in frequency, so a band running upward
+        (foff > 0, as Parkes') is measured on the mirror of a downward band's (Green Bank's) lines, and the two are
+        searched alike (tests/test_ascending_band.py). Unchanged where foff < 0."""
         w, zero = group
         if zero:
             return 0
+        way = 1 if self.foff < 0 else -1
         if w == 1:
-            return min(8, self.most)
-        return min(k for k in self.ks if k > 0 and self.width[k] == w)
+            return way * min(8, self.most)
+        return way * min(k for k in self.ks if k > 0 and self.width[k] == w)
 
     def _sum(self, k, lo, hi, box, out):
         """The line sums starting at channels [lo, hi) for drift k, from
