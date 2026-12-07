@@ -239,6 +239,15 @@ Not frozen. No Parkes spectra have been read.
    Green Bank's but for the channel width's sign, so the upward band was
    measured afresh. 383 of 1,100 planted signals recovered in all three ON
    looks at S/N 30 (0.348), against 0.314 needed (Green Bank 0.349).*
+   *turboSETI tried on two of its blocks by the Green Bank comparison's
+   block runner (`tools/parkes_turbo_trial.py`, before any checks): it takes
+   the upward band, with drifts and frequencies right (shown on synthetic
+   files first). Of 110 planted signals at S/N 30 in all three ON looks,
+   block 10 (quiet): this search 37, turboSETI 4; block 66 (at the hit cap):
+   26 and 6. Green Bank's blocks by the same runner gave 23 to 40 and 2 to 5.
+   The 19 wrong choices left at S/N 30: 0 and 0 in block 10, 0 for this
+   search and 6 for turboSETI in block 66. Block 66 took about two hours
+   beside other jobs, most of it before turboSETI started.*
 2. **Two cadences for validation,** drawn by a fixed seed from the other runs,
    in the listing's sorted order: different stars, more than 30 days apart,
    121 blocks or more, neither of Proxima Centauri nor of the development
