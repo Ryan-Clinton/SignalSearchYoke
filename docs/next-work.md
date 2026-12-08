@@ -296,7 +296,7 @@ Not frozen. No Parkes spectra have been read.
    [parkes-comparison.md](parkes-comparison.md#the-result-8-december-2026)):
    in both cadences this search's lead survives the same checks. Paired
    difference in share kept, each pipeline at its matched cut: HIP 23452
-   +0.305 (0.290 to 0.319), cuts 12 and 5; HIP 1599 +0.392 (0.357 to 0.423),
+   +0.305 (0.290 to 0.319), cuts 12 and 5; HIP 1599 +0.392 (0.356 to 0.423),
    cuts 6 and 5. Left a block at this search's cut: 0.0625 and 0.031;
    turboSETI's 0 and 0. Most of the lead is above 0.5 Hz/s.*
    *The five points are built (201ae44, protocol 2). The comparison's

@@ -163,7 +163,7 @@ signals (110 in each of 64 blocks).
 | turboSETI's matched cut | 5, the lowest tried (5 to 5) | 5, the lowest tried (5 to 5) |
 | Kept by this search at its cut | 3,488 (0.495) | 4,065 (0.577) |
 | Kept by turboSETI at its cut | 1,342 (0.191) | 1,304 (0.185) |
-| **Paired difference, 95% interval over blocks** | **+0.305 (0.290 to 0.319)** | **+0.392 (0.357 to 0.423)** |
+| **Paired difference, 95% interval over blocks** | **+0.305 (0.290 to 0.319)** | **+0.392 (0.356 to 0.423)** |
 | **Reading** | **this search's lead survives the same checks** | **this search's lead survives the same checks** |
 | Left a block at the matched cut, this search: count, exact Poisson 95%, resampled | 4 in 64; 0.0625 (0.017 to 0.16); 0.016 to 0.125 | 2 in 64; 0.031 (0.004 to 0.113); 0 to 0.078 |
 | Left a block at the matched cut, turboSETI | 0 in 64; 0 (0 to 0.058) | 0 in 64; 0 (0 to 0.058) |
