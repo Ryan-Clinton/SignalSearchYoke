@@ -3,7 +3,6 @@ telescope from the file's name, never from telescope_id (Parkes headers say 6, G
 check 5 and the elevation at Parkes' place; check 6's recurrence within one telescope; Green Bank's flux scale
 and session report refused for a Parkes look. Each beside the Green Bank path, which must give exactly what it
 gave before: the old code is copied here and compared."""
-import json
 import math
 import tempfile
 import unittest
@@ -22,7 +21,10 @@ import store
 import vetting
 import yoke
 
-DEV = json.loads((synth.ROOT / "data" / "analysis" / "parkes_development.json").read_text(encoding="utf-8"))
+# The development cadence (data/analysis/parkes_development.json), written here so the tests run without the data folder.
+DEV = {"looks": [{"url": f"http://blpd8.ssl.berkeley.edu/dl/Parkes_57708_{s}_HIP27072_{k}_fine.h5"}
+                 for s, k in ((67476, "S"), (67822, "R"), (68161, "S"), (68500, "R"), (68840, "S"), (69180, "R"))],
+       "mjd": [57708.780960648146]}
 PARKES_URLS = [lk["url"] for lk in DEV["looks"]]
 GBT_URLS = [f"https://bldata.berkeley.edu/pipeline/AGBT17A_999_01/blc00_guppi_57872_{20000 + 300 * i}_"
             f"{'KIC8462852' if i % 2 == 0 else 'KIC8462852_OFF'}_{i:04d}.gpuspec.0000.h5" for i in range(6)]
