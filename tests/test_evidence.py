@@ -146,6 +146,18 @@ class Package(unittest.TestCase):
         with mock.patch.object(evidence, "PRESERVED", {"analysis/x/first_run/SHA256SUMS.txt": sums}):
             self.assertEqual(evidence.preserved_problems(rows, lambda p: raw), [])
 
+    def test_records_of_another_store_go_in_by_name_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            for rel in (*evidence.OTHER_STORES, "parkes_val/analysis/parkes_comparison/HIPX_001.json",
+                        "parkes_val/analysis/other.json", "analysis/a.json"):
+                (d / rel).parent.mkdir(parents=True, exist_ok=True)
+                (d / rel).write_text("{}", encoding="utf-8")
+            got = {p.as_posix() for p in evidence.files(d)}
+            self.assertEqual(got, {"analysis/a.json", *evidence.OTHER_STORES})
+            (d / evidence.OTHER_STORES[0]).unlink()
+            self.assertNotIn(evidence.OTHER_STORES[0], {p.as_posix() for p in evidence.files(d)})
+
     def test_missing_record_refused(self):
         bad = self.tmp / "norecord.zip"
         rewrite(self.zip, bad, drop=("data/measurements/m.json",))

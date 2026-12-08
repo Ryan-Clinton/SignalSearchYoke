@@ -135,6 +135,11 @@ commit):
 - the per-block records they are built from: `data/matched/`
   (each block's planted signals, every pipeline's outcome on each, the
   wrong-choice candidates), `data/curved_pass/`, `data/analysis/`;
+- from the Parkes comparison's own store, `data/parkes_val/` (apart from
+  `data/`'s), only the records the report reads, named in `tools/evidence.py`
+  (`OTHER_STORES`): step 1's `parkes_false.json`, and the comparison's
+  `draw.json` and `tables.json`; the gate and the cadences' selection are
+  in `data/analysis/` already;
 - a consistent copy of the hit store `data/ssy.sqlite` (every hit, event,
   check and run; the table commands read the chosen blocks from it).
 

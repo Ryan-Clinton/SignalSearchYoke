@@ -12,7 +12,9 @@ archive replies,
 the result pages' records), the per-block records they are built from
 (data/matched, data/curved_pass, data/analysis), and a consistent copy of
 the hit store data/ssy.sqlite (every hit, event, check and run; the table
-commands read which blocks were chosen from it). Out: the raw spectra (they
+commands read which blocks were chosen from it). From the Parkes comparison's
+own store (data/parkes_val, apart from data/'s), only the records the report
+reads, named one by one (OTHER_STORES), at the same paths. Out: the raw spectra (they
 stay in Breakthrough Listen's archive), the chunk indexes and caches,
 half-finished work (partial/), locks and logs. Unpacked as the data folder
 (SSY_DATA), the tables are made again without reading a spectrum.
@@ -63,6 +65,11 @@ import yoke  # noqa: E402
 FOLDERS = ("measurements", "step10", "step12", "results", "analysis", "matched", "curved_pass")
 KEEP = {".json", ".md", ".png", ".svg", ".csv", ".txt"}     # .txt: step 12's saved archive replies
 LEAVE_OUT = {"partial", "work"}
+# Records from a store other than data/'s own, named one by one and packaged at the same paths under data/: the
+# Parkes comparison's (docs/parkes-comparison.md), whose store data/parkes_val holds its hits and per-block work.
+# The report reads these, so a package from a data folder that has them carries them; its hits are not packaged.
+OTHER_STORES = ("parkes_val/analysis/parkes_false.json", "parkes_val/analysis/parkes_comparison/draw.json",
+                "parkes_val/analysis/parkes_comparison/tables.json")
 MACHINE_PATH = re.compile(rb'(/home/[^/"\s]+|/Users/[^/"\s]+|/mnt/[a-z]/|[A-Za-z]:\\\\Users\\\\[^\\"]+'
                           rb'|[A-Za-z]:/Users/[^/"]+|\\\\\\\\[A-Za-z0-9_.-]+\\\\|(?<!~\\\\)(?<!~\\)(?<!~/)AppData)')
 # AppData directly under a home folder already written `~` names no machine (a standard install's Python,
@@ -167,7 +174,7 @@ def files(data=None):
             rel = p.relative_to(data)
             if p.is_file() and p.suffix in KEEP and not LEAVE_OUT & set(rel.parts):
                 out.append(rel)
-    return out
+    return out + [Path(rel) for rel in OTHER_STORES if (data / rel).is_file()]
 
 
 def _git(*args):
@@ -258,8 +265,9 @@ def manifest(rows, store, substituted):
             "folders": list(FOLDERS), "files": rows, "total_bytes": sum(r["bytes"] for r in rows),
             "store": store,
             "machine_names_substituted": substituted,
-            "included": "the records under data/ listed in files, and the hit store data/ssy.sqlite (store), "
-                        "copied with SQLite's backup so it is one consistent state",
+            "included": "the records under data/ listed in files (among them, from the Parkes comparison's own "
+                        "store data/parkes_val, only the records the report reads), and the hit store "
+                        "data/ssy.sqlite (store), copied with SQLite's backup so it is one consistent state",
             "not_included": "raw spectra (Breakthrough Listen Open Data Archive), chunk indexes, caches, "
                             "partial work, locks and logs"}
 
