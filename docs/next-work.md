@@ -299,6 +299,9 @@ Not frozen. No Parkes spectra have been read.
    +0.305 (0.290 to 0.319), cuts 12 and 5; HIP 1599 +0.392 (0.356 to 0.423),
    cuts 6 and 5. Left a block at this search's cut: 0.0625 and 0.031;
    turboSETI's 0 and 0. Most of the lead is above 0.5 Hz/s.*
+   *Written into report 1.14 the same day (9a97e55), built from the records,
+   which the evidence package now carries; a draft, not posted. It goes on
+   ryanclinton.uk first and to Zenodo after, each on Ryan's go.*
    *The five points are built (201ae44, protocol 2). The comparison's
    sessions and draws are still Green Bank's two; Parkes' are added with the
    selection.*
