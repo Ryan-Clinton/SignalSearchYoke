@@ -147,3 +147,75 @@ and counted (`tools/parkes_false.py`, `data/parkes_val/analysis/parkes_false.jso
 | Left unexplained, a block, with its exact 95% interval | 0 (0 to 0.015) | 0 (0 to 0.015) |
 
 No candidate of either real cadence is left unexplained at S/N 10 or 30.
+
+## The result (8 December 2026)
+
+Both pipelines ran on the 128 drawn blocks in four lanes, from 17:53 UT on
+7 December to 03:18 UT on 8 December, with no fault, crash or rerun.
+Readings: `tools/parkes_comparison.py tables`, record
+`data/parkes_val/analysis/parkes_comparison/tables.json`, built from
+`4d39aa0` with no uncommitted changes. Each cadence had 7,040 planted
+signals (110 in each of 64 blocks).
+
+| | HIP 23452 | HIP 1599 |
+|---|---|---|
+| This search's matched cut (95% interval over blocks) | 12 (7 to 20) | 6 (6 to 6) |
+| turboSETI's matched cut | 5, the lowest tried (5 to 5) | 5, the lowest tried (5 to 5) |
+| Kept by this search at its cut | 3,488 (0.495) | 4,065 (0.577) |
+| Kept by turboSETI at its cut | 1,342 (0.191) | 1,304 (0.185) |
+| **Paired difference, 95% interval over blocks** | **+0.305 (0.290 to 0.319)** | **+0.392 (0.357 to 0.423)** |
+| **Reading** | **this search's lead survives the same checks** | **this search's lead survives the same checks** |
+| Left a block at the matched cut, this search: count, exact Poisson 95%, resampled | 4 in 64; 0.0625 (0.017 to 0.16); 0.016 to 0.125 | 2 in 64; 0.031 (0.004 to 0.113); 0 to 0.078 |
+| Left a block at the matched cut, turboSETI | 0 in 64; 0 (0 to 0.058) | 0 in 64; 0 (0 to 0.058) |
+
+In both cadences, at each pipeline's own matched cut, this search keeps
+more planted signals than turboSETI. Green Bank's deciding draw gave
++0.285 (0.230 to 0.335) in the 2017 session.
+
+**Kept at the matched cut, by drift (Hz/s), this search / turboSETI:**
+
+| Drift | HIP 23452 | HIP 1599 |
+|---|---|---|
+| 0 to 0.15 | 831 / 575 | 911 / 549 |
+| 0.15 to 0.5 | 886 / 489 | 1,024 / 481 |
+| 0.5 to 1 | 801 / 247 | 965 / 241 |
+| 1 to 2 | 635 / 30 | 787 / 32 |
+| 2 to 4 | 335 / 1 | 378 / 1 |
+
+Each drift range has 1,408 signals. Most of the lead is at drifts above
+0.5 Hz/s, where turboSETI keeps almost nothing. Recovery by strength at
+every cut is in the record.
+
+**Found but not kept.** At the matched cut, the checks call some planted
+signals interference. For this search: 870 of the 4,358 found in HIP 23452
+(869 "likely interference") and 1,225 of the 5,290 in HIP 1599. For
+turboSETI: 307 of 1,649 and 375 of 1,679.
+
+**Wrong-choice candidates before the checks, at the matched cut:** this
+search 78 (HIP 23452) and 273 (HIP 1599); turboSETI 66 and 16. After the
+checks, the "left" rows above.
+
+**turboSETI's members with no twin.** Protocol 2 judges a turboSETI
+candidate with its own hits where this search has no twin. Many planted
+candidates rely on this: 866 of 2,333 in HIP 23452 and 883 of 2,472 in
+HIP 1599. Of those, 646 and 657 have no twin at all. Judged without
+those hits, turboSETI keeps 989 rather than 1,342 at cut 5 in HIP 23452,
+and 985 rather than 1,304 in HIP 1599. The reading above uses the
+larger count, the one more favourable to turboSETI.
+
+**Time a block, on this PC, with one to four of the comparison's lanes
+beside it.** Mean (median) seconds:
+
+| | HIP 23452 | HIP 1599 |
+|---|---|---|
+| This search: search | 186 (150) | 154 (145) |
+| This search: candidates and checks | 446 (439) | 479 (443) |
+| turboSETI: search (with its diagnostic runs, an upper bound) | 345 (331) | 336 (325) |
+| turboSETI: candidates and checks | 16.5 (12) | 15.4 (14.5) |
+| Whole block, both pipelines | 1,001 (931) | 992 (930) |
+
+**What it says, within its limits above.** The method carries to Parkes
+in these two 2017 cadences at 2.7 to 3.4 GHz. At false-candidate rates
+matched by the same checks, this search keeps 0.31 and 0.39 more of the
+planted signals than turboSETI, chiefly at higher drifts. Nothing of either
+real cadence is left unexplained (step 1).

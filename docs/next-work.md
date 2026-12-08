@@ -292,6 +292,13 @@ Not frozen. No Parkes spectra have been read.
    *Its step 1 is done (both cadences searched whole: no candidate left
    unexplained in 478 blocks), its 128 blocks are drawn, and both pipelines
    are running on them in four lanes from 7 December 2026, 17:53 UT.*
+   *Done 8 December 2026, 03:18 UT, with no fault (result in
+   [parkes-comparison.md](parkes-comparison.md#the-result-8-december-2026)):
+   in both cadences this search's lead survives the same checks. Paired
+   difference in share kept, each pipeline at its matched cut: HIP 23452
+   +0.305 (0.290 to 0.319), cuts 12 and 5; HIP 1599 +0.392 (0.357 to 0.423),
+   cuts 6 and 5. Left a block at this search's cut: 0.0625 and 0.031;
+   turboSETI's 0 and 0. Most of the lead is above 0.5 Hz/s.*
    *The five points are built (201ae44, protocol 2). The comparison's
    sessions and draws are still Green Bank's two; Parkes' are added with the
    selection.*
