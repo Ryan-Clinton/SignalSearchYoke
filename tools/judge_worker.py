@@ -26,7 +26,6 @@ import json
 import os
 import pickle
 import resource
-import select
 import signal
 import socket
 import struct
