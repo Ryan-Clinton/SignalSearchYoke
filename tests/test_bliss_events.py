@@ -159,7 +159,7 @@ class FlagCounter(unittest.TestCase):
     def test_the_measuring_fingerprint_sees_measuring_code_only(self):
         """Summing code (TABLES_ONLY) changes the summary, not whether a block's
         record stands; a change to how a block is measured makes it again."""
-        real = (ROOT / "tools" / "bliss_flags.py").read_bytes()
+        real = (ROOT / "tools" / "bliss_flags.py").read_bytes().replace(b"\r\n", b"\n")   # a Windows checkout has CRLF
 
         def reading(src):
             return lambda f: src if f == "tools/bliss_flags.py" else (ROOT / f).read_bytes()
