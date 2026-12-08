@@ -2,10 +2,14 @@
 counted under a stricter ON-hit rule only by the event that recovers it;
 candidates are matched across two searches by frequency and drift; and
 the ON evidence and places are named as the analysis names them."""
+import os
 import unittest
 
 import synth  # noqa: F401  (paths and a throwaway data folder)
-import rfi2016 as rf
+_BY_CHUNK = os.environ.get("SSY_DC_BY_CHUNK")
+import rfi2016 as rf  # noqa: E402  (sets SSY_DC_BY_CHUNK on import, for its own reads)
+if _BY_CHUNK is None:
+    os.environ.pop("SSY_DC_BY_CHUNK", None)   # not for the other tests
 
 F = 2000.0
 T_F = {0: F, 2: F, 4: F}

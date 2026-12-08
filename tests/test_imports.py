@@ -1,5 +1,6 @@
 """Every script parses; every module that needs nothing beyond
 requirements.txt imports; seti.py answers --help."""
+import os
 import subprocess
 import sys
 import unittest
@@ -25,6 +26,7 @@ ELSEWHERE = {
     "tools/pickles_block.py": "turboSETI's environment, a script that runs on import",
     "tools/pickles_check.py": "turboSETI's environment, a script that runs on import",
     "tools/pickles_choices.py": "turboSETI's environment, a script that runs on import",
+    "tools/parkes_false.py": "a script that takes its store from the command line on import",
     "tools/bliss_only.py": "a script that runs on import (reads data/)",
     "tools/judge_worker.py": "Linux only (WSL, in its own namespaces: fork, resource)",
     "tools/explore_worker.py": "Linux only (WSL, in its own namespaces: fork, resource)",
@@ -48,7 +50,12 @@ class Imports(unittest.TestCase):
             if rel in ELSEWHERE:
                 continue
             with self.subTest(rel):
-                importlib.import_module(p.stem)
+                before = dict(os.environ)       # a script may set its store on import (tools/parkes_false.py)
+                try:
+                    importlib.import_module(p.stem)
+                finally:
+                    os.environ.clear()
+                    os.environ.update(before)
 
     def test_seti_help(self):
         done = subprocess.run([sys.executable, str(ROOT / "seti.py"), "--help"], capture_output=True, text=True,

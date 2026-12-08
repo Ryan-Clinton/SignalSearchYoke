@@ -57,6 +57,7 @@ class Discovery(unittest.TestCase):
             seen.append(os.environ.get("SSY_DC_BY_CHUNK"))
             return read(urls, lo, hi)
         seti.read_looks = spy
+        before = os.environ.get("SSY_DC_BY_CHUNK")
         d = discovery.OUT / "check_blocks" / "SYNTH-001"
         try:
             self.assertTrue(discovery.cache_block("SYNTH", self.urls, 1, "clean", {1: (0.0, 1.0)}, d=d,
@@ -65,7 +66,7 @@ class Discovery(unittest.TestCase):
             seti.read_looks = read
             shutil.rmtree(d, ignore_errors=True)
         self.assertEqual(seen, ["1"])
-        self.assertNotIn("SSY_DC_BY_CHUNK", os.environ)      # put back as it was
+        self.assertEqual(os.environ.get("SSY_DC_BY_CHUNK"), before)      # put back as it was
         # one coarse channel of synth.N_F: its middle is not a 2^20 chunk's
         self.assertTrue(discovery.dc_rules_differ("SYNTH", 1))
 

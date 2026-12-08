@@ -34,8 +34,10 @@ class Waiting(unittest.TestCase):
     def ask(self, replies, waiting=True):
         s = mock.Mock()
         s.get.side_effect = replies
-        env = {reading.WAIT_SETTING: "1"} if waiting else {}
-        with mock.patch.dict(os.environ, env), mock.patch.object(reading, "session", return_value=s), \
+        env = {k: v for k, v in os.environ.items() if k != reading.WAIT_SETTING}   # unset unless waiting
+        if waiting:
+            env[reading.WAIT_SETTING] = "1"
+        with mock.patch.dict(os.environ, env, clear=True), mock.patch.object(reading, "session", return_value=s), \
                 mock.patch.object(reading.time, "sleep") as sleep, mock.patch("builtins.print") as said:
             try:
                 return reading.get_range(URL, 0, 3), sleep, said, s

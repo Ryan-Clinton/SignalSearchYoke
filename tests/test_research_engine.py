@@ -423,7 +423,8 @@ class Questions(unittest.TestCase):
         got = rq.questions()
         self.assertEqual(len(got), 1)
         asked = []
-        with mock.patch.object(explore, "ask_question", lambda *a: asked.append(a)):
+        import yoke
+        with mock.patch.object(explore, "ask_question", lambda *a: asked.append(a)),                 mock.patch.object(yoke, "DATA", rq.STORE.parent):      # the same store both read, whatever SSY_DATA is
             explore.one_look_events()
         kind, qid, parents, text, trigger = asked[0]
         self.assertEqual((got[0]["qid"], got[0]["text"]), (qid, text))

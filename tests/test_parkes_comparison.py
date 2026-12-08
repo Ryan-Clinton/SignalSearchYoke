@@ -4,6 +4,7 @@ whole; the readings by cadence, with the exact Poisson interval of "left" a bloc
 resampled beside them. Nothing here reads the archive or a real store."""
 import synth  # noqa: F401  (first: the tests' own data folder)
 
+import os
 import sqlite3
 import sys
 import unittest
@@ -14,7 +15,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import end_to_end as e2e  # noqa: E402
-import parkes_comparison as pc  # noqa: E402
+_WAITING = os.environ.get("SSY_WAIT_FOR_NETWORK")
+import parkes_comparison as pc  # noqa: E402  (sets SSY_WAIT_FOR_NETWORK on import, for its runs)
+if _WAITING is None:
+    os.environ.pop("SSY_WAIT_FOR_NETWORK", None)   # not for the other tests
 from test_end_to_end import CUTS, block as gb_block  # noqa: E402
 
 SECONDS = {"ours": {"search": 10.0, "candidates_and_checks": 30.0, "checks": 20.0},
