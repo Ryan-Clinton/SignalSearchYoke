@@ -50,7 +50,8 @@ reproducibility testing but has not been formally peer reviewed.
 ## What has been found
 
 The report, [Comparing radio-signal searches on Breakthrough Listen
-data](docs/report/report.md) (version 1.13; also on
+data](docs/report/report.md) (version 1.14; a draft, not yet posted.
+Version 1.13 is on
 [ryanclinton.uk](https://ryanclinton.uk/astro/signalsearch/comparing-searches/)
 with a PDF, and archived with its evidence on Zenodo,
 [doi:10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150)), has the method, tables and
@@ -68,6 +69,15 @@ limits. In short:
   session this search keeps more at matched cuts, by 0.285 of the planted
   signals (0.230 to 0.335). In the 2016 session it has no matched cut: its
   false candidates left never fall to 0.1 a block.
+- **The same comparison at Parkes** (in the 1.14 draft; two cadences of
+  2017 at 2.7 to 3.4 GHz drawn by a seed fixed first, 64 blocks each, by a
+  protocol committed before their spectra were read,
+  [docs/parkes-comparison.md](docs/parkes-comparison.md)): this search's
+  lead survives the same checks in both, by 0.305 (0.290 to 0.319) and
+  0.392 (0.356 to 0.423) of the planted signals, mostly at drifts of
+  0.5 Hz/s and over. Neither real cadence leaves a candidate unexplained
+  in its 239 blocks. Two cadences in one band say nothing of Parkes' other
+  bands.
 - **2016 session (HIP 17147, AGBT16A_999_192, L band), every choice fixed in
   advance** ([config/step10.json](config/step10.json), with a fingerprint
   of the code; one change after the freeze, a fix to how a stage read the
@@ -121,7 +131,8 @@ limits. In short:
   ([docs/leads/](docs/leads/)); "unexplained" there would mean the end of
   the automatic checks, not a discovery.
 
-Three sessions from one telescope do not show better sensitivity in general.
+Three sessions at Green Bank and two cadences at Parkes do not show better
+sensitivity in general.
 
 ## What it does, and how far each part has got
 
@@ -137,8 +148,9 @@ Three sessions from one telescope do not show better sensitivity in general.
 | A third session before any broad claim (step 12 of [docs/comparable.md](docs/comparable.md)) | done: every criterion met at its point estimate, in a quiet band |
 | Parallel runs ([docs/parallel.md](docs/parallel.md)), many people's computers ([docs/multiuser.md](docs/multiuser.md)) | plans, not built |
 
-It does not search for pulsed or broadband signals, drifts beyond ±4 Hz/s,
-or data from other telescopes.
+It does not search for pulsed or broadband signals or drifts beyond ±4 Hz/s.
+Of other telescopes' data it reads only Breakthrough Listen's Parkes files of
+2016 to 2018, given by their URLs ([docs/parkes-comparison.md](docs/parkes-comparison.md)).
 
 ## Quick start
 
