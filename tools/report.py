@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.environ.get("SSY_DATA") or ROOT / "data")
 OUT = ROOT / "docs" / "report" / "report.md"
 
-VERSION = "1.13"
-DATE = "2026-12-01"
+VERSION = "1.14"
+DATE = "2026-12-08"
 DOI, DOI_VERSION = "10.5281/zenodo.24709150", "1.13"   # the latest version deposited on Zenodo
 REVISIONS = (("0.1", "2026-11-18", "first draft."),
              ("1.0", "2026-11-19", "first release: the signals BLISS finds and this search misses traced stage by "
@@ -62,8 +62,13 @@ REVISIONS = (("0.1", "2026-11-18", "first draft."),
              ("1.12", "2026-11-27", "control C's counts all from its records and its records checked as one experiment; "
                             "its decision made again from its package alone; the two versions of the checks at S/N "
                             "10 and the exact Poisson limit beside the rule's interval."),
-             ("1.13", DATE, "both pipelines' candidates through the same checks: a first run set aside for faults in "
-                            "its tool, the same blocks again, and a new draw that decides."))
+             ("1.13", "2026-12-01", "both pipelines' candidates through the same checks: a first run set aside for "
+                                    "faults in its tool, the same blocks again, and a new draw that decides."),
+             ("1.14", DATE, "both pipelines through the same checks at Parkes: a compatibility gate on a development "
+                            "cadence, two validation cadences drawn by a seed fixed and committed beforehand, the real "
+                            "cadences' false candidates (step 1), and both pipelines through checks version 6 under "
+                            "protocol 2, with the result by cadence; and why step 12's rule passed over Parkes "
+                            "(it named the files by a pattern Breakthrough Listen's Parkes files do not have), stated."))
 
 
 def control_reading(inj):
@@ -842,6 +847,325 @@ def end_to_end_section(tabs, blocks, tot):
           "telescope, and this project's own planted signals.", ""]
     return L
 
+# The Parkes evaluation (docs/parkes-comparison.md): its records, by path. The comparison's own store is
+# data/parkes_val, not data/'s; the gate and the cadences' selection were made in data/'s.
+PARKES = (("gate", "analysis/parkes_gate.json"),
+          ("selection", "analysis/parkes_selection/draw.json"),
+          ("false", "parkes_val/analysis/parkes_false.json"),
+          ("blocks", "parkes_val/analysis/parkes_comparison/draw.json"),
+          ("tables", "parkes_val/analysis/parkes_comparison/tables.json"))
+PARKES_PROTOCOL = ("docs/parkes-comparison.md", 2, 20261207)    # the protocol, end_to_end's protocol, the seed
+PARKES_SIGNALS = 110                                             # planted in each block
+PARKES_RATE = 0.1                                                # "left" a block that a matched cut may not pass
+
+
+def parkes_records():
+    """The Parkes records by name, refused when one is missing or was made from a tree with changes."""
+    out = {}
+    for name, rel in PARKES:
+        p = DATA / rel
+        if not p.exists():
+            refuse(f"version {VERSION} reports the Parkes evaluation, and {p} is missing")
+        r = json.loads(p.read_text(encoding="utf-8"))
+        for pv in (r.get("provenance"), (r.get("provenance") or {}).get("code_changed_while_running")):
+            if pv is None:
+                continue
+            if not pv.get("git_commit"):
+                refuse(f"data/{rel} names no commit")
+            if pv.get("uncommitted_changes") is not False:
+                refuse(f"data/{rel} was made from a tree with uncommitted changes")
+        if not r.get("provenance"):
+            refuse(f"data/{rel} has no provenance")
+        out[name] = r
+    return out
+
+
+def _cut_key(c):
+    return float(c)
+
+
+def parkes_problems(pk):
+    """Why the Parkes records are not one experiment as its protocol fixes it, [] when they are: the same two
+    cadences in the selection, step 1, the block draw and the tables; the gate passed; each cadence's blocks as
+    drawn with every planted signal; each matched cut, count at it, left count and reading what the record's own
+    curves and the protocol's rules give."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import end_to_end
+    import matched_tables
+    import measure
+    g, sel, fa, dr, t = (pk[k] for k, _ in PARKES)
+    out = []
+    gate = g.get("gate", {})
+    if not gate.get("passed") or gate.get("share", 0) < gate.get("needed", 1):
+        out.append("Parkes: the compatibility gate did not pass")
+    if (t.get("protocol"), t.get("protocol_version"), t.get("seed")) != PARKES_PROTOCOL:
+        out.append(f"Parkes: the tables are not of {PARKES_PROTOCOL}")
+    stars = [c["star"] for c in sel.get("chosen", [])]
+    if g.get("cadence", {}).get("star") in stars:
+        out.append("Parkes: the development cadence is one of the validation cadences")
+    if (len(stars) != 2 or sorted(t["cadences"]) != sorted(stars) or sorted(dr["cadences"]) != sorted(stars)
+            or sorted(v["target"] for v in fa["cadences"].values()) != sorted(stars)):
+        return out + [f"Parkes: the records are not all of the two cadences selected, {stars}"]
+    whole = {c["star"]: c["blocks"] for c in sel["chosen"]}
+    for v in fa["cadences"].values():
+        if v["blocks"] != whole[v["target"]]:
+            out.append(f"Parkes step 1, {v['target']}: {v['blocks']} blocks, not the cadence's {whole[v['target']]}")
+    per = dr.get("per_class")
+    for s in stars:
+        d, v = dr["cadences"][s], t["cadences"][s]
+        got = Counter(d["blocks"].values())
+        want_crowded = min(per, d["of"]["crowded"])
+        if (got["crowded"], got["clean"]) != (want_crowded, 2 * per - want_crowded):
+            out.append(f"Parkes {s}: the draw is not {want_crowded} crowded and {2 * per - want_crowded} clean")
+        if (v["blocks"], v["signals"]) != (len(d["blocks"]), len(d["blocks"]) * PARKES_SIGNALS):
+            out.append(f"Parkes {s}: the tables are of {v['blocks']} blocks and {v['signals']} signals, not the "
+                       f"{len(d['blocks'])} drawn with {PARKES_SIGNALS} each")
+        cuts = {}
+        for p in ("ours", "turbo"):
+            q = v["pipelines"][p]
+            c = q["matched_cut"]
+            cuts[p] = c
+            if matched_tables._matched_cut(q["left_curve"])["cut"] != c:
+                out.append(f"Parkes {s}, {p}: the matched cut is not what its curve of left candidates gives")
+            if c is None:
+                continue
+            a, lm = q["at_matched_cut"], q["left_at_matched_cut"]
+            if a["kept"] != q["kept"][c] or sum(a["kept_by_drift"].values()) != a["kept"]:
+                out.append(f"Parkes {s}, {p}: the count kept at the matched cut differs between the tables")
+            k = lm["left"]
+            if (k != round(q["left_curve"][c]["per_block"] * v["blocks"]) or lm["blocks"] != v["blocks"]
+                    or [round(x / v["blocks"], 3) for x in measure.poisson_interval(k)] != lm["poisson_interval"]):
+                out.append(f"Parkes {s}, {p}: the left count at the matched cut or its Poisson interval differs")
+        if v["reading"] != end_to_end.reading(v["paired_difference"], cuts["ours"], cuts["turbo"]):
+            out.append(f"Parkes {s}: the reading is not what the protocol's rule gives")
+        tw = v["turbo_without_twinless"]
+        if tw["kept"] != v["pipelines"]["turbo"]["kept"]:
+            out.append(f"Parkes {s}: turboSETI's count with members without a twin is not its count kept")
+    return out
+
+
+def _parkes_band(pk):
+    """The validation cadences' band in MHz: their centre, and the blocks' width from the gate's layout."""
+    geo = pk["gate"]["geometry"]
+    width = geo["n_f"] * geo["foff"]
+    spans = {(round(c["centre_mhz"] - c["blocks"] * width / 2), round(c["centre_mhz"] + c["blocks"] * width / 2))
+             for c in pk["selection"]["chosen"]}
+    if len(spans) != 1:
+        refuse("the two Parkes cadences are not in one band")
+    return spans.pop()
+
+
+def _parkes_years(pk):
+    import datetime
+    ys = sorted({(datetime.date(1858, 11, 17) + datetime.timedelta(days=c["mjd"])).year for c in pk["selection"]["chosen"]})
+    return " and ".join(str(y) for y in ys)
+
+
+def parkes_summary(pk):
+    """The summary's sentence on Parkes."""
+    t = pk["tables"]["cadences"]
+    lo, hi = _parkes_band(pk)
+    stars = [c["star"] for c in pk["selection"]["chosen"]]
+    reads = {t[s]["reading"] for s in stars}
+    nb = sum(v["blocks"] for v in pk["false"]["cadences"].values())
+    left = sum(v["cuts"]["10"]["unexplained"] for v in pk["false"]["cadences"].values())
+
+    def by(s, first):
+        d = t[s]["paired_difference"]
+        return (f"{d['difference']:+.3f}{' of the planted signals' if first else ''} in {s} "
+                f"({'95% interval ' if first else ''}{d['interval'][0]:.3f} to {d['interval'][1]:.3f})")
+    return (f"At Parkes, in two cadences of {_parkes_years(pk)} at {lo / 1000:.1f} to {hi / 1000:.1f} GHz drawn by "
+            "a seed fixed beforehand, both pipelines through the same checks by the same protocol read, in each "
+            "cadence apart, "
+            + (f"that {reads.pop()}: by {by(stars[0], True)} and {by(stars[1], False)}" if len(reads) == 1 else
+               "; ".join(f"in {s}, {t[s]['reading']}" for s in stars))
+            + ". " + (f"No candidate of either real cadence is left unexplained in their {n(nb)} blocks searched whole."
+                      if left == 0 else f"{left} candidates of the real cadences are left unexplained in their "
+                      f"{n(nb)} blocks searched whole."))
+
+
+def parkes_section(pk, e2e):
+    """The report's lines on the Parkes evaluation, from its records, by cadence and never pooled."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    import vetting
+    g, sel, fa, dr, tab = (pk[k] for k, _ in PARKES)
+    gate, t = g["gate"], tab["cadences"]
+    chosen = sel["chosen"]
+    stars = [c["star"] for c in chosen]
+    lo, hi = _parkes_band(pk)
+    names = dict(E2E_NAMES)
+    L = ["## Both pipelines through the same checks at Parkes", "",
+         "Does the method carry to a second telescope's sky and band? The comparison above was run again on Parkes "
+         "data, by a protocol written and committed before either validation cadence's spectra were read "
+         "(docs/parkes-comparison.md in the repository): the same pipelines (this search, and turboSETI as above), "
+         "the same cuts, the same checks (version 6) on every candidate of both, "
+         f"and the same rules of reading, under protocol {tab['protocol_version']} of the end-to-end comparison. "
+         "Nothing of the pipelines or of that protocol was changed for Parkes beyond adding the cadences. The common "
+         "evidence the checks read, as the record gives it: " + tab["evidence"] + ".", ""]
+    L += [f"**The gate.** Before any validation cadence was chosen, the search's file layout was tried on a "
+          f"development cadence ({g['cadence']['star']}, never part of the result): {n(gate['recovered'])} of "
+          f"{n(gate['of'])} planted signals ({gate['share']:.3f}) were recovered in all three ON looks at S/N 30, "
+          f"against {gate['needed']:.3f} needed ({gate['needed'] / gate['green_bank']:.2g} of Green Bank's "
+          f"{gate['green_bank']:.3f}). It {'passed' if gate['passed'] else 'did not pass'}.", ""]
+    cads = []
+    for c in chosen:
+        d = dr["cadences"][c["star"]]
+        got = Counter(d["blocks"].values())
+        took = (f"{got['crowded']} of its {d['of']['crowded']} crowded blocks and {got['clean']} of its "
+                f"{d['of']['clean']} clean" if got["crowded"] == dr["per_class"] else
+                f"all {d['of']['crowded']} of its crowded blocks, as it has fewer than {dr['per_class']}, and "
+                f"{got['clean']} of its {d['of']['clean']} clean to fill the {sum(got.values())}")
+        cads.append((c, took))
+    L += [f"**The cadences.** Two validation cadences were drawn with seed {sel['seed']} from a list of whole Parkes "
+          f"runs committed before the draw (its SHA-256 begins {sel['list_sha256'][:16]}): "
+          + " and ".join(f"{c['star']} (MJD {c['mjd']:.3f})" for c, _ in cads)
+          + f", each six looks, source and reference in turn, of {n(chosen[0]['blocks'])} blocks from "
+          f"{n(lo)} to {n(hi)} MHz. From each, {2 * dr['per_class']} blocks were drawn with seed {dr['seed']} by "
+          "class alone (crowded: more than 20 hits at the cut, six looks together), and written down before any was "
+          "run: " + "; ".join(f"from {c['star']}, {took}" for c, took in cads)
+          + f". Each block had {PARKES_SIGNALS} planted signals, the same places, drifts and strengths for both "
+          "pipelines. Their strength is in noise units only: no flux scale is known for Parkes here.", ""]
+    fc = {v["target"]: v for v in fa["cadences"].values()}
+    nb = sum(v["blocks"] for v in fc.values())
+
+    def called(cut):
+        return "; ".join(
+            f"{s}, {n(fc[s]['cuts'][cut]['candidates'])}"
+            + (" (" + ", ".join(f"{m} {k}" for k, m in sorted(fc[s]["cuts"][cut]["verdicts"].items())) + ")"
+               if fc[s]["cuts"][cut]["verdicts"] else "") for s in stars)
+    left = {s: fc[s]["cuts"]["10"]["unexplained"] + fc[s]["cuts"]["30"]["unexplained"] for s in stars}
+    ivs = {tuple(round(x, 3) for x in fc[s]["cuts"]["10"]["interval_a_block"]) for s in stars}
+    L += ["**Step 1: the real cadences.** Both cadences were first searched whole by the search as it is, and every "
+          f"candidate judged by the checks. Candidates at S/N 10: {called('10')}; at S/N 30: {called('30')}. "
+          + (f"No candidate of either real cadence is left unexplained in their {n(nb)} blocks: 0 a block in each, "
+             "with an exact 95% interval of " + " and ".join(f"{a:.3g} to {b:.2g}" for a, b in sorted(ivs))
+             + " a block." if not any(left.values()) else
+             "Left unexplained: " + "; ".join(f"{s}, {left[s]}" for s in stars) + "."), ""]
+    rows = (("This search's matched cut (95% interval over blocks)", lambda v: _cut(v, "ours")),
+            ("turboSETI's matched cut", lambda v: _cut(v, "turbo")),
+            ("Kept by this search at its cut", lambda v: _kept(v, "ours")),
+            ("Kept by turboSETI at its cut", lambda v: _kept(v, "turbo")),
+            ("**Paired difference, 95% interval over blocks**", lambda v: f"**{_pd(v['paired_difference'])}**"),
+            ("**Reading**", lambda v: f"**{v['reading']}**"),
+            ("Left a block at the matched cut, this search: count; exact Poisson 95%; resampled",
+             lambda v: _left(v, "ours")),
+            ("Left a block at the matched cut, turboSETI", lambda v: _left(v, "turbo")))
+    L += ["**The result,** by cadence (never pooled). Each pipeline's matched cut is the lowest at which the "
+          f"wrong-choice candidates the checks leave unexplained are at most {PARKES_RATE} a block, there and at "
+          "every higher cut; a planted signal is kept if it is found in all three ON looks and the checks leave its "
+          "candidate unexplained. The measure is this search's share kept less turboSETI's, paired by block, with "
+          f"a 95% interval over blocks resampled ({n(tab['boot'])} draws). The Poisson interval and the resampled one "
+          "of the left count are given beside it and decide nothing.", "",
+          "| | " + " | ".join(stars) + " |", "|---|" + "---|" * len(stars),
+          "| Planted signals | " + " | ".join(f"{n(t[s]['signals'])} ({t[s]['blocks']} blocks)" for s in stars) + " |"]
+    L += [f"| {name} | " + " | ".join(f(t[s]) for s in stars) + " |" for name, f in rows]
+    gb = e2e["draw2"]["sessions"]["KIC8462852"]
+    reads = {t[s]["reading"] for s in stars}
+    L += ["", ("In both cadences, " if len(reads) == 1 else "By cadence, ")
+          + ("at each pipeline's own matched cut, this search keeps more planted signals than turboSETI"
+             if reads == {"this search's lead survives the same checks"} else "the readings are as in the table")
+          + f". At Green Bank, the deciding draw of the comparison above gave {_pd(gb['paired_difference'])} in the "
+          "2017 session.", ""]
+    bins = sorted(t[stars[0]]["pipelines"]["ours"]["at_matched_cut"]["kept_by_drift"], key=lambda b: float(b.split("-")[0]))
+    per_bin = {s: {b: x["signals"] for b, x in t[s]["pipelines"]["ours"]["signals_at_every_cut"][
+        t[s]["pipelines"]["ours"]["matched_cut"]]["by_drift"].items()} for s in stars}
+    L += ["**Kept at the matched cut, by drift (Hz/s),** this search / turboSETI:", "",
+          "| Drift | " + " | ".join(stars) + " |", "|---|" + "---|" * len(stars)]
+    for b in bins:
+        L.append(f"| {b.replace('-', ' to ')} | " + " | ".join(
+            " / ".join(n(t[s]["pipelines"][p]["at_matched_cut"]["kept_by_drift"].get(b, 0)) for p in ("ours", "turbo"))
+            for s in stars) + " |")
+    sizes = {x for s in stars for x in per_bin[s].values()}
+    fast = [b for b in bins if float(b.split("-")[0]) >= 0.5]
+    share = []
+    for s in stars:
+        k = {p: t[s]["pipelines"][p]["at_matched_cut"]["kept_by_drift"] for p in ("ours", "turbo")}
+        lead = sum(k["ours"].get(b, 0) - k["turbo"].get(b, 0) for b in bins)
+        share.append(f"{100 * sum(k['ours'].get(b, 0) - k['turbo'].get(b, 0) for b in fast) / lead:.0f}% in {s}")
+    over1 = [b for b in bins if float(b.split("-")[0]) >= 1]
+    L += ["", (f"Each drift range has {n(sizes.pop())} signals. " if len(sizes) == 1 else "")
+          + f"Of this search's lead in signals kept, {' and '.join(share)} is at drifts of 0.5 Hz/s and over; "
+          f"above 1 Hz/s turboSETI keeps "
+          + " and ".join(f"{n(sum(t[s]['pipelines']['turbo']['at_matched_cut']['kept_by_drift'].get(b, 0) for b in over1))} "
+                         f"of {n(sum(per_bin[s][b] for b in over1))} in {s}" for s in stars)
+          + ". Recovery by strength at every cut is in the record.", ""]
+
+    def not_kept(s, p):
+        a = t[s]["pipelines"][p]["at_matched_cut"]
+        c = ", ".join(f"{n(m)} {k}" for k, m in sorted(a["found_not_kept_called"].items()))
+        return f"{n(a['found'] - a['kept'])} of the {n(a['found'])} found in {s} ({c})"
+    L += ["**Found but not kept.** At the matched cut the checks call some planted signals interference: "
+          + "; ".join(f"for {names[p]}, " + " and ".join(not_kept(s, p) for s in stars) for p in ("ours", "turbo"))
+          + ". **Wrong-choice candidates before the checks,** at the matched cut: "
+          + "; ".join(f"{names[p]} " + " and ".join(
+              f"{n(t[s]['pipelines'][p]['wrong_choice_candidates'][t[s]['pipelines'][p]['matched_cut']])} ({s})"
+              for s in stars) for p in ("ours", "turbo"))
+          + "; after the checks, the left rows above.", ""]
+    tw = {s: t[s]["turbo_without_twinless"] for s in stars}
+    ct = {s: t[s]["pipelines"]["turbo"]["matched_cut"] for s in stars}
+    fewer = all(tw[s]["kept_without_twinless"][ct[s]] < tw[s]["kept"][ct[s]] for s in stars)
+    L += ["**turboSETI's members with no twin.** Under the protocol, a turboSETI candidate is judged with its own hits "
+          "where this search's hits have no twin of them. Many planted candidates rely on this: "
+          + " and ".join(f"{n(tw[s]['with_twinless']['planted'])} of {n(tw[s]['candidates']['planted'])} in {s}"
+                         for s in stars)
+          + ", of which " + " and ".join(n(tw[s]["no_twin_at_all"]["planted"]) for s in stars)
+          + " have no twin at all. Judged without those hits, turboSETI keeps "
+          + " and ".join(f"{n(tw[s]['kept_without_twinless'][ct[s]])} rather than {n(tw[s]['kept'][ct[s]])} at "
+                         f"cut {ct[s]} in {s}" for s in stars)
+          + (". The reading above uses the larger count, the one more favourable to turboSETI." if fewer else
+             ". The reading above uses the count with those hits."), ""]
+    sec = {s: t[s]["seconds_a_block"] for s in stars}
+    lanes = sorted({x for s in stars for x in sec[s]["lanes_beside"] if x is not None})
+    trow = (("This search: search", "ours", "search"), ("This search: candidates and checks", "ours", "candidates_and_checks"),
+            ("turboSETI: search (with its diagnostic runs, an upper bound)", "turbo", "search"),
+            ("turboSETI: candidates and checks", "turbo", "candidates_and_checks"))
+    say = {1: "one", 2: "two", 3: "three", 4: "four"}
+    L += [f"**Time a block,** on this project's PC, with {say.get(lanes[0], lanes[0])} to "
+          f"{say.get(lanes[-1], lanes[-1])} of the comparison's lanes running, its own included. Mean (median) "
+          "seconds:", "", "| | " + " | ".join(stars) + " |", "|---|" + "---|" * len(stars)]
+    L += [f"| {name} | " + " | ".join(f"{sec[s][p][k]['mean']:,.3g} ({sec[s][p][k]['median']:,.3g})" for s in stars)
+          + " |" for name, p, k in trow]
+    L.append("| Whole block, both pipelines | " + " | ".join(
+        f"{sec[s]['block']['mean']:,.0f} ({sec[s]['block']['median']:,.0f})" for s in stars) + " |")
+    top = max(h for _, h, _ in vetting.BANDS)
+    L += ["", f"**Limits.** Two cadences, both from {_parkes_years(pk)} and in one band ({lo / 1000:.1f} to "
+          f"{hi / 1000:.1f} GHz): they say whether the method carries to Parkes there, not across its bands or to "
+          f"another receiver. The checks were built at Green Bank: check 3 lists no band above {top / 1000:.1f} GHz, "
+          "and check 6 counts only the two cadences' files, which share one store. The planted signals are this "
+          "project's own, as at Green Bank. The common evidence is this search's hits, so this is equal treatment, "
+          "not a detector-neutral one. With "
+          + " and ".join(sorted({str(t[s]["blocks"]) for s in stars})) + " blocks a cadence the left rates are rough: "
+          f"one candidate left is {1 / max(t[s]['blocks'] for s in stars):.3g} a block. The per-block records and the protocol's log of the run are kept with the comparison's store.",
+          ""]
+    return L
+
+
+def _cut(v, p):
+    q = v["pipelines"][p]
+    c = q["matched_cut"]
+    if c is None:
+        return "none"
+    lowest = min(q["left_curve"], key=float)
+    lo, hi = q["matched_cut_interval"]
+    return f"{c}{', the lowest tried' if c == lowest else ''} ({lo or 'none'} to {hi or 'none'})"
+
+
+def _kept(v, p):
+    q = v["pipelines"][p]
+    if q["matched_cut"] is None:
+        return "-"
+    k = q["at_matched_cut"]["kept"]
+    return f"{n(k)} ({k / v['signals']:.3f})"
+
+
+def _left(v, p):
+    lm = v["pipelines"][p].get("left_at_matched_cut")
+    if not lm:
+        return "-"
+    pi, ri = lm["poisson_interval"], lm["resampled_interval"]
+    return (f"{lm['left']} in {lm['blocks']}; {lm['left'] / lm['blocks']:.3g} ({pi[0]:.3g} to {pi[1]:.3g}); "
+            f"{ri[0]:.3g} to {ri[1]:.3g}")
+
 
 def load(path):
     return json.loads((DATA / path).read_text(encoding="utf-8"))
@@ -1123,6 +1447,10 @@ def main():
         for s, _ in E2E_SESSIONS}, e2e_blocks["draw2"])
     if bad:
         refuse("; ".join(bad))
+    pk = parkes_records()
+    bad = parkes_problems(pk)
+    if bad:
+        refuse("; ".join(bad))
     blocks_c = sum(r["blocks"] for r in ttab["sessions"])
     if (len(ttab["sessions"]) != 4 or tsum["groups"]["all four"]["at_30"]["blocks"] != blocks_c
             or tver["real_unexplained_by_version_6"]["blocks"] != blocks_c or tver["cut"] != 30):
@@ -1233,6 +1561,8 @@ def main():
         w("These are three sessions from one telescope. They do not show better sensitivity in general.")
         w("")
         w(end_to_end_summary(e2e))
+        w("")
+        w(parkes_summary(pk))
         w("")
         w(injector_summary(indep, indep_second, indep_third))
         w("")
@@ -1399,8 +1729,8 @@ def main():
           f"synthetic noise). No Parkes session qualified under the rule as written, but not for want of data: the "
           f"rule named the product by file name (.0000.h5 or .0000.fil), and Breakthrough Listen's Parkes files of "
           f"2016 to 2018 are named otherwise (..._S_fine.h5 and ..._R_fine.h5), so it passed over 1,129 whole Parkes "
-          f"runs in the replies it saved. The rule was applied as written, so the choice stands; a Parkes evaluation "
-          f"is fixed separately (docs/parkes-comparison.md). This is Green Bank at C band, one recording node's "
+          f"runs in the replies it saved. The rule was applied as written, so the choice stands; Parkes is evaluated "
+          f"separately, by its own protocol (below). This is Green Bank at C band, one recording node's "
           f"{s12['blocks']} blocks, all measured. (A first run of the rule, on a shorter target list, found no "
           f"session; the list was then extended once, before anything else was read.)")
         w("")
@@ -1470,8 +1800,10 @@ def main():
         w("")
     w("## Limitations")
     w("")
-    w(f"- {'Three' if s12 else 'Two'} observing sessions, one telescope, one recording pipeline. Nothing here "
-      "speaks for Parkes, MeerKAT or another receiver.")
+    lo_p, hi_p = _parkes_band(pk)
+    w(f"- {'Three' if s12 else 'Two'} observing sessions at Green Bank, one recording pipeline; at Parkes, two "
+      f"cadences of {_parkes_years(pk)} in one band ({lo_p / 1000:.1f} to {hi_p / 1000:.1f} GHz), through the same "
+      "checks (below). Nothing here speaks for Parkes' other bands, MeerKAT or another receiver.")
     w("- Steady drifts within ±4 Hz/s, plus one experiment with curved tracks; no pulsed or broadband "
       "signals.")
     if s12:
@@ -1515,6 +1847,7 @@ def main():
           "frozen rule records that rather than adapting it.")
     w("")
     L.extend(end_to_end_section(e2e, e2e_blocks["draw2"], e2e_checks))
+    L.extend(parkes_section(pk, e2e))
     L.extend(injector_section(indep, indep_first, indep_second, indep_third))
     L.extend(midlook_section(mid, turbo_mid, assoc))
     L.extend(control_section(ctab, csum, cinj, creplay, crecheck, cleft))
@@ -1615,7 +1948,8 @@ def main():
                     ("data/analysis/independent_injection/hip17147/tables.json", indep_third),
                     ("data/analysis/midlook/tables.json", mid),
                     ("data/analysis/midlook/turbo_tables.json", turbo_mid),
-                    ("data/analysis/midlook/association_checks.json", assoc)):
+                    ("data/analysis/midlook/association_checks.json", assoc),
+                    *((f"data/{rel}", pk[k]) for k, rel in PARKES)):
         if r:
             pv = r.get("provenance", {})
             w(f"- {name}: written {pv.get('created_utc')}, commit {str(pv.get('git_commit', ''))[:7]}")

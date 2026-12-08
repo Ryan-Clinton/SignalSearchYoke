@@ -1,6 +1,6 @@
 # Comparing radio-signal searches on Breakthrough Listen data
 
-Ryan Clinton. Version 1.13, 2026-12-01.
+Ryan Clinton. Version 1.14, 2026-12-08.
 
 ## Summary
 
@@ -23,6 +23,8 @@ On a third session, chosen by a rule from the archive's metadata and fixed in ad
 These are three sessions from one telescope. They do not show better sensitivity in general.
 
 Both pipelines' candidates were put through the same checks (version 6) on blocks drawn for it, each pipeline at the cut where the checks leave at most 0.1 false candidates a block: in the 2017 session, this search's lead survives the same checks, +0.285 (0.230 to 0.335) of the planted signals; in the 2016 session, no matched cut for this search: its false candidates left never reach 0.1 a block. That rate is a target for each pipeline's measured rate, not evidence that the two underlying rates are equal. A first run had faults in its tool and supports no conclusion; the draw given here was fixed after they were found and before it ran. The checks, and the hits they read, are this project's.
+
+At Parkes, in two cadences of 2017 at 2.7 to 3.4 GHz drawn by a seed fixed beforehand, both pipelines through the same checks by the same protocol read, in each cadence apart, that this search's lead survives the same checks: by +0.305 of the planted signals in HIP23452 (95% interval 0.290 to 0.319) and +0.392 in HIP1599 (0.356 to 0.423). No candidate of either real cadence is left unexplained in their 478 blocks searched whole.
 
 Planted instead by setigen, an injector this project did not write, the same 1,760 signals in 16 blocks of the 2017 session were found 1,355 times by this search and 367 by turboSETI at S/N 10, against 1,156 and 228 with this project's planting. The gap between them in share found was 0.034 wider with setigen's planting (0.020 to 0.049), so it is not shown that this project's planting favours this search. A second draw of 16 other blocks, fixed before it ran, gave a gap 0.035 wider (0.013 to 0.054). A third, of 16 blocks of the 2016 session, gave a gap 0.055 wider (0.030 to 0.081).
 
@@ -96,7 +98,7 @@ Looked at afterwards, not one of the criteria: nearly all of this search's false
 
 ## Results: the 2019 session, chosen and fixed in advance (NGC6946, AGBT19B_999_104)
 
-The session was chosen by a rule fixed before any listing was read: Breakthrough Listen's target list (Isaacson et al. 2017), telescopes and bands in a fixed order, the first session with a whole ON-OFF cadence and a file layout on which planted signals are recovered as on Green Bank's (checked on synthetic noise). No Parkes session qualified; this is Green Bank at C band, one recording node's 64 blocks, all measured. (A first run of the rule, on a shorter target list, found no session; the list was then extended once, before anything else was read.)
+The session was chosen by a rule fixed before any listing was read: Breakthrough Listen's target list (Isaacson et al. 2017), telescopes and bands in a fixed order, the first session with a whole ON-OFF cadence and a file layout on which planted signals are recovered as on Green Bank's (checked on synthetic noise). No Parkes session qualified under the rule as written, but not for want of data: the rule named the product by file name (.0000.h5 or .0000.fil), and Breakthrough Listen's Parkes files of 2016 to 2018 are named otherwise (..._S_fine.h5 and ..._R_fine.h5), so it passed over 1,129 whole Parkes runs in the replies it saved. The rule was applied as written, so the choice stands; Parkes is evaluated separately, by its own protocol (below). This is Green Bank at C band, one recording node's 64 blocks, all measured. (A first run of the rule, on a shorter target list, found no session; the list was then extended once, before anything else was read.)
 
 | criterion, frozen before the data was read | result |
 |---|---|
@@ -133,7 +135,7 @@ At the lower cuts the ratio falls (about ten times as many found at 30 each, abo
 
 ## Limitations
 
-- Three observing sessions, one telescope, one recording pipeline. Nothing here speaks for Parkes, MeerKAT or another receiver.
+- Three observing sessions at Green Bank, one recording pipeline; at Parkes, two cadences of 2017 in one band (2.7 to 3.4 GHz), through the same checks (below). Nothing here speaks for Parkes' other bands, MeerKAT or another receiver.
 - Steady drifts within ±4 Hz/s, plus one experiment with curved tracks; no pulsed or broadband signals.
 - The 2017 session's cuts were chosen on the same blocks they were judged on. The 2016 and 2019 sessions were fixed in advance: in 2016 both false rates failed, in a band crowded with satellite signals; in 2019 every criterion held, in a quiet band where the rate's interval still reaches above the limit.
 - BLISS's hits through this search's test, and the same-hit control, are combinations of two pipelines, designed after the main result was seen.
@@ -237,6 +239,60 @@ Found and not kept, by what the checks called it, at the matched cut (S/N 10 whe
 A turboSETI hit without a twin goes into the evidence as it is. Whether that changes its verdict was not measured, so equal treatment has a limit there. Each rerun compared its signals and wrong-choice counts with the kept ones as it ran and recorded only whether they matched; only the left counts can be compared again from the records. No rule was changed for the candidates left: they are examples, and a change to the checks would have to be tested on other blocks.
 
 **Limits.** Sixteen blocks a session make the rates rough: one false candidate left is 0.0625 a block, and the two draws disagree on this search's 2016 rate. The checks were built around this search and the hits they read are this search's, so this is equal treatment, not a neutral judge. Two sessions from one telescope, and this project's own planted signals.
+
+## Both pipelines through the same checks at Parkes
+
+Does the method carry to a second telescope's sky and band? The comparison above was run again on Parkes data, by a protocol written and committed before either validation cadence's spectra were read (docs/parkes-comparison.md in the repository): the same pipelines (this search, and turboSETI as above), the same cuts, the same checks (version 6) on every candidate of both, and the same rules of reading, under protocol 2 of the end-to-end comparison. Nothing of the pipelines or of that protocol was changed for Parkes beyond adding the cadences. The common evidence the checks read, as the record gives it: this search's hits at the search's cut (S/N 10, shadow below), as the store holds them, for every candidate of both pipelines at every cut; a candidate's own hits in place of their twins by look, frequency and drift; one verdict cache a block; each look's completeness carried; a candidate's own hits in the store left out of its checks (wrong choices); a planted signal matched to the closest fitting candidate.
+
+**The gate.** Before any validation cadence was chosen, the search's file layout was tried on a development cadence (HIP27072, never part of the result): 383 of 1,100 planted signals (0.348) were recovered in all three ON looks at S/N 30, against 0.314 needed (0.9 of Green Bank's 0.349). It passed.
+
+**The cadences.** Two validation cadences were drawn with seed 20261207 from a list of whole Parkes runs committed before the draw (its SHA-256 begins 54560fcd6bdabcb5): HIP23452 (MJD 57859.227) and HIP1599 (MJD 57936.837), each six looks, source and reference in turn, of 239 blocks from 2,744 to 3,444 MHz. From each, 64 blocks were drawn with seed 20261207 by class alone (crowded: more than 20 hits at the cut, six looks together), and written down before any was run: from HIP23452, 32 of its 43 crowded blocks and 32 of its 196 clean; from HIP1599, all 29 of its crowded blocks, as it has fewer than 32, and 35 of its 210 clean to fill the 64. Each block had 110 planted signals, the same places, drifts and strengths for both pipelines. Their strength is in noise units only: no flux scale is known for Parkes here.
+
+**Step 1: the real cadences.** Both cadences were first searched whole by the search as it is, and every candidate judged by the checks. Candidates at S/N 10: HIP23452, 2 (2 likely interference); HIP1599, 0; at S/N 30: HIP23452, 0; HIP1599, 0. No candidate of either real cadence is left unexplained in their 478 blocks: 0 a block in each, with an exact 95% interval of 0 to 0.015 a block.
+
+**The result,** by cadence (never pooled). Each pipeline's matched cut is the lowest at which the wrong-choice candidates the checks leave unexplained are at most 0.1 a block, there and at every higher cut; a planted signal is kept if it is found in all three ON looks and the checks leave its candidate unexplained. The measure is this search's share kept less turboSETI's, paired by block, with a 95% interval over blocks resampled (4,000 draws). The Poisson interval and the resampled one of the left count are given beside it and decide nothing.
+
+| | HIP23452 | HIP1599 |
+|---|---|---|
+| Planted signals | 7,040 (64 blocks) | 7,040 (64 blocks) |
+| This search's matched cut (95% interval over blocks) | 12 (7 to 20) | 6 (6 to 6) |
+| turboSETI's matched cut | 5, the lowest tried (5 to 5) | 5, the lowest tried (5 to 5) |
+| Kept by this search at its cut | 3,488 (0.495) | 4,065 (0.577) |
+| Kept by turboSETI at its cut | 1,342 (0.191) | 1,304 (0.185) |
+| **Paired difference, 95% interval over blocks** | **+0.305 (0.290 to 0.319)** | **+0.392 (0.356 to 0.423)** |
+| **Reading** | **this search's lead survives the same checks** | **this search's lead survives the same checks** |
+| Left a block at the matched cut, this search: count; exact Poisson 95%; resampled | 4 in 64; 0.0625 (0.017 to 0.16); 0.0156 to 0.125 | 2 in 64; 0.0312 (0.004 to 0.113); 0 to 0.0781 |
+| Left a block at the matched cut, turboSETI | 0 in 64; 0 (0 to 0.058); 0 to 0 | 0 in 64; 0 (0 to 0.058); 0 to 0 |
+
+In both cadences, at each pipeline's own matched cut, this search keeps more planted signals than turboSETI. At Green Bank, the deciding draw of the comparison above gave +0.285 (0.230 to 0.335) in the 2017 session.
+
+**Kept at the matched cut, by drift (Hz/s),** this search / turboSETI:
+
+| Drift | HIP23452 | HIP1599 |
+|---|---|---|
+| 0.0 to 0.15 | 831 / 575 | 911 / 549 |
+| 0.15 to 0.5 | 886 / 489 | 1,024 / 481 |
+| 0.5 to 1.0 | 801 / 247 | 965 / 241 |
+| 1.0 to 2.0 | 635 / 30 | 787 / 32 |
+| 2.0 to 4.0 | 335 / 1 | 378 / 1 |
+
+Each drift range has 1,408 signals. Of this search's lead in signals kept, 70% in HIP23452 and 67% in HIP1599 is at drifts of 0.5 Hz/s and over; above 1 Hz/s turboSETI keeps 31 of 2,816 in HIP23452 and 33 of 2,816 in HIP1599. Recovery by strength at every cut is in the record.
+
+**Found but not kept.** At the matched cut the checks call some planted signals interference: for this search, 870 of the 4,358 found in HIP23452 (1 interference, 869 likely interference) and 1,225 of the 5,290 found in HIP1599 (1 interference, 1,224 likely interference); for turboSETI, 307 of the 1,649 found in HIP23452 (4 interference, 303 likely interference) and 375 of the 1,679 found in HIP1599 (6 interference, 369 likely interference). **Wrong-choice candidates before the checks,** at the matched cut: this search 78 (HIP23452) and 273 (HIP1599); turboSETI 66 (HIP23452) and 16 (HIP1599); after the checks, the left rows above.
+
+**turboSETI's members with no twin.** Under the protocol, a turboSETI candidate is judged with its own hits where this search's hits have no twin of them. Many planted candidates rely on this: 866 of 2,333 in HIP23452 and 883 of 2,472 in HIP1599, of which 646 and 657 have no twin at all. Judged without those hits, turboSETI keeps 989 rather than 1,342 at cut 5 in HIP23452 and 985 rather than 1,304 at cut 5 in HIP1599. The reading above uses the larger count, the one more favourable to turboSETI.
+
+**Time a block,** on this project's PC, with one to four of the comparison's lanes running, its own included. Mean (median) seconds:
+
+| | HIP23452 | HIP1599 |
+|---|---|---|
+| This search: search | 186 (150) | 154 (145) |
+| This search: candidates and checks | 446 (438) | 479 (442) |
+| turboSETI: search (with its diagnostic runs, an upper bound) | 345 (331) | 336 (325) |
+| turboSETI: candidates and checks | 16.5 (12.2) | 15.4 (14.5) |
+| Whole block, both pipelines | 1,001 (931) | 992 (930) |
+
+**Limits.** Two cadences, both from 2017 and in one band (2.7 to 3.4 GHz): they say whether the method carries to Parkes there, not across its bands or to another receiver. The checks were built at Green Bank: check 3 lists no band above 2.5 GHz, and check 6 counts only the two cadences' files, which share one store. The planted signals are this project's own, as at Green Bank. The common evidence is this search's hits, so this is equal treatment, not a detector-neutral one. With 64 blocks a cadence the left rates are rough: one candidate left is 0.0156 a block. The per-block records and the protocol's log of the run are kept with the comparison's store.
 
 ## An independent injector
 
@@ -402,7 +458,7 @@ A line-by-line audit of the code (docs/audits.md in the repository) found the fo
 
 ## Data and code availability
 
-The observations are from the Breakthrough Listen Open Data Archive (Lebofsky et al. 2019, PASP 131, 124505). Breakthrough Listen is managed by the Breakthrough Initiatives. The code is at https://github.com/Ryan-Clinton/SignalSearchYoke (this version was built from the commit named on its page). This version, with the evidence behind every number in it (the result records, the source at its commit and how to make the tables again), is archived on Zenodo: https://doi.org/10.5281/zenodo.24709150. To cite version 1.13: Clinton, R. (2026). Comparing radio-signal searches on Breakthrough Listen data (Version 1.13). Zenodo. https://doi.org/10.5281/zenodo.24709150
+The observations are from the Breakthrough Listen Open Data Archive (Lebofsky et al. 2019, PASP 131, 124505). Breakthrough Listen is managed by the Breakthrough Initiatives. The code is at https://github.com/Ryan-Clinton/SignalSearchYoke (this version was built from the commit named on its page). Version 1.13, with the evidence behind every number in it (the result records, the source at its commit and how to make the tables again), is archived on Zenodo: https://doi.org/10.5281/zenodo.24709150. This version (1.14) is not deposited there. To cite version 1.13: Clinton, R. (2026). Comparing radio-signal searches on Breakthrough Listen data (Version 1.13). Zenodo. https://doi.org/10.5281/zenodo.24709150
 
 ## References
 
@@ -430,6 +486,7 @@ The observations are from the Breakthrough Listen Open Data Archive (Lebofsky et
 - 1.11 (2026-11-26): control C: four more real cadences by the same rule, their false candidates, signals planted in them, and the version of the checks that treats a listed band as context adopted by the rule fixed before they were read.
 - 1.12 (2026-11-27): control C's counts all from its records and its records checked as one experiment; its decision made again from its package alone; the two versions of the checks at S/N 10 and the exact Poisson limit beside the rule's interval.
 - 1.13 (2026-12-01): both pipelines' candidates through the same checks: a first run set aside for faults in its tool, the same blocks again, and a new draw that decides.
+- 1.14 (2026-12-08): both pipelines through the same checks at Parkes: a compatibility gate on a development cadence, two validation cadences drawn by a seed fixed and committed beforehand, the real cadences' false candidates (step 1), and both pipelines through checks version 6 under protocol 2, with the result by cadence; and why step 12's rule passed over Parkes (it named the files by a pattern Breakthrough Listen's Parkes files do not have), stated.
 
 ## Records this version was written from
 
@@ -473,3 +530,8 @@ The observations are from the Breakthrough Listen Open Data Archive (Lebofsky et
 - data/analysis/midlook/tables.json: written 2026-11-25T02:41:59Z, commit f2e53ea
 - data/analysis/midlook/turbo_tables.json: written 2026-11-25T09:44:02Z, commit baf7f5a
 - data/analysis/midlook/association_checks.json: written 2026-11-25T02:42:19Z, commit f2e53ea
+- data/analysis/parkes_gate.json: written 2026-12-07T11:45:06Z, commit 868cc11
+- data/analysis/parkes_selection/draw.json: written 2026-12-07T11:40:20Z, commit a0eeaea
+- data/parkes_val/analysis/parkes_false.json: written 2026-12-07T17:53:30Z, commit 52d0cf6
+- data/parkes_val/analysis/parkes_comparison/draw.json: written 2026-12-07T17:52:54Z, commit 41d5473
+- data/parkes_val/analysis/parkes_comparison/tables.json: written 2026-12-08T03:18:34Z, commit 4d39aa0

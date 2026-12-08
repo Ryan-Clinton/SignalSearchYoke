@@ -174,5 +174,80 @@ class EndToEnd(unittest.TestCase):
                                  {**{b: "crowded" for b in crowded}, **{b: "clean" for b in clean}})
 
 
+def _parkes():
+    """Made-up Parkes records that belong together: two cadences of two blocks, one crowded and one clean."""
+    sys.path.insert(0, str(yoke.ROOT / "tools"))
+    import measure
+    pv = {"git_commit": "a" * 40, "uncommitted_changes": False}
+    stars = ("HIPA", "HIPB")
+    curve = {"5": {"per_block": 0.5, "interval": [0.0, 1.0]}, "10": {"per_block": 0.0, "interval": [0.0, 0.0]}}
+
+    def pipe(kept):
+        return {"matched_cut": "10", "matched_cut_interval": ["10", "10"], "left_curve": curve,
+                "wrong_choice_candidates": {"5": 3, "10": 1}, "found": {"5": kept + 9, "10": kept + 5},
+                "kept": {"5": kept + 4, "10": kept},
+                "at_matched_cut": {"kept": kept, "found": kept + 5, "kept_by_drift": {"0.0-0.15": kept - 1, "2.0-4.0": 1},
+                                   "found_not_kept_called": {"likely interference": 5}},
+                "left_at_matched_cut": {"left": 0, "blocks": 2, "per_block": 0.0, "decides": False,
+                                        "poisson_interval": [round(x / 2, 3) for x in measure.poisson_interval(0)],
+                                        "resampled_interval": [0.0, 0.0]}}
+    tables = {"protocol": "docs/parkes-comparison.md", "protocol_version": 2, "seed": 20261207, "boot": 4000,
+              "evidence": "this search's hits", "provenance": pv, "cadences": {
+                  s: {"blocks": 2, "signals": 220, "pipelines": {"ours": pipe(100), "turbo": pipe(40)},
+                      "paired_difference": {"difference": 0.27, "interval": [0.2, 0.3]},
+                      "reading": "this search's lead survives the same checks",
+                      "turbo_without_twinless": {"kept": {"5": 44, "10": 40}, "kept_without_twinless": {"5": 30, "10": 28}}}
+                  for s in stars}}
+    return {"gate": {"cadence": {"star": "HIPDEV"}, "provenance": pv,
+                     "gate": {"passed": True, "share": 0.35, "needed": 0.31, "green_bank": 0.349}},
+            "selection": {"seed": 20261207, "provenance": pv,
+                          "chosen": [{"star": s, "blocks": 239, "mjd": 57859.2, "centre_mhz": 3094.0} for s in stars]},
+            "false": {"provenance": pv, "cadences": {f"Parkes_{s}": {"target": s, "blocks": 239} for s in stars}},
+            "blocks": {"per_class": 1, "seed": 20261207, "provenance": pv, "cadences": {
+                s: {"of": {"crowded": 4, "clean": 9}, "blocks": {"3": "crowded", "7": "clean"}} for s in stars}},
+            "tables": tables}
+
+
+class Parkes(unittest.TestCase):
+    def test_records_that_belong_together_pass(self):
+        self.assertEqual(rt.parkes_problems(_parkes()), [])
+
+    def test_a_changed_reading_cut_count_or_cadence_is_refused(self):
+        import copy
+        for change in (lambda pk: pk["tables"]["cadences"]["HIPA"].update(reading="turboSETI keeps more"),
+                       lambda pk: pk["tables"]["cadences"]["HIPB"]["pipelines"]["ours"].update(matched_cut="5"),
+                       lambda pk: pk["tables"]["cadences"]["HIPA"]["pipelines"]["turbo"]["at_matched_cut"].update(kept=41),
+                       lambda pk: pk["tables"]["cadences"]["HIPA"]["pipelines"]["ours"]["left_at_matched_cut"].update(left=1),
+                       lambda pk: pk["tables"]["cadences"]["HIPA"].update(signals=200),
+                       lambda pk: pk["blocks"]["cadences"]["HIPA"]["blocks"].update({"8": "clean"}),
+                       lambda pk: pk["selection"]["chosen"][1].update(star="HIPC"),
+                       lambda pk: pk["false"]["cadences"]["Parkes_HIPA"].update(blocks=238),
+                       lambda pk: pk["gate"]["gate"].update(passed=False),
+                       lambda pk: pk["gate"]["cadence"].update(star="HIPA"),
+                       lambda pk: pk["tables"].update(protocol_version=1)):
+            pk = copy.deepcopy(_parkes())
+            change(pk)
+            self.assertTrue(rt.parkes_problems(pk))
+
+    def test_a_record_missing_or_made_with_changes_is_refused(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(rt, "DATA", Path(d)):
+            pk = _parkes()
+            for name, rel in rt.PARKES:
+                (Path(d) / rel).parent.mkdir(parents=True, exist_ok=True)
+                (Path(d) / rel).write_text(json.dumps(pk[name]), encoding="utf-8")
+            self.assertEqual(rt.parkes_records(), pk)
+            tab = Path(d) / dict(rt.PARKES)["tables"]
+            tab.write_text(json.dumps(dict(pk["tables"], provenance={"git_commit": "a" * 40,
+                                                                     "uncommitted_changes": True})), encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                rt.parkes_records()
+            tab.unlink()
+            with self.assertRaises(SystemExit):
+                rt.parkes_records()
+
+
 if __name__ == "__main__":
     unittest.main()
