@@ -492,3 +492,8 @@ another model from the words alone, is the engine's own guard against that.
 For common: a gap could be judged on the strengths pooled where a detector's response has stopped changing, so
 that one lucky strength cannot pass a detector whose recovery is under the cut at all of them. That is common's
 engine to decide; this is the case that shows it.
+
+Common agreed (11 December): a strength will be a gap only if the detector's share, pooled over it and every
+higher strength tested, is at least GAP_DETECTOR (x0002 pools to 11/30: no gap). It goes into the engine after the
+Sunday 16:00 reset. This project adopts it when it moves its pin from `d33376b`, so this week-end's cells still
+judge by the old rule.
