@@ -450,3 +450,29 @@ holes left in the tree.
 - `ready()`, which a live run calls, asks the Windows environment whether `discovery.py check` has passed for
   today's code and blocks, as the old engine did. The check passed on 5 December (all 120 blocks); `ready()`
   itself has not been called yet.
+
+## The first live cell (11 December 2026)
+
+Started on Ryan's go for the week-end's research ("ok start the other 2 projects going", relayed by common's
+coordinating session), 17:13 UT, cj `ssy-cell1`, common `d33376b`, four workers, into
+`data/explore_common_pass2`; a second cell queued behind it until the Sunday 16:00 reset.
+
+**x0001 (Fable, echo-rippled noise band).** A noise band times a cosine ripple across frequency (a signal plus
+its own delayed copy), in the ON looks only; the detector is a cepstrum along frequency. Gap at 19, 75 and 300 on
+the clean blocks (the pipeline found none below 300), but its false rate failed: 6 of 20 held-out control runs
+over the threshold (3.43). The controls over it, block by block (best score in each of the four arrangements, then
+the true cadence's):
+
+| KIC 8462852 block | Controls | True | Over |
+|---|---|---|---|
+| 39 | 2.43, 7.53, 3.43, 3.94 | 2.51 | 2 |
+| 54 | 3.21, 3.64, 3.83, 3.50 | 3.01 | 3 |
+| 108 | 2.24, 2.96, 3.76, 5.23 | 3.25 | 2 |
+| 121 | 2.99, 2.86, 2.59, 3.85 | 2.50 | 1 |
+| the other six | 2.46-3.39 | 2.39-4.16 | 0 |
+
+Seven of the eight runs over come from blocks 39, 54 and 108: the three whose band shape drifts through the
+session, which stopped the flat band in the second pass. So a second broadband idea has met the same three
+blocks. While the cell's clean class holds them, any detector that sums power over thousands of channels is
+likely to be stopped there, whatever it proposes. The twenty fresh blocks showed none like them. Which blocks the
+cell uses is a setting Ryan agreed, so changing it is his decision; the cells run as agreed meanwhile.
