@@ -266,6 +266,16 @@ class Domain(unittest.TestCase):
         self.assertEqual((dom.REQUIRED, dom.REPLICATE, dom.SEARCH), (("clean",), ("clean",), "where_gap"))
         self.assertEqual(dom.PROPOSERS, ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5"))
 
+    def test_fable_burn_switch(self):
+        """SSY_RESEARCH_PROPOSERS sets the rotation for the Fable burn, and only while it is set."""
+        import importlib
+        try:
+            with mock.patch.dict(os.environ, {"SSY_RESEARCH_PROPOSERS": "claude-fable-5-2"}):
+                self.assertEqual(importlib.reload(dom).PROPOSERS, ("claude-fable-5-2",))
+        finally:
+            importlib.reload(dom)
+        self.assertEqual(dom.PROPOSERS, ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5"))
+
     def test_controls_are_shaped_like_a_search(self):
         import research_adapter as ad
         got = ad.control_choices()

@@ -45,8 +45,12 @@ SCREEN = None
 RECEIVE = True
 PUBLISH = False
 WORKERS = 4                                     # measured 5 Dec: 2.6 GB a worker, at most 3.2 (research-engine-readiness.md)
-# Ryan's rotation (4 December 2026): Fable with Opus and Sonnet.
-PROPOSERS = ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5")
+# Ryan's rotation (4 December 2026): Fable with Opus and Sonnet. For the Fable burn (Ryan, 11 Dec 2026: "when
+# trading bots is ready i want everyone to burn as many fable credits as they can then i will use that token for a
+# reset") a run sets SSY_RESEARCH_PROPOSERS=claude-fable-5-2; the engine still asks Opus for a Fable hypothesis's
+# independent version and critic (models.other_model).
+PROPOSERS = tuple(m.strip() for m in os.environ.get(
+    "SSY_RESEARCH_PROPOSERS", "claude-fable-5-2,claude-opus-5-5,claude-sonnet-5-5").split(",") if m.strip())
 
 STRENGTHS = (0.3, 1.2, 4.8, 19.0, 75.0, 300.0)
 TEST_BLOCKS = 10

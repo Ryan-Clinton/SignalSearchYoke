@@ -145,3 +145,18 @@ Not blocking the cell:
 - the discovery scorer's check, which passed on all 120 blocks on 5 December and is run again after the
   worker's change on 7 December (the check runs the production test in-process, so only its code
   fingerprint moves).
+
+## The Fable burn (11 December 2026)
+
+Relayed by common's coordinating session as "Ryan says:": "when trading bots is ready i want everyone to burn as
+many fable credits as they can then i will use that token for a reset". It starts when the coordinator relays
+that Tradingbots is ready; until then nothing runs.
+
+- A burn run sets `SSY_RESEARCH_PROPOSERS=claude-fable-5-2`. The agreed rotation (Fable, Opus, Sonnet) stays the
+  default. Common's engine asks Opus for a Fable hypothesis's independent version and critic, so a cell is two
+  Fable requests plus a few Opus calls.
+- The end-of-week rule above was about using spare credits. A burn followed by a reset is that, so his words
+  cover a burn on any day of that week.
+- This project burns slowly. A hypothesis is tested for hours (up to 4 h for a crowded block), so with four
+  workers its model calls come a few an hour at most. Running more workers needs WSL memory, which the three
+  projects share during a burn (the job waits for 14 GB free).
