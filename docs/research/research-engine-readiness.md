@@ -160,3 +160,7 @@ that Tradingbots is ready; until then nothing runs.
 - This project burns slowly. A hypothesis is tested for hours (up to 4 h for a crowded block), so with four
   workers its model calls come a few an hour at most. Running more workers needs WSL memory, which the three
   projects share during a burn (the job waits for 14 GB free).
+
+On hold, 11 December 2026 (relayed as "Ryan says:"): "its valid until until the 9th of march maybe a point will
+come before then that will better use the burn. lets leave it for now. maybe use it next week." Tradingbots being
+ready no longer starts it; it waits for his word. The switch stays, and changes nothing unless set.
