@@ -164,3 +164,10 @@ that Tradingbots is ready; until then nothing runs.
 On hold, 11 December 2026 (relayed as "Ryan says:"): "its valid until until the 9th of march maybe a point will
 come before then that will better use the burn. lets leave it for now. maybe use it next week." Tradingbots being
 ready no longer starts it; it waits for his word. The switch stays, and changes nothing unless set.
+
+## A final test, when one comes (noted 11 December 2026)
+
+Common has a shared final test, `~/common/research/final.py` (e053fd4): a declared budget of families, each frozen
+by its files' SHA-256 and tested once at alpha divided by that number, a one-sided t on units this project
+computes from sealed data, prospective units reported but never tested, and a ledger. When a final test of a
+research finding comes up here, it uses that, and anything that does not fit goes back to common.
