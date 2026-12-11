@@ -476,3 +476,19 @@ session, which stopped the flat band in the second pass. So a second broadband i
 blocks. While the cell's clean class holds them, any detector that sums power over thousands of channels is
 likely to be stopped there, whatever it proposes. The twenty fresh blocks showed none like them. Which blocks the
 cell uses is a setting Ryan agreed, so changing it is his decision; the cells run as agreed meanwhile.
+
+**x0002 (Opus, sparse frequency-hopped energy bundles).** One single-pixel pulse a spectrum, at a random channel of
+a 32,768-channel hop band, in the ON looks only; the detector counts distinct 256-channel cells with pixels over
+5 sigma, ON against OFF. Clean: gap at 19 only (detector 0.6, 0.1, 0.4 at 19, 75, 300; the pipeline 0, 0, 0.1),
+false rate insufficient (2 of 20 runs over), the true cadence over in no block. Crowded: no gap, the detector
+finding none. Its stages took 5.0 h, HIP 17147 block 60 most of it. It waits for an independent version.
+
+The gap at 19 alone is probably chance. A pulse of 0.6 x strength sigma clears the detector's 5-sigma cut at 19
+(11 sigma) and at every strength above it, so the detector sees the same thing at 19, 75 and 300. Its recovery
+should be the same there, and each strength's 10 trials plant at new places. Pooled, it is 11 of 30 (0.37),
+under the gap's 0.5. 6 of 10 at 19 crossed 0.5 by the luck of the draw. The independent version, written by
+another model from the words alone, is the engine's own guard against that.
+
+For common: a gap could be judged on the strengths pooled where a detector's response has stopped changing, so
+that one lucky strength cannot pass a detector whose recovery is under the cut at all of them. That is common's
+engine to decide; this is the case that shows it.
