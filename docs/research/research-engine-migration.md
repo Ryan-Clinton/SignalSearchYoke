@@ -697,6 +697,42 @@ was shown only x0001.
 - For a later version: a ripple at a whole number of milliseconds should be refused in the navigation bands.
 - Its lessons were written from 12,000 of the result's 58,879 characters, and are withheld.
 
+**x0012 (Opus, with the memory: the ripple sliding steadily through each look): stopped by its false rate.** The signal is
+x0001's with the ripple moving at 5 to 14 mHz, which averaging a look in time wipes out, so this detector keeps time and
+transforms each window both ways. It is the first hypothesis under the changed brief.
+
+- Clean: 0.8 at 4.8 and all at 19, 75 and 300; the pipeline finds none up to 75 and 0.7 at 300. Nothing at 1.2.
+- 8 of 20 held-out control runs are over: "failed", crowded not run. They are again two each from blocks 39, 54, 108 and
+  113, and the true cadence is over in all four. The other six blocks give no score at all, in any arrangement. The
+  detector reports nothing below 28 of its own accord, and 2 of 20 calibration runs do report.
+- The critic (Sonnet) found the idea close to published work, and suspected drifting combs behind the alarms.
+
+**What trips the ripple detectors in those four blocks: mobile phone networks.** Measured on 12 December with separate
+code, a delay and fringe-rate spectrum of each look (peak power; about 14 to 18 is the noise maximum):
+
+| Block | Band | Delay of the ripple | Looks 0 to 5 (ON, OFF, ON, OFF, ON, OFF) |
+|---|---|---|---|
+| 39 | 1933 to 1936 MHz | 26.668 ms | 15, 18, 16, 41, 402, 119 |
+| 54 | 1977 to 1980 MHz | 26.668 ms | 17, 16, 24, 116, 1071, 470 |
+| 108 | 2135 to 2138 MHz | 10.000 ms | 15, 15, 17, 17, 187, 37 |
+| 113 | 2150 to 2152 MHz | 10.000 ms | 17, 17, 16, 17, 71, 17 |
+| 17, 72, 119 | 1870, 2031, 2168 MHz | none | 14 to 18 throughout |
+
+- 26.667 ms is the repeat of the CDMA pilot code, and 1930 to 1990 MHz is the American downlink band it was used in.
+  10 ms is the frame of the 3G and 4G systems, whose downlink is 2110 to 2155 MHz. A code that repeats is a signal plus
+  delayed copies of itself, so it makes exactly the ripple these hypotheses look for.
+- So the alarms of x0008, x0009 and x0012 are real ripples of the kind they describe, sent from the ground. Those of x0001
+  and x0007 in the same blocks very likely are too. x0005's detector looks for something else and is not explained here.
+- It is strongest in look 4 and present in looks 3 and 5, so an arrangement with looks 3 and 4 both in ON scores highest.
+  That is what lay behind the held-out controls reading higher than the calibration ones. In the arrangements chosen
+  below, look 4 is in ON once in each half, so nothing in them needs to change, and they stay as fixed.
+- For a later version, not for the re-test, which runs each detector as it was written: a ripple at a known repeat time
+  should be refused (26.667 and 10 ms in the phone bands, whole milliseconds in the navigation bands). A network that
+  comes up in one look cannot be told from a source by ON and OFF alone.
+
+**The second cell, all six:** two confirmed gaps (x0007 from 19, x0011 from 4.8), three stopped by their false rates (x0008
+and x0009, one idea, and x0012), one not tested (x0010). No lead stands.
+
 A third cell of six (x0013 to x0018) is queued behind x0012 on common's go for this week-end, with the same settings and
 cutoffs. It uses the same control arrangements as the first two cells, so the two faults found in them above apply to it
 too, and its results are read with that in mind.
