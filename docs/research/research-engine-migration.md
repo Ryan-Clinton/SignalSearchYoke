@@ -754,7 +754,8 @@ written from a cut result. Once the pin has moved, that script goes and the with
 
 ### The third cell (from 12 December, 23:27 UT)
 
-Provisional until the re-test, like the first two. All six requests put the same question: what are the 389 events of the
+**Abandoned after x0015: not a complete cell, and its balance of proposers and memory is not to be read as one** (why is
+under x0014). The verdicts of x0013 and x0014 are "nothing to measure in 9 of 10 clean blocks". All six requests were to put the same question: what are the 389 events of the
 KIC 8462852 session that the search found in one or two ON looks and in no OFF look?
 
 **x0013 (Fable, with the memory): the events are wide, short interference that the drift search cuts lines through. The
@@ -799,6 +800,21 @@ cell runs. Before such a question is put again, the domain should name the block
 themselves are the test, as for x0013.
 
 Both sets of lessons were refused by the engine's check because it asks for a "gap", which an observation does not have.
+
+**The cell was abandoned on common's word, after x0015** (12 December). x0015 had already been asked when the rest were taken
+off the queue; x0016 to x0018 were never asked. Its record (`cells/00002.json`) is left as it was. An empty folder,
+`hypotheses/x0018_abandoned`, makes the engine start the next cell at x0019. The question is withdrawn for now: putting
+it again needs a class of blocks for the events and a place in the rotation, and the direct look at them under x0013
+has answered it for the strongest.
+
+### The fourth cell (from x0019)
+
+Six new hypotheses (x0019 to x0024), kind "new", thinking from cryptography, against the assumption that a signal is
+steady through the cadence; each proposer once with the memory and once without. Same settings, control arrangements,
+memory sizes, cutoffs and weekly stop as before, so its verdicts are provisional too and are part of the re-test.
+
+The brief has one addition from x0019 on, for all six alike: the repeat times of the phone networks and of satellite
+navigation found in these blocks, with where each was seen, as facts about the data.
 
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 

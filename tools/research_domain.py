@@ -195,7 +195,12 @@ apart, over one coarse channel of 1,048,575 channels of 2.79 Hz (about 2.9 MHz).
 The sessions used are KIC 8462852 at 1.1-2.7 GHz (2017) and HIP 17147 at L band (2016, crowded with
 interference). The classes of block: clean, and crowded (HIP 17147's busiest blocks). The control arrangements
 are wrong choices of three ON looks shaped like a real search (each ON look next to its OFF look in time, never
-the session's first half against its second), shown with the cadence's start times in order, as the true one is."""
+the session's first half against its second), shown with the cadence's start times in order, as the true one is.
+
+Known interference in these blocks that repeats at a fixed interval, as measured: mobile phone networks, every 26.667 ms
+(CDMA, seen at 1933-1936 and 1977-1980 MHz) and every 10 ms (3G and 4G, seen at 2135-2138 and 2150-2152 MHz), in blocks
+of the clean class too, strong in some looks and absent in others; and satellite navigation, at whole milliseconds, in
+HIP 17147 at 1180-1186 MHz, in every look."""
 
 BRIEF_CODE = """signal.py defines `plant(looks, rng, strength)`. `looks` is a list of six dicts: "spectra" (numpy
 float32, shape (16, n_channels), raw power with the instrument's band shape in it), "fch1" (MHz of channel 0),
