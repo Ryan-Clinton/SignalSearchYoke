@@ -657,3 +657,7 @@ runs.
 wide, and 40,000 channels is 113 kHz: over the 100 kHz a planted band may cover, so the engine stopped it in the clean
 stage (6 minutes in). About three in ten of its plants would be too wide. It is left as failed: taking the saved answer in
 again would run the same code, and a narrower band would be a change to the proposer's hypothesis.
+
+A third cell of six (x0013 to x0018) is queued behind x0012 on common's go for this week-end, with the same settings and
+cutoffs. It uses the same control arrangements as the first two cells, so the two faults found in them above apply to it
+too, and its results are read with that in mind.
