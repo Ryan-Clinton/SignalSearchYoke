@@ -621,3 +621,17 @@ Proposed for after this week's runs, not changed while the cell is going: in `re
 the fourth arrangement (1, 3, 4) with (1, 3, 5), the true cadence with ON and OFF swapped. No two of the four would then
 be swaps of each other, and a detector blind to the swap would show it. It changes the controls, so kept blocks would
 not carry over, and results before and after would not be under the same controls.
+
+**x0008 (Fable, the echo ripple with its phase free in each look): stopped by its false rate.** x0001's signal again,
+but the ripple may slide between ON looks, as a Doppler drift would make it. The detector adds the ripple's power over
+the three ON looks, no phase used, and marks down any ripple also in an OFF look and any window with raised ripple power
+throughout.
+
+- Clean: it finds all ten at 4.8, 19 and 75, the pipeline none. No other ripple detector here found all ten at 4.8 (x0007
+  found 0.4). At 300 it finds none, and the pipeline 0.1.
+- 8 of 20 held-out control runs go over the threshold (30.3), so it is "failed" and crowded was not run.
+- All eight come from four blocks, two each: 39, 54, 108 and 113. The true cadence is over in 39, 108 and 113 too. No
+  control run of the other six blocks passes 23.5.
+- Blocks 39, 54 and 108 are the drifting three, behind most of the runs over for x0001, x0004, x0007 and x0008
+  alike (x0003 had none). Block 113 was over for x0005 as well.
+- Fable expected masking and whitening to cure x0001's false alarms. They did not: the rate is 8 of 20 against 6.
