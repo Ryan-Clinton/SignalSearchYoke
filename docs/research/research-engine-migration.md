@@ -531,3 +531,24 @@ a hypothesis, each after the last, `ssy-x0005` to `ssy-x0012` (the first cell's 
 Each first asks for what earlier hypotheses are owed. `tools/research_until.sh` starts none after Sunday 13 December 10:00
 UT and ends any still going at 15:50. The weekly stop alone would not keep a run out of the new week: once the week
 resets there is no reading, and the first call goes through.
+
+**x0004 (Fable, brick-wall noise pedestal): a gap awaiting its independent version.** The same thought as x0003
+(an efficient transmitter looks like noise) given a shape: a flat, sharp-edged band of 8,192 channels (22.9 kHz), in
+the ON looks only. The detector takes ON/OFF - 1 for each pair, which cancels the band shape, then slides boxes of
+2-69 kHz against their flanks, and a box must stand out in all three pairs.
+
+| Stage | Detector at 4.8 / 19 / 75 / 300 (pipeline 0 at all) | Gap | Held-out control runs over | True cadence over |
+|---|---|---|---|---|
+| clean | 0 / 1.0 / 1.0 / 1.0 | 19 up | 3 of 20 (threshold 15.37) | 0 blocks |
+| crowded | 0 / 0 / 0 / 0.2 | none | 1 of 20 (threshold 304) | 0 blocks |
+
+- The three runs over in clean are again blocks 39, 54 and 108, one each (34.8, 32.4, 16.0). The calibration runs of
+  the same blocks set the threshold (36.3, 33.1, 15.4). No control run of the other seven blocks passes 5.8. So three
+  blocks set this detector's threshold about three times higher than the rest would, and dividing ON by OFF does not
+  remove what they do.
+- 3 of 20 is "insufficient", not "failed", so it goes on. It is over the 0.1 asked for, and the runs over are not
+  chance ones: they come from known blocks.
+- At strength 19 the excess is 0.6% of the noise. At 4.8 (0.15%) it finds none.
+- On three blocks it also finds x0001's and x0003's signals at 19 and above, and none of x0002's. x0001, x0003 and
+  x0004 are one family, extra noise power in a band, so they are not three separate discoveries.
+- In the crowded class interference sets a threshold of 304, so nothing there is usable.
