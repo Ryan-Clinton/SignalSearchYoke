@@ -500,3 +500,26 @@ judge by the old rule.
 
 x0002's independent version (another model's own signal.py from the words alone) did not confirm the gap in clean,
 as the pooled reading expected (12 December, 00:2x UT, 3,521 s).
+
+**x0003 (Sonnet, noise-like wideband excess power): the cell's first lead (exploratory).** A transmitter near
+maximum entropy looks like noise, so it shows only as a small rise in total power over about 30,000 channels, in
+the ON looks. The detector averages each look over time, clips each channel at 3 x its 32,768-channel block median,
+sums over 32,768-channel windows, takes ON minus OFF over the mean, removes the median across windows (the session's
+gain change) and scales by the MAD across windows to a z score.
+
+| Stage | Detector at 4.8 / 19 / 75 / 300 (pipeline 0 at all) | Gap | Held-out control runs over | True cadence over |
+|---|---|---|---|---|
+| clean | 0.8 / 1.0 / 1.0 / 0.9 | 4.8 up | 0 of 20 (threshold 3.28) | 0 blocks |
+| independent version, clean | 0.8 / 0.9 / 1.0 / 0.8 | 4.8 up | 0 of 20 | 0 blocks |
+| crowded | 0 / 0 / 0 / 0.7 | 300 only | 0 of 20 (threshold 6.66) | 4 blocks |
+
+- Blocks 39, 54 and 108 put none of its control runs over. That is unlike the flat band and x0001. Subtracting
+  the median across windows removes what changes along the whole slice, and the robust scale absorbs the rest.
+- At strength 4.8 the excess is 0.14% of the noise. The pipeline cannot see it at any strength, as it looks for
+  lines.
+- The false rate is still "insufficient", not "passed": 0 of 20 runs over, and 30 are needed to show 0.1.
+- In the crowded class the true cadence goes over in 4 blocks. A real search there would meet those alarms. They
+  are interference until shown otherwise.
+- Integrated ON-OFF power is radio astronomy's oldest measurement (continuum radiometry), so the idea is not new.
+  What may be new is running it beside a narrowband SETI search on the same blocks. The critic's prior-art reading
+  and the engine's search stage come next.
