@@ -44,7 +44,8 @@ SEARCH = "where_gap"
 SCREEN = None
 RECEIVE = True
 PUBLISH = False
-WORKERS = 3                                     # 2.6 GB a worker, at most 3.2; WSL has 22 GB (research-engine-readiness.md)
+# 2.6 GB a worker, at most 3.2; WSL has 22 GB (research-engine-readiness.md). A job may set fewer.
+WORKERS = int(os.environ.get("SSY_RESEARCH_WORKERS", "3"))
 # Ryan's rotation (4 December 2026): Fable with Opus and Sonnet. For the Fable burn (Ryan, 11 Dec 2026: "when
 # trading bots is ready i want everyone to burn as many fable credits as they can then i will use that token for a
 # reset") a run sets SSY_RESEARCH_PROPOSERS=claude-fable-5-2; the engine still asks Opus for a Fable hypothesis's
