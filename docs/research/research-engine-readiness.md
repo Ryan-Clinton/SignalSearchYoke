@@ -1,12 +1,17 @@
 # Ready for a first live cell? (common's MIGRATING.md step 6)
 
 Written 5 December 2026 and updated with the full comparison the same day, for Ryan's decision. The cell would be six hypotheses, two each from Fable, Opus and
-Sonnet, through common's research engine on this project's blocks. Nothing here starts it: model calls need
-Ryan's go.
+Sonnet, through common's research engine on this project's blocks. Nothing here starts it: who
+says go is under the next heading.
 
 ## When live research runs
 
 Only in the last two or three days of the week, if Ryan has spare credits. The week resets on Sunday at 16:00.
+
+Within that window, under the 75% weekly stop and with the domain's `ready()` passing, the go comes from common's
+coordinating session, not from Ryan each time (Ryan, 11 December 2026: "i want you to be able to say go to the 3
+research sessions and co-ordinate the research"; confirmed 12 December). Still Ryan's: raising the stop, running
+outside the window, and the Fable burn, which is on hold.
 
 ## What a hypothesis costs here
 
@@ -126,7 +131,7 @@ That belongs in common's engine. Common has put it to Ryan as his decision, for 
    (`explore.pending_independents`). Common added this in `e9a0d48`: a live run first asks every row whose
    independent stage is pending, a seed's from the proposers in turn and any other's from a model other than
    its proposer, and marks its inbox request taken. Closed by the pin (item 3).
-6. **Ryan's go** for the live calls.
+6. **The go** for the live calls: given 11 December. Later cells take common's (above).
 
 Added on 5 December, before the cell:
 - the cell runs in the second pass's folder (`data/explore_common_pass2`), agreed with common. There no seed is
