@@ -781,6 +781,25 @@ follow the pointing.
 - Its lessons are not shown to later proposers: they gave the two differences as a gap. They also read the clean result as the idea failing, when it
   matched the prediction.
 
+**x0014 (Opus, with the memory): the same explanation as x0013's, and the same empty verdict.** Opus too was shown the memory
+but not x0013, and also proposed brief patches some hundreds of hertz wide, indifferent to the pointing. They count as
+one result.
+
+- It adds an argument from the listed events, checked here: in block 51 a pair of tracks of opposite drift cross 128 s
+  into look 4, and another pair 57 kHz away cross at 127 s. Two crossings at one moment fit one burst, not four
+  transmitters.
+- "No difference from controls": +0.025 (0 to 0.075) in clean, +0.10 (-0.26 to 0.45) in crowded. In clean, nine of the ten
+  blocks give 0 in every arrangement, and only block 54 has anything to count.
+
+**The question and the test blocks do not meet, for all six of this cell.** Every listed event that is in a kept block is in
+one of the KIC 8462852 session's crowded blocks. The engine's clean stage uses the KIC session's clean blocks, and its crowded stage uses HIP 17147's,
+so no measure is ever taken where the events are. That is a fault in how this project set the question, not in the
+proposals, and an observation's "no difference" in this cell should not be read as evidence. It is left alone while the
+cell runs. Before such a question is put again, the domain should name the blocks it is about. Until then the events
+themselves are the test, as for x0013.
+
+Both sets of lessons were refused by the engine's check because it asks for a "gap", which an observation does not have.
+
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 
 **Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
