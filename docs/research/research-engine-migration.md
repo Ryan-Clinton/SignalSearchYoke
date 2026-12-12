@@ -755,7 +755,7 @@ written from a cut result. Once the pin has moved, that script goes and the with
 ### The third cell (from 12 December, 23:27 UT)
 
 **Abandoned after x0015: not a complete cell, and its balance of proposers and memory is not to be read as one** (why is
-under x0014). The verdicts of x0013 and x0014 are "nothing to measure in 9 of 10 clean blocks". All six requests were to put the same question: what are the 389 events of the
+under x0014). The verdicts of x0013, x0014 and x0015 are "nothing to measure in 9 of 10 clean blocks". All six requests were to put the same question: what are the 389 events of the
 KIC 8462852 session that the search found in one or two ON looks and in no OFF look?
 
 **x0013 (Fable, with the memory): the events are wide, short interference that the drift search cuts lines through. The
@@ -800,6 +800,16 @@ cell runs. Before such a question is put again, the domain should name the block
 themselves are the test, as for x0013.
 
 Both sets of lessons were refused by the engine's check because it asks for a "gap", which an observation does not have.
+
+**x0015 (Sonnet, with the memory): nothing to measure either; its version fits the four narrow events, not the sixteen wide ones.**
+Sonnet proposed intermittent narrow interference: a drift line that reaches the cut on one or two bright spectra. Its
+measure counts ON-only hits with more than half their sum in two spectra.
+
+- "No difference from controls": +0.1 (0 to 0.3) in clean, 0 in crowded. The count is 0 in every arrangement in nine of
+  the ten clean blocks and all ten crowded ones.
+- Against the events measured under x0013: the four near 2226 MHz have 87% or more of their excess in three spectra, as Sonnet
+  says. The sixteen in the phone band have 44 to 63%, spread over more spectra, and the channels beside them are as
+  bright, as Fable and Opus say. So there are at least two kinds of event in the list.
 
 **The cell was abandoned on common's word, after x0015** (12 December). x0015 had already been asked when the rest were taken
 off the queue; x0016 to x0018 were never asked. Its record (`cells/00002.json`) is left as it was. An empty folder,
