@@ -661,6 +661,42 @@ wide, and 40,000 channels is 113 kHz: over the 100 kHz a planted band may cover,
 stage (6 minutes in). About three in ten of its plants would be too wide. It is left as failed: taking the saved answer in
 again would run the same code, and a narrower band would be a change to the proposer's hypothesis.
 
+**x0011 (Opus, the echo ripple ten times wider, phase-locked): confirmed gap, the most sensitive so far; no lead stands.**
+The signal is x0001's at the same excess a channel, but 280,000 channels wide (0.79 MHz), so ten times the total power.
+The detector takes the complex ripple in windows of up to 262,144 channels, subtracts mean OFF from mean ON, and marks
+down a ripple that disagrees between looks of one kind, rests on one quarter of its window or is stronger in OFF. Opus
+was shown only x0001.
+
+| Stage | Detector at 1.2 / 4.8 / 19 / 75 / 300 | Pipeline | Gap | Held-out control runs over |
+|---|---|---|---|---|
+| clean | 0.69 / 1.0 / 1.0 / 0.99 / 1.0 | 0, 0.03 at 300 | 1.2 to 300 | 5 of 20 (threshold 15.8) |
+| clean, Sonnet's own version of the signal | 0.46 / 0.99 / 0.99 / 0.99 / 1.0 | 0 | 4.8 to 300 confirmed, 1.2 not | the same |
+| crowded | 0 / 0.9 / 0.81 / 0.9 / 0.93 | 0 | 4.8 to 300 | 1 of 20 (threshold 28.8) |
+
+- Both false rates are "insufficient". Clean is one run from the 6 of 20 that stopped x0001 and x0005. The five are
+  from blocks 39, 54, 72, 108 and 121. Unlike x0007's, its score tells ON from OFF and no two control runs are alike.
+- 1.2 is at the edge of noise: Opus worked out a mean score of 17 there, against a noise maximum of 14 to 16. The gap to
+  quote is the confirmed one, from 4.8.
+- It is not a like-for-like gain on x0007 at the same strength number, as its signal has ten times the power. On x0007's
+  own narrow signal, in the few blocks of the cross test, it found all at 4.8 and none at 1.2.
+- The search of 90 blocks (60 clean, 30 crowded) put 263 places over the thresholds. The engine stores the highest 200, and those fall in eleven
+  blocks. Each was measured again with separate code, look by look:
+  - **HIP 17147-053, 1180.2 to 1182.3 MHz (81 places, score up to 66): satellite navigation.** At the strongest window the
+    ripple looks like a source (power 80, 68, 54 in ON, phases within 6 degrees; 15, 0.2, 4 in OFF). But its delay is
+    53.000 ms, and the block has ripple at nearly every whole millisecond of delay, in all six looks: peak power there
+    averages 62 to 984 a look, against 2 to 4 in between. Navigation codes repeat every 1 ms, and their signals fill this
+    band. With some 65 such delays to choose from, one that is by chance stronger in ON is expected.
+  - **HIP 17147-094, 1302.888 MHz: interference.** The ripple is in all six looks with nearly one phase (62 to 121 in ON,
+    13 to 24 in OFF).
+  - **HIP 17147-023, 1091.346 MHz: interference most likely.** Strong ripple in ON (28, 21, 9), but also in two of the OFF
+    looks (11, 6), beside the aircraft transponder channel at 1090 MHz.
+  - **The eight clean blocks (scores 16.4 to 20.2, threshold 15.8): nothing beyond what the controls give.** Ripple power
+    is 1 to 12 in ON and 0.4 to 8 in OFF, where noise gives about 1. Of 60 clean blocks
+    searched, 15 would go over at the held-out controls' rate (5 of 20) and about 10 at all the controls' (7 of 40). The 63
+    places not stored all score 16.4 or less, so they are clean-block ones of this kind too.
+- For a later version: a ripple at a whole number of milliseconds should be refused in the navigation bands.
+- Its lessons were written from 12,000 of the result's 58,879 characters, and are withheld.
+
 A third cell of six (x0013 to x0018) is queued behind x0012 on common's go for this week-end, with the same settings and
 cutoffs. It uses the same control arrangements as the first two cells, so the two faults found in them above apply to it
 too, and its results are read with that in mind.
