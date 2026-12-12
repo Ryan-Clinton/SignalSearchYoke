@@ -652,3 +652,8 @@ one, (0, 2, 5) or (1, 2, 4), does. Two neighbouring looks share whatever the ses
 detectors the threshold is set too low and the failure rate reads high. The alarms are still real ones: both detectors
 also go over in the true cadence. The arrangements are to be looked at together with the swap above, after this week's
 runs.
+
+**x0010 (Sonnet, phase-locked ripple with a slow drift): not tested.** Its `plant` draws a band 24,000 to 40,000 channels
+wide, and 40,000 channels is 113 kHz: over the 100 kHz a planted band may cover, so the engine stopped it in the clean
+stage (6 minutes in). About three in ten of its plants would be too wide. It is left as failed: taking the saved answer in
+again would run the same code, and a narrower band would be a change to the proposer's hypothesis.
