@@ -552,3 +552,31 @@ the ON looks only. The detector takes ON/OFF - 1 for each pair, which cancels th
 - On three blocks it also finds x0001's and x0003's signals at 19 and above, and none of x0002's. x0001, x0003 and
   x0004 are one family, extra noise power in a band, so they are not three separate discoveries.
 - In the crowded class interference sets a threshold of 304, so nothing there is usable.
+
+**x0004 is confirmed: the cell's second lead (exploratory).** Opus's own version of the signal, from the words alone,
+gives the same gap in clean (1.0 at 19, 75 and 300; 12 December, 12:10 UT). The search then took in the 60 clean
+blocks (crowded is not searched, having no gap) and put 33 places in four blocks over the threshold:
+
+| Block | Places over | Around | Best score | What works there |
+|---|---|---|---|---|
+| HIP 17147-078 | 10 | 1254-1256 MHz | 93.9 | radar and satellite navigation (1215-1300 MHz) |
+| HIP 17147-082 | 9 | 1268-1269 MHz | 25.7 | the same |
+| HIP 17147-088 | 4 | 1285-1287 MHz | 29.6 | the same |
+| KIC 8462852-227 | 10 | 2484-2486 MHz | 56.6 | satellite phone downlinks (2483.5-2500 MHz) |
+
+All four lie in bands full of transmitters, and blocks 82 and 88 were also among x0003's. They are taken as interference;
+none has been checked further.
+
+Its critic (Opus, with a web search) rates it 3 for plausibility, prior art "close". Its points that matter here:
+- The gap follows by construction: the pipeline flattens away broad weak excess, so any radiometer beats it there.
+- The detector compares a box with its flanks and never tests for a flat top or sharp edges, the claimed mark of
+  technology. A natural line as wide would score too.
+- Hydrogen at 1420 MHz differs between the ON and OFF positions and repeats in every pair, so it would pass every
+  test here, and the scrambled controls cannot show it. The same holds for x0003.
+
+**x0005 (Sonnet, one-pulse-per-slot frequency-position code): stopped by its false rate.** One pulse a spectrum at a
+random channel of a 40 kHz band, in the ON looks only: x0002's idea with a narrower band and four plants a block.
+Clean: the detector finds all 40 at 19, 75 and 300 and none at 4.8 (the pipeline at most 2 of 40), but 6 of 20
+held-out control runs go over the threshold (1.18), and so does the true cadence in four blocks. The runs over come two
+each from blocks 54, 72 and 113, so this is not the three drifting blocks again. Scores on plain data crowd just under the
+threshold in most blocks, so a little interference carries a block over.

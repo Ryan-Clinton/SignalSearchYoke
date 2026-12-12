@@ -59,8 +59,8 @@ died at its first block, and a later read of a look file over `/mnt/c` came back
 answering for hours, and the computer had to be restarted.
 - cj shares CPU threads between projects but not memory. `bigmem` is one project's own exclusive resource, not
   a shared measure.
-- Until cj has one, every engine job here starts through `tools/research_when_memory.sh 11`, which waits until
-  WSL has 11 GB free: three workers at the measured 2.6-3.2 GB each (14 when there were four).
+- Until cj has one, every engine job here starts through `tools/research_when_memory.sh 11:3,8:2`: three workers
+  (at the measured 2.6-3.2 GB each) once WSL has 11 GB free, or two if it has only 8. Below that it waits.
 - The engine's own limit (MEM_GB 6 a call) stops one call running away, not several projects at once.
 - The fix that covers every project is a memory reservation in cj, like its CPU one: `--needs mem:GB`, started
   only when what is reserved fits and that much is free. That is common's code; it goes to common when its session is next running.
