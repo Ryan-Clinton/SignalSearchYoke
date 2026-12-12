@@ -661,3 +661,42 @@ again would run the same code, and a narrower band would be a change to the prop
 A third cell of six (x0013 to x0018) is queued behind x0012 on common's go for this week-end, with the same settings and
 cutoffs. It uses the same control arrangements as the first two cells, so the two faults found in them above apply to it
 too, and its results are read with that in mind.
+
+### The control arrangements, corrected: chosen on 12 December, before any score under them
+
+**Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
+failures alike.** That covers the failed false rates (x0001, x0005, x0008, x0009), the leads (x0003, x0004, x0007), x0002,
+whose threshold they set, and whatever the third cell gives.
+
+The two faults: the first and fourth arrangements are each other with ON and OFF swapped; and both held-out ones, but
+neither calibration one, put looks 3 and 4 together in ON.
+
+Seven wrong arrangements are shaped like a real search. The new four are chosen from how they are built, not from any
+score:
+
+| ON looks | What it is | Neighbouring looks both ON | Both OFF |
+|---|---|---|---|
+| 0, 2, 5 | the true cadence, last pair swapped | none | 3, 4 |
+| 1, 2, 4 | first pair swapped | 1, 2 | none |
+| 0, 3, 4 | middle pair swapped | 3, 4 | 1, 2 |
+| 1, 3, 5 | every pair swapped | none | none |
+
+- No two are swaps of each other, so no run is a copy of another for a detector that cannot tell ON from OFF. The last
+  is the true cadence's own swap, so such a detector meets its true-cadence score in its controls.
+- Two halves, {0 2 5, 1 2 4} and {0 3 4, 1 3 5}. Each has one arrangement with neighbours in ON and one with neighbours
+  in OFF.
+- In blocks with an even number the first half sets the threshold and the second tests it; in odd ones the other way
+  round. So no arrangement only ever calibrates or only ever tests. The ten clean blocks split five and five, the ten
+  crowded six and four.
+
+What was known when choosing: the scores of the first three arrangements, which are in use now, for x0001 to x0010. The
+fourth has been scored for none of them. The thresholds, the gate, the strengths, the blocks and the hypotheses stay as
+they are. Whatever the new controls give stands; the arrangements are not chosen again on the strength of it.
+
+**The re-test**, after this week's runs end on Sunday 13 December (no model is asked, so it can run any day):
+1. change `research_adapter.control_choices` and `controls`, with a test of the properties above;
+2. run the engine's `test`, under their own ids, on x0001 to x0005, x0007 to x0009, and every third-cell hypothesis its
+   controls decided, in a copy of the output folder so that the first results are kept as they were;
+3. set the old and new verdicts side by side here. A hypothesis that newly shows a gap is owed an independent version,
+   which asks a model and so waits for the next week-end. x0006 and x0010 were never tested, so they have nothing to
+   re-test.
