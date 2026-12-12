@@ -187,7 +187,9 @@ is not in the same channel.
 says whether intermittency within a cadence is possible at all.
 
 **Data:** the 389 one-look events already kept; targets with several
-sessions.
+sessions. (12 December 2026: of the 40 strongest events, the 21 that could be
+looked at are none of them steady narrow tones; 16 are wide patches of phone-band
+power. See x0013 in `research-engine-migration.md`.)
 
 **Smallest experiment:** compute the timescale and decorrelation bandwidth
 for the targets held (pygedm, in WSL). **Stop if** no target has

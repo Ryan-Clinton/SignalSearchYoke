@@ -752,6 +752,35 @@ That memory is left as it is, so that the cell's conditions stay the same throug
 left out, and `tools/research_withhold_cut_lessons.py`, run before each job starts, does the same for any later lessons
 written from a cut result. Once the pin has moved, that script goes and the withheld lessons can be asked for again.
 
+### The third cell (from 12 December, 23:27 UT)
+
+Provisional until the re-test, like the first two. All six requests put the same question: what are the 389 events of the
+KIC 8462852 session that the search found in one or two ON looks and in no OFF look?
+
+**x0013 (Fable, with the memory): the events are wide, short interference that the drift search cuts lines through. The
+engine's verdict does not test it, but a direct look at the events supports it.** Fable's measure counts wide bursts (268 Hz
+or more, in at most 3 of 16 spectra) and compares ON with OFF. It predicts no difference, since interference does not
+follow the pointing.
+
+- The engine's verdict is "no difference from controls" (clean: -0.01, 95% range -0.03 to 0.00), which is what was
+  predicted. It says almost nothing: by a separate count, nine of the ten clean blocks have no such burst in any look, and
+  block 54 has five.
+- In crowded blocks, all of HIP 17147's, the measure does differ: +0.27 (0.09 to 0.49), against the prediction. It comes
+  mostly from three blocks in the navigation band (53 and 54 at 1180 to 1186 MHz, 60 at 1201 to 1204). In 53 and 54 the
+  bursts are nearly all in ON looks (54: 46, 0, 42, 0, 4, 0). What they are is not settled.
+- **The events themselves.** Of the 40 strongest, which the question lists, 21 are in blocks kept here. Each was followed
+  along its line through the 16 spectra, with the channels 10 to 50 away on both sides:
+  - 16 are in the phone downlink band (1956 to 1975 MHz, blocks 46, 50 and 53, look 4). At the peak the neighbouring channels are
+    raised by about as much as the line: patches of power hundreds of hertz wide, not lines. They swell and fade over some
+    5 to 12 spectra, longer than the bursts the measure counts.
+  - 4 are in block 139 near 2226 MHz: narrow, but nearly all their power is in one to three spectra (the strongest, S/N 77, is
+    one spectrum of 18 s). A source sending a steady tone would not do that.
+  - 1 (2188.417 MHz) lies in a wide feature far stronger than itself.
+- So none of the 21 is a steady narrow tone, and most are what Fable said, in the band it named. The other 368 are not
+  looked at yet; blocks 51, 96 and 127, with the other 19 of the 40, are not kept here.
+- Its lessons are not shown to later proposers: they gave the two differences as a gap. They also read the clean result as the idea failing, when it
+  matched the prediction.
+
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 
 **Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
