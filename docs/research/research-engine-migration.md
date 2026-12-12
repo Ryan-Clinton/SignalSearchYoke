@@ -587,10 +587,13 @@ scripts are only text. It is recorded as failed at the answer and left so: the d
 written here would not be the proposer's. The engine asks no one again for a number already used. The cell's count by
 proposer and memory is therefore one short (Opus without the register).
 
+(The verdicts below are provisional until the re-test under corrected controls, described at the end.)
 The first cell: two exploratory leads (x0003, x0004), two stopped by their false rate (x0001, x0005), one gap not
 confirmed (x0002), one not read (x0006). The second cell started at 12:38 UT.
 
 ### The second cell (from 12 December, 12:38 UT)
+
+Its verdicts are provisional until the re-test under corrected controls, at the end of this section.
 
 **x0007 (Sonnet, x0001's echo ripple with a new detector): confirmed gap, its one lead interference.** The signal is
 x0001's: a 28,000-channel (79 kHz) noise band times a cosine ripple, in the ON looks only. The detector takes the
