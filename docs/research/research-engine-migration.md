@@ -589,3 +589,35 @@ proposer and memory is therefore one short (Opus without the register).
 
 The first cell: two exploratory leads (x0003, x0004), two stopped by their false rate (x0001, x0005), one gap not
 confirmed (x0002), one not read (x0006). The second cell started at 12:38 UT.
+
+### The second cell (from 12 December, 12:38 UT)
+
+**x0007 (Sonnet, x0001's echo ripple with a new detector): confirmed gap, its one lead interference.** The signal is
+x0001's: a 28,000-channel (79 kHz) noise band times a cosine ripple, in the ON looks only. The detector takes the
+ripple's complex amplitude in each look, subtracts OFF from ON pair by pair, and sums the three differences.
+
+| Stage | Detector at 4.8 / 19 / 75 / 300 | Pipeline | Gap | Held-out control runs over | True cadence over |
+|---|---|---|---|---|---|
+| clean | 0.4 / 1.0 / 1.0 / 1.0 | 0 / 0 / 0 / 0.3 | 19, 75 | 3 of 20 (threshold 33.6) | 0 blocks |
+| clean, Opus's own version of the signal | 0.5 / 1.0 / 1.0 / 1.0 | 0 / 0 / 0 / 0.2 | 19, 75 confirmed | the same | 0 blocks |
+| crowded | 0 / 0.8 / 0.8 / 0.9 | 0 | 19, 75, 300 | 2 of 20 (threshold 66.9) | 0 blocks |
+
+- x0001 was stopped by its false rate on the same signal (6 of 20); this passes the gate at 3 of 20, "insufficient".
+  The three runs over are from blocks 39 and 54. Blocks 39, 54 and 108 again set the threshold: no other clean block's
+  controls pass 24.2.
+- It finds none of x0003's, x0004's or x0005's signals, so it answers to the ripple, not to extra power in a band.
+- **It cannot tell ON from OFF.** The score is the size of the summed difference, which is the same when every ON and
+  OFF change places. A ripple in the OFF looks only would score as high as one in the ON looks only.
+- **So its held-out false rate is only half held out.** The fourth control arrangement is the first with ON and OFF
+  swapped, and in all twenty blocks the two give identical scores. The first helps set the threshold, the fourth is
+  counted against it. Leaving the copies out, 1 of 10 runs is over in clean and 1 of 10 in crowded: still
+  "insufficient". No earlier hypothesis of these cells has two control runs alike.
+- **The lead is interference.** The search of 90 blocks put one place over the threshold: HIP 17147-172, 1533.988 MHz,
+  score 70.0, in the satellite-phone downlink band. Measured again with separate code (same score), the ripple repeats
+  every 100.3 Hz and is in all six looks, stronger in the OFF ones: power 64, 24, 69 in ON against 258, 145, 237 in
+  OFF, where noise gives about 1. A source on the target would be the other way round.
+
+Proposed for after this week's runs, not changed while the cell is going: in `research_adapter.control_choices`, replace
+the fourth arrangement (1, 3, 4) with (1, 3, 5), the true cadence with ON and OFF swapped. No two of the four would then
+be swaps of each other, and a detector blind to the swap would show it. It changes the controls, so kept blocks would
+not carry over, and results before and after would not be under the same controls.
