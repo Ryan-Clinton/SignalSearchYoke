@@ -201,8 +201,8 @@ BRIEF_CODE = """signal.py defines `plant(looks, rng, strength)`. `looks` is a li
 float32, shape (16, n_channels), raw power with the instrument's band shape in it), "fch1" (MHz of channel 0),
 "foff" (MHz a channel, negative), "tsamp" (s), "tstart" (MJD), "position" (0-5), "on" (bool). Change
 looks[j]["spectra"] in place or replace it with an array of the same shape. `rng` is a numpy Generator. Return a
-list of 1-50 dicts, each {"frequency_mhz": f} or {"band": [lo, hi]} (MHz, at most 0.1 MHz wide), saying where
-each signal you planted is. A planting that changes any channel within about 420 channels of either end of the
+list of 1-50 dicts, each {"frequency_mhz": f} or {"band": [lo, hi]} (MHz, at most 0.1 MHz wide, which is 35,000
+channels; a wider one fails the whole hypothesis), saying where each signal you planted is. A planting that changes any channel within about 420 channels of either end of the
 slice is refused: the production search never looks there, so a signal there says nothing about what it cannot
 see. Plant anywhere else.
 
@@ -213,7 +213,12 @@ frequency).
 
 measure.py defines `measure(looks)`: the same six dicts, returning one finite number.
 
-This project's searching (its flatten(spectra) takes the band shape out) and onoff may be imported."""
+This project's searching (its flatten(spectra) takes the band shape out) and onoff may be imported.
+
+You cannot run code here, and you reply once, with no second turn: that one reply must hold the complete answer.
+Unless your task below is to criticise a hypothesis (a critic may search the web), you have no tools at all: do not
+write tool calls or shell commands, and do not report test results. Nothing you write is executed before your answer
+is read."""
 
 BRIEF_GOOD = """Not a better narrowband detector: the field has many. Something the conventional search would not
 see or would throw away, with a reason it might be real (physics, engineering, information theory, biology,

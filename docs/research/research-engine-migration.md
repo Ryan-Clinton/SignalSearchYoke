@@ -665,6 +665,12 @@ A third cell of six (x0013 to x0018) is queued behind x0012 on common's go for t
 cutoffs. It uses the same control arrangements as the first two cells, so the two faults found in them above apply to it
 too, and its results are read with that in mind.
 
+**The brief changed partway through the second cell, from x0012 on** (12 December, 19:12 UT, with x0011 still running on
+the old one). It now says that the proposer cannot run code, has no tools and replies once, after x0006 answered with
+scripts and no hypothesis and a Tradingbots proposal did the same. It also gives the 0.1 MHz limit on a band as 35,000
+channels, after x0010. Nothing else in it changed, and no kept block depends on it. Requests for independent versions and
+critics carry the new text too, whichever hypothesis they are for, from the next job on.
+
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 
 **Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
