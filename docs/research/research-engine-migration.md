@@ -523,3 +523,8 @@ gain change) and scales by the MAD across windows to a z score.
 - Integrated ON-OFF power is radio astronomy's oldest measurement (continuum radiometry), so the idea is not new.
   What may be new is running it beside a narrowband SETI search on the same blocks. The critic's prior-art reading
   and the engine's search stage come next.
+
+**The restart of 12 December.** Windows restarted for updates at about 03:30 UT, partway through x0004's crowded stage;
+`ssy-cell1` and the cell queued behind it were lost. x0004's ten clean blocks and two crowded ones were kept. Queued
+at 08:57 UT, three workers, one after the other: `ssy-x0004` (the engine's `test` on its folder, no model asked),
+`ssy-cell1b` (what x0004 is owed, then the cell's last two hypotheses) and `ssy-cell2b` (the second cell, six).

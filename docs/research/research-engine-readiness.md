@@ -37,9 +37,13 @@ and the cross-tests, each a clean-stage run.
   detector. The limit is 6 GB a call.
 - **The whole tree** (engine, two workers, their children), sampled every 5 s for the whole 11-hour run, crowded
   blocks included: at most 5.3 GB and 9 processes, about 2.6 GB a worker.
-- **The machine**: WSL has 35 GB, about 31 GB free when quiet, and 16 threads.
+- **The machine**: WSL had 35 GB, about 31 GB free when quiet, and 16 threads. Since the restart of 12 December
+  it has 22 GB, about 20 free when quiet.
 
-**Workers: four.** At the measured 2.6 GB a worker (3.2 GB if a worker and its largest call peak together),
+**Workers: three since 12 December.** Three take 8-10 GB, beside SungrazerYoke's two workers and one Tradingbots job at
+a time. The number changes no result: it is in neither the key of a kept block nor that of a kept baseline.
+
+**Before that, four, while WSL had 35 GB.** At the measured 2.6 GB a worker (3.2 GB if a worker and its largest call peak together),
 four take 10-13 GB. SungrazerYoke's five workers have peaked at 16.4 GB, so both projects at once would take
 about 27 GB of WSL's 35. Six (16-19 GB) would fit only on an otherwise quiet machine. More workers shorten the crowded
 stage only up to block 60, which takes one worker 2-4 h on its own.
@@ -50,8 +54,8 @@ died at its first block, and a later read of a look file over `/mnt/c` came back
 answering for hours, and the computer had to be restarted.
 - cj shares CPU threads between projects but not memory. `bigmem` is one project's own exclusive resource, not
   a shared measure.
-- Until cj has one, every engine job here starts through `tools/research_when_memory.sh 14`, which waits until
-  WSL has 14 GB free: four workers at the measured 2.6-3.2 GB each.
+- Until cj has one, every engine job here starts through `tools/research_when_memory.sh 11`, which waits until
+  WSL has 11 GB free: three workers at the measured 2.6-3.2 GB each (14 when there were four).
 - The engine's own limit (MEM_GB 6 a call) stops one call running away, not several projects at once.
 - The fix that covers every project is a memory reservation in cj, like its CPU one: `--needs mem:GB`, started
   only when what is reserved fits and that much is free. That is common's code; it goes to common when its session is next running.
