@@ -497,3 +497,6 @@ Common agreed (11 December): a strength will be a gap only if the detector's sha
 higher strength tested, is at least GAP_DETECTOR (x0002 pools to 11/30: no gap). It goes into the engine after the
 Sunday 16:00 reset. This project adopts it when it moves its pin from `d33376b`, so this week-end's cells still
 judge by the old rule.
+
+x0002's independent version (another model's own signal.py from the words alone) did not confirm the gap in clean,
+as the pooled reading expected (12 December, 00:2x UT, 3,521 s).
