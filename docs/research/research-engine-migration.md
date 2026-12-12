@@ -671,6 +671,15 @@ scripts and no hypothesis and a Tradingbots proposal did the same. It also gives
 channels, after x0010. Nothing else in it changed, and no kept block depends on it. Requests for independent versions and
 critics carry the new text too, whichever hypothesis they are for, from the next job on.
 
+**Two lessons are withheld from later proposers: x0003's and x0004's** (12 December, 20:30 UT). The pinned engine shows
+a proposer only the first 12,000 characters of its result when it asks what others should learn from it; these two
+results ran to 30,021 and 17,118, so their lessons were written without the rest. Common found it and fixed it
+(`b45523e`), after this pin. No measurement or verdict is affected. The second cell's memory was fixed before this was
+known and holds both lessons: x0008 and x0010 were shown them and x0012 will be, while x0007, x0009 and x0011 were not.
+That memory is left as it is, so that the cell's conditions stay the same throughout. From the third cell on they are
+left out, and `tools/research_withhold_cut_lessons.py`, run before each job starts, does the same for any later lessons
+written from a cut result. Once the pin has moved, that script goes and the withheld lessons can be asked for again.
+
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 
 **Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
