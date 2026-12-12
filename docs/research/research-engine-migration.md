@@ -580,3 +580,12 @@ Clean: the detector finds all 40 at 19, 75 and 300 and none at 4.8 (the pipeline
 held-out control runs go over the threshold (1.18), and so does the true cadence in four blocks. The runs over come two
 each from blocks 54, 72 and 113, so this is not the three drifting blocks again. Scores on plain data crowd just under the
 threshold in most blocks, so a little interference carries a block over.
+
+**x0006 (Opus): no usable answer, so the first cell ends with five tested of six.** Opus replied as if it had a shell:
+two scripts with draft code to try out, and no JSON block saying what the hypothesis is. Proposers have no tools, so the
+scripts are only text. It is recorded as failed at the answer and left so: the description is missing, and one
+written here would not be the proposer's. The engine asks no one again for a number already used. The cell's count by
+proposer and memory is therefore one short (Opus without the register).
+
+The first cell: two exploratory leads (x0003, x0004), two stopped by their false rate (x0001, x0005), one gap not
+confirmed (x0002), one not read (x0006). The second cell started at 12:38 UT.
