@@ -635,3 +635,20 @@ throughout.
 - Blocks 39, 54 and 108 are the drifting three, behind most of the runs over for x0001, x0004, x0007 and x0008
   alike (x0003 had none). Block 113 was over for x0005 as well.
 - Fable expected masking and whitening to cure x0001's false alarms. They did not: the rate is 8 of 20 against 6.
+
+**x0009 (Fable, the same sliding ripple, without having seen x0008): stopped by its false rate.** Shown only x0001,
+Fable proposed the signal it had proposed for x0008 and nearly the same detector: ripple power summed over the ON looks,
+less the OFF looks' power in place of x0008's vetoes.
+
+- Clean: it finds all ten at 4.8, 19, 75 and 300 (the pipeline 0.1 at 300, else none). It keeps 300, which x0008 lost.
+- 8 of 20 held-out control runs are over (threshold 17.3): "failed", crowded not run. They are again two each from blocks
+  39, 54, 108 and 113, and the true cadence is over in 39 and 113. No control run of the other six blocks passes 15.2.
+- x0008 and x0009 are one idea tested twice, so they count as one result.
+
+**The held-out controls run higher than the calibration ones in the drifting blocks.** In blocks 39, 54 and 108, every
+held-out run of x0008 and x0009 scores above both calibration runs of its block (x0009, block 39: 17.3 and 16.4 against
+70.4 and 40.3). Both held-out arrangements, (0, 3, 4) and (1, 3, 4), put looks 3 and 4 together in ON; neither calibration
+one, (0, 2, 5) or (1, 2, 4), does. Two neighbouring looks share whatever the session was doing then. So for these
+detectors the threshold is set too low and the failure rate reads high. The alarms are still real ones: both detectors
+also go over in the true cadence. The arrangements are to be looked at together with the swap above, after this week's
+runs.
