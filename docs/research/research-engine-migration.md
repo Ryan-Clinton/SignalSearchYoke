@@ -525,6 +525,9 @@ gain change) and scales by the MAD across windows to a z score.
   and the engine's search stage come next.
 
 **The restart of 12 December.** Windows restarted for updates at about 03:30 UT, partway through x0004's crowded stage;
-`ssy-cell1` and the cell queued behind it were lost. x0004's ten clean blocks and two crowded ones were kept. Queued
-at 08:57 UT, three workers, one after the other: `ssy-x0004` (the engine's `test` on its folder, no model asked),
-`ssy-cell1b` (what x0004 is owed, then the cell's last two hypotheses) and `ssy-cell2b` (the second cell, six).
+`ssy-cell1` and the cell queued behind it were lost. x0004's ten clean blocks and two crowded ones were kept. Running
+again from 08:57 UT on three workers: `ssy-x0004` (the engine's `test` on its folder, no model asked), then one live job
+a hypothesis, each after the last, `ssy-x0005` to `ssy-x0012` (the first cell's last two, then the second cell's six).
+Each first asks for what earlier hypotheses are owed. `tools/research_until.sh` starts none after Sunday 13 December 10:00
+UT and ends any still going at 15:50. The weekly stop alone would not keep a run out of the new week: once the week
+resets there is no reading, and the first call goes through.
