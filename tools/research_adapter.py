@@ -7,8 +7,9 @@ tools/explore_worker.py does for the local exploration engine:
   production search's hits on them, kept in block.json;
 - the arrays planting may change are the six looks' spectra, in file order;
 - the controls are wrong choices of three ON looks shaped like a real search (control_choices: four of the
-  seven where each ON look sits next to its OFF look; explore.py spread its four over all 19), each arranged
-  ON, OFF, ON, OFF, ON, OFF. Every arrangement, the true one too, is shown with the cadence's start times in
+  seven where each ON look sits next to its OFF look, chosen on 12 December 2026 so that no two are each other
+  with ON and OFF swapped, in two halves that calibrate and test by turns from block to block; explore.py spread
+  its four over all 19), each arranged ON, OFF, ON, OFF, ON, OFF. Every arrangement, the true one too, is shown with the cadence's start times in
   order (chronological), as explore.py does, so nothing in a view says which arrangement is the true one;
 - a planting that changes a channel in the search's blind ends is refused (verify);
 - the view is the list of six look dicts the old engine gave a hypothesis ("spectra", "fch1", "foff", "tsamp",
@@ -22,7 +23,6 @@ tools/explore_worker.py does for the local exploration engine:
 
 Nothing here reads data/discovery/secret.json or a block's planting files: only block.json and look0-5.npy.
 """
-import itertools
 import json
 import os
 
@@ -48,11 +48,23 @@ def search_shaped(ons):
     return all(abs(a - b) == 1 for a, b in zip(ons, offs))
 
 
-def control_choices():
-    """N_CONTROLS wrong choices of ON looks, spread over the 7 shaped like a real search (Ryan, 5 December 2026:
-    the half-splits out). The old engine (explore._controls) spread them over all 19."""
-    wrong = [c for c in itertools.combinations(range(6), 3) if c != (0, 2, 4) and search_shaped(c)]
-    return [wrong[i * len(wrong) // N_CONTROLS] for i in range(N_CONTROLS)]
+# Two halves of two wrong arrangements each, all shaped like a real search (Ryan, 5 December 2026: the half-splits
+# out), chosen on 12 December 2026 from how they are built, before any score under them
+# (docs/research/research-engine-migration.md, "The control arrangements, corrected"). No two are each other with
+# ON and OFF swapped; (1, 3, 5) is the true cadence's own swap; each half has one arrangement with neighbouring
+# looks both ON and one with neighbouring looks both OFF. The arrangements chosen until then, (0, 2, 5), (0, 3, 4),
+# (1, 2, 4) and (1, 3, 4), had the first and fourth each other's swap, and only the held-out pair put looks 3 and 4
+# together in ON.
+HALVES = (((0, 2, 5), (1, 2, 4)), ((0, 3, 4), (1, 3, 5)))
+
+
+def control_choices(number=0):
+    """N_CONTROLS wrong choices of ON looks for the block numbered `number`, in the order the engine uses: its even
+    control runs set the threshold and its odd ones test it (CONTROL_SPLIT "arrangement"). In an even-numbered block
+    the first half calibrates and the second is tested, in an odd-numbered one the other way round, so no
+    arrangement only ever calibrates or only ever tests."""
+    cal, held = HALVES if number % 2 == 0 else HALVES[::-1]
+    return [x for pair in zip(cal, held) for x in pair]
 
 
 def arranged(ons):
@@ -81,7 +93,12 @@ def load(block):
         fl.setflags(write=False)
         flats.append(fl)
     return {"heads": heads, "raws": raws, "flats": flats, "hits": rec["hits"],
-            "tstarts": sorted(float(h["tstart"]) for h in heads)}
+            "tstarts": sorted(float(h["tstart"]) for h in heads), "number": block_number(block)}
+
+
+def block_number(block):
+    """The NNN of a block folder TARGET-NNN."""
+    return int(os.path.basename(os.path.normpath(str(block))).rsplit("-", 1)[1])
 
 
 def arrays(state):
@@ -89,7 +106,7 @@ def arrays(state):
 
 
 def controls(state):
-    return [arranged(c) for c in control_choices()]
+    return [arranged(c) for c in control_choices((state or {}).get("number", 0))]
 
 
 def _order(key):

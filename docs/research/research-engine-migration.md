@@ -988,3 +988,13 @@ they are. Whatever the new controls give stands; the arrangements are not chosen
 3. set the old and new verdicts side by side here. A hypothesis that newly shows a gap is owed an independent version,
    which asks a model and so waits for the next week-end. x0006 and x0010 were never tested, so they have nothing to
    re-test.
+
+**Under way from 13 December, 15:13 UT.** `research_adapter.control_choices(number)` gives the four arrangements in the
+engine's order for the block's number, and `controls` takes the number from the block's folder name
+(`tests/test_research_engine.py` checks the properties above). The re-test runs in `data/explore_common_retest`, a copy
+of the output folder made after the last live run, as a chain of jobs `retest-x0001` to `retest-x0025`, three workers,
+no model asked. It covers every recovery of the first, second and fourth cells and x0025 (the controls set every
+threshold, so they decide every verdict, a "no gap" included) and the three observations of the abandoned third cell.
+It runs `test --no-search`: the verdicts compared are the gap and the false rates; the leads found so far were all
+measured with this project's own code, and a search under the new thresholds is owed only to a hypothesis whose gate
+now passes. The baseline's controls are run again too, since its cache is keyed by the adapter's code.

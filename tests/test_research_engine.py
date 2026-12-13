@@ -280,6 +280,7 @@ class Domain(unittest.TestCase):
         import research_adapter as ad
         got = ad.control_choices()
         self.assertEqual(len(got), ad.N_CONTROLS)
+        got = sorted(got)
         self.assertNotIn((0, 2, 4), got)                         # never the true arrangement
         for half in ((0, 1, 2), (3, 4, 5), (1, 2, 3), (2, 3, 4)):  # never a split of the session into halves
             self.assertNotIn(half, got)
@@ -287,7 +288,40 @@ class Domain(unittest.TestCase):
         for c in got:                                             # each ON look next to its OFF look in time
             arr = ad.arranged(c)
             self.assertTrue(all(abs(arr[i] - arr[i + 1]) == 1 for i in (0, 2, 4)), c)
-        self.assertEqual(got, [(0, 2, 5), (0, 3, 4), (1, 2, 4), (1, 3, 4)])
+        self.assertEqual(got, [(0, 2, 5), (0, 3, 4), (1, 2, 4), (1, 3, 5)])
+
+    def test_control_arrangements_as_chosen_on_12_december(self):
+        """The properties the arrangements were chosen for (docs/research/research-engine-migration.md)."""
+        import itertools
+        import research_adapter as ad
+        swap = lambda c: tuple(j for j in range(6) if j not in c)  # noqa: E731
+        shaped = [c for c in itertools.combinations(range(6), 3) if c != (0, 2, 4) and ad.search_shaped(c)]
+        even, odd = ad.control_choices(0), ad.control_choices(1)
+        self.assertEqual(sorted(even), sorted(odd))
+        self.assertEqual(len(set(even)), ad.N_CONTROLS)
+        for c in even:
+            self.assertIn(c, shaped)
+            self.assertNotIn(swap(c), even)                     # no run is another with ON and OFF swapped
+        self.assertIn(swap((0, 2, 4)), even)                    # the true cadence's own swap is one of them
+        def both(c, on):
+            """Neighbouring looks both ON (on=True) or both OFF somewhere in arrangement c."""
+            return any(((a in c) == on) and ((a + 1 in c) == on) for a in range(5))
+        # the engine calibrates on even control runs and tests on odd ones
+        self.assertEqual(set(even[0::2]), {(0, 2, 5), (1, 2, 4)})
+        self.assertEqual(set(even[1::2]), {(0, 3, 4), (1, 3, 5)})
+        self.assertEqual(set(odd[0::2]), {(0, 3, 4), (1, 3, 5)})
+        self.assertEqual(set(odd[1::2]), {(0, 2, 5), (1, 2, 4)})
+        for half in (even[0::2], even[1::2]):                   # one with neighbours both ON, one with both OFF
+            self.assertEqual(sorted(both(c, True) for c in half), [False, True])
+            self.assertEqual(sorted(both(c, False) for c in half), [False, True])
+
+    def test_controls_follow_the_block_number(self):
+        import research_adapter as ad
+        self.assertEqual(ad.block_number("/x/blocks/KIC8462852-054"), 54)
+        self.assertEqual(ad.block_number("/x/blocks/HIP17147-053/"), 53)
+        self.assertEqual(ad.controls({"number": 54}), [ad.arranged(c) for c in ad.control_choices(0)])
+        self.assertEqual(ad.controls({"number": 53}), [ad.arranged(c) for c in ad.control_choices(1)])
+        self.assertEqual(ad.controls(None), ad.controls({"number": 0}))
 
     def test_plantings_in_the_blind_ends_are_refused(self):
         import numpy as np
