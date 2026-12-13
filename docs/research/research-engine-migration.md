@@ -938,6 +938,18 @@ provisional, and x0005 failed its clean false rate, so whatever the cell finds i
 re-test. A dry plan on a copy of the output folder rendered all six requests (three with the memory, three with the
 parents only).
 
+**x0025** (Sonnet, with the memory; provisional). One family running from x0004's flat pedestal to x0005's one pulse a
+slot at equal mean power: three 34 kHz bands in the ON looks, with a fraction of 1, 1/32 or 1/512 of their channels
+lit in each spectrum, scored by x0004's mean statistic and x0005's tail statistic, each needing every ON-OFF pair to
+agree. No gap: it beats the plain search from 4.8 (0.33 against 0.03; 1.0 against 0.33 to 0.63 from 19), but the
+plain search finds some at every strength from 4.8, so no strength counts. Clean control runs over: 3 of 20, in blocks
+39, 54 and 108, the phone-network blocks, at arrangements 0 and 3 (scores 15 to 36). The crowded class was not reached;
+no leads.
+
+The cell ends there. x0026 came up at 15:10, after the last start of 14:30, and the wrapper refused it (exit 3);
+x0027 to x0030 were queued behind it and never started. Of the fifth cell one hypothesis was asked, so its balance of
+proposers and memory is not complete.
+
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 
 **Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
