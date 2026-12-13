@@ -1,0 +1,43 @@
+{
+ "about": "The viewpoints and assumptions the research engine's proposers are given (tools/research_domain.py reads them, in this order: a cell takes entry cell % count of each list, and a cell already planned keeps its own). Each records where it came from and how firm that source is: established (a measured result), proposal (a published argument, untested), speculation, or fiction. not_testable_here keeps ideas this data or engine cannot test, with what would be needed. docs/research/viewpoints-library.md is the assessment behind the entries added on 13 December 2026.",
+ "viewpoints": [
+  {"words": "information theory", "source": "the project's first list (tools/explore.py)", "standing": "field"},
+  {"words": "radar", "source": "the project's first list", "standing": "field"},
+  {"words": "telecommunications engineering", "source": "the project's first list; Messerschmitt 2012 (spread spectrum)", "standing": "field"},
+  {"words": "cryptography", "source": "the project's first list", "standing": "field"},
+  {"words": "statistical mechanics", "source": "the project's first list", "standing": "field"},
+  {"words": "astrophysics and plasma physics", "source": "the project's first list", "standing": "field"},
+  {"words": "evolutionary biology", "source": "the project's first list", "standing": "field"},
+  {"words": "game theory", "source": "the project's first list", "standing": "field"},
+  {"words": "the history of SETI (proposals made and never tested)", "source": "the project's first list", "standing": "field"},
+  {"words": "an engineer asked 'what would I build?'", "source": "the project's first list", "standing": "field"},
+  {"words": "no field at all: what nobody would think to look for", "source": "the project's first list", "standing": "field"},
+  {"words": "linguistics: a language built on no human pattern, such as a message composed all at once and written as a single shape rather than a sequence", "source": "Ted Chiang, Story of Your Life (1998); the film Arrival (2016)", "standing": "fiction", "added": "2026-12-13"},
+  {"words": "variational physics: a signal described by what its whole course makes least or greatest (as light takes the quickest path), not by how it changes from one moment to the next", "source": "Ted Chiang, Story of Your Life (1998), on Fermat's principle; the physics is established, its use here is speculation", "standing": "speculation", "added": "2026-12-13"},
+  {"words": "animal communication research: structure found before any meaning is known, as in sperm whale codas, where meaning rides on rhythm and tempo and on slow drift and small add-ons between neighbouring units", "source": "Sharma et al. 2024, Nature Communications 15, doi:10.1038/s41467-024-47221-8; Doyle et al. 2011, Acta Astronautica 68, 406, doi:10.1016/j.actaastro.2009.11.018", "standing": "established (the structure); proposal (its use for SETI)", "added": "2026-12-13"},
+  {"words": "archaeology and anthropology: recognising that something was made, and guessing at its purpose, from what remains and without sharing the maker's context", "source": "Vakoch (ed.) 2014, Archaeology, Anthropology, and Interstellar Communication, NASA SP-2013-4413; Lem, His Master's Voice (1968)", "standing": "speculation (essays); fiction", "added": "2026-12-13"},
+  {"words": "mathematics of invariants: structure that keeps its identity through changes that alter how it looks, such as stretching, shifting, scaling or reordering", "source": "proposed on 13 December 2026 from a suggestion of topology", "standing": "speculation", "added": "2026-12-13"}
+ ],
+ "assumptions": [
+  {"words": "the signal is narrowband", "source": "docs/research/beyond-conventional-seti.md", "standing": "practice"},
+  {"words": "its drift is linear", "source": "docs/research/beyond-conventional-seti.md", "standing": "practice"},
+  {"words": "it is in the ON looks and not the OFF looks", "source": "docs/research/beyond-conventional-seti.md", "standing": "practice"},
+  {"words": "it is steady through the cadence", "source": "docs/research/beyond-conventional-seti.md; Cordes, Lazio & Sagan 1997", "standing": "practice"},
+  {"words": "each event stands alone", "source": "docs/research/beyond-conventional-seti.md; Miéville, Embassytown (2011)", "standing": "practice"},
+  {"words": "power is the evidence", "source": "docs/research/beyond-conventional-seti.md", "standing": "practice, forced by the archive"},
+  {"words": "communication is the purpose", "source": "docs/research/beyond-conventional-seti.md; Watts, Blindsight (2006); Lem, Solaris (1961)", "standing": "not physics"},
+  {"words": "it sits where the processing looks", "source": "docs/research/beyond-conventional-seti.md (H4)", "standing": "practice"},
+  {"words": "it is meant to be read in time order, one part after another", "source": "Ted Chiang, Story of Your Life (1998)", "standing": "fiction", "added": "2026-12-13"},
+  {"words": "it adds power rather than taking it away", "source": "proposed on 13 December 2026; no published SETI work on deliberate absences was found", "standing": "speculation", "added": "2026-12-13"},
+  {"words": "its structure shows at a single scale of frequency or time", "source": "Sagan, Contact (1985), a message in layers; Sharma et al. 2024 (features at the level of one unit and between neighbouring units)", "standing": "fiction; established (in whales)", "added": "2026-12-13"},
+  {"words": "its structure is regular or repeats", "source": "proposed on 13 December 2026; the repeating-signal searches it questions include Vakoch, Shostak, Tarter & Messerschmitt (autocorrelation)", "standing": "speculation", "added": "2026-12-13"}
+ ],
+ "not_testable_here": [
+  {"idea": "a message spread across several stars or transmitters, meaningful only together", "source": "the film Arrival (2016), twelve ships each given a part", "standing": "fiction", "needs": "hypotheses over several blocks of different targets; the engine gives a hypothesis one block (one star, one 2.9 MHz slice) at a time"},
+  {"idea": "a message spread across frequencies wider than one 2.9 MHz coarse channel", "source": "13 December 2026", "standing": "speculation", "needs": "blocks of several coarse channels of the same looks; within one channel it is testable now"},
+  {"idea": "timing structure finer than 18.25 s (rhythm, tempo, pulse codes)", "source": "Sharma et al. 2024 (codas last about a second)", "standing": "established in whales", "needs": "Breakthrough Listen's mid-resolution product (2.86 kHz channels, 1.07 s) or high-time product (366 kHz, 349 us), which the engine does not read"},
+  {"idea": "a waveform made to look like noise and found only by a matched filter", "source": "Messerschmitt 2012, Acta Astronautica 81, 227, arXiv:1111.0547", "standing": "proposal", "needs": "voltage data with phase, public for few targets; in power spectra only its faint total power shows, which x0003_new and x0004_new already tested"},
+  {"idea": "content carried in phase or modulation, as in A Sign in Space's BPSK subcarriers", "source": "A Sign in Space (SETI Institute, ESA ExoMars TGO, 24 May 2023)", "standing": "established (an exercise)", "needs": "voltage data; the shape (a carrier with symmetric sidebands) can be tested in power spectra now"},
+  {"idea": "information in polarisation", "source": "13 December 2026", "standing": "speculation", "needs": "full-Stokes data; the public spectra are total intensity"}
+ ]
+}

@@ -172,20 +172,13 @@ def ready():
 
 # --- the brief ------------------------------------------------------------------------------------
 
-VIEWPOINTS = ("information theory", "radar", "telecommunications engineering", "cryptography",
-              "statistical mechanics", "astrophysics and plasma physics", "evolutionary biology", "game theory",
-              "the history of SETI (proposals made and never tested)", "an engineer asked 'what would I build?'",
-              "no field at all: what nobody would think to look for",
-              # The last two and the last assumption came from Ted Chiang's "Story of Your Life" (the film
-              # Arrival), 13 Dec 2026. Cells already planned keep theirs: the engine fixes a cell's plan.
-              "linguistics: a language built on no human pattern, such as a message composed all at once and "
-              "written as a single shape rather than a sequence",
-              "variational physics: a signal described by what its whole course makes least or greatest (as light "
-              "takes the quickest path), not by how it changes from one moment to the next")
-ASSUMPTIONS = ("the signal is narrowband", "its drift is linear", "it is in the ON looks and not the OFF looks",
-               "it is steady through the cadence", "each event stands alone", "power is the evidence",
-               "communication is the purpose", "it sits where the processing looks",
-               "it is meant to be read in time order, one part after another")
+# The viewpoints and assumptions live in a library (config/research_library.json), each with its source and how
+# firm it is, and the ideas this data cannot test beside them (docs/research/viewpoints-library.md). Entries are
+# only ever added at the end: a cell takes entry cell % count, and a cell already planned keeps its own plan.
+LIBRARY = ROOT / "config" / "research_library.json"
+_LIB = json.loads(LIBRARY.read_text(encoding="utf-8"))
+VIEWPOINTS = tuple(e["words"] for e in _LIB["viewpoints"])
+ASSUMPTIONS = tuple(e["words"] for e in _LIB["assumptions"])
 
 BRIEF_INTRO = """# Proposing a signal nobody has looked for
 

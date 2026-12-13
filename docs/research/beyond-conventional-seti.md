@@ -254,6 +254,9 @@ statistic is no more sensitive than summing the band's channels.
 | H5 | the cached blocks; better with the mid-resolution product |
 | Modulation, phase, cyclostationarity | voltages, which the public archive mostly lacks |
 
+The research engine's viewpoints and assumptions, with their sources, and the ideas it cannot test with what
+each would need, are kept in [viewpoints-library.md](viewpoints-library.md).
+
 ## How the reasoning is done
 
 Each hypothesis is put to more than one model independently (this brief,
