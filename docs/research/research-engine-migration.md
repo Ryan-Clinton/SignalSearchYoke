@@ -919,8 +919,13 @@ candidate at all counts: the three clean alarms scored 1.52 to 1.62, the crowded
   that block, this one scores 24.4 on min(ON) - max(0, max OFF); the next best scores 8.8. It is spread over about
   40 kHz (1254.46 to 1254.50 MHz), with no added mean power (the bins' mean within 1% of the block's), which is
   the shape of the planted signal. How often a window anywhere scores that high when the looks are split ON and OFF
-  the wrong way is being measured (`tools/alternation_scan.py`, every cached block and every split of 3 looks of 6);
-  until then it is one unusual window, not a lead.
+  the wrong way was then measured (`tools/alternation_scan.py`, output `data/discovery/alternation_scan.jsonl`): all
+  120 cached blocks, 7578 windows, the true split of looks and the 19 other splits of 3 of 6. A block's best window
+  reaches 24.4 under a wrong split in 18 of 2280 block-splits (0.8%), about one block in 120 for any one split. Under
+  the true split 4 blocks of 120 reach it: HIP 17147-094 (59.8, the 1302.888 MHz interference), -053 (43.4, satellite
+  navigation at 1180.06 MHz), -202 (28.2, 1624.4 MHz, where x0019 found a pattern in the OFF looks too) and -078
+  (24.4). Wrong splits reach up to 122.8 (KIC 8462852-035, 1923 MHz, the phone band). So one block in 120 at this
+  level is what chance gives, and the true split's excess is three known interferers. HIP 17147-078 is not a lead.
 
 ### The fifth cell (from x0025)
 
