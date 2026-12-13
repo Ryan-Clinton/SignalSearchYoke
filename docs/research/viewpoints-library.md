@@ -51,8 +51,10 @@ traced to absorption-line spacing (Hippke 2019), which is why every new idea goe
 
 Added on 13 December 2026 (16 viewpoints, 12 assumptions):
 
-- **Animal communication research**, from Sharma et al. 2024 and Doyle et al. 2011: structure found before
-  meaning, carried by gradual change and add-ons between neighbouring units. Measured, and not covered.
+- **Animal communication research**, from Sharma et al. 2024 and Doyle et al. 2011: combinatorial structure
+  measured (rhythm, tempo, gradual change and add-ons between neighbouring units) while its meaning, if any, is
+  unknown. The words the proposers get say so, so they do not start from a stronger claim than was measured.
+  Not covered before.
 - **Archaeology and anthropology**, from Vakoch 2014 and Lem: recognising a made thing without the maker's
   context. Covers semiotics.
 - **Mathematics of invariants**: structure that keeps its identity through stretching, shifting, scaling or
@@ -68,9 +70,10 @@ literature, which come after a detection; cellular automata, which would prescri
 psychology, which is the controls' job rather than a viewpoint; the observer setting a message's bounds, a
 continuous alphabet, several readings at once, which gave no change a proposer could act on.
 
-## What this data and engine cannot test
+## What this data and engine cannot test yet
 
-Kept in the library's `not_testable_here`, with what each would need:
+Kept in the library's `not_testable_here`, with what each would need. They are open questions, and the
+openings for the project's next capabilities, not ideas ruled out:
 
 | Idea | Needs |
 |---|---|
@@ -80,4 +83,15 @@ Kept in the library's `not_testable_here`, with what each would need:
 | a noise-like waveform found by a matched filter; content in phase or modulation | voltage data, public for few targets |
 | information in polarisation | full-Stokes data |
 
-The first two are changes to the engine's unit of work, the third to what it reads; neither is planned.
+The first two are changes to the engine's unit of work, the third and the rest to what it reads; none is
+planned yet. They are weighed in [next-work.md](../next-work.md) beside the project's other next steps.
+
+## The rotation
+
+A cell takes viewpoint `cell % V` and assumption `cell % A`. That reaches only lcm(V, A) of the V × A pairs:
+all 117 with the earlier 13 and 9, which share no factor, but 48 of 192 with 16 and 12. The fix belongs in
+common's engine, so that no project's list lengths limit its pairs: assumption `(cell + cell // lcm(V, A)) % A`
+reaches every pair within V × A cells and is the same as now for every cell below lcm(V, A), so no cell number
+already in use maps differently. It was sent to common's session on 13 December 2026; this project picks it up
+when it moves from its pinned engine to common's main after the re-test. The first 48 cells repeat no pair
+either way.

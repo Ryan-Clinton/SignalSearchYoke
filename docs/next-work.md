@@ -317,7 +317,20 @@ a block at a time. Computing time is not estimated, as the existing
 comparison's records keep no time a block. The development cadence is where it
 would be measured.
 
-## 4. What holds for all of it
+## 4. What the research engine cannot reach yet
+
+Added 13 December 2026. Six ideas the engine's proposers might pursue cannot be
+tested with the blocks it reads: a message across several stars, or across more
+than one coarse channel; timing finer than 18.25 s; a noise-like waveform found
+by a matched filter, or content in phase; information in polarisation. Each,
+with what it would need (blocks of several targets or channels, the 1.07 s or
+349 µs products, voltages, full Stokes), is in
+[research/viewpoints-library.md](research/viewpoints-library.md). They are
+candidates for a later step, none planned yet; the step in hand is to let the
+engine run with its widened brief and see whether the new viewpoints give
+hypotheses that differ, and test differently, from the old.
+
+## 5. What holds for all of it
 
 - Report versions, records, configs and verdicts already made stay as they
   are. A change is a new version beside the old, with its reason.
