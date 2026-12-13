@@ -858,6 +858,16 @@ plantings at strengths 19, 75 and 300, where even 300 is a tone visible by eye, 
 was built for; why was not looked into. No control run went over (0 of 20, too few runs for a sufficient rate) and the
 crowded class was not reached. No leads.
 
+**x0021** (Fable, without the memory; provisional). A hopper re-using one short key: in each ON look, spectrum t lights
+one channel of a 256-channel band, the same 16 channels in the same order in all three ON looks and none in the OFF
+looks. Its detector keeps pixels over 2.5 sigma in all three ON looks at once and under it in every OFF look, and scores
+a window by the number of spectra holding such a pixel. Gap at 19 only (the plain search finds 75 and 300). The clean
+false rate failed, 6 control runs of 20. The score moves in whole steps, about 1 for one coincident pixel and 2 for two,
+while a planting scores up to 16, and the threshold the even arrangements set fell just above 1 (1.037). Any window with
+two chance coincidences then counts as a false alarm, which happened in blocks 54 (twice), 68, 72 and 108. The failure is
+of where its threshold landed, not of interference, though the verdict stands as the engine gives it. Not searched;
+the crowded class was not reached.
+
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 
 **Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
