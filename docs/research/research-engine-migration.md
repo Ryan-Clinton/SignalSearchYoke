@@ -875,6 +875,30 @@ found none of the plantings, and at 75 and 300 the plain search already finds th
 over: 1 of 20 (block 54, look arrangement 3), too few runs for a sufficient rate; the crowded class was not reached. No
 leads.
 
+**x0023** (Fable, with the memory; provisional). A carrier that hops among 16 channels, 125 apart, to a new one every
+spectrum of each ON look, by a key. Its detector takes each spectrum's maximum within a 2000-channel window, averages
+those over a look, and scores the ON looks less the OFF looks. Gap at 19 in the clean class (0.1 against 1.0), confirmed
+by the independent version; in the crowded class at 19, 75 and 300 (0.7 at each, the plain search 0). False rates
+insufficient: clean 2 runs of 20 (blocks 72 and 17, where the true arrangement scores over the threshold too), crowded 4
+of 20.
+
+230 leads in 18 blocks. A window maximum follows any tone, so the detector cannot tell a hopper from an ordinary line that
+drifts or fades between looks. Measured with my own code, look by look (the mean over spectra of the window maximum, and
+where the maxima sit):
+
+| Block | MHz | Top score | What it is |
+|---|---|---|---|
+| HIP 17147-156 (clean) | 1487.485 | 176.5 | a narrow line drifting slowly down through the cadence, strong in OFF looks 1 and 3 too (20.7 and 13.5 against 14.9 to 36.8 ON) |
+| HIP 17147-117 (crowded) | 1370.986 | 163.7 | the same kind of drifting line, in OFF looks 1 and 3 as strongly as in ON look 0 |
+| HIP 17147-160 (crowded) | 1499.96 | 158.1 | a drifting line, as strong in the OFF looks (23 to 50) as in the ON (41 to 64) |
+| HIP 17147-141 (crowded) | 1441.827 | 153.6 | a steady line in all six looks |
+| HIP 17147-190 (clean) | 1589.74 | 23.5 | power over many channels in ON look 0 and in OFF look 3, little in the other two ON looks |
+| HIP 17147-206 (clean, 46 leads) | 1636.14 | 20.3 | nothing standing out in any look (3.7 to 4.5) |
+| KIC 8462852-131 (clean) | 2202.49 | 15.3 | ON look 4 alone (7.3); ON looks 0 and 2 at noise |
+
+The other leads, single blocks scoring 7 to 96, were not measured; several sit within a few kHz of a round frequency
+(1089.00, 1155.00, 1215.00, 1427.50, 1507.50, 1870.00 MHz). No measured lead stands.
+
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 
 **Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
