@@ -899,6 +899,17 @@ where the maxima sit):
 The other leads, single blocks scoring 7 to 96, were not measured; several sit within a few kHz of a round frequency
 (1089.00, 1155.00, 1215.00, 1427.50, 1507.50, 1870.00 MHz). No measured lead stands.
 
+### The fifth cell (from x0025)
+
+On 13 December Ryan let live runs go on until the weekly reset (through common: "we have used a lot less claude credits
+than i though so this can keep running"), under the same 75% stop. A fifth cell of six (x0025 to x0030) is queued after
+x0024, with starts allowed until 14:30 UT and every run ended by 15:50, so the re-test with the corrected controls follows
+it. Its kind comes from the engine's rotation: combine, joining x0004 (the noise pedestal) and x0005 (one pulse per
+slot), from statistical mechanics, against the assumption that each event stands alone. Both parents' gaps are
+provisional, and x0005 failed its clean false rate, so whatever the cell finds is provisional twice over until the
+re-test. A dry plan on a copy of the output folder rendered all six requests (three with the memory, three with the
+parents only).
+
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 
 **Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
