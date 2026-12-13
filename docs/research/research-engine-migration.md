@@ -868,6 +868,13 @@ two chance coincidences then counts as a false alarm, which happened in blocks 5
 of where its threshold landed, not of interference, though the verdict stands as the engine gives it. Not searched;
 the crowded class was not reached.
 
+**x0022** (Sonnet, with the memory; provisional). A steady-frequency tone switched on in 4 of the 16 spectra of each
+ON look by a secret schedule, the same schedule in all three ON looks. Its detector sums each channel's z over the ON
+looks spectrum by spectrum and scores the 4 largest such sums less the 4 largest over the OFF looks. No gap: at 19 it
+found none of the plantings, and at 75 and 300 the plain search already finds them (0.9 and 1.0). Clean control runs
+over: 1 of 20 (block 54, look arrangement 3), too few runs for a sufficient rate; the crowded class was not reached. No
+leads.
+
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 
 **Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
