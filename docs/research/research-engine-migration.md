@@ -899,6 +899,29 @@ where the maxima sit):
 The other leads, single blocks scoring 7 to 96, were not measured; several sit within a few kHz of a round frequency
 (1089.00, 1155.00, 1215.00, 1427.50, 1507.50, 1870.00 MHz). No measured lead stands.
 
+**x0024** (Fable, with the memory; provisional). A 45 kHz band of 256 chips that flicker by a short key repeating every
+3 to 6 spectra, in the ON looks only, each chip's power raised by a fraction of a percent when its bit is set. Its
+detector looks for a period, the same in all three ON looks and absent from the OFF looks, in the time autocorrelation of
+16-channel bins summed over 16384-channel windows. Gap at 4.8, 19, 75 and 300 in both classes (0.8 to 1.0 against 0),
+the clean gap confirmed by the independent version, which also found 0.4 at 1.2. False rates insufficient, 3 control
+runs of 20 in each class. The detector returns nothing in most blocks, so its threshold is minus infinity and any
+candidate at all counts: the three clean alarms scored 1.52 to 1.62, the crowded ones up to 1.91.
+
+14 leads in 8 blocks, scoring 1.53 to 2.26. Measured with my own period contrast, look by look:
+
+- HIP 17147-094, 1302.81 MHz (crowded, 2.26): every other spectrum alternates in all six looks, ON (93, 95, 122) and
+  OFF (73, 23, 28) alike, at the interference seen there by x0011 at 1302.888 MHz.
+- HIP 17147-119, 1377.78 MHz (crowded, 2.19): a period of 3 in ON look 0 (28); the other looks within the spread of
+  noise. The block holds the comb x0019 found at 1378.43 MHz.
+- HIP 17147-245 (clean, 1752.3 MHz) and KIC 8462852-017 (clean, 1870.0 MHz): nothing over the spread of noise.
+- HIP 17147-078, 1254.48 MHz (clean, 1.57, under the detector's own highest control): every other spectrum alternates in
+  all three ON looks (30, 41 and 46) and in none of the OFF looks (3, -8 and 6). Of the 441 window and period pairs in
+  that block, this one scores 24.4 on min(ON) - max(0, max OFF); the next best scores 8.8. It is spread over about
+  40 kHz (1254.46 to 1254.50 MHz), with no added mean power (the bins' mean within 1% of the block's), which is
+  the shape of the planted signal. How often a window anywhere scores that high when the looks are split ON and OFF
+  the wrong way is being measured (`tools/alternation_scan.py`, every cached block and every split of 3 looks of 6);
+  until then it is one unusual window, not a lead.
+
 ### The fifth cell (from x0025)
 
 On 13 December Ryan let live runs go on until the weekly reset (through common: "we have used a lot less claude credits
