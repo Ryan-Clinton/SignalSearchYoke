@@ -998,3 +998,23 @@ threshold, so they decide every verdict, a "no gap" included) and the three obse
 It runs `test --no-search`: the verdicts compared are the gap and the false rates; the leads found so far were all
 measured with this project's own code, and a search under the new thresholds is owed only to a hypothesis whose gate
 now passes. The baseline's controls are run again too, since its cache is keyed by the adapter's code.
+
+### Where the cells stand at the week's end (13 December, 15:53 UT)
+
+Checked at 15:53: no live run of this project is left in WSL and none is queued. The one `engine.py` running is the
+re-test (`test --no-search` on the copy). The `ssy-` jobs still listed are blocked and can never start: x0010 to x0012
+from the first attempts (behind a job stopped on 12 December) and x0027 to x0030 (behind x0026, refused past the last
+start).
+
+| Cell | Hypotheses | Kind | State |
+|---|---|---|---|
+| First | x0001 to x0006 | new | complete; x0006 never tested |
+| Second | x0007 to x0012 | mutate | complete; x0010 never tested |
+| Third | x0013 to x0015 | explain-observation | abandoned after three: its question is about blocks the engine never tests |
+| Fourth | x0019 to x0024 | new | complete |
+| Fifth | x0025 | combine | one of six; the rest past the last start |
+
+Every verdict above is provisional until the re-test with the corrected controls ends, and no lead found so far stands:
+each was measured with this project's own code and is interference, chance or nothing. The next live runs are the next
+week-end's, under common's weekly stop; they use the corrected arrangements, and the independent versions owed to any
+gap the re-test newly shows come first.
