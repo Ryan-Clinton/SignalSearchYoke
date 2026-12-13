@@ -826,6 +826,30 @@ memory sizes, cutoffs and weekly stop as before, so its verdicts are provisional
 The brief has one addition from x0019 on, for all six alike: the repeat times of the phone networks and of satellite
 navigation found in these blocks, with where each was seen, as facts about the data.
 
+**x0019** (Opus, without the memory; provisional). A noise-like code added to every ON spectrum twice, at two
+frequencies a fixed offset apart (800 to 2400 channels), the code and its place redrawn every spectrum, so that the only
+thing steady through the cadence is the offset. Its detector sums each window's frequency-lag correlation over the looks
+marked ON, and also over all six. Gap at 75 and 300 in both classes (planted found 0.8 to 1.0, plain search 0), the clean
+gap confirmed by the independent version; false rates insufficient, clean 4 runs of 20 (block 39 twice, 54, 72) and
+crowded 2 of 20 (HIP 17147 blocks 53 and 54, satellite navigation). In five clean blocks (32, 39, 113, 119, 121) every
+arrangement and the true one score the same, because the sum over all six looks does not depend on which are marked ON:
+there the controls test nothing, and block 39's phone-network score counts against the detector twice.
+
+195 leads in 11 blocks, measured with my own lag correlation, look by look:
+
+| Block | MHz | Top score | What it is |
+|---|---|---|---|
+| HIP 17147-078 (clean, 119 leads) | 1254.35 | 9.0 | lags 646 and 691, as strong summed over the OFF looks (z 7.5) as over the ON (7.3): not from the ON direction |
+| HIP 17147-230 (clean) | 1706.3 | 8.0 | nothing that stands out: best z 4.0 over the ON looks, 3.2 over the OFF, at a different lag in each look |
+| HIP 17147-119 (crowded) | 1378.43 | 24.4 | a comb (lags 705, 1058, 2116) in looks 0 and 4 and in OFF look 5 |
+| HIP 17147-141 (crowded) | 1442.57 | 14.8 | a comb (lags 1027, 2054, 3081) in five looks, three of them OFF |
+| HIP 17147-202 (crowded) | 1625.05 | 12.7 | a lag near 2200 to 2300 that moves look to look, in OFF looks too |
+| KIC 8462852-039 (clean) | 1934.0 | 6.0 | the CDMA phone band: lags 536 and 1611, strongest in OFF look 3 |
+
+The other five are single leads at 5.1 to 5.7 in clean blocks, just over the threshold of 5.09, and were not measured; at
+a control rate of 4 in 20 that many is what chance gives. No lead stands. Its lessons are withheld, written from part of
+the result.
+
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 
 **Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
