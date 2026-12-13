@@ -92,6 +92,6 @@ A cell takes viewpoint `cell % V` and assumption `cell % A`. That reaches only l
 all 117 with the earlier 13 and 9, which share no factor, but 48 of 192 with 16 and 12. The fix belongs in
 common's engine, so that no project's list lengths limit its pairs: assumption `(cell + cell // lcm(V, A)) % A`
 reaches every pair within V × A cells and is the same as now for every cell below lcm(V, A), so no cell number
-already in use maps differently. It was sent to common's session on 13 December 2026; this project picks it up
+already in use maps differently. It was sent to common's session on 13 December 2026 and landed on common's main in ebc63e4 (`engine.assumption_index`, with a test of the coverage); this project picks it up
 when it moves from its pinned engine to common's main after the re-test. The first 48 cells repeat no pair
 either way.
