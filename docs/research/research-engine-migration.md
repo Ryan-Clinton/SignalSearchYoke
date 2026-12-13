@@ -850,6 +850,14 @@ The other five are single leads at 5.1 to 5.7 in clean blocks, just over the thr
 a control rate of 4 in 20 that many is what chance gives. No lead stands. Its lessons are withheld, written from part of
 the result.
 
+**x0020** (Opus, with the memory; provisional). A carrier that hops to an unrelated channel in each ON look, chosen by a
+secret key, and is switched on and off by a public 16-spectrum sync word with low sidelobes, so a receiver can lock on
+without the key. Its detector ignores the frequencies and looks for one keying word, up to a cyclic shift, shared by
+all three ON looks and absent from the OFF looks. No gap: it found the planted carrier in only 0.17, 0.20 and 0.27 of
+plantings at strengths 19, 75 and 300, where even 300 is a tone visible by eye, so the detector misses most of what it
+was built for; why was not looked into. No control run went over (0 of 20, too few runs for a sufficient rate) and the
+crowded class was not reached. No leads.
+
 ### The control arrangements, corrected: chosen on 12 December, before any score under them
 
 **Until the re-test below, every verdict of the three live cells that its controls decided is provisional, passes and
