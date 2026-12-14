@@ -751,6 +751,7 @@ known and holds both lessons: x0008 and x0010 were shown them and x0012 will be,
 That memory is left as it is, so that the cell's conditions stay the same throughout. From the third cell on they are
 left out, and `tools/research_withhold_cut_lessons.py`, run before each job starts, does the same for any later lessons
 written from a cut result. Once the pin has moved, that script goes and the withheld lessons can be asked for again.
+(It went on 14 December, with the move to common's main: see "The move to common's main" below.)
 
 ### The third cell (from 12 December, 23:27 UT)
 
@@ -1018,3 +1019,38 @@ Every verdict above is provisional until the re-test with the corrected controls
 each was measured with this project's own code and is interference, chance or nothing. The next live runs are the next
 week-end's, under common's weekly stop; they use the corrected arrangements, and the independent versions owed to any
 gap the re-test newly shows come first.
+
+### The move to common's main (14 December 2026)
+
+Common asked for the move beside the re-test. Its main was checked out at `e973020` in `~/common-e973020`. FORMAT is
+still 3, but a block's key holds the worker's code hash and main's `worker.py` changed (a `_one_thread()` check), so
+main measures every block again rather than reading the pin's.
+
+- **This project's research tests against main**: 23 tests, OK (109.9 s, cj `ssy-tests-main2`).
+- **The seeds through both**, `seed --blocks 3 --no-search`, two workers, one after the other: the pin into
+  `data/explore_common_move_pin` (cj `move4-seeds-pin`, 16:17-17:20 UT), main into `data/explore_common_move_main`
+  (`move4-seeds-main`, 17:20-18:24 UT).
+
+| Seed | Pin `d33376b` | Main `e973020` |
+|---|---|---|
+| flat band | gap at 19, 75, 300 (clean threshold 15.995); crowded no gap (threshold 624.68) | same, same thresholds |
+| noise only | no gap (clean threshold 15.995) | same |
+| textbook tone | no gap (clean threshold 1.578) | same |
+| edge tone | refused at planting (look 0 changed at channels 1048351-1048355, in the blind end) | same |
+
+All 18 stage files (12 seed stages and 6 baseline) match field by field in every score, planted truth and detection.
+What differs is cost only: the seconds, CPU and peak memory each trial took, which no verdict reads. The one other
+difference is the request for the flat band's independent version (written to each inbox, not sent): main's is
+1,698 tokens to the pin's 1,632, because main adds a paragraph saying the model has no tools, nothing it writes is run,
+and it has one reply. That changes what a model is asked, not what is measured.
+
+Main has moved on since `e973020` (`3b33553`: a required class that never ran is not counted as gated; `6cb63fe`: a
+project may show every request the register, and a replications-only cycle stops when none is left). Neither touches
+`worker.py` or a measurement.
+
+**What changes with the move.** `tools/research_withhold_cut_lessons.py`, its call in `tools/research_when_memory.sh`
+and its test are gone: main has the lessons fix (`b45523e`). The re-test with the corrected controls stays on the pin
+to its end, so that its old and new verdicts differ only in the controls; it asks no model, so asks for no lessons.
+The pooled gap rule agreed on 11 December (above) is not in main yet: `engine.py` still judges each strength alone
+(`GAP_DETECTOR` per strength), so nothing of it is adopted here until common's engine has it. New live work (a fresh
+cell, as common asked) runs on main.
