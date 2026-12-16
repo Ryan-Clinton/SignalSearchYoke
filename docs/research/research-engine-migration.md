@@ -1054,3 +1054,27 @@ to its end, so that its old and new verdicts differ only in the controls; it ask
 The pooled gap rule agreed on 11 December (above) is not in main yet: `engine.py` still judges each strength alone
 (`GAP_DETECTOR` per strength), so nothing of it is adopted here until common's engine has it. New live work (a fresh
 cell, as common asked) runs on main.
+
+### The first cell on main (14-16 December 2026)
+
+cj `live8-cell`, common `454d1e3` (main with the pooled gap rule), `run --live --hypotheses 6`, two workers, into
+`data/explore_common_pass2`, 00:22 UT 15 December to 06:08 UT 16 December. The engine finished the fifth (combine) cell
+with x0026 to x0030 and began a sixth (explain) with x0031. Each gap was asked for its independent version and
+searched in the same run. Every false-rate gate is short of the runs needed to show the 10% target (20 control runs
+each), so every lead below is exploratory.
+
+| Hypothesis | Model | Idea | Gap (clean / crowded) | Control runs over, clean / crowded | Independent version | Search: leads (replicated), distinct blocks |
+|---|---|---|---|---|---|---|
+| x0026 combine | Fable | hopping noise slab (slab position code) | 19, 75, 300 / 19, 75, 300 | 0 / 3 of 20 | gap at 19, 75, 300 | 4 (1), 3 |
+| x0027 combine | Opus | time-position code of a brick-wall noise slab | 4.8 to 300 / 75, 300 | 3 / 3 | gap at 4.8 to 300 | 64 (55), 23 |
+| x0028 combine | Sonnet | sub-threshold spectral comb | none | 3 / - | - | - |
+| x0029 combine | Fable | mirror-pair code about a suppressed carrier | 19 / 19, 75, 300 | 0 / 1 | gap at 19 | 127 (126), 8 |
+| x0030 combine | Opus | look-hopping noise slab | 19, 75 / none | 2 / 2 | gap at 19, 75 | 86 (86), 6; crowded not searched |
+| x0031 explain | Fable | net ON-only band power | 4.8, 19, 75 / 300 | 2 / 2 | gap at 4.8 to 300 | 10 (9), 9 |
+
+The large lead lists are interference, not sources. They come from a few blocks and sit in known bands: x0029's
+are 100 of 127 near 1590 MHz (satellite navigation L1); x0030's at 1260-1290 MHz (Galileo E6, L-band radar) and
+2480 MHz (2.4 GHz band); x0027's at 1250 and 1710 MHz. x0030's true cadence scores over its clean threshold on 11
+blocks, which is what an ON-only rise from interference looks like. Before any of these is followed, the leads need
+the same check the earlier leads had: whether they repeat in the OFF looks, and whether the band is a known
+transmitter's.
