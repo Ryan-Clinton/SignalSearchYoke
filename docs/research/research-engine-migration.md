@@ -1078,3 +1078,19 @@ are 100 of 127 near 1590 MHz (satellite navigation L1); x0030's at 1260-1290 MHz
 blocks, which is what an ON-only rise from interference looks like. Before any of these is followed, the leads need
 the same check the earlier leads had: whether they repeat in the OFF looks, and whether the band is a known
 transmitter's.
+
+**Leads by band** (16 December). `tools/research_lead_bands.py OUT [ID ...]` sorts each hypothesis's leads into known
+interference allocations (aircraft DME and transponders, the navigation satellites' L1, L2, L3, L5 and E6, L-band
+radar, medical and flight-test telemetry, Inmarsat, Iridium and Globalstar, the mobile networks' PCS, AWS and 2.5 GHz
+bands, space telemetry, SiriusXM, 2.4 GHz ISM) and groups the rest by block and frequency. It reads the results and
+changes nothing; the search is left as it is, since a band mask inside it would change the domain's code hash and make
+every finished stage run again, the re-test's included. The bands cover much of 1.0 to 2.7 GHz, so being inside one
+labels a lead and does not rule it out. Over every search so far (x0001 to x0031), all but four places are inside a
+band; those four are the list to read first:
+
+| Hypothesis | Block | Frequency | Best score | Note |
+|---|---|---|---|---|
+| x0003 | HIP17147-272 (clean) | 1831.217 MHz | 3.39, replicated | in 1780-1850, a US federal band (satellite control uplinks) |
+| x0024 | HIP17147-270 (clean) | 1826.422 MHz | 1.53, replicated | the same federal band |
+| x0011 | HIP17147-137 (clean) | 1432.293 MHz | 17.62, replicated | 0.3 MHz above the medical telemetry band's top |
+| x0027 | KIC8462852-068 (clean) | 2020.595 MHz | 4.71, replicated | between the 2000-2020 satellite uplinks and 2025-2110 space uplinks |
