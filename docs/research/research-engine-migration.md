@@ -1114,3 +1114,13 @@ the ON-OFF power, not a source. The band list now also has 1780-1850 MHz (US fed
 control uplinks, from the US Table of Frequency Allocations), as a band it should always have held; with it, the places
 left outside every band over x0001 to x0037 are x0011's at 1432.293 MHz and x0027's at 2020.595 MHz. A wideband
 detector that is to be trusted near a block's edge has to remove the block's ON-OFF slope first.
+
+The same test on the two places left. Neither carries excess ON power: x0011's window at 1432.293 MHz (HIP17147-137,
+0.42 MHz below the block's top, 14% of the way in) has z -0.3 raw and 0.3 with a line removed, and x0027's at 2020.595
+MHz (KIC8462852-068, 3,747 channels from the block's top) has z -1.0 and 0.6, so a slope does not explain them; nor
+need it, since neither detector measures total power. x0027 looks for a wide slab lit in 2 of a look's 16 spectra: the
+spectra at its place rise and fall by about 1% in the same pattern as a band in the middle of the block, the whole
+receiver's gain drifting in time, with nothing local. x0011 looks for a ripple across channels in the ON-OFF ratio:
+the strongest 6 to 60 channel ripple in the 65,536-channel window holding the place is the block's largest (20.3 times
+the median power of its periodogram, against 11 to 19 in the other 62 windows), but not by enough to stand apart. So
+x0027's place is the gain drift and x0011's is open, the one place worth a closer look with its own detector.
