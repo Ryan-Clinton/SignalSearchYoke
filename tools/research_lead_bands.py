@@ -30,6 +30,9 @@ BANDS = (
     (1610.0, 1626.5, "Iridium"),
     (1626.5, 1660.5, "mobile satellite uplinks (Inmarsat terminals)"),
     (1695.0, 1780.0, "AWS mobile uplink and weather-satellite downlinks"),
+    # US Table of Frequency Allocations (47 CFR 2.106): federal fixed and mobile, and space operation Earth-to-space
+    # (military satellite control uplinks, 1761-1842 MHz).
+    (1780.0, 1850.0, "US federal links and military satellite control uplinks"),
     (1850.0, 1915.0, "PCS mobile uplink"),
     (1930.0, 1995.0, "PCS mobile downlink"),
     (2110.0, 2200.0, "AWS mobile downlink"),

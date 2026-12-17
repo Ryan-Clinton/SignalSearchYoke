@@ -1094,3 +1094,23 @@ band; those four are the list to read first:
 | x0024 | HIP17147-270 (clean) | 1826.422 MHz | 1.53, replicated | the same federal band |
 | x0011 | HIP17147-137 (clean) | 1432.293 MHz | 17.62, replicated | 0.3 MHz above the medical telemetry band's top |
 | x0027 | KIC8462852-068 (clean) | 2020.595 MHz | 4.71, replicated | between the 2000-2020 satellite uplinks and 2025-2110 space uplinks |
+
+**The second cell on main and the place at 1831 MHz** (17 December). The cell x0032 to x0037 (common 454d1e3) was
+mostly explanations of x0001's and x0003's wideband power. x0032 (Opus, a radiometer-equation box), x0033 (Sonnet, a
+tilt in the majority of channels) and x0036 (Sonnet, a sliding wideband box) each have a clean gap from 4.8 to 300
+that their independent versions repeat, a crowded gap at 300 and a false rate still insufficient (held-out 4, 2 and 4
+of 20); their searches gave 200, 39 and 145 leads. x0034 (Fable) and x0037 (Opus, new: a narrow ON-only trough) have
+clean gaps whose false rate failed (6 of 20). x0035 (Opus) has a clean gap from 4.8, but its independent stage stopped
+when the worker read a block file short; every look file is whole, so the read failed in passing (WSL was short of
+memory then), and the stage is queued again.
+
+Of the cell's 384 leads, one sat outside every band: HIP17147-272 at 1831.217 MHz, from x0036, the place x0003's search
+had left there too. Its looks have no line there. Over the whole block ON is 4.7% brighter than OFF, and the excess
+rises smoothly from 4.72% at the top of the block to 4.95% at its low-frequency end; a detector that takes the median
+across windows and does not remove a slope finds its largest excess in the last window, which is 1831.2 MHz (z 3.4 raw;
+with a straight line removed it is nothing special there, and the largest residual, z 4.5, is at 1832.5). x0024's place
+at 1826.4 MHz in HIP17147-270 is the same kind of block edge, and weaker (z 1.6 raw). So both are the end of a slope in
+the ON-OFF power, not a source. The band list now also has 1780-1850 MHz (US federal links and military satellite
+control uplinks, from the US Table of Frequency Allocations), as a band it should always have held; with it, the places
+left outside every band over x0001 to x0037 are x0011's at 1432.293 MHz and x0027's at 2020.595 MHz. A wideband
+detector that is to be trusted near a block's edge has to remove the block's ON-OFF slope first.

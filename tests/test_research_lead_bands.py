@@ -21,6 +21,7 @@ class LeadBands(unittest.TestCase):
         self.assertIsNone(rb.band(1420.4))          # hydrogen line: protected, not interference
         self.assertIn("AWS", rb.band(2150.3))
         self.assertIsNone(rb.band(1665.4))          # OH line: protected
+        self.assertIn("US federal", rb.band(1831.2))
 
     def test_sort(self):
         leads = [{"frequency_mhz": 1590.0, "score": 9.0}, {"frequency_mhz": 1420.0, "score": 4.0},
