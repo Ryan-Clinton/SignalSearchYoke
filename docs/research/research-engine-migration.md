@@ -1124,3 +1124,6 @@ receiver's gain drifting in time, with nothing local. x0011 looks for a ripple a
 the strongest 6 to 60 channel ripple in the 65,536-channel window holding the place is the block's largest (20.3 times
 the median power of its periodogram, against 11 to 19 in the other 62 windows), but not by enough to stand apart. So
 x0027's place is the gain drift and x0011's is open, the one place worth a closer look with its own detector.
+Look by look (each look's spectrum over the six looks' mean), the 32-channel ripple at x0011's place is as strong in
+the OFF looks (5.2, 6.1 and 6.8 times the median) as in the ON ones (4.5, 4.5 and 8.1), and no look's strongest ripple
+is near 32 channels; nothing there follows the cadence, so x0011's place is not a lead either.
