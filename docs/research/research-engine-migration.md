@@ -1135,3 +1135,60 @@ KIC8462852-072 at 2029.661 MHz (score 1.58, replicated), 91% of the way across i
 per-spectrum peak there is 1.552, 1.452 and 1.446 times the median in the ON looks and 1.438, 1.460 and 1.457 in the
 OFF ones, so only the first ON look stands out, and the window ranks 17th of 144 in the block (z 2.0). Nothing there
 follows the cadence, so it is not a lead.
+
+### The re-test under the corrected control arrangements (13 to 18 December 2026)
+
+Every hypothesis of the first five cells (x0001 to x0025: the 21 with results; x0006 has an answer but no code, x0018 was abandoned, and there are no x0016 or x0017) was
+tested again under the arrangements chosen on 12 December, on the pinned engine d33376b in a copy of the records
+(`data/explore_common_retest`), with `test --no-search` and no model. The old verdicts are those in
+`data/explore_common_pass2` before the re-test, except x0001, x0005 and x0021, whose records there were already
+re-tested in place by the live chain; theirs are from the notes made at the time, and x0001's old crowded count was not
+kept. The new outcome for x0001, x0005 and x0021 includes their independent versions and searches, run since. Each cell
+gives the gap's strengths, then the held-out control runs over the threshold of 20 and the false-rate verdict.
+
+| Hypothesis | Old outcome | New outcome | Clean gap; held-out over, old -> new | Crowded, old -> new |
+|---|---|---|---|---|
+| x0001 | gap, but its false rate failed in clean | gap; independent agrees, leads (exploratory) | 19/75/300; 6/20 failed -> 19/75/300; 0/20 insuff. | not kept -> 19/75/300; 1/20 insuff. |
+| x0002 | gap not confirmed by the independent version in clean | gap (re-test runs no search) | 19; 2/20 insuff. -> 19; 5/20 insuff. | none; 0/20 insuff. -> none; 1/20 insuff. |
+| x0003 | gap, leads (exploratory) | gap (re-test runs no search) | 4.8/19/75/300; 0/20 insuff. -> 4.8/19/75/300; 1/20 insuff. | 300; 0/20 insuff. -> 300; 2/20 insuff. |
+| x0004 | gap, leads (exploratory) | gap (re-test runs no search) | 19/75/300; 3/20 insuff. -> 4.8/19/75/300; 5/20 insuff. | none; 1/20 insuff. -> none; 0/20 insuff. |
+| x0005 | gap, but its false rate failed in clean | gap; independent agrees, leads (exploratory) | 19/75/300; 6/20 failed -> 19/75/300; 2/20 insuff. | - -> 19/75/300; 2/20 insuff. |
+| x0007 | gap, leads (exploratory) | gap (re-test runs no search) | 19/75; 3/20 insuff. -> 19/75; 1/20 insuff. | 19/75/300; 2/20 insuff. -> 19/75/300; 3/20 insuff. |
+| x0008 | gap, but its false rate failed in clean | gap, independent version owed | 4.8/19/75; 8/20 failed -> 4.8/19/75; 3/20 insuff. | - -> 19/75; 2/20 insuff. |
+| x0009 | gap, but its false rate failed in clean | gap, independent version owed | 4.8/19/75/300; 8/20 failed -> 4.8/19/75/300; 3/20 insuff. | - -> 19/75/300; 2/20 insuff. |
+| x0010 | failed | failed | - -> - | - -> - |
+| x0011 | gap, leads (exploratory) | gap (re-test runs no search) | 1.2/4.8/19/75/300; 5/20 insuff. -> 1.2/4.8/19/75/300; 2/20 insuff. | 4.8/19/75/300; 1/20 insuff. -> 4.8/19/75/300; 3/20 insuff. |
+| x0012 | gap, but its false rate failed in clean | gap, independent version owed | 4.8/19/75; 8/20 failed -> 4.8/19/75; 3/20 insuff. | - -> 19/75/300; 2/20 insuff. |
+| x0013 | no difference from controls | no difference from controls | - -> - | - -> - |
+| x0014 | no difference from controls | no difference from controls | - -> - | - -> - |
+| x0015 | no difference from controls | no difference from controls | - -> - | - -> - |
+| x0019 | gap, leads (exploratory) | gap (re-test runs no search) | 75/300; 4/20 insuff. -> 75/300; 5/20 insuff. | 75/300; 2/20 insuff. -> 75/300; 2/20 insuff. |
+| x0020 | no gap | no gap | none; 0/20 insuff. -> none; 3/20 insuff. | - -> - |
+| x0021 | gap, but its false rate failed in clean | gap; independent agrees, leads (exploratory) | 19; 6/20 failed -> 19; 3/20 insuff. | - -> 19/75/300; 3/20 insuff. |
+| x0022 | no gap | no gap | none; 1/20 insuff. -> none; 2/20 insuff. | - -> - |
+| x0023 | gap, leads (exploratory) | gap (re-test runs no search) | 19; 2/20 insuff. -> 19; 2/20 insuff. | 19/75/300; 4/20 insuff. -> 75/300; 4/20 insuff. |
+| x0024 | gap, leads (exploratory) | gap (re-test runs no search) | 4.8/19/75/300; 3/20 insuff. -> 4.8/19/75/300; 3/20 insuff. | 4.8/19/75/300; 3/20 insuff. -> 4.8/19/75/300; 2/20 insuff. |
+| x0025 | no gap | gap, independent version owed | none; 3/20 insuff. -> 4.8; 5/20 insuff. | - -> none; 0/20 insuff. |
+
+What changed:
+- **Every clean false-rate failure was the old arrangements' doing.** x0001, x0005, x0021, x0008, x0009 and x0012 all
+  failed with 6 or 8 held-out runs over; under the new arrangements they hold 0 to 3, the gate passes and each owes an
+  independent version and a search. x0001, x0005 and x0021 have had theirs: each independent version agrees, so all
+  three are gaps with exploratory leads. The other four (with x0025) are queued in the live lane.
+- **x0002's gap is now confirmed.** Its independent version had found a gap only at 300; now it gaps from 19, so x0002
+  owes a search.
+- **x0004 and x0025 (one family) moved the most.** Their clean threshold fell from 15.37 to 5.18 and 5.24, so x0004's
+  gap now starts at 4.8 and x0025 has a gap at 4.8 where it had none; but both hold 5 of 20 held-out runs over against
+  2 of 20 calibration runs, so the false rate decides them. Each runs on 40 blocks a class next, which can show a
+  failed false rate (not a shown one while the threshold is set at RATE).
+- **Everything else stood**: the same gaps (x0023's crowded gap lost its 19), held-out counts moving by 1 to 3 either
+  way, x0013 to x0015 still no difference from the controls, x0010 still failed in its worker, x0020 and x0022 still no
+  gap.
+
+Copied control runs, the count common asked for to decide whether a run that repeats another should count once: over
+the re-test's stage files, a control run is a copy when its whole list of candidate scores equals another run's of the
+same block. The detector has 1 copy in 1,544 non-empty runs (x0010, KIC8462852-032). The baseline, shared by every
+hypothesis, has 2 in its non-empty runs, in the crowded blocks HIP17147-054 and HIP17147-041; its scores take a few
+discrete values (6, 7, 10), so those two may be equal by chance rather than copies. Shared top candidates are commoner
+(x0019's four runs in three clean blocks have the same top score to 15 figures and differ below it), but they are not
+copies of the run.
