@@ -343,7 +343,8 @@ hypotheses that differ, and test differently, from the old.
 
 ## 6. Gaia DR4 and the radio archive
 
-Added 18 December 2026. Proposed, not started:
+Added 18 December 2026. Proposed; the first count is made
+(`tools/gaia_overlap.py`):
 [gaia-dr4-proposal.md](gaia-dr4-proposal.md). Find which stars inside the radio
 archive's beams are strange in Gaia's new data, in any way, search their
 recordings, and look for any recorded while Gaia saw the star changing. An all-sky search of
