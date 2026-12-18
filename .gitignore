@@ -2,6 +2,7 @@ data/
 __pycache__/
 *.part
 .venv/
+.venv-gaia/
 publish/
 # local settings, keys and environments
 .env

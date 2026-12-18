@@ -1,8 +1,9 @@
 # Gaia DR4: a proposal
 
 Written 18 December 2026, revised the same day. A proposal:
-only the first count of step 1 is built (`tools/gaia_overlap.py`), and no
-protocol is frozen. The figures marked *measured* came from trial queries made
+only the [census](gaia-census.md) of step 1, with a
+first ranked list, is built (`tools/gaia_census.py`, `tools/gaia_curves.py`,
+`tools/gaia_rank.py`), and no protocol is frozen. The figures marked *measured* came from trial queries made
 that day, not from committed code; step 1 makes them again with a committed
 script.
 
@@ -97,14 +98,12 @@ is an absence from a day's looking, not a claim to be first.
   mistakes (98% of Parkes records of named stars, 79% of Green Bank's), very
   likely in the record and not in where the telescope pointed. A match on the
   raw positions would look in the wrong beams.
-- **Dips already catalogued hardly meet the radio archive.** Of the 17,929
-  candidates with positions in the dip catalogue above, 25 lie in a half-power
-  beam of 21,051 recordings aimed at 6,250 named stars, and one was the target.
-  Of the 24 with event times, none was recorded during its event, and one
-  within 30 days of it
-  (`tools/gaia_overlap.py`). So other people's lists will not supply the
-  stars: the stars in the beams have to be scored here. Recordings of fields,
-  the Galactic plane above all, are not in this count and hold many more stars.
+- **Thousands of stars already listed as strange lie in recorded beams**, nearly
+  all in the Galactic plane: [the census](gaia-census.md). A first count, of
+  beams aimed at named stars and of the 17,929 candidates the dip catalogue
+  gives places for (`tools/gaia_overlap.py`), found only 25, and an earlier
+  version of this page wrongly took that to mean other people's lists could not
+  supply the stars.
 - **The named targets have enough Gaia data to start on** (*measured*). All
   6,250 are in DR4's main table, 3,013 have variability statistics and 804 have
   the 18 learned numbers.

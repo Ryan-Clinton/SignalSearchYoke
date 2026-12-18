@@ -1,6 +1,11 @@
-"""Stars already reported as strange in Gaia that lie inside a recorded radio
-beam, and whether any was recorded during its event (docs/gaia-dr4-proposal.md,
-step 1's first count).
+"""Stars already reported as strange in Gaia that lie in a radio beam aimed at a
+named star: the first, partial count (docs/gaia-dr4-proposal.md, step 1). It
+leaves out the sky fields and the 28,408 stars of the catalogue's run list that
+its own file gives no place for; tools/gaia_census.py counts both, and uses this
+file's inputs and helpers.
+
+The catalogue's first and last event times are those of its first and last
+marked measurements, not a dip's beginning and end.
 
     python tools/gaia_overlap.py        downloads the inputs once, prints and saves the counts
 
@@ -60,7 +65,7 @@ def unit(ra, dec):
 
 
 def days_outside(start, end, mjd):
-    """Days from the nearest time in mjd to the event, 0 during it."""
+    """Days from the nearest time in mjd to the stretch from start to end, 0 inside it."""
     return float(np.maximum(np.maximum(start - mjd, mjd - end), 0).min())
 
 
@@ -84,13 +89,13 @@ def main():
         away = days_outside(float(start) + GAIA_MJD, float(end) + GAIA_MJD, mjd[at]) if start else None
         found.append({"source_id": star["source_id"], "class": star["candidate_class"], "recordings": len(at),
                       "in_gaia_span": bool(((mjd[at] >= SPAN[0]) & (mjd[at] <= SPAN[1])).any()),
-                      "is_target": star["source_id"] in targets, "days_from_event": away})
-    timed = [f["days_from_event"] for f in found if f["days_from_event"] is not None]
+                      "is_target": star["source_id"] in targets, "days_from_marks": away})
+    timed = [f["days_from_marks"] for f in found if f["days_from_marks"] is not None]
     result = {"pointings": len(looks), "positions_corrected": sum(fixed), "target_stars": len(targets),
               "catalogue_stars": len(stars), "in_a_beam": len(found),
               "in_a_beam_in_gaia_span": sum(f["in_gaia_span"] for f in found),
-              "in_a_beam_as_target": sum(f["is_target"] for f in found), "with_event_times": len(timed),
-              "recorded_within_days_of_event": {str(d): sum(t <= d for t in timed) for d in WITHIN_DAYS},
+              "in_a_beam_as_target": sum(f["is_target"] for f in found), "with_marked_times": len(timed),
+              "recorded_within_days_of_marks": {str(d): sum(t <= d for t in timed) for d in WITHIN_DAYS},
               "stars": sorted(found, key=lambda f: int(f["source_id"]))}
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "result.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
