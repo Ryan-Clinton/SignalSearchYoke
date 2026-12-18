@@ -1,6 +1,6 @@
 # Gaia DR4: a proposal
 
-Written 18 December 2026. A proposal: nothing here is built, and no protocol is
+Written 18 December 2026, revised the same day. A proposal: nothing here is built, and no protocol is
 frozen. The figures marked *measured* came from trial queries made that day,
 not from committed code; step 1 makes them again with a committed script.
 
@@ -11,14 +11,19 @@ stars spectra and positions over time, for 5.5 years of observations. Can it
 show us something we would not have thought to look for?
 
 Searching all of Gaia for strange stars is one answer, and others are already
-doing it (below). This project holds something they do not use: a measured
-search of Breakthrough Listen's radio recordings. So the question proposed is:
+doing it (below). This project holds something most of them do not: a measured
+search of Breakthrough Listen's radio recordings. So the questions proposed
+are, in order:
 
-> **Among the stars the radio archive has already recorded, which are strange
-> in Gaia, in any way, and do their recordings differ from those of ordinary
-> stars?**
+> 1. **Which stars inside a recorded radio beam, the intended target or not,
+>    are strange in Gaia, in any way, and is there anything unexplained in
+>    their recordings?**
+> 2. **Was any of them recorded while Gaia saw it changing?**
+> 3. **Do strange stars' recordings differ from those of ordinary stars?**
 
-It can be answered with data that exist, and either answer is a result.
+The third is secondary: it may have too few stars to say much (below). A star
+found to be strange in Gaia is kept and reported whether or not a recording of
+it exists.
 
 ## What has been done already
 
@@ -34,13 +39,19 @@ peer reviewed, and their results are quoted, not checked.
 | [gaia-dr4-anomaly-search](https://github.com/m-kuehne/gaia-dr4-anomaly-search) | Variable and astrometric objects that Gaia's own processing left unclassified |
 | [Tzanidakis et al. 2025](https://arxiv.org/abs/2508.03964) | 63 million Sun-like stars in ZTF: 81 new dipper candidates |
 | [Suazo et al. 2024](https://arxiv.org/abs/2405.02927), [Ren et al. 2024](https://arxiv.org/abs/2405.14921) | Seven Dyson-sphere candidates among 5 million stars; background galaxies proposed as the cause |
+| [Wlodarczyk-Sroka et al. 2020](https://arxiv.org/abs/2006.09756) | Gaia DR2 stars inside the beams of 1,327 Breakthrough Listen targets: 288,315 stars, with limits on transmitters |
+| [SETI Commons, bycatch search](https://github.com/torlakciksahin/seticommons/tree/HEAD/searches/bl-bycatch-eirp-limits) | Every reliable DR4 star within 1.5 half-power radii of every public Green Bank and Parkes pointing, with the weakest transmitter detectable. A draft plan, run on a test part on 9 December 2026. It gives limits; it does not score stars for strangeness |
+| [Breakthrough Listen's Exotica catalogue](https://arxiv.org/abs/2006.11304) | 816 distinct targets, with an Anomaly sample and a Control sample. Its public recordings include the star ASASSN-V J213939.3-702817.4, which dimmed deeply |
+| [Tusay et al. 2024](https://arxiv.org/abs/2409.08313) | TRAPPIST-1 recorded at the times its planets pass in front of each other: a radio search timed to predicted events |
 | [Nilipour et al. 2023](https://arxiv.org/abs/2308.00066) | Gaia DR3 light curves searched for signals timed to supernovae |
 | Gaia's own tables | `ap_class` holds its Outlier Analysis and unsupervised classes from spectra; `vari_unsupervised` holds clusters of variable sources |
 
 So an all-sky search of Gaia for dips, or for anomalies in general, would
-repeat work in progress. No search was found that joins Gaia's oddities to the
-radio recordings. That is an absence from one day's looking, not a claim to be
-first; step 0 looks properly.
+repeat work in progress. Joining Gaia to the radio beams is not new either, and
+nor is pointing at anomalies. What was not found is DR4's new measurements used
+to pick out strange stars in recorded beams, with the recordings then searched
+by a pipeline of measured sensitivity, or a comparison of the two in time. That
+is an absence from a day's looking, not a claim to be first.
 
 ## What the trials showed
 
@@ -59,7 +70,22 @@ first; step 0 looks properly.
   numbers. 5,009 of those were matched to DR4, and 2,315 have Gaia's
   variability statistics, 2,257 with 40 or more measurements. Their median
   brightness is G 8.4, and 197 are brighter than G 6. Some of these stars were
-  recorded only as OFF pointings.
+  recorded only as OFF pointings. These are the named targets alone; the stars
+  that share their beams are many times more.
+- **Gaia and the radio recordings overlap in time, but rarely to the day**
+  (*measured*, on 200 of the 2,315 stars drawn with a fixed seed). 192 have a
+  radio recording within Gaia's 2014 to 2020 span. From such a recording to the
+  nearest Gaia measurement is 9.7 days at the median: within 1 day for 12
+  stars, 3 days for 33, 10 days for 100 and 30 days for 153. Gaia visited each
+  star about 35 times. So a change lasting weeks or more can be matched to a
+  recording, and one lasting hours or days almost never can. Times were
+  compared without the correction between Gaia's barycentric time and the
+  radio files' UTC, which is minutes and does not alter these figures.
+- **The OFF looks are far from the ON beam** (*measured*, 320 neighbouring
+  pairs at Green Bank). They are 2.0 degrees apart at the median, 17 half-power
+  beam widths, and never under 4.2. A star elsewhere in the ON beam is
+  therefore not in the OFF beam, and the cadence test still applies to it. Only
+  a signal strong enough to enter through a sidelobe could be rejected wrongly.
 
 ## The proposal
 
@@ -76,19 +102,33 @@ each star's score is kept by measure, not only as one total:
 | Colour change during an event | BP against RP |
 | Motion a single star would not have | astrometric fit statistics, companion tables |
 | A spectrum unlike its peers' | BP/RP spectra, Gaia's outlier and unsupervised classes |
+| Unlike its neighbours in what Gaia's own model learned | `vari_unsupervised`: 18 numbers for each of 101,836,005 variable sources |
+| Light around the star | residual images, the star itself removed: 7,036,695 sources, mostly brighter than G 13. The [Gaia paper](https://arxiv.org/abs/2612.03891) lists 373 checked cases |
 | Infrared excess | 2MASS, AllWISE |
 | Several at once | the measures above |
 
+**Single spectra are left for later.** DR4 has nearly seven billion
+([paper](https://arxiv.org/abs/2612.04042)), 49 TB, most with a signal-to-noise
+ratio under 1. One claim from them, emission near 865.68 nm in
+TYC 5808-328-1, was put down by [an independent
+check](https://zenodo.org/records/25144214) to stray light from Venus in one
+case and the ordinary background of spikes in the other. A search would first
+need that background measured, so they are used here only to look closer at a
+star already picked out.
+
 ### Steps
 
-0. **Prior work**, read properly: the projects above, their candidate lists and
-   later papers. Stop here if the join has been done.
-1. **The overlap.** A committed script lists every archived pointing with its
-   position, whether it was ON or OFF, and its band, then matches Gaia DR4.
-   Two lists come out: the targets themselves, and stars already reported as
-   strange (the catalogues above) that fall inside a recorded beam.
-   *Continue if* there are enough stars with whole cadences for step 4's test,
-   by a power calculation made before any radio result is looked at.
+0. **Prior work and reuse.** The projects above, their candidate lists and
+   later papers. If SETI Commons' list of stars in beams is complete,
+   it is used (Apache 2.0) and checked on a sample, not built again.
+1. **The overlap, in place and time.** For every archived pointing: position,
+   time, ON or OFF, band and receiver. For every DR4 star in its beam: position
+   moved to the date of the recording, the beam's response there at that
+   frequency, and the weakest transmitter that could have been found at the
+   star's distance. OFF pointings count as recordings of their own stars. Gaia
+   times are converted to the radio files' time.
+   *Continue if* enough stars have whole cadences, by a calculation made before
+   any radio result is looked at.
 2. **Scores, validated first.** Known anomalies to recover: published debris
    white dwarfs, the ZTF dippers and deep eclipsing binaries. Tabby's star is a
    known limit, expected to be missed on its light curve, and is reported as
@@ -102,11 +142,25 @@ each star's score is kept by measure, not only as one total:
    saturation of bright stars, known binaries, variables and young stars. Then
    TESS, Kepler, ZTF and ASAS-SN. An explained star keeps its label and its
    explanation.
-4. **The radio test.** The strange stars and, for each, ordinary stars matched
-   by session, band and receiver, searched by the existing pipeline and checks.
-   The number compared, the matching and the cut are committed before the
-   recordings are read. Two outcomes are reported: any signal left unexplained,
-   and whether the strange group leaves more than its matched group.
+4. **The radio searches.** The stars, the cut and the rules are committed
+   before the recordings are read.
+   - *Strange stars in recorded beams*: any signal left unexplained.
+   - *Recorded during a change*: for changes that last long enough to match, the
+     recordings inside the event, and those of the same star outside it as its
+     own control. How many matches chance alone gives comes from shifting the
+     event times.
+   - *Strange against ordinary*, secondary: matched by session, band, receiver,
+     time recorded and sensitivity, and compared within a session only. False
+     candidates ran from 0 to 39.1 a block between this project's own sessions,
+     which would swamp any real difference between stars in different ones.
+
+   One dish cannot say which star in its beam sent a signal. A signal is
+   therefore counted once, with every star it could have come from.
+
+With few stars, finding nothing says little. If 23 independent stars (1% of the
+2,257) are searched, each with an 80% chance of a signal being found, then
+finding none still allows up to about 15% of such stars to be transmitting
+(95% limit).
 
 ### What it would cost
 
@@ -128,9 +182,11 @@ strangeness through its own domain; that is not part of this proposal.
 
 - A star being odd in Gaia is not known to make a radio signal more likely.
   Step 4 tests for a difference; it does not assume one.
-- The recordings and Gaia's measurements were mostly not taken together, so a
-  signal tied to a brief event would usually be missed.
-- The radio archive's stars are mostly bright and near. Nothing found here
+- Gaia's nearest measurement is typically days from a recording, so a signal
+  tied to an event of hours or days would usually be missed.
+- The radio search is for narrow signals drifting up to 4 Hz/s. Adding Gaia
+  does not let it find broadband or pulsed ones.
+- The stars in recorded beams are not a fair sample of the sky. Nothing found here
   carries over to Gaia's other stars.
 - An unexplained star or signal is a candidate for others to observe, not a
   discovery.

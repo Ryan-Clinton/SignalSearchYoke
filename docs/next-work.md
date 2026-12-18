@@ -344,7 +344,7 @@ hypotheses that differ, and test differently, from the old.
 ## 6. Gaia DR4 and the radio archive
 
 Added 18 December 2026. Proposed, not started:
-[gaia-dr4-proposal.md](gaia-dr4-proposal.md). Find which stars the radio archive
-has recorded are strange in Gaia's new data, in any way, and test whether their
-recordings differ from those of matched ordinary stars. An all-sky search of
+[gaia-dr4-proposal.md](gaia-dr4-proposal.md). Find which stars inside the radio
+archive's beams are strange in Gaia's new data, in any way, search their
+recordings, and look for any recorded while Gaia saw the star changing. An all-sky search of
 Gaia alone is not proposed, since several are already under way.
