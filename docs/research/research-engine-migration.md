@@ -1127,3 +1127,11 @@ x0027's place is the gain drift and x0011's is open, the one place worth a close
 Look by look (each look's spectrum over the six looks' mean), the 32-channel ripple at x0011's place is as strong in
 the OFF looks (5.2, 6.1 and 6.8 times the median) as in the ON ones (4.5, 4.5 and 8.1), and no look's strongest ripple
 is near 32 channels; nothing there follows the cadence, so x0011's place is not a lead either.
+
+x0021's and x0005's independent versions (written by the cell x0038 on, 18 December) agree with their gaps, so both are
+now gaps with exploratory leads: x0021's 200 leads are all inside bands, and x0005's 22 are all but one. That one is
+KIC8462852-072 at 2029.661 MHz (score 1.58, replicated), 91% of the way across its block, with no excess ON power (z 0.6,
+1.2 with a line removed). x0005 looks for one bright channel in each spectrum within a 40 kHz band; the mean
+per-spectrum peak there is 1.552, 1.452 and 1.446 times the median in the ON looks and 1.438, 1.460 and 1.457 in the
+OFF ones, so only the first ON look stands out, and the window ranks 17th of 144 in the block (z 2.0). Nothing there
+follows the cadence, so it is not a lead.
