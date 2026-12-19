@@ -1203,3 +1203,16 @@ copies of the run.
 The crowded stage did not finish: one block's worker took more than OP_S (an hour) over one order. OP_S changes no
 stored run and is not in the stage key, so `SSY_RESEARCH_OP_S` now raises it for a single job. The crowded stage is
 being run again with four hours, after x0025 on 40 blocks (also with four hours).
+
+**x0025 on 40 blocks a class (19 December).** The same test for x0025, with x0004 in its family, leaves no gap:
+
+| | 20 blocks | 40 blocks |
+|---|---|---|
+| Threshold | 5.24 | 33.06 |
+| Strength 4.8 found | gap (over half) | 31%, baseline 0.8% |
+| Strength 19 found | | 62%, baseline 33% |
+| Held-out clean runs over | 5 of 20 | 9 of 80 (11%, 95% interval 5.9% to 19.6%), insufficient |
+
+Its gap at 4.8 on 20 blocks came from a threshold set by too few calibration runs, as x0004's did. With 40 blocks
+the threshold rises six-fold and the gap goes. The re-test table above keeps the 20-block results; x0025's line there
+now reads "no gap" on 40 blocks.
