@@ -1229,8 +1229,8 @@ false alarms on the other star. That includes every gap that starts at 4.8.
 ### The settings change of 19 December 2026
 
 The re-test above showed that a 10-block threshold says nothing about the other star (see "Why the threshold moved").
-With common's agreement, three settings of this project's domain change, from the next job each engine starts after
-commit 1844b3d's successor (live15-cell, already running, keeps the old ones):
+With common's agreement, three settings of this project's domain change, in commit cab969a, for every job started after it
+(live15-cell and retest10-x0004-crowded, already running, keep the old ones):
 
 | Setting | Until 19 December | From 19 December |
 |---|---|---|
