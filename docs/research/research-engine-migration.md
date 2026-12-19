@@ -1275,3 +1275,9 @@ false rate comes from the radar band.
 The gaps that start at 4.8 are re-run this way, 40 blocks a class, no model, in the re-test copy: x0002, x0004,
 x0025, x0021 and x0005 on the pin; x0032, x0033 and x0036, made on 454d1e3, on 454d1e3 (copied from pass2 without
 their stages).
+
+**x0002 under the new settings (19 December).** On 40 blocks a class with the block split and the stars interleaved,
+x0002 has no gap: threshold 60.30; the detector finds 25%, 17% and 23% at strengths 19, 75 and 300 (the baseline 0
+to 3%); 0 of 20 held-out runs are over. Its gap at 19 to 300 on 10 blocks was what confirmed it and made its search
+owed. With common's agreement, its search in pass2 (live12-x0002-search) was taken off the queue, so no search is run
+on a gap that does not hold. The next live cell is queued after x0035's test instead.
