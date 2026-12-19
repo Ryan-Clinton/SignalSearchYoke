@@ -12,7 +12,7 @@ what came of it. Observing is done with TelescopeYoke, which measures stars of m
 | 4 | 237913154949424640 | 03h 26m 34.4s, +42° 00′ 14″ | 13.4 | One eclipse, 0.63 mag, 6.8 h, every 2.67844 days | **31 December 2026** | Dates worked out; nothing scheduled |
 | 5 | 2198402757348761344 | 22h 11m 47.1s, +56° 41′ 05″ | 13.8 | Two eclipses, 0.56 and 0.18 mag, every 7.75832 days | 9 September 2027, view not checked | Possible |
 | 6 | 519576350012736640 | 01h 37m 19.9s, +67° 32′ 09″ | 12.3 | Two eclipses, 0.61 and 0.7 mag, every 20.56435 days | none this winter | Possible |
-| 7 | 1983808186729549696 (TYC 3625-1772-1) | 22h 41m 31.4s, +47° 38′ 02″ | 11.5 | An eclipse of 16 days, 0.10 mag; the deep one, 0.26 mag, is in 2030 | **4 to 20 March 2027** | Dates worked out; view not checked |
+| 7 | 1983808186729549696 (TYC 3625-1772-1) | 22h 41m 31.4s, +47° 38′ 02″ | 11.5 | An eclipse of 16 days, 0.10 mag; the deep one, 0.26 mag, is in 2030 | **4 to 20 March 2027** | Dates worked out; nothing scheduled |
 
 **Status** is one of: possible, dates worked out, scheduled, observed, measured, dropped.
 
@@ -97,9 +97,12 @@ and the same with `--period 1556.063 --middle 58364` for the shallow one.
 | **Shallow, 0.10 mag** | 4 March 2027 | 12 March, 16:00 ± 8 hours | 20 March |
 | Deep, 0.26 mag | 27 July 2030 | 3 August, 12:00 ± 6 hours | 10 August |
 
-**To watch in March 2027:** one short set of frames every clear night from mid-February to early April, before dawn, when the star is 31 to 38 degrees up
-in the north-east. A missed night costs little. 0.10 mag is five times TelescopeYoke's usual 2%, and at G 11.5 the frames must be
-short. No neighbour within 20 arcseconds matters: all are 8 magnitudes fainter or more.
+**To watch in March 2027:** one short set of frames every clear night from 4 to 20 March, before dawn, when the star is 34 to 36 degrees up
+in the north-east. A missed night costs little. **First, several nights outside eclipse**, in the evenings of December and
+January while it is high, with the same filter, exposure and pointing. They are needed for more than its usual brightness: a fading of 0.10 mag over 16 days
+depends on one night agreeing with the next, and how well TelescopeYoke does that for so bright a star has not been measured. Within a
+night 1 to 2% is realistic. Frames of 2 seconds or a lower gain, so as not to fill the camera's wells. No neighbour within 20 arcseconds matters: all are
+nearly 8 magnitudes fainter or more.
 It would be the first good cover of the shallow eclipse's whole shape.
 
 **Not claimed as a discovery.** A web search of its names and VizieR's lists found no mention; SIMBAD was down and
