@@ -64,7 +64,7 @@ filter. None of the five has a neighbour within 15 arcseconds that would spoil t
 
 **What an observation adds:** a well-covered eclipse from one telescope. ASAS-SN has only a few points in each, so
 the shape, the two depths and a timing to a minute or two are new. Star 6 is the
-most worth having when it can be had: it never sets from Britain, Gaia gave it no class, and which of its two eclipses is the deeper is not settled (0.65 ± 0.01 and 0.67 ± 0.07 mag).
+most worth having when it can be had: it never sets from Britain, Gaia gave it no class, and which of its two eclipses is the deeper is not settled (0.61 ± 0.02 and 0.66 ± 0.05 mag).
 Stars 3, 5 and 6 have their second eclipse well off the half-way point (0.27, 0.57 and 0.58 of the way round), so their orbits are not circles.
 
 **What others have already.** None is in VSX, looked up live on 19 December 2026 (within 36 arcseconds), nor in ZTF's, WISE's or TESS's lists or Gaia DR3's of
@@ -85,10 +85,9 @@ An orange giant, 4,400 K, about 4,000 parsecs away, not in VSX and with no class
 measurement agree on it:**
 
 - **Its light.** ASAS-SN saw it fade by 0.26 mag for 13 days in October 2017, January 2022 and April 2026, and by 0.10 mag for 16 days in
-  between, in August and September 2018. Each deep fading was timed by itself, at BJD 2458048.91 ± 0.30, 2459604.79 ± 0.57 and 2461160.98 ± 0.36: evenly spaced,
-  **1,556.0 ± 0.2 days** apart. The shallow eclipse was seen well only that once, so it gives no period of its own: when it came round in
-  late 2022 one night fell in the well faded part, 2 December, and it agrees. (An earlier version gave the deep period to ± 0.12, from nights drawn
-  at random, which is too sure with three eclipses.)
+  between, in August and September 2018. Each deep fading was timed by itself, at BJD 2458048.72 ± 0.52, 2459604.78 ± 0.54 and 2461160.99 ± 0.27:
+  **1,556.1 ± 0.3 days** apart. The shallow one was seen well only in 2018. From that and the deep ones' period it was due again on 7 December 2022: the one night well inside it, 2 December, was
+  down by 0.058 mag where 0.059 ± 0.014 was expected, with the 2022 nights kept out of the fit. (Earlier versions gave the period to ± 0.12 and then ± 0.2, which was too sure.)
 - **Its motion.** Gaia, from its path and its velocity together, finds an orbit of 1,578 ± 11 days, eccentricity 0.54, seen
   at 91.4 ± 1.6 degrees, which is edge-on. Its two stars should cross at MJD 58060 ± 5 and 58349 ± 7; the fadings were at 58048.4 and
   58364.1.
@@ -97,8 +96,9 @@ measurement agree on it:**
 has this star and star 6, 519576350012736640, each as a single unconfirmed event with no eclipse period. It gives Gaia's orbit beside this star without
 linking the two. Its SIMBAD check of 16 December found nothing at star 6; this star was not checked. Any report of either must cite it.
 
-**The two do not agree exactly.** Gaia's period is 22 days longer, 2.0 standard errors, and the crossings are 2.4 off, in opposite directions. Gaia's own data
-cover only about one and a quarter turns, which may be why. The eclipses give the better period.
+**The two do not agree within their errors.** Gaia's period is 22 ± 11 days longer, and its orbit has the stars cross 11.6 ± 3.2 days after the deep eclipse and 15.0 ± 4.7 days before the
+shallow one. Together that is a 1 in 20,000 chance, with the correlations Gaia gives for its errors. (Earlier versions took the errors as independent and called the two compatible.) The cause is not
+known; Gaia's data cover only about one and a quarter turns. The eclipses give the better period.
 
 So the likely answer is two stars eclipsing each other in turn, nothing stranger. It is rare all the same: the stars' sizes and masses
 could be measured from it, at a period where few pairs can be. No mass is given here, since the companion's own velocity
@@ -106,14 +106,14 @@ has not been measured.
 
     python tools/gaia_eclipse.py 1983808186729549696 --period 1556 --middle 58048.6 --from 61393 --reach 15
 
-and the same with `--period 1556.063 --middle 58364 --orbit 1556.03 0.23` for the shallow one: its middle comes from 2018 alone, its period and that
+and the same with `--period 1556.063 --middle 58364 --orbit 1556.14 0.28` for the shallow one: its middle comes from 2018 alone, its period and that
 period's error from the deep eclipses, since two stars on one orbit repeat both at the same rate. Both errors are carried into the dates. (An earlier version also used the one night of 2022 as
 an eclipse timed in its own right, and gave ± 14 hours, which was too sure.)
 
 | Eclipse | Begins | Middle | Ends |
 |---|---|---|---|
-| **Shallow, 0.10 mag** | 3 or 4 March 2027 | 12 March, about 05:30 ± 19 hours | 20 March |
-| Deep, 0.26 mag | 27 July 2030 | 3 August, 11:00 ± 13 hours | 10 August |
+| **Shallow, 0.10 mag** | 3 or 4 March 2027 | 12 March, about 07:00 ± 22 hours | 20 March |
+| Deep, 0.26 mag | 27 July 2030 | 3 August, about 15:00 ± 12 hours | 10 August |
 
 **To watch in March 2027:** one short set of frames every clear night from 4 to 20 March, before dawn, when the star is 34 to 36 degrees up
 in the north-east. A missed night costs little. **First, several nights outside eclipse**, in the evenings of December and

@@ -57,6 +57,38 @@ class Eclipses(unittest.TestCase):
         drawn = ecl.shared([(0, 58364.1, 0.6)], 1556.0, 0.2, 4000)
         self.assertAlmostEqual((drawn[:, 0] + 2 * drawn[:, 1]).std(), np.hypot(0.6, 0.4), delta=0.03)
 
+    def test_an_eclipse_that_did_not_happen_is_not_timed(self):
+        best = np.array([58364.1, 1556.0, 0.10, 8.2, 2.4])
+        nights = np.arange(-14, 15) + 0.1
+        t = np.sort(np.concatenate([58364 + nights, 59920 + nights, 61476 + nights[:8]]))
+        off = ecl.shape(best, t)
+        off[t > 59000] = 0.0                                                          # the light stayed constant when the second was due
+        self.assertEqual([ecl.windows(t, off, best, 15)[n][0] for n in (0, 1, 2)], ["seen", "not faded", "too few nights"])
+        self.assertEqual([e[0] for e in ecl.alone(t, off, best, 15, draws=20)], [0])
+
+    def test_a_time_at_the_edge_of_the_search_is_refused(self):
+        best = np.array([58364.1, 1556.0, 0.10, 8.2, 2.4])
+        t = 58350 + np.arange(0, 12) + 0.1                                            # fading as the window opens, and never seen to end
+        t, off = np.concatenate([t, 58700 + np.arange(40.0)]), np.repeat([0.1, 0.0], [12, 40])
+        self.assertEqual(ecl.windows(t, off, best, 15)[0][0], "seen")
+        self.assertEqual(ecl.alone(t, off, best, 15, draws=20), [])
+
+    def test_the_floor_never_outlasts_the_eclipse(self):
+        rng = np.random.default_rng(5)
+        t = np.sort(rng.uniform(57000, 61400, 4000))
+        off = np.where(ecl.shape([57010, 12.354, 1, 0.2, 0.19], t) > 0, 0.4, 0) + rng.normal(0, 0.02, len(t))
+        for fit in (ecl.fitted(t, off, (57010, 12.354)), ecl.second(t, off, 57010, 12.354, draws=2)[0]):
+            self.assertLess(fit[-1], fit[-2])
+
+    def test_only_the_true_period_explains_the_fadings(self):
+        rng = np.random.default_rng(2)
+        t = np.sort(rng.uniform(57000, 61400, 5000))
+        off = ecl.shape([57010, 12.354, 0.5, 0.2, 0.02], t) + ecl.shape([57019, 12.354, 0.4, 0.2, 0.02], t) + rng.normal(0, 0.02, len(t))
+        caught, all_, normal = ecl.explained(t, off, 12.354, (0.22, 0.22), 0.25)
+        self.assertGreater(caught, 0.95 * all_)
+        self.assertLess(normal, 0.2 * caught)
+        self.assertLess(ecl.explained(t, off, 64.40, (0.22, 0.22), 0.25)[0], 0.3 * all_)
+
     def test_the_second_eclipse_is_timed_with_the_period_held(self):
         rng = np.random.default_rng(2)
         t = np.sort(rng.uniform(57000, 61400, 5000))

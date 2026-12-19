@@ -46,16 +46,18 @@ def shape(p, t):
 
 
 def fitted(t, off, guess, reach=NEAR):
-    """The shape nearest the measurements within `reach` days of mid-eclipse, which is also the longest an eclipse may last each way."""
+    """The shape nearest the measurements within `reach` days of mid-eclipse, which is also the longest an eclipse may last each way.
+    The flat part is fitted as a share of the whole, so it can't outlast it."""
     from scipy.optimize import least_squares
     middle, period = guess[:2]
-    low, high = [middle - 0.5 * reach, period - 0.02 * reach, 0.01, 0.05, 0.0], [middle + 0.5 * reach, period + 0.02 * reach, 5.0, reach, reach]
+    low, high = [middle - 0.5 * reach, period - 0.02 * reach, 0.01, 0.05, 0.0], [middle + 0.5 * reach, period + 0.02 * reach, 5.0, reach, 0.99]
     near = np.abs((t - middle + period / 2) % period - period / 2) < reach
     t, off = t[near], off[near]
-    starts = [(middle + a * reach, period, 0.5, w * reach, w * reach / 2) for a in ((-0.15, 0, 0.15) if reach == NEAR else np.linspace(-0.3, 0.3, 13)) for w in ((0.2, 0.35) if reach == NEAR else (0.2, 0.3, 0.4, 0.5))] if len(guess) == 2 else [guess]
-    got = [least_squares(lambda p: shape(p, t) - off, np.clip(s, np.array(low) + 1e-6, np.array(high) - 1e-6), bounds=(low, high), loss="soft_l1", f_scale=0.05,
-                         x_scale=[0.05 * reach, 0.001 * reach, 0.1, 0.1 * reach, 0.1 * reach]) for s in starts]
-    return min(got, key=lambda r: r.cost).x
+    starts = [(middle + a * reach, period, 0.5, w * reach, f) for f in (0.05, 0.5) for a in ((-0.15, 0, 0.15) if reach == NEAR else np.linspace(-0.3, 0.3, 13)) for w in ((0.2, 0.35) if reach == NEAR else (0.2, 0.3, 0.4, 0.5))] if len(guess) == 2 else [(*guess[:4], f) for f in (guess[4] / guess[3], 0.02, 0.3, 0.6)]
+    got = [least_squares(lambda p: shape([*p[:4], p[3] * p[4]], t) - off, np.clip(s, np.array(low) + 1e-6, np.array(high) - 1e-6), bounds=(low, high), loss="soft_l1", f_scale=0.05,
+                         x_scale=[0.05 * reach, 0.001 * reach, 0.1, 0.1 * reach, 0.3]) for s in starts]
+    p = min(got, key=lambda r: r.cost).x
+    return np.array([*p[:4], p[3] * p[4]])
 
 
 def timed(t, off, guess, draws=DRAWS, seed=1, reach=NEAR):
@@ -92,18 +94,41 @@ def early_or_late(t, off, best, parts=5):
     return out
 
 
-def alone(t, off, best, reach, draws=150, seed=3):
-    """[(turn, middle, error)] of each eclipse seen at least half faded on three nights or more, timed by itself with the shape held as fitted. The
-    error is from nights drawn at random with repeats, and a shape as unsure as its own nights leave it."""
+def by_night(t, off):
+    """(middle time, median, measurements) of each night."""
+    night = np.floor(t)
+    rows = [np.flatnonzero(night == n) for n in np.unique(night)]
+    return np.array([t[k].mean() for k in rows]), np.array([np.median(off[k]) for k in rows]), np.array([len(k) for k in rows])
+
+
+def windows(t, off, best, reach):
+    """{turn: (what, nights due at least half faded, nights seen so)} for each eclipse due in the years measured. A night is seen faded when its median is
+    down by half the depth and by 3 times the nights' usual scatter, wherever in the window it falls: "seen" needs three. "not faded" had three nights due and none down."""
+    at, down, _ = by_night(t, off)
+    turn = np.round((at - best[0]) / best[1]).astype(int)
+    away = np.abs(at - best[0] - turn * best[1])
+    needed = max(best[2] / 2, 3 * 1.4826 * np.median(np.abs(down[away > best[3]])))
+    out = {}
+    for n in range(turn.min(), turn.max() + 1):
+        due = int(((turn == n) & (away < (best[3] + best[4]) / 2)).sum())
+        seen = int(((turn == n) & (away < reach) & (down >= needed)).sum())
+        out[n] = "seen" if seen >= 3 else "not faded" if due >= 3 and not seen else "too few nights", due, seen
+    return out
+
+
+def alone(t, off, best, reach, draws=600, seed=3):
+    """[(turn, middle, error)] of each eclipse seen faded on three nights or more, timed by itself with the shape held as fitted. The
+    error is from nights drawn at random with repeats, and a shape as unsure as its own nights leave it. One whose time, or that of more than
+    1 draw in 20, stops at the edge of the search is not fixed by its nights and is left out."""
     rng, out = np.random.default_rng(seed), []
     turn = np.round((t - best[0]) / best[1]).astype(int)
-    for n in np.unique(turn):
+    for n, (what, _, _) in windows(t, off, best, reach).items():
+        if what != "seen":
+            continue
         middle = best[0] + n * best[1]
         k = (turn == n) & (np.abs(t - middle) < reach)
         tt, oo, night = t[k], off[k], np.floor(t[k])
-        if len(np.unique(night[np.abs(tt - middle) < (best[3] + best[4]) / 2])) < 3:
-            continue
-        tries = middle + np.arange(-reach / 4, reach / 4, reach / 750)
+        tries = middle + np.arange(-reach / 3, reach / 3, reach / 750)
 
         def when(a, b, form):
             return tries[np.argmin([np.abs(shape([m, 1e6, *form], a) - b).sum() for m in tries])]
@@ -112,8 +137,25 @@ def alone(t, off, best, reach, draws=150, seed=3):
             rows = np.concatenate([np.flatnonzero(night == x) for x in rng.choice(names, len(names))])
             form = best[2:] * rng.normal(1, [0.035, 0.035, 0.09])
             drawn.append(when(tt[rows], oo[rows], form))
-        out.append((int(n), float(when(tt, oo, best[2:])), max(float(np.std(drawn)), reach / 750)))
+        at = when(tt, oo, best[2:])
+        if np.mean(np.isin([at] * draws + drawn, tries[[0, -1]])) > 0.05:
+            continue
+        out.append((int(n), float(at), max(float(np.std(drawn)), reach / 750)))
     return out
+
+
+def explained(t, off, period, widths, least):
+    """(faded measurements caught, all the faded ones, normal ones in the same places) when the light is folded on a period and two eclipses of those
+    widths (days, at half depth) are put where they catch the most. `least` is the fading, in magnitudes, that counts."""
+    phase, down, left, caught, normal = (t / period) % 1, off >= least, off >= least, 0, 0
+    places = np.unique(np.round(phase[down], 5))
+    for width in sorted(widths, reverse=True):
+        half = width / 2 / period
+        inside = [np.abs((phase[left] - x + 0.5) % 1 - 0.5) <= half for x in places]
+        best = places[int(np.argmax([i.sum() for i in inside]))]
+        mine = np.abs((phase - best + 0.5) % 1 - 0.5) <= half
+        caught, normal, left = caught + int((mine & left).sum()), normal + int((mine & ~down).sum()), left & ~mine
+    return caught, int(down.sum()), normal
 
 
 def line(events):
@@ -144,9 +186,10 @@ def second(t, off, middle, period, draws=200, seed=1):
     away, off, turn = away[k], off[k], np.round((t[k] - middle) / period)
 
     def fit(x, y, starts):
-        return min((least_squares(lambda p: shape([p[0], 1e6, p[1], p[2], p[3]], x) - y, s, bounds=((-0.5, 0.02, 0.05, 0), (0.5, 3, 1, 1)), loss="soft_l1",
-                                  f_scale=0.05, x_scale=(0.05, 0.1, 0.1, 0.1)) for s in starts), key=lambda r: r.cost).x
-    wide = [(m, 0.4, h, 0.02) for m in (-0.1, 0, 0.1) for h in (0.1, 0.15, 0.25)]
+        p = min((least_squares(lambda p: shape([p[0], 1e6, p[1], p[2], p[2] * p[3]], x) - y, s, bounds=((-0.5, 0.02, 0.05, 0), (0.5, 3, 1, 0.99)), loss="soft_l1",
+                               f_scale=0.05, x_scale=(0.05, 0.1, 0.1, 0.3)) for s in starts), key=lambda r: r.cost).x
+        return np.array([*p[:3], p[2] * p[3]])
+    wide = [(m, 0.4, h, f) for m in (-0.1, 0, 0.1) for h in (0.1, 0.15, 0.25) for f in (0.02, 0.4)]
     best = fit(away, off, wide)
     rng, names, others = np.random.default_rng(seed), np.unique(turn), []
     for _ in range(draws):
@@ -192,6 +235,9 @@ def main():
         raise SystemExit("the fit never moved: too few measurements on the way in and out")
     if a.reach != NEAR:
         events = alone(t, off, best, a.reach)
+        for n, (what, due, seen) in windows(t, off, best, a.reach).items():
+            what = "seen, but its time is not fixed by its nights" if what == "seen" and n not in [e[0] for e in events] else what
+            print(f"  eclipse {n}: {what} ({due} nights due half faded, {seen} seen so)")
         for event in events:
             print("  eclipse %d by itself: BJD - 2400000.5 = %.2f +- %.2f" % event)
         if len(events) < (1 if a.orbit else 2):

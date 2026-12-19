@@ -184,6 +184,17 @@ class Orbits(unittest.TestCase):
         made = self.row()["correlations"].strip("()").split(", ")
         self.assertEqual(made.index("0.9"), 65)
 
+    def test_an_orbit_from_movement_and_velocity_has_its_own_order(self):
+        names, _ = orbit.ORDERS["AstroSpectroSB1"]                             # the manual's entry for bit_index, 32767
+        self.assertEqual(names[8:], ("inclination", "semi_amplitude_primary", "center_of_mass_velocity", "eccentricity", "period", "t_periastron"))
+        pairs = [(i, j) for j in range(14) for i in range(j)]
+        tied = (names.index("arg_periastron"), names.index("t_periastron"))
+        row = self.row(solution_type="AstroSpectroSB1", bit_index="32767", correlations="(" + ", ".join("0.8" if p == tied else "0.0" for p in pairs) + ")",
+                       **{n: 1.0 for n in names[9:11]}, **{f"{n}_error": 0.01 for n in names[9:11]})
+        x, _ = orbit.draws(row, 20000)
+        self.assertAlmostEqual(np.corrcoef(x["arg_periastron"], x["t_periastron"])[0, 1], 0.8, delta=0.02)
+        self.assertLess(abs(np.corrcoef(x["period"], x["t_periastron"])[0, 1]), 0.05)
+
     def test_a_solution_of_another_kind_is_refused(self):
         for over in ({"bit_index": "8155"}, {"solution_type": "OrbitalAlternative"}):
             with self.assertRaises(SystemExit):

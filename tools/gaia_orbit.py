@@ -31,7 +31,8 @@ from gaia_rank import ask
 # the order of the correlations of an `Orbital` solution, the table's own (nss_two_body_orbit, bit_index), and the code of all twelve fitted
 NAMES = ("ra", "dec", "parallax", "pmra", "pmdec", "semi_major_axis", "arg_periastron", "pos_ascending_node", "inclination", "eccentricity",
          "period", "t_periastron")
-ALL_FITTED = 8191
+# each kind of solution read here: its parameters in the order of its correlations, and the code of all of them fitted (the manual's entry for bit_index)
+ORDERS = {"Orbital": (NAMES, 8191), "AstroSpectroSB1": ((*NAMES[:9], "semi_amplitude_primary", "center_of_mass_velocity", *NAMES[9:]), 32767)}
 EPOCH = 57936.375               # MJD of J2017.5, from which DR4's times of closest approach are counted
 SUN_AU = 0.00465
 MAIN_SEQUENCE = np.array([      # Suns, absolute G: Pecaut and Mamajek's table, version of the web page read 19 December 2026
@@ -40,22 +41,24 @@ MAIN_SEQUENCE = np.array([      # Suns, absolute G: Pecaut and Mamajek's table, 
 
 
 def spread(row):
-    """The covariance matrix of one `Orbital` solution with every parameter fitted, in the order of NAMES."""
-    if row["solution_type"] != "Orbital" or int(row["bit_index"]) != ALL_FITTED:
+    """(names, covariance matrix) of one solution with every parameter fitted, in the order its correlations are kept."""
+    names, fitted = ORDERS.get(row["solution_type"], ((), None))
+    if int(row["bit_index"]) != fitted:
         raise SystemExit(f"{row['solution_type']} solution, bit_index {row['bit_index']}: its correlations are in another order")
-    together = np.eye(len(NAMES))
-    upper = [(i, j) for j in range(len(NAMES)) for i in range(j)]              # column by column, as the table says
+    together = np.eye(len(names))
+    upper = [(i, j) for j in range(len(names)) for i in range(j)]              # column by column, as the table says
     for (i, j), c in zip(upper, map(float, row["correlations"].strip("()").split(",")), strict=True):
         together[i, j] = together[j, i] = c
-    errors = np.array([float(row[f"{n}_error"]) for n in NAMES])
-    return together * errors * errors[:, None]
+    errors = np.array([float(row[f"{n}_error"]) for n in names])
+    return names, together * errors * errors[:, None]
 
 
 def draws(row, number=200000, seed=1):
     """{parameter: values} drawn from the solution's errors, those that are orbits, and the share that are."""
-    values, turns = np.linalg.eigh(spread(row))
-    drawn = np.random.default_rng(seed).normal(size=(number, len(NAMES))) @ (turns * np.sqrt(np.clip(values, 0, None))).T
-    x = {n: float(row[n]) + drawn[:, k] for k, n in enumerate(NAMES)}
+    names, together = spread(row)
+    values, turns = np.linalg.eigh(together)
+    drawn = np.random.default_rng(seed).normal(size=(number, len(names))) @ (turns * np.sqrt(np.clip(values, 0, None))).T
+    x = {n: float(row[n]) + drawn[:, k] for k, n in enumerate(names)}
     ok = (x["period"] > 0) & (x["eccentricity"] >= 0) & (x["eccentricity"] < 0.95) & (x["semi_major_axis"] > 0) & (x["parallax"] > 0)
     return {n: v[ok] for n, v in x.items()}, float(ok.mean())
 
