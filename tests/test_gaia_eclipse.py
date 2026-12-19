@@ -28,6 +28,14 @@ class Eclipses(unittest.TestCase):
         self.assertAlmostEqual(best[0] + 137 * best[1], 58718.9 + 137 * 19.5737, delta=max(0.02, 4 * (others[:, 0] + 137 * others[:, 1]).std()))
         self.assertAlmostEqual(best[2], 0.5, delta=0.03)
 
+    def test_an_eclipse_of_days_seen_three_times_is_timed(self):
+        rng = np.random.default_rng(4)
+        t = np.sort(rng.uniform(57000, 61400, 3000))
+        off = ecl.shape([58048.6, 1556.0, 0.26, 6.4, 4.0], t) + rng.normal(0, 0.015, len(t))
+        best, others = ecl.timed(t, off, (58048, 1555.8), draws=30, reach=15)
+        for k, (true, least) in enumerate(((58048.6, 0.3), (1556.0, 0.2), (0.26, 0.02), (6.4, 0.5), (4.0, 0.8))):
+            self.assertAlmostEqual(best[k], true, delta=max(least, 4 * others[:, k].std()))
+
     def test_eclipses_that_come_early_and_late_are_seen_to(self):
         t, off = nights(lambda x: 0.1 * np.sin(2 * np.pi * (x - 57000) / 4400))
         best = np.array([58718.9, 19.5737, 0.5, 0.35, 0.1])

@@ -380,4 +380,5 @@ Next, in this order:
    already measures stars of magnitude 10.5 to 16, so nothing is built for it here. Targets are tracked in
    [telescope-targets.md](telescope-targets.md). The whole
    northern sky to G 14 has been searched for eclipses and odd light (`tools/gaia_north.py`): five eclipsing pairs not in VSX
-   are timed, and one can be watched on 31 December. Left: the four that faded with no period, and 1,718 other pairs not in VSX.
+   are timed, and one can be watched on 31 December. 1983808186729549696, a giant, is eclipsed every
+   1,556 days, and Gaia's own orbit agrees; its next eclipse is in March 2027. Left: whether it is known, the three that faded with no period, and 1,718 other pairs not in VSX.

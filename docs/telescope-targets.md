@@ -12,6 +12,7 @@ what came of it. Observing is done with TelescopeYoke, which measures stars of m
 | 4 | 237913154949424640 | 03h 26m 34.4s, +42° 00′ 14″ | 13.4 | One eclipse, 0.63 mag, 6.8 h, every 2.67844 days | **31 December 2026** | Dates worked out; nothing scheduled |
 | 5 | 2198402757348761344 | 22h 11m 47.1s, +56° 41′ 05″ | 13.8 | Two eclipses, 0.56 and 0.18 mag, every 7.75832 days | 9 September 2027, view not checked | Possible |
 | 6 | 519576350012736640 | 01h 37m 19.9s, +67° 32′ 09″ | 12.3 | Two eclipses, 0.61 and 0.7 mag, every 20.56435 days | none this winter | Possible |
+| 7 | 1983808186729549696 (TYC 3625-1772-1) | 22h 41m 31.4s, +47° 38′ 02″ | 11.5 | An eclipse of 16 days, 0.10 mag; the deep one, 0.26 mag, is in 2030 | **4 to 20 March 2027** | Dates worked out; view not checked |
 
 **Status** is one of: possible, dates worked out, scheduled, observed, measured, dropped.
 
@@ -71,6 +72,39 @@ arcseconds, nor in ZTF's, WISE's or TESS's lists or Gaia DR3's of eclipsing pair
 "dubious", with no usable period. SIMBAD was down and papers on single stars have not been searched.
 After an eclipse of our own has been measured, VSX is where they would be reported, which is Ryan's to decide.
 
+## 7. 1983808186729549696: a giant eclipsed every 4.3 years
+
+An orange giant, 4,400 K, about 4,000 parsecs away, not in VSX and with no class from Gaia. **Two independent kinds of
+measurement agree on it:**
+
+- **Its light.** ASAS-SN saw it fade by 0.26 mag for 13 days in October 2017, January 2022 and April 2026, and by 0.10 mag for 16 days in
+  between, in August 2018. The deep fadings alone give a period of 1,556.06 ± 0.12 days, the shallow ones 1,556.26 ± 0.19. The second
+  shallow one was caught on one night only, at its start.
+- **Its motion.** Gaia, from its path and its velocity together, finds an orbit of 1,578 ± 11 days, eccentricity 0.54, seen
+  at 91.4 ± 1.6 degrees, which is edge-on. Its two stars should cross at MJD 58060 ± 5 and 58349 ± 7; the fadings were at 58048.3 and
+  58364.1. They are 2.4 standard errors off in opposite directions, so the orbit or its errors are a little out.
+
+So the likely answer is two stars eclipsing each other in turn, nothing stranger. It is rare all the same: the stars' sizes and masses
+could be measured from it, at a period where few pairs can be. No mass is given here, since the companion's own velocity
+has not been measured.
+
+    python tools/gaia_eclipse.py 1983808186729549696 --period 1556 --middle 58048.6 --from 61393 --reach 15
+
+and the same with `--period 1556.063 --middle 58364` for the shallow one.
+
+| Eclipse | Begins | Middle | Ends |
+|---|---|---|---|
+| **Shallow, 0.10 mag** | 4 March 2027 | 12 March, 16:00 ± 8 hours | 20 March |
+| Deep, 0.26 mag | 27 July 2030 | 3 August, 12:00 ± 6 hours | 10 August |
+
+**To watch in March 2027:** one short set of frames every clear night from mid-February to early April, before dawn, when the star is 31 to 38 degrees up
+in the north-east. A missed night costs little. 0.10 mag is five times TelescopeYoke's usual 2%, and at G 11.5 the frames must be
+short. No neighbour within 20 arcseconds matters: all are 8 magnitudes fainter or more.
+It would be the first good cover of the shallow eclipse's whole shape.
+
+**Not claimed as a discovery.** A web search of its names and VizieR's lists found no mention; SIMBAD was down and
+the literature has not been searched properly. Gaia's orbit is published in DR4, its eclipses are not marked there.
+
 ## The search of the northern sky
 
     python tools/gaia_north.py light        then vsx, pick and study
@@ -87,10 +121,9 @@ or more: 2,368,401. It does not depend on where a radio telescope pointed.
 | ...single, not eclipsing to Gaia, not in VSX | 220 |
 
 **No star like Tabby's yet.** Of the 47 that faded most oddly and are not in VSX,
-most look like eclipsing pairs once ASAS-SN's nights are added, star 6 among them. Four that Gaia
-does not call eclipsing have no sound period, and are next to be looked at:
-370895959591587712 (G 13.6, 0.6 mag; ASAS-SN has it faint on four nights in 11 years), 4322617750005006976, 1859138579047528576 and
-1983808186729549696. Rare eclipses of a long period are the likely answer.
+most look like eclipsing pairs once ASAS-SN's nights are added, star 6 among them. Star 7 was another. Three that Gaia
+does not call eclipsing still have no sound period:
+370895959591587712 (G 13.6, 0.6 mag; ASAS-SN has it faint on five nights in 11 years), 4322617750005006976 and 1859138579047528576. Rare eclipses of a long period are the likely answer.
 
 Not looked at: the 1,718 pairs beyond the odd ones, the 36 slow changers fetched, and the sudden brightenings, nearly all of stars whose
 place Gaia measured badly, which is the mark of a close double.

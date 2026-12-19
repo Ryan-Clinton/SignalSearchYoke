@@ -39,28 +39,33 @@ def shape(p, t):
     return depth * np.clip((whole - away) / max(whole - flat, 1e-3), 0, 1)
 
 
-def fitted(t, off, guess):
+def fitted(t, off, guess, reach=NEAR):
+    """The shape nearest the measurements within `reach` days of mid-eclipse, which is also the longest an eclipse may last each way."""
     from scipy.optimize import least_squares
     middle, period = guess[:2]
-    low, high = [middle - 0.5, period - 0.02, 0.01, 0.05, 0.0], [middle + 0.5, period + 0.02, 5.0, NEAR, NEAR]
-    near = np.abs((t - middle + period / 2) % period - period / 2) < NEAR
+    low, high = [middle - 0.5 * reach, period - 0.02 * reach, 0.01, 0.05, 0.0], [middle + 0.5 * reach, period + 0.02 * reach, 5.0, reach, reach]
+    near = np.abs((t - middle + period / 2) % period - period / 2) < reach
     t, off = t[near], off[near]
-    starts = [(middle + a, period, 0.5, w, w / 2) for a in (-0.15, 0, 0.15) for w in (0.2, 0.35)] if len(guess) == 2 else [guess]
+    starts = [(middle + a * reach, period, 0.5, w * reach, w * reach / 2) for a in ((-0.15, 0, 0.15) if reach == NEAR else np.linspace(-0.3, 0.3, 13)) for w in ((0.2, 0.35) if reach == NEAR else (0.2, 0.3, 0.4, 0.5))] if len(guess) == 2 else [guess]
     got = [least_squares(lambda p: shape(p, t) - off, np.clip(s, np.array(low) + 1e-6, np.array(high) - 1e-6), bounds=(low, high), loss="soft_l1", f_scale=0.05,
-                         x_scale=[0.05, 0.001, 0.1, 0.1, 0.1]) for s in starts]
+                         x_scale=[0.05 * reach, 0.001 * reach, 0.1, 0.1 * reach, 0.1 * reach]) for s in starts]
     return min(got, key=lambda r: r.cost).x
 
 
-def timed(t, off, guess, draws=DRAWS, seed=1):
-    """The fit, and one from each random draw of whole eclipses."""
-    best = fitted(t, off, guess)
+def timed(t, off, guess, draws=DRAWS, seed=1, reach=NEAR):
+    """The fit, and one from each random draw of whole eclipses; of whole nights where an eclipse lasts for days, since few are then seen."""
+    best = fitted(t, off, guess, reach)
     turn = np.round((t - best[0]) / best[1]).astype(int)
-    by_turn = [np.flatnonzero(turn == n) for n in np.unique(turn)]
+    group = turn if reach == NEAR else np.floor(t)
+    if reach != NEAR:
+        near = np.abs(t - best[0] - turn * best[1]) < reach
+        t, off, group = t[near], off[near], group[near]
+    by_turn = [np.flatnonzero(group == n) for n in np.unique(group)]
     rng = np.random.default_rng(seed)
     others = []
     for _ in range(draws):
         k = np.concatenate([by_turn[i] for i in rng.integers(0, len(by_turn), len(by_turn))])
-        others.append(fitted(t[k], off[k], best))
+        others.append(fitted(t[k], off[k], best, reach))
     return best, np.array(others)
 
 
@@ -91,18 +96,21 @@ def main():
     ask.add_argument("--period", type=float, required=True)
     ask.add_argument("--middle", type=float, required=True, help="MJD of one eclipse")
     ask.add_argument("--from", dest="start", type=float, required=True, help="MJD from which to say the next ones")
+    ask.add_argument("--reach", type=float, default=NEAR, help="days either side of mid-eclipse to fit, for eclipses that last days")
     a = ask.parse_args()
     t, off = measurements(a.source_id)
-    best, others = timed(t, off, (a.middle, a.period))
+    best, others = timed(t, off, (a.middle, a.period), reach=a.reach)
     spread = others.std(axis=0)
+    if not spread[[0, 3]].all():
+        raise SystemExit("the fit never moved: too few measurements on the way in and out")
     print(f"{len(t)} measurements, MJD {t[0]:.0f} to {t[-1]:.0f}")
     for name, value, error in zip(("middle, MJD", "period, days", "depth, mag", "half of the whole, days", "half of the flat part, days"), best, spread):
         print(f"  {name}: {value:.5f} +- {error:.5f}")
     for odd in (0, 1):
         turn = np.round((t - best[0]) / best[1]).astype(int)
         floor = (np.abs(t - best[0] - turn * best[1]) < max(best[4], 0.05)) & (turn % 2 == odd)
-        print(f"  {'odd' if odd else 'even'} eclipses: {floor.sum()} measurements at the floor, median {np.median(off[floor]):.3f} mag, scatter {np.std(off[floor]):.3f}")
-    for row in early_or_late(t, off, best):
+        print(f"  {'odd' if odd else 'even'} eclipses: {floor.sum()} measurements at the floor, median {np.median(off[floor]):.3f} mag, scatter {np.std(off[floor]):.3f}") if floor.any() else None
+    for row in early_or_late(t, off, best) if a.reach == NEAR else ():
         print("  about MJD %d: %d measurements over 0.2 mag down, late by %.3f +- %.3f days" % row)
     first = int(np.ceil((a.start - best[0]) / best[1]))
     for n in range(first, first + 5):
