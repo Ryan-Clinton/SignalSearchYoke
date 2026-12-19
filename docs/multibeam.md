@@ -115,14 +115,69 @@ An earlier version of this page gave 1,155 real hits of which 4 passed, and
   a beam.
 - About a fifth of blocks are too crowded to say anything.
 
+## The check on the beam itself
+
+Written down on 19 December 2026 before any of the scans it is to be measured on
+was read. It names what ties a one-beam pass to two or more others of the same
+beam in the same block:
+
+| Tie | When |
+|---|---|
+| drift alike | both drift, more than 500 Hz apart, at rates within 0.1 Hz/s of each other in proportion to their frequency, either way, so mirrored tracks count |
+| whole kilohertz apart | more than 500 Hz apart, by a whole number of kilohertz to within 25 Hz |
+| one wandering line | within 500 Hz, on different lines |
+
+and it marks a beam **in trouble** for the whole scan when, in any block of it,
+that beam reached 2,000 hits while nine or more of the 13 did not.
+
+The kinds of tie are those that settled BLC1
+([Sheikh et al. 2021](https://arxiv.org/abs/2111.06350)): lines of like drift in
+proportion to frequency, mirrored ones, and spacings that are multiples of
+clocks used in electronics. They judged likeness by eye, on one beam with OFF
+looks, so the limits above are this project's own, made from the one bad scan.
+Not used: harmonics, the change of drift during the recording, and intermodulation.
+
+**What is done with them.** A tied pass, or one in a beam in trouble, is held
+back and counted. It is not called interference: a transmitter could send
+several even lines. What would show a receiver at fault is the same family in
+the same beam while it points at other places, on other days, and that is looked
+for across all the scans afterwards. The scan is not thrown away: the other
+beams' passes stand, in blocks where all 13 beams could be measured. A block
+where any beam can't be measured stays inconclusive, so this is never a test of
+12 beams.
+
+## The scans it is to be measured on
+
+[multibeam-validation.json](multibeam-validation.json): 62 scans on the 35 days
+that none of the rules was made from, 31 in each half of the band, three blocks
+each, drawn at random and fixed by the files' addresses, sizes and server tags.
+(The archive gives no checksums.) One scan a half a day is all that can be
+separate: the survey has 43 to 45 days in each half, so a sample of 100 scans
+from 100 days does not exist. More scans of the same days can be added, but count
+for less.
+
+In each block 140 signals are planted: plain, level, curved, sent half the time,
+at the beam's half-power edge, five evenly spaced from one source, and on top of
+real interference; half of them weak (30) and half strong (300). These are of
+constant power: the strength is what a signal would have standing still, so a
+fast one is spread thinner and is harder to find.
+
+What will be reported, whatever it is: passes that drift and passes that do not,
+tied and not, by scan and by day; blocks that could not be used; and for each
+kind of planted signal how many are found, kept and tied. **The test is fit to
+use on a star if no more than 2 scans have a drifting pass that is neither tied
+nor in a beam in trouble, and 90% or more of the plain, level and curved signals
+that are found at 300 are kept and untied.** Two or fewer in 62 means under 10% of scans
+at 95% confidence, if all can be used. Every such pass is also looked at.
+
+    python tools/multibeam.py --sample docs/multibeam-validation.json --part 1/4
+
 ## Before any star's recording is searched
 
-1. **A check on the beam itself,** for what beam 7 did: its passes judged
-   together across the scan (lines at even spacings, several lines drifting
-   alike, the beam far more crowded than the rest). It would be drawn up from
-   this sample, so it has to be measured on new days, with the planted signals
-   it loses.
+1. The measurement above.
 2. A pass then has to come back in another recording of the same field (363
    fields have two or more whole scans in the upper half of the band). It is
    never a candidate by itself.
-3. The star's beam and the rule written down before the recording is read.
+3. Beam responses measured for each feed, before anything is said in watts about
+   what the test would have seen.
+4. The star's beam and the rule written down before the recording is read.

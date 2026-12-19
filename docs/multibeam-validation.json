@@ -1,0 +1,4856 @@
+{
+ "seed": 20261220,
+ "days_left_out": [
+  58264,
+  58268,
+  58270,
+  58275,
+  58326,
+  58338,
+  58345,
+  58355,
+  58410,
+  58574,
+  58663,
+  58664,
+  58665
+ ],
+ "scans": [
+  {
+   "target": "G313.48-5.86",
+   "scan": "58263_26299",
+   "mjd": 58263,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc02/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2662618365,
+     "etag": "\"5b2f52cf-9eb454fd\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc04/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2782974477,
+     "etag": "\"5b2f5c98-a5e0d20d\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc06/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2785778432,
+     "etag": "\"5b2f5b33-a60b9b00\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc10/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2751480849,
+     "etag": "\"5b2f5460-a4004411\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc12/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2756335499,
+     "etag": "\"5b2f4a82-a44a578b\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc14/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2888011929,
+     "etag": "\"5b2f53f2-ac239099\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc16/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2781689831,
+     "etag": "\"5b2f528d-a5cd37e7\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc20/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2744801692,
+     "etag": "\"5b2f4aeb-a39a599c\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc22/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2764970743,
+     "etag": "\"5b2f37dd-a4ce1af7\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc24/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2752092209,
+     "etag": "\"5b2f5030-a4099831\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc26/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2788001079,
+     "etag": "\"5b2f4e00-a62d8537\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc00/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2756889388,
+     "etag": "\"5b2f52cb-a452cb2c\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0303_2018-05-25T04:00/blc32/guppi_58263_26299_042012_G313.48-5.86_0001.0000.h5",
+     "bytes": 2748209314,
+     "etag": "\"5b2f4663-a3ce58a2\""
+    }
+   }
+  },
+  {
+   "target": "G7.00-3.64",
+   "scan": "58267_45208",
+   "mjd": 58267,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc02/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2644242524,
+     "etag": "\"5b30cb77-9d9bf05c\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc04/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2900627870,
+     "etag": "\"5b30cc6a-ace4119e\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc06/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2668513866,
+     "etag": "\"5b30bf9c-9f0e4a4a\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc10/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2780575563,
+     "etag": "\"5b31789e-a5bc374b\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc12/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2820188962,
+     "etag": "\"5b317002-a818ab22\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc14/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2807608580,
+     "etag": "\"5b312503-a758b504\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc16/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2723931232,
+     "etag": "\"5b31243b-a25be460\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc20/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2628131949,
+     "etag": "\"5b3081c9-9ca61c6d\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc22/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2641259695,
+     "etag": "\"5b3116cf-9d6e6caf\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc24/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2762604322,
+     "etag": "\"5b316d2a-a4a9ff22\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc26/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2793433835,
+     "etag": "\"5b30a1dd-a6806aeb\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc00/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2815641266,
+     "etag": "\"5b30d3d2-a7d346b2\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc32/guppi_58267_45208_045969_G7.00-3.64_0001.0000.h5",
+     "bytes": 2843787034,
+     "etag": "\"5b30eaa3-a980bf1a\""
+    }
+   }
+  },
+  {
+   "target": "G28.58-4.65",
+   "scan": "58267_60781",
+   "mjd": 58267,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc01/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2785782633,
+     "etag": "\"5c592cfb-a60bab69\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc03/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2830072832,
+     "etag": "\"5c592fb9-a8af7c00\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc05/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2663110693,
+     "etag": "\"5c593091-9ebbd825\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc07/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2799147985,
+     "etag": "\"5c592f8d-a6d79bd1\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc11/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2837665496,
+     "etag": "\"5c5931d5-a92356d8\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc13/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2670503821,
+     "etag": "\"5c5932e1-9f2ca78d\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc15/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2877527769,
+     "etag": "\"5c593034-ab8396d9\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc17/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2761915953,
+     "etag": "\"5c592db3-a49f7e31\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc21/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2797413057,
+     "etag": "\"5c592dee-a6bd22c1\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc23/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2816785976,
+     "etag": "\"5c592f96-a7e4be38\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc25/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2805441925,
+     "etag": "\"5c592f80-a737a585\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc27/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2801383933,
+     "etag": "\"5c592ed8-a6f9b9fd\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0306_2018-05-29T07:00/blc31/guppi_58267_60781_052467_G28.58-4.65_0001.0000.h5",
+     "bytes": 2851569589,
+     "etag": "\"5c592e3f-a9f77fb5\""
+    }
+   }
+  },
+  {
+   "target": "G50.87-4.85",
+   "scan": "58269_60070",
+   "mjd": 58269,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc02/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2809304443,
+     "etag": "\"5b335813-a772957b\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc04/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2650604342,
+     "etag": "\"5b32290b-9dfd0336\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc06/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2789114720,
+     "etag": "\"5b354d2a-a63e8360\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc10/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2757779175,
+     "etag": "\"5b31e594-a4605ee7\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc12/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2761081552,
+     "etag": "\"5b366030-a492c2d0\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc14/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2894626003,
+     "etag": "\"5b32c5d5-ac887cd3\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc16/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2788138056,
+     "etag": "\"5b3339bd-a62f9c48\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc20/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2757543337,
+     "etag": "\"5b32e611-a45cc5a9\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc22/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2767755958,
+     "etag": "\"5b33062c-a4f89ab6\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc24/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2625437304,
+     "etag": "\"5b33b2d3-9c7cfe78\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc26/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2652380980,
+     "etag": "\"5b31b0e9-9e181f34\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc00/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2757009305,
+     "etag": "\"5b32115c-a4549f99\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc32/guppi_58269_60070_124268_G50.87-4.85_0001.0000.h5",
+     "bytes": 2619390938,
+     "etag": "\"5b323150-9c20bbda\""
+    }
+   }
+  },
+  {
+   "target": "G22.28-3.44",
+   "scan": "58269_69158",
+   "mjd": 58269,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc01/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2624691117,
+     "etag": "\"5c592de5-9c719bad\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc03/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2771821192,
+     "etag": "\"5c5930ba-a536a288\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc05/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2772313815,
+     "etag": "\"5c5931b0-a53e26d7\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc07/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2685511262,
+     "etag": "\"5c5930a4-a011a65e\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc11/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2664020705,
+     "etag": "\"5c593043-9ec9bae1\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc13/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2837194056,
+     "etag": "\"5c5930fd-a91c2548\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc15/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2774199717,
+     "etag": "\"5c592ea6-a55aeda5\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc17/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2623193804,
+     "etag": "\"5c592ea8-9c5ac2cc\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc21/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2780376981,
+     "etag": "\"5c592ec8-a5b92f95\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc23/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2634828815,
+     "etag": "\"5c5930a3-9d0c4c0f\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc25/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2626547485,
+     "etag": "\"5c5930ac-9c8def1d\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc27/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2791739500,
+     "etag": "\"5c592fed-a666906c\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0308_2018-05-31T09:00/blc31/guppi_58269_69158_128060_G22.28-3.44_0001.0000.h5",
+     "bytes": 2763360500,
+     "etag": "\"5c592f30-a4b588f4\""
+    }
+   }
+  },
+  {
+   "target": "G32.20-3.64",
+   "scan": "58273_52807",
+   "mjd": 58273,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc01/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2769082387,
+     "etag": "\"5c592e5d-a50cd813\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc03/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2772600924,
+     "etag": "\"5c593155-a542885c\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc05/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2633662047,
+     "etag": "\"5c593263-9cfa7e5f\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc07/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2829517454,
+     "etag": "\"5c593167-a8a7028e\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc11/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2782446880,
+     "etag": "\"5c593075-a5d8c520\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc13/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2714766584,
+     "etag": "\"5c593138-a1d00cf8\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc15/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2773299531,
+     "etag": "\"5c592edf-a54d314b\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc17/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2628930548,
+     "etag": "\"5c592f41-9cb24bf4\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc21/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2636467045,
+     "etag": "\"5c592f4d-9d254b65\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc23/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2632079832,
+     "etag": "\"5c593148-9ce259d8\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc25/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2628976801,
+     "etag": "\"5c593162-9cb300a1\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc27/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2639463108,
+     "etag": "\"5c59308f-9d5302c4\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0310_2018-06-04T11:00/blc31/guppi_58273_52807_265433_G32.20-3.64_0001.0000.h5",
+     "bytes": 2754964172,
+     "etag": "\"5c592fbd-a4356acc\""
+    }
+   }
+  },
+  {
+   "target": "G235.20-56.09",
+   "scan": "58277_72412",
+   "mjd": 58277,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc02/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2806824653,
+     "etag": "\"5b32d83c-a74cbecd\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc04/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2793806817,
+     "etag": "\"5b329a75-a6861be1\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc06/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2800772641,
+     "etag": "\"5b32aecb-a6f06621\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc10/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2777097515,
+     "etag": "\"5b3323d3-a587252b\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc12/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2775207878,
+     "etag": "\"5b32ebfe-a56a4fc6\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc14/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2736461670,
+     "etag": "\"5b32d9d6-a31b1766\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc16/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2788848235,
+     "etag": "\"5b32e36c-a63a726b\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc20/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2765891135,
+     "etag": "\"5b3285a8-a4dc263f\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc22/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2793687365,
+     "etag": "\"5b32838f-a6844945\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc24/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2644409375,
+     "etag": "\"5b33518e-9d9e7c1f\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc26/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2797622683,
+     "etag": "\"5b3287ba-a6c0559b\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc00/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2774116809,
+     "etag": "\"5b32c921-a559a9c9\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc32/guppi_58277_72412_111686_G235.20-56.09_0001.0000.h5",
+     "bytes": 2763303352,
+     "etag": "\"5b32d05b-a4b4a9b8\""
+    }
+   }
+  },
+  {
+   "target": "G37.22-2.22",
+   "scan": "58277_59001",
+   "mjd": 58277,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc01/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2637147227,
+     "etag": "\"5c592f9c-9d2fac5b\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc03/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2775085936,
+     "etag": "\"5c5932cc-a5687370\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc05/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2778700670,
+     "etag": "\"5c593420-a59f9b7e\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc07/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2698720271,
+     "etag": "\"5c59332c-a0db340f\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc11/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2634056733,
+     "etag": "\"5c593365-9d00841d\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc13/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2862099016,
+     "etag": "\"5c593493-aa982a48\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc15/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2633766574,
+     "etag": "\"5c593195-9cfc16ae\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc17/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2764525897,
+     "etag": "\"5c5930a2-a4c75149\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc21/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2637611107,
+     "etag": "\"5c593096-9d36c063\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc23/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2774104020,
+     "etag": "\"5c5932f9-a55977d4\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc25/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2788693905,
+     "etag": "\"5c5932f1-a6381791\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc27/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2789204300,
+     "etag": "\"5c593241-a63fe14c\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0314_2018-06-08T15:00/blc31/guppi_58277_59001_106090_G37.22-2.22_0001.0000.h5",
+     "bytes": 2622405652,
+     "etag": "\"5c59312b-9c4ebc14\""
+    }
+   }
+  },
+  {
+   "target": "G283.62-38.53",
+   "scan": "58285_83945",
+   "mjd": 58285,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc02/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2797162244,
+     "etag": "\"5b33bf06-a6b94f04\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc04/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2779031679,
+     "etag": "\"5b3355e4-a5a4a87f\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc06/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2784325013,
+     "etag": "\"5b338971-a5f56d95\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc10/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2622316261,
+     "etag": "\"5b3419a4-9c4d5ee5\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc12/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2763264854,
+     "etag": "\"5b33d574-a4b41356\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc14/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2746256410,
+     "etag": "\"5b33c42d-a3b08c1a\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc16/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2790959994,
+     "etag": "\"5b33c769-a65aab7a\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc20/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2763301812,
+     "etag": "\"5b3363c5-a4b4a3b4\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc22/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2771217797,
+     "etag": "\"5b337082-a52d6d85\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc24/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2636384526,
+     "etag": "\"5b351b7b-9d24090e\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc26/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2784383119,
+     "etag": "\"5b335105-a5f6508f\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc00/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2758434935,
+     "etag": "\"5b338c5e-a46a6077\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc32/guppi_58285_83945_118184_G283.62-38.53_0001.0000.h5",
+     "bytes": 2766484193,
+     "etag": "\"5b339c08-a4e532e1\""
+    }
+   }
+  },
+  {
+   "target": "G279.65-38.53",
+   "scan": "58285_80067",
+   "mjd": 58285,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc01/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2798783695,
+     "etag": "\"5c58fbd5-a6d20ccf\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc03/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2772435950,
+     "etag": "\"5c590289-a54003ee\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc05/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2785188248,
+     "etag": "\"5c590926-a6029998\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc07/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2778007392,
+     "etag": "\"5c5902dd-a5950760\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc11/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2616497775,
+     "etag": "\"5c590257-9bf4966f\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc13/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2744652841,
+     "etag": "\"5c59035c-a3981429\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc15/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2644905911,
+     "etag": "\"5c59006c-9da60fb7\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc17/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2761821990,
+     "etag": "\"5c590045-a49e0f26\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc21/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2771421929,
+     "etag": "\"5c58fe76-a5308ae9\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc23/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2606747147,
+     "etag": "\"5c590234-9b5fce0b\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc25/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2794478107,
+     "etag": "\"5c590229-a6905a1b\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc27/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2607627425,
+     "etag": "\"5c5908d7-9b6d3ca1\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc31/guppi_58285_80067_116566_G279.65-38.53_0001.0000.h5",
+     "bytes": 2755660961,
+     "etag": "\"5c590508-a4400ca1\""
+    }
+   }
+  },
+  {
+   "target": "G241.27-4.85",
+   "scan": "58286_00290",
+   "mjd": 58286,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc02/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2805155568,
+     "etag": "\"5b33eb33-a73346f0\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc04/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2784804370,
+     "etag": "\"5b3379a6-a5fcbe12\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc06/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2786322482,
+     "etag": "\"5b33a323-a613e832\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc10/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2750471564,
+     "etag": "\"5b350111-a3f0dd8c\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc12/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2754980175,
+     "etag": "\"5b33f5ec-a435a94f\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc14/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2749957629,
+     "etag": "\"5b33eb08-a3e905fd\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc16/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2783313204,
+     "etag": "\"5b33f4e9-a5e5fd34\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc20/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2753493991,
+     "etag": "\"5b3384c5-a41efbe7\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc22/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2765951596,
+     "etag": "\"5b3395e9-a4dd126c\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc24/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2757582754,
+     "etag": "\"5b353d8e-a45d5fa2\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc26/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2788877832,
+     "etag": "\"5b33732f-a63ae608\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc00/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2757257799,
+     "etag": "\"5b33b975-a4586a47\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc32/guppi_58286_00290_119329_G241.27-4.85_0001.0000.h5",
+     "bytes": 2752681477,
+     "etag": "\"5b33c57b-a4129605\""
+    }
+   }
+  },
+  {
+   "target": "G256.78-4.65",
+   "scan": "58286_12781",
+   "mjd": 58286,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc01/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2791087142,
+     "etag": "\"5c58fc06-a65c9c26\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc03/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2779366842,
+     "etag": "\"5c5902c3-a5a9c5ba\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc05/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2781747292,
+     "etag": "\"5c590963-a5ce185c\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc07/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2812883118,
+     "etag": "\"5c590319-a7a930ae\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc11/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2757549753,
+     "etag": "\"5c590293-a45cdeb9\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc13/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2874064318,
+     "etag": "\"5c59039b-ab4ebdbe\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc15/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2779674673,
+     "etag": "\"5c59009e-a5ae7831\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc17/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2759028024,
+     "etag": "\"5c59007f-a4736d38\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc21/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2774933695,
+     "etag": "\"5c58fea3-a56620bf\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc23/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2612611848,
+     "etag": "\"5c590273-9bb94b08\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc25/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2796165055,
+     "etag": "\"5c590262-a6aa17bf\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc27/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2752902881,
+     "etag": "\"5c590911-a415f6e1\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0318_2018-06-16T19:00/blc31/guppi_58286_12781_124541_G256.78-4.65_0001.0000.h5",
+     "bytes": 2753388701,
+     "etag": "\"5c590537-a41d609d\""
+    }
+   }
+  },
+  {
+   "target": "G223.07-4.85",
+   "scan": "58296_84139",
+   "mjd": 58296,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc02/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2661357391,
+     "etag": "\"5b353067-9ea1174f\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc04/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2783490471,
+     "etag": "\"5b34f21e-a5e8b1a7\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc06/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2646962116,
+     "etag": "\"5b34f5d8-9dc56fc4\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc10/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2747032136,
+     "etag": "\"5b365ff2-a3bc6248\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc12/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2613330057,
+     "etag": "\"5b353843-9bc44089\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc14/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2744144884,
+     "etag": "\"5b35472b-a39053f4\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc16/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2642821334,
+     "etag": "\"5b3536c3-9d8640d6\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc20/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2611393758,
+     "etag": "\"5b34f22b-9ba6b4de\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc22/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2765213965,
+     "etag": "\"5b34f0bb-a4d1d10d\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc24/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2619218376,
+     "etag": "\"5b36a781-9c1e19c8\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc26/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2788777069,
+     "etag": "\"5b34f42e-a6395c6d\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc00/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2617549497,
+     "etag": "\"5b34f862-9c04a2b9\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc32/guppi_58296_84139_360117_G223.07-4.85_0001.0000.h5",
+     "bytes": 2616065230,
+     "etag": "\"5b34f161-9bedfcce\""
+    }
+   }
+  },
+  {
+   "target": "G224.47-4.85",
+   "scan": "58296_83451",
+   "mjd": 58296,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc01/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2797954629,
+     "etag": "\"5c58fc39-a6c56645\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc03/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2638687636,
+     "etag": "\"5c590435-9d472d94\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc05/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2647765005,
+     "etag": "\"5c590468-9dd1b00d\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc07/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2671245500,
+     "etag": "\"5c5909dd-9f37f8bc\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc11/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2614724620,
+     "etag": "\"5c590937-9bd9880c\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc13/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2749301948,
+     "etag": "\"5c590517-a3df04bc\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc15/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2780672371,
+     "etag": "\"5c590202-a5bdb173\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc17/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2756733221,
+     "etag": "\"5c59068e-a4506925\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc21/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2771508183,
+     "etag": "\"5c58fed1-a531dbd7\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc23/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2754258858,
+     "etag": "\"5c5903ee-a42aa7aa\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc25/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2796996364,
+     "etag": "\"5c590907-a6b6c70c\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc27/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2742485243,
+     "etag": "\"5c5903b3-a37700fb\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc31/guppi_58296_83451_359830_G224.47-4.85_0001.0000.h5",
+     "bytes": 2752819733,
+     "etag": "\"5c5900f3-a414b215\""
+    }
+   }
+  },
+  {
+   "target": "G283.50-4.85",
+   "scan": "58297_22459",
+   "mjd": 58297,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc02/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2799196103,
+     "etag": "\"5b367500-a6d857c7\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc04/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2782649829,
+     "etag": "\"5b351817-a5dbdde5\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc06/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2781933908,
+     "etag": "\"5b363c2d-a5d0f154\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc10/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2620943706,
+     "etag": "\"5b378aab-9c386d5a\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc12/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2757532311,
+     "etag": "\"5b36a211-a45c9a97\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc14/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2887556210,
+     "etag": "\"5b3686c5-ac1c9c72\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc16/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2783590013,
+     "etag": "\"5b36793f-a5ea367d\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc20/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2753973990,
+     "etag": "\"5b350b71-a4264ee6\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc22/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2769328355,
+     "etag": "\"5b3520f7-a51098e3\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc24/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2766088473,
+     "etag": "\"5b37d679-a4df2919\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc26/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2648163249,
+     "etag": "\"5b350cdf-9dd7c3b1\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc00/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2755808690,
+     "etag": "\"5b355126-a4424db2\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0320_2018-06-27T21:00/blc32/guppi_58297_22459_370431_G283.50-4.85_0001.0000.h5",
+     "bytes": 2763702868,
+     "etag": "\"5b3549f2-a4bac254\""
+    }
+   }
+  },
+  {
+   "target": "G240.92-5.86",
+   "scan": "58297_82909",
+   "mjd": 58297,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc01/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2658801492,
+     "etag": "\"5c58fcb5-9e7a1754\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc03/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2774400346,
+     "etag": "\"5c5904b0-a55dfd5a\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc05/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2649006479,
+     "etag": "\"5c59099e-9de4a18f\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc07/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2646717059,
+     "etag": "\"5c590489-9dc1b283\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc11/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2752813188,
+     "etag": "\"5c590401-a4149884\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc13/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2741509439,
+     "etag": "\"5c590a1f-a3681d3f\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc15/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2646565732,
+     "etag": "\"5c59063b-9dbf6364\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc17/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2622070260,
+     "etag": "\"5c5901dd-9c499df4\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc21/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2770702711,
+     "etag": "\"5c59039d-a5259177\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc23/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2612446754,
+     "etag": "\"5c590893-9bb6c622\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc25/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2657536123,
+     "etag": "\"5c5903cc-9e66c87b\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc27/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2746214811,
+     "etag": "\"5c590945-a3afe99b\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc31/guppi_58297_82909_395653_G240.92-5.86_0001.0000.h5",
+     "bytes": 2613932718,
+     "etag": "\"5c590567-9bcd72ae\""
+    }
+   }
+  },
+  {
+   "target": "G304.50-4.85",
+   "scan": "58298_24535",
+   "mjd": 58298,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc02/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 561363149,
+     "etag": "\"5b37b7e6-2175b8cd\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc04/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 557392784,
+     "etag": "\"5b36703a-21392390\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc06/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 557485340,
+     "etag": "\"5b369733-213a8d1c\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc10/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 550588088,
+     "etag": "\"5b38084b-20d14eb8\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc12/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 551880274,
+     "etag": "\"5b37e786-20e50652\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc14/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 579455561,
+     "etag": "\"5b37c785-2289ca49\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc16/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 556313915,
+     "etag": "\"5b37b37e-2128ad3b\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc20/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 549299478,
+     "etag": "\"5b36620f-20bda516\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc22/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 554130150,
+     "etag": "\"5b366163-21075ae6\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc24/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 551906346,
+     "etag": "\"5b38f667-20e56c2a\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc26/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 557802946,
+     "etag": "\"5b366d47-213f65c2\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc00/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 552056511,
+     "etag": "\"5b369285-20e7b6bf\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc32/guppi_58298_24535_407346_G304.50-4.85_0001.0000.h5",
+     "bytes": 550707375,
+     "etag": "\"5b367a76-20d320af\""
+    }
+   }
+  },
+  {
+   "target": "G187.60-3.64",
+   "scan": "58298_01365",
+   "mjd": 58298,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc01/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2760359455,
+     "etag": "\"5c58fcbe-a487be1f\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc03/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2636778658,
+     "etag": "\"5c5904bd-9d2a0ca2\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc05/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2774653128,
+     "etag": "\"5c5909a9-a561d8c8\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc07/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2821502691,
+     "etag": "\"5c590497-a82cb6e3\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc11/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2800024754,
+     "etag": "\"5c59040c-a6e4fcb2\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc13/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2830925293,
+     "etag": "\"5c590a2b-a8bc7ded\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc15/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2760672476,
+     "etag": "\"5c590644-a48c84dc\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc17/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2776125072,
+     "etag": "\"5c5901e9-a5784e90\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc21/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2638717919,
+     "etag": "\"5c5903a7-9d47a3df\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc23/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2764698515,
+     "etag": "\"5c5908a1-a4c9f393\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc25/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2628364628,
+     "etag": "\"5c5903d9-9ca9a954\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc27/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2659171727,
+     "etag": "\"5c59094f-9e7fbd8f\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0321_2018-06-28T22:00/blc31/guppi_58298_01365_397679_G187.60-3.64_0001.0000.h5",
+     "bytes": 2778931944,
+     "etag": "\"5c590572-a5a322e8\""
+    }
+   }
+  },
+  {
+   "target": "G1.28+1.41",
+   "scan": "58300_38679",
+   "mjd": 58300,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc02/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2750361585,
+     "etag": "\"5b390721-a3ef2ff1\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc04/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2755644015,
+     "etag": "\"5b390131-a43fca6f\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc06/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2621041334,
+     "etag": "\"5b38fe09-9c39eab6\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc10/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2865942543,
+     "etag": "\"5b3931d0-aad2d00f\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc12/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2702869674,
+     "etag": "\"5b391401-a11a84aa\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc14/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2688466885,
+     "etag": "\"5b39052f-a03ebfc5\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc16/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2678132097,
+     "etag": "\"5b390759-9fa10d81\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc20/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2677074843,
+     "etag": "\"5b38fa61-9f90eb9b\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc22/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2657287956,
+     "etag": "\"5b3900ef-9e62ff14\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc24/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2826384792,
+     "etag": "\"5b43073d-a8773598\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc26/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2608627247,
+     "etag": "\"5b38ff39-9b7c7e2f\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc00/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2676448542,
+     "etag": "\"5b3903df-9f875d1e\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc32/guppi_58300_38679_485345_G1.28+1.41_0001.0000.h5",
+     "bytes": 2669234704,
+     "etag": "\"5b39011f-9f194a10\""
+    }
+   }
+  },
+  {
+   "target": "G4.90+0.00",
+   "scan": "58300_38310",
+   "mjd": 58300,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc01/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2882846970,
+     "etag": "\"5c58fdbe-abd4c0fa\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc03/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2663212204,
+     "etag": "\"5c5905f4-9ebd64ac\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc05/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2667097380,
+     "etag": "\"5c590ae2-9ef8ad24\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc07/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2802516680,
+     "etag": "\"5c5905d8-a70b02c8\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc11/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2679691450,
+     "etag": "\"5c590549-9fb8d8ba\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc13/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2805784762,
+     "etag": "\"5c590b76-a73ce0ba\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc15/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2812435202,
+     "etag": "\"5c590763-a7a25b02\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc17/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2818234600,
+     "etag": "\"5c59030b-a7fad8e8\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc21/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2790536604,
+     "etag": "\"5c58fff5-a654359c\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc23/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2821079919,
+     "etag": "\"5c5909e0-a826436f\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc25/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2662378903,
+     "etag": "\"5c590511-9eb0ad97\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc27/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2828479658,
+     "etag": "\"5c590a8b-a8972caa\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb_2/PKS_0323_2018-07-01T00:00/blc31/guppi_58300_38310_485191_G4.90+0.00_0001.0000.h5",
+     "bytes": 2815119267,
+     "etag": "\"5c59067f-a7cb4fa3\""
+    }
+   }
+  },
+  {
+   "target": "G285.37-3.64",
+   "scan": "58304_25715",
+   "mjd": 58304,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc01/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2657825092,
+     "etag": "\"5c58fe6c-9e6b3144\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc03/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2780729872,
+     "etag": "\"5c58ff20-a5be9210\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc05/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2648371145,
+     "etag": "\"5c590b27-9ddaefc9\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc07/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2656030681,
+     "etag": "\"5c5906ab-9e4fcfd9\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc11/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2616932961,
+     "etag": "\"5c590615-9bfb3a61\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc13/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2735306171,
+     "etag": "\"5c590bbc-a30975bb\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc15/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2642824806,
+     "etag": "\"5c59079d-9d864e66\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc17/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2622086572,
+     "etag": "\"5c5903bc-9c49ddac\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc21/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2772511173,
+     "etag": "\"5c5904d7-a54129c5\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc23/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2611873293,
+     "etag": "\"5c590a1e-9bae060d\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc25/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2797124752,
+     "etag": "\"5c5905eb-a6b8bc90\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc27/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2611102038,
+     "etag": "\"5c590ace-9ba24156\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0326_2018-07-05T03:00/blc31/guppi_58304_25715_043755_G285.37-3.64_0001.0000.h5",
+     "bytes": 2753723671,
+     "etag": "\"5c5906b9-a4227d17\""
+    }
+   }
+  },
+  {
+   "target": "G41.18+0.20",
+   "scan": "58305_42899",
+   "mjd": 58305,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc02/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2747896543,
+     "etag": "\"5b433310-a3c992df\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc04/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2747101682,
+     "etag": "\"5b434324-a3bd71f2\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc06/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2753954991,
+     "etag": "\"5b433063-a42604af\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc10/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2707118515,
+     "etag": "\"5b433077-a15b59b3\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc12/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2828854045,
+     "etag": "\"5b433bd4-a89ce31d\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc14/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2835248864,
+     "etag": "\"5b4332e1-a8fe76e0\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc16/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2755594086,
+     "etag": "\"5b433a54-a43f0766\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc20/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2805575322,
+     "etag": "\"5b432edc-a739ae9a\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc22/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2800580711,
+     "etag": "\"5b433331-a6ed7867\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc24/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2673575513,
+     "etag": "\"5b433725-9f5b8659\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc26/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2761362277,
+     "etag": "\"5b4332bd-a4970b65\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc00/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2685404088,
+     "etag": "\"5b432a32-a01003b8\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc32/guppi_58305_42899_086974_G41.18+0.20_0001.0000.h5",
+     "bytes": 2844301289,
+     "etag": "\"5b433e3d-a98897e9\""
+    }
+   }
+  },
+  {
+   "target": "G301.12-3.44",
+   "scan": "58305_31261",
+   "mjd": 58305,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc01/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2796559069,
+     "etag": "\"5c5904d4-a6b01add\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc03/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2778515181,
+     "etag": "\"5c5906b7-a59cc6ed\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc05/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2646766761,
+     "etag": "\"5c5906ba-9dc274a9\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc07/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2662985754,
+     "etag": "\"5c590baf-9eb9f01a\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc11/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2758175647,
+     "etag": "\"5c590aec-a4666b9f\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc13/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2884549313,
+     "etag": "\"5c58ffd7-abeebac1\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc15/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2641549502,
+     "etag": "\"5c58fd66-9d72d8be\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc17/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2759796980,
+     "etag": "\"5c59083a-a47f28f4\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc21/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2771368229,
+     "etag": "\"5c5900ab-a52fb925\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc23/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2750363146,
+     "etag": "\"5c58fecd-a3ef360a\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc25/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2796249041,
+     "etag": "\"5c590ad3-a6ab5fd1\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc27/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2748712533,
+     "etag": "\"5c58ff8c-a3d60655\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0327_2018-07-06T04:00/blc31/guppi_58305_31261_082118_G301.12-3.44_0001.0000.h5",
+     "bytes": 2754859674,
+     "etag": "\"5c5902ef-a433d29a\""
+    }
+   }
+  },
+  {
+   "target": "G50.40-1.21",
+   "scan": "58306_49648",
+   "mjd": 58306,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc02/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2645414882,
+     "etag": "\"5b45e253-9dadd3e2\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc04/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2779282273,
+     "etag": "\"5b460815-a5a87b61\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc06/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2632844855,
+     "etag": "\"5b45b9e4-9cee0637\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc10/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2819860517,
+     "etag": "\"5b45eb0c-a813a825\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc12/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2646128964,
+     "etag": "\"5b45cec9-9db8b944\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc14/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2725662962,
+     "etag": "\"5b45db88-a27650f2\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc16/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2635649613,
+     "etag": "\"5b45cea9-9d18d24d\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc20/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2746015383,
+     "etag": "\"5b45d106-a3acde97\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc22/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2638906611,
+     "etag": "\"5b45c60a-9d4a84f3\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc24/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2822409358,
+     "etag": "\"5b45d8d2-a83a8c8e\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc26/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2769553656,
+     "etag": "\"5b45ca07-a51408f8\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc00/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2811964814,
+     "etag": "\"5b45c0b9-a79b2d8e\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc32/guppi_58306_49648_125838_G50.40-1.21_0001.0000.h5",
+     "bytes": 2749417645,
+     "etag": "\"5b463465-a3e0c8ad\""
+    }
+   }
+  },
+  {
+   "target": "G52.27+0.00",
+   "scan": "58306_57695",
+   "mjd": 58306,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc01/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 547448109,
+     "etag": "\"5c58ff36-20a1652d\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc03/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 414625362,
+     "etag": "\"5c58fcc9-18b6ae52\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc05/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 551381900,
+     "etag": "\"5c58ffd3-20dd6b8c\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc07/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 567708536,
+     "etag": "\"5c58ffb8-21d68b78\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc11/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 419717909,
+     "etag": "\"5c58ff63-19046315\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc13/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 564688875,
+     "etag": "\"5c5907ef-21a877eb\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc15/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 552635446,
+     "etag": "\"5c590464-20f08c36\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc17/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 561644756,
+     "etag": "\"5c58fd8d-217a04d4\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc21/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 558621622,
+     "etag": "\"5c58fc5c-214be3b6\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc23/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 562721643,
+     "etag": "\"5c590694-218a736b\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc25/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 413411343,
+     "etag": "\"5c58ff32-18a4280f\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc27/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 420647117,
+     "etag": "\"5c590666-191290cd\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0328_2018-07-07T05:00/blc31/guppi_58306_57695_129196_G52.27+0.00_0001.0000.h5",
+     "bytes": 560188504,
+     "etag": "\"5c58fd2e-2163cc58\""
+    }
+   }
+  },
+  {
+   "target": "G352.57-3.64",
+   "scan": "58325_48189",
+   "mjd": 58325,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc02/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2784872160,
+     "etag": "\"5b616f30-a5fdc6e0\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc04/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2784269741,
+     "etag": "\"5b612c03-a5f495ad\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc06/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2779734126,
+     "etag": "\"5b61014c-a5af606e\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc10/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2789852789,
+     "etag": "\"5b6216d3-a649c675\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc12/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2652030813,
+     "etag": "\"5b611d64-9e12c75d\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc14/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2715144190,
+     "etag": "\"5b611f1b-a1d5cffe\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc16/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2636224181,
+     "etag": "\"5b612ff5-9d2196b5\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc20/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2781524935,
+     "etag": "\"5b611686-a5cab3c7\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc22/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2802765278,
+     "etag": "\"5b6107c8-a70ecdde\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc24/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2642496006,
+     "etag": "\"5b6118da-9d814a06\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc26/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2781916241,
+     "etag": "\"5b611263-a5d0ac51\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc00/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2816844798,
+     "etag": "\"5b611a94-a7e5a3fe\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc32/guppi_58325_48189_810159_G352.57-3.64_0001.0000.h5",
+     "bytes": 2791856795,
+     "etag": "\"5b61070b-a6685a9b\""
+    }
+   }
+  },
+  {
+   "target": "G355.60-3.64",
+   "scan": "58325_52057",
+   "mjd": 58325,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc01/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2737768001,
+     "etag": "\"5c5905a2-a32f0641\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc03/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2765962023,
+     "etag": "\"5c590a25-a4dd3b27\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc05/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2755568987,
+     "etag": "\"5c59002b-a43ea55b\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc07/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2692471560,
+     "etag": "\"5c5907dd-a07bdb08\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc11/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2661372061,
+     "etag": "\"5c590737-9ea1509d\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc13/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2817173087,
+     "etag": "\"5c58fe26-a7eaa65f\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc15/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2614371878,
+     "etag": "\"5c58fc07-9bd42626\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc17/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2667949130,
+     "etag": "\"5c5904bc-9f05ac4a\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc21/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2650379988,
+     "etag": "\"5c590181-9df996d4\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc23/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2636318428,
+     "etag": "\"5c58fd46-9d2306dc\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc25/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2760749444,
+     "etag": "\"5c590713-a48db184\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc27/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2797470005,
+     "etag": "\"5c58fdf1-a6be0135\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0332_2018-07-26T09:00/blc31/guppi_58325_52057_811773_G355.60-3.64_0001.0000.h5",
+     "bytes": 2797234370,
+     "etag": "\"5c58fd73-a6ba68c2\""
+    }
+   }
+  },
+  {
+   "target": "G305.55-44.13",
+   "scan": "58327_78821",
+   "mjd": 58327,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc02/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2804709653,
+     "etag": "\"5b61c304-a72c7915\""
+    },
+    "2": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc04/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2787985034,
+     "etag": "\"5b615916-a62d468a\""
+    },
+    "3": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc06/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2781151785,
+     "etag": "\"5b612b61-a5c50229\""
+    },
+    "4": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc10/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2747043237,
+     "etag": "\"5b627a30-a3bc8da5\""
+    },
+    "5": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc12/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2756929395,
+     "etag": "\"5b6147af-a4536773\""
+    },
+    "6": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc14/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2892021131,
+     "etag": "\"5b6149fe-ac60bd8b\""
+    },
+    "7": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc16/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2779852469,
+     "etag": "\"5b615dbc-a5b12eb5\""
+    },
+    "8": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc20/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2746470041,
+     "etag": "\"5b61498f-a3b3ce99\""
+    },
+    "9": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc22/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2767990086,
+     "etag": "\"5b6135cc-a4fc2d46\""
+    },
+    "10": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc24/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2754036487,
+     "etag": "\"5b614407-a4274307\""
+    },
+    "11": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc26/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2648106975,
+     "etag": "\"5b613dd5-9dd6e7df\""
+    },
+    "12": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc00/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2753807038,
+     "etag": "\"5b6146e1-a423c2be\""
+    },
+    "13": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc32/guppi_58327_78821_895037_G305.55-44.13_0001.0000.h5",
+     "bytes": 2749348368,
+     "etag": "\"5b613254-a3dfba10\""
+    }
+   }
+  },
+  {
+   "target": "G357.47-4.85",
+   "scan": "58327_50213",
+   "mjd": 58327,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc01/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2617212567,
+     "etag": "\"5c5905f4-9bff7e97\""
+    },
+    "2": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc03/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2772719136,
+     "etag": "\"5c5907af-a5445620\""
+    },
+    "3": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc05/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2758307743,
+     "etag": "\"5c58fdd0-a4686f9f\""
+    },
+    "4": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc07/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2832582716,
+     "etag": "\"5c590075-a8d5c83c\""
+    },
+    "5": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc11/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2655437728,
+     "etag": "\"5c59001f-9e46c3a0\""
+    },
+    "6": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc13/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2693634911,
+     "etag": "\"5c5908bf-a08d9b5f\""
+    },
+    "7": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc15/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2626137820,
+     "etag": "\"5c590518-9c87aedc\""
+    },
+    "8": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc17/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2792486590,
+     "etag": "\"5c58fe2c-a671f6be\""
+    },
+    "9": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc21/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2640142313,
+     "etag": "\"5c58fcf1-9d5d5fe9\""
+    },
+    "10": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc23/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2769057611,
+     "etag": "\"5c59074b-a50c774b\""
+    },
+    "11": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc25/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2768321628,
+     "etag": "\"5c58ffe6-a5013c5c\""
+    },
+    "12": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc27/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2787450068,
+     "etag": "\"5c59071d-a6251cd4\""
+    },
+    "13": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb/PKS_0334_2018-07-28T11:00/blc31/guppi_58327_50213_883101_G357.47-4.85_0001.0000.h5",
+     "bytes": 2635445747,
+     "etag": "\"5c58fb8a-9d15b5f3\""
+    }
+   }
+  },
+  {
+   "target": "G281.52-37.31",
+   "scan": "58333_67788",
+   "mjd": 58333,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc02/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2798979438,
+     "etag": "\"5b69428c-a6d5096e\""
+    },
+    "2": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc04/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2769501352,
+     "etag": "\"5b6944ed-a5133ca8\""
+    },
+    "3": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc06/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2645815002,
+     "etag": "\"5b693044-9db3eeda\""
+    },
+    "4": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc10/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2611497957,
+     "etag": "\"5b693c0f-9ba84be5\""
+    },
+    "5": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc12/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2613860035,
+     "etag": "\"5b693fca-9bcc56c3\""
+    },
+    "6": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc14/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2892659447,
+     "etag": "\"5b693ffa-ac6a7af7\""
+    },
+    "7": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc16/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2641194453,
+     "etag": "\"5b69436a-9d6d6dd5\""
+    },
+    "8": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc20/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2754591172,
+     "etag": "\"5b693e1b-a42fb9c4\""
+    },
+    "9": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc22/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2628503273,
+     "etag": "\"5b6940ab-9cabc6e9\""
+    },
+    "10": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc24/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2621563159,
+     "etag": "\"5b693992-9c41e117\""
+    },
+    "11": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc26/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2787989629,
+     "etag": "\"5b693ddb-a62d587d\""
+    },
+    "12": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc00/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2617480791,
+     "etag": "\"5b6939b9-9c039657\""
+    },
+    "13": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc32/guppi_58333_67788_1106727_G281.52-37.31_0001.0000.h5",
+     "bytes": 2620361552,
+     "etag": "\"5b694a4e-9c2f8b50\""
+    }
+   }
+  },
+  {
+   "target": "G278.60-37.52",
+   "scan": "58333_64364",
+   "mjd": 58333,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc01/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2798559500,
+     "etag": "\"5c5900d6-a6cea10c\""
+    },
+    "2": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc03/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2772207884,
+     "etag": "\"5c58fda7-a53c890c\""
+    },
+    "3": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc05/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2647773381,
+     "etag": "\"5c5900bb-9dd1d0c5\""
+    },
+    "4": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc07/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2641654252,
+     "etag": "\"5c59085f-9d7471ec\""
+    },
+    "5": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc11/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2614168687,
+     "etag": "\"5c5907c5-9bd10c6f\""
+    },
+    "6": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc13/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2882718585,
+     "etag": "\"5c58fec5-abd2cb79\""
+    },
+    "7": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc15/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2784209847,
+     "etag": "\"5c58fc81-a5f3abb7\""
+    },
+    "8": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc17/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2618485896,
+     "etag": "\"5c59053d-9c12ec88\""
+    },
+    "9": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc21/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2771482019,
+     "etag": "\"5c5901ef-a53175a3\""
+    },
+    "10": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc23/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2613631540,
+     "etag": "\"5c58fdc9-9bc8da34\""
+    },
+    "11": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc25/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2795653741,
+     "etag": "\"5c590797-a6a24a6d\""
+    },
+    "12": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc27/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2740639917,
+     "etag": "\"5c58fe84-a35ad8ad\""
+    },
+    "13": {
+     "url": "http://blpd2.ssl.berkeley.edu/collate_mb_2/PKS_0335_2018-08-03T12:00/blc31/guppi_58333_64364_1105298_G278.60-37.52_0001.0000.h5",
+     "bytes": 2752028766,
+     "etag": "\"5c58fdeb-a408a05e\""
+    }
+   }
+  },
+  {
+   "target": "G300.30-45.55",
+   "scan": "58336_63945",
+   "mjd": 58336,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc02/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2656523173,
+     "etag": "\"5b699f03-9e5753a5\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc04/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2770517114,
+     "etag": "\"5b699a56-a522bc7a\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc06/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2642974261,
+     "etag": "\"5b698c1b-9d889635\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc10/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2619285166,
+     "etag": "\"5b6993e8-9c1f1eae\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc12/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2762571856,
+     "etag": "\"5b6998de-a4a98050\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc14/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2888809002,
+     "etag": "\"5b699d93-ac2fba2a\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc16/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2778016386,
+     "etag": "\"5b699c82-a5952a82\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc20/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2753841568,
+     "etag": "\"5b699778-a42449a0\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc22/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2628918147,
+     "etag": "\"5b699f63-9cb21b83\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc24/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2766771460,
+     "etag": "\"5b6996a3-a4e99504\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc26/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2650367647,
+     "etag": "\"5b6998c8-9df9669f\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc00/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2620226680,
+     "etag": "\"5b698d7d-9c2d7c78\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc32/guppi_58336_63945_042832_G300.30-45.55_0001.0000.h5",
+     "bytes": 2762899124,
+     "etag": "\"5b69a074-a4ae7eb4\""
+    }
+   }
+  },
+  {
+   "target": "G286.42-2.22",
+   "scan": "58336_86257",
+   "mjd": 58336,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc01/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2642186801,
+     "etag": "\"5c58fa62-9d7c9231\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc03/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2639650736,
+     "etag": "\"5c58fe56-9d55dfb0\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc05/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2637418586,
+     "etag": "\"5c59016e-9d33d05a\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc07/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2679849096,
+     "etag": "\"5c590148-9fbb4088\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc11/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2662509473,
+     "etag": "\"5c5900e1-9eb2aba1\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc13/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2676631535,
+     "etag": "\"5c590992-9f8a27ef\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc15/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2779930363,
+     "etag": "\"5c5905c4-a5b25efb\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc17/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2619864895,
+     "etag": "\"5c58fedb-9c27f73f\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc21/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2632959028,
+     "etag": "\"5c590281-9cefc434\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc23/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2621531980,
+     "etag": "\"5c590810-9c41674c\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc25/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2750645954,
+     "etag": "\"5c5900a8-a3f386c2\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc27/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2789680887,
+     "etag": "\"5c5907da-a64726f7\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0338_2018-08-06T15:00/blc31/guppi_58336_86257_052141_G286.42-2.22_0001.0000.h5",
+     "bytes": 2617293894,
+     "etag": "\"5c58fe7a-9c00bc46\""
+    }
+   }
+  },
+  {
+   "target": "G304.62-42.92",
+   "scan": "58337_65791",
+   "mjd": 58337,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc02/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2804799489,
+     "etag": "\"5b6aa68d-a72dd801\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc04/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2636301142,
+     "etag": "\"5b6aa0a2-9d22c356\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc06/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2781862759,
+     "etag": "\"5b6a8e93-a5cfdb67\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc10/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2755603331,
+     "etag": "\"5b6a9805-a43f2b83\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc12/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2760438421,
+     "etag": "\"5b6a9d93-a488f295\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc14/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2892510774,
+     "etag": "\"5b6aa134-ac683636\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc16/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2785554405,
+     "etag": "\"5b6aa090-a6082fe5\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc20/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2757560075,
+     "etag": "\"5b6a9db7-a45d070b\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc22/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2768563620,
+     "etag": "\"5b6aa610-a504eda4\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc24/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2625504149,
+     "etag": "\"5b6a9fd5-9c7e0395\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc26/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2650688483,
+     "etag": "\"5b6a9da5-9dfe4be3\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc00/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2761202401,
+     "etag": "\"5b6a90c6-a4949ae1\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc32/guppi_58337_65791_079651_G304.62-42.92_0001.0000.h5",
+     "bytes": 2620271653,
+     "etag": "\"5b6aa857-9c2e2c25\""
+    }
+   }
+  },
+  {
+   "target": "G279.30-38.73",
+   "scan": "58337_63511",
+   "mjd": 58337,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc01/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2797536593,
+     "etag": "\"5c5901a6-a6bf0551\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc03/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2772654867,
+     "etag": "\"5c58fe89-a5435b13\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc05/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2783919907,
+     "etag": "\"5c590897-a5ef3f23\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc07/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2785787409,
+     "etag": "\"5c5908b6-a60bbe11\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc11/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2754165755,
+     "etag": "\"5c59081f-a4293bfb\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc13/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2884636756,
+     "etag": "\"5c58ff2a-abf01054\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc15/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2781814292,
+     "etag": "\"5c58fcd5-a5cf1e14\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc17/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2757542629,
+     "etag": "\"5c590592-a45cc2e5\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc21/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2771898165,
+     "etag": "\"5c5905be-a537cf35\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc23/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2750042344,
+     "etag": "\"5c58fe23-a3ea50e8\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc25/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2795065411,
+     "etag": "\"5c5907f0-a6995043\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc27/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2605870810,
+     "etag": "\"5c58fee1-9b526eda\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0339_2018-08-07T16:00/blc31/guppi_58337_63511_078700_G279.30-38.73_0001.0000.h5",
+     "bytes": 2752420003,
+     "etag": "\"5c590484-a40e98a3\""
+    }
+   }
+  },
+  {
+   "target": "G238.00-56.09",
+   "scan": "58343_68011",
+   "mjd": 58343,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc02/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2659280806,
+     "etag": "\"5b789bf2-9e8167a6\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc04/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2642847377,
+     "etag": "\"5b789b16-9d86a691\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc06/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2635904924,
+     "etag": "\"5b789705-9d1cb79c\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc10/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2613033424,
+     "etag": "\"5b7898a0-9bbfb9d0\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc12/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2625294385,
+     "etag": "\"5b789b14-9c7ad031\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc14/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2736888003,
+     "etag": "\"5b789bbb-a32198c3\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc16/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2642599694,
+     "etag": "\"5b789a3b-9d82df0e\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc20/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2604886577,
+     "etag": "\"5b789931-9b436a31\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc22/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2625704773,
+     "etag": "\"5b7895bd-9c811345\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc24/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2619421900,
+     "etag": "\"5b789af3-9c2134cc\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc26/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2646120154,
+     "etag": "\"5b789b86-9db896da\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc30/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2621313691,
+     "etag": "\"5b78942e-9c3e129b\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc32/guppi_58343_68011_296870_G238.00-56.09_0001.0000.h5",
+     "bytes": 2608445680,
+     "etag": "\"5b789894-9b79b8f0\""
+    }
+   }
+  },
+  {
+   "target": "G274.87-2.42",
+   "scan": "58344_01658",
+   "mjd": 58344,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc02/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2659641050,
+     "etag": "\"5b78dfff-9e86e6da\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc04/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2779895565,
+     "etag": "\"5b78deb4-a5b1d70d\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc06/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2637211022,
+     "etag": "\"5b78d563-9d30a58e\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc10/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2617931813,
+     "etag": "\"5b78d5fa-9c0a7825\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc12/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2628827355,
+     "etag": "\"5b78d86c-9cb0b8db\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc14/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2727681528,
+     "etag": "\"5b78dd0e-a2951df8\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc16/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2643064362,
+     "etag": "\"5b78df2a-9d89f62a\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc20/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2606081790,
+     "etag": "\"5b78d7fd-9b55a6fe\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc22/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2627139692,
+     "etag": "\"5b78d0f7-9c96f86c\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc24/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2616024007,
+     "etag": "\"5b78d96d-9bed5bc7\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc26/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2783707563,
+     "etag": "\"5b78d8b0-a5ec01ab\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc30/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2757996928,
+     "etag": "\"5b78cd24-a463b180\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0340_2018-08-13T17:00/blc32/guppi_58344_01658_305235_G274.87-2.42_0001.0000.h5",
+     "bytes": 2612439042,
+     "etag": "\"5b78d683-9bb6a802\""
+    }
+   }
+  },
+  {
+   "target": "G319.08-3.44",
+   "scan": "58346_13174",
+   "mjd": 58346,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc02/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2643117858,
+     "etag": "\"5b7913b3-9d8ac722\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc04/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2781055332,
+     "etag": "\"5b790b85-a5c38964\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc06/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2777435559,
+     "etag": "\"5b78fd9d-a58c4da7\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc10/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2792970800,
+     "etag": "\"5b79023d-a6795a30\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc12/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2659467464,
+     "etag": "\"5b79082c-9e8440c8\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc14/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2694110642,
+     "etag": "\"5b7911fc-a094ddb2\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc16/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2645171332,
+     "etag": "\"5b7911a5-9daa1c84\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc20/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2628585111,
+     "etag": "\"5b78ff0b-9cad0697\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc22/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2656246039,
+     "etag": "\"5b78fbac-9e531917\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc24/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2785295386,
+     "etag": "\"5b790b49-a6043c1a\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc26/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2639871816,
+     "etag": "\"5b79091c-9d593f48\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc30/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2810192502,
+     "etag": "\"5b78f3b0-a7802276\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc32/guppi_58346_13174_382137_G319.08-3.44_0001.0000.h5",
+     "bytes": 2638647059,
+     "etag": "\"5b79049f-9d468f13\""
+    }
+   }
+  },
+  {
+   "target": "G326.32-3.44",
+   "scan": "58346_17638",
+   "mjd": 58346,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc01/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2749036662,
+     "etag": "\"5c590717-a3daf876\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc03/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2641547484,
+     "etag": "\"5c590ae1-9d72d0dc\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc05/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2758985438,
+     "etag": "\"5c590210-a472c6de\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc07/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2834084214,
+     "etag": "\"5c5909a4-a8ecb176\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc11/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2661017538,
+     "etag": "\"5c590906-9e9be7c2\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc13/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2809430895,
+     "etag": "\"5c590d49-a774836f\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc15/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2771241302,
+     "etag": "\"5c5908cd-a52dc956\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc17/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2785120667,
+     "etag": "\"5c59065b-a601919b\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc21/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2774001339,
+     "etag": "\"5c5906cc-a557e6bb\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc23/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2786861471,
+     "etag": "\"5c590b75-a61c219f\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc25/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2761654099,
+     "etag": "\"5c5908d4-a49b7f53\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc27/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2660033407,
+     "etag": "\"5c590c42-9e8ce37f\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0342_2018-08-15T19:00/blc31/guppi_58346_17638_384000_G326.32-3.44_0001.0000.h5",
+     "bytes": 2630011688,
+     "etag": "\"5c58fefa-9cc2cb28\""
+    }
+   }
+  },
+  {
+   "target": "G259.47-2.42",
+   "scan": "58347_09055",
+   "mjd": 58347,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc02/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2799443707,
+     "etag": "\"5b798804-a6dc1efb\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc04/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2796955886,
+     "etag": "\"5b7977f8-a6b628ee\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc06/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2792925517,
+     "etag": "\"5b796c39-a678a94d\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc10/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2644313815,
+     "etag": "\"5b797059-9d9d06d7\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc12/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2790892040,
+     "etag": "\"5b7987ea-a659a208\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc14/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2852399389,
+     "etag": "\"5b79891c-aa04291d\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc16/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2801976062,
+     "etag": "\"5b79807a-a702c2fe\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc20/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2779652859,
+     "etag": "\"5b79793d-a5ae22fb\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc22/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2788292699,
+     "etag": "\"5b797350-a631f85b\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc24/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2645477318,
+     "etag": "\"5b797b4d-9daec7c6\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc26/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2798066190,
+     "etag": "\"5b797729-a6c71a0e\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc30/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2796178552,
+     "etag": "\"5b7958d6-a6aa4c78\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc32/guppi_58347_09055_416468_G259.47-2.42_0001.0000.h5",
+     "bytes": 2773782118,
+     "etag": "\"5b7983df-a5548e66\""
+    }
+   }
+  },
+  {
+   "target": "G266.58-2.22",
+   "scan": "58347_14357",
+   "mjd": 58347,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc01/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2746967135,
+     "etag": "\"5c58fb34-a3bb645f\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc03/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2773727008,
+     "etag": "\"5c590b53-a553b720\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc05/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2615983511,
+     "etag": "\"5c590ce6-9becbd97\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc07/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2688622386,
+     "etag": "\"5c590ce9-a0411f32\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc11/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2800254237,
+     "etag": "\"5c590c0b-a6e87d1d\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc13/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2812255782,
+     "etag": "\"5c590dd0-a79f9e26\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc15/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2765299570,
+     "etag": "\"5c590939-a4d31f72\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc17/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2805408711,
+     "etag": "\"5c590940-a73723c7\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc21/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2771151093,
+     "etag": "\"5c590731-a52c68f5\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc23/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2776881296,
+     "etag": "\"5c590bec-a583d890\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc25/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2774439992,
+     "etag": "\"5c590bfd-a55e9838\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc27/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2786816723,
+     "etag": "\"5c590cbe-a61b72d3\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0343_2018-08-16T20:00/blc31/guppi_58347_14357_418680_G266.58-2.22_0001.0000.h5",
+     "bytes": 2762667414,
+     "etag": "\"5c59082a-a4aaf596\""
+    }
+   }
+  },
+  {
+   "target": "G223.30+0.00",
+   "scan": "58348_00660",
+   "mjd": 58348,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc02/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2803533354,
+     "etag": "\"5b79b7fe-a71a862a\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc04/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2646137687,
+     "etag": "\"5b79a6d1-9db8db57\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc06/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2641857281,
+     "etag": "\"5b7994b1-9d778b01\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc10/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2613019748,
+     "etag": "\"5b799fbb-9bbf8464\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc12/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2759493935,
+     "etag": "\"5b79b13b-a47a892f\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc14/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2746461376,
+     "etag": "\"5b79b2f5-a3b3acc0\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc16/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2789222032,
+     "etag": "\"5b79b09b-a6402690\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc20/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2748821141,
+     "etag": "\"5b79a59e-a3d7ae95\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc22/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2770036086,
+     "etag": "\"5b79a1fb-a51b6576\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc24/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2760877508,
+     "etag": "\"5b79b0f0-a48fa5c4\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc26/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2789090604,
+     "etag": "\"5b79a732-a63e252c\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc30/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2759422637,
+     "etag": "\"5b797f3a-a47972ad\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc32/guppi_58348_00660_449014_G223.30+0.00_0001.0000.h5",
+     "bytes": 2618312035,
+     "etag": "\"5b79b265-9c104563\""
+    }
+   }
+  },
+  {
+   "target": "G267.17+1.21",
+   "scan": "58348_23894",
+   "mjd": 58348,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc01/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2204440913,
+     "etag": "\"5c59027b-83651951\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc03/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2224135451,
+     "etag": "\"5c590bd6-84919d1b\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc05/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2208378001,
+     "etag": "\"5c590d70-83a12c91\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc07/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2407112910,
+     "etag": "\"5c590d6c-8f79a0ce\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc11/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2375632177,
+     "etag": "\"5c590c93-8d994531\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc13/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2251936692,
+     "etag": "\"5c590e5e-8639d3b4\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc15/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2355398381,
+     "etag": "\"5c5909b4-8c6486ed\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc17/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2228557115,
+     "etag": "\"5c5909b0-84d5153b\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc21/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2215897691,
+     "etag": "\"5c59079e-8413ea5b\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc23/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2215624064,
+     "etag": "\"5c590c72-840fbd80\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc25/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2355510317,
+     "etag": "\"5c590c83-8c663c2d\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc27/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2229310745,
+     "etag": "\"5c590d41-84e09519\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0344_2018-08-17T21:00/blc31/guppi_58348_23894_458708_G267.17+1.21_0001.0000.h5",
+     "bytes": 2207863566,
+     "etag": "\"5c590896-8399530e\""
+    }
+   }
+  },
+  {
+   "target": "G253.17+1.21",
+   "scan": "58354_17205",
+   "mjd": 58354,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc02/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2661242452,
+     "etag": "\"5b8ef8d9-9e9f5654\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc04/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2790390601,
+     "etag": "\"5b8f08ff-a651fb49\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc06/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2643495003,
+     "etag": "\"5b8f19d0-9d90885b\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc10/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2773620029,
+     "etag": "\"5b8f08fc-a552153d\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc12/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2780797367,
+     "etag": "\"5b8eff88-a5bf99b7\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc14/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2849784181,
+     "etag": "\"5b8f1271-a9dc4175\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc16/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2649744766,
+     "etag": "\"5b8eff02-9defe57e\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc20/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2762241375,
+     "etag": "\"5b8ef1fd-a4a4755f\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc22/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2777144708,
+     "etag": "\"5b8ef212-a587dd84\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc24/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2771149811,
+     "etag": "\"5b8f103e-a52c63f3\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc26/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2788905288,
+     "etag": "\"5b8f0fa7-a63b5148\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc30/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2787861427,
+     "etag": "\"5b8ee6a5-a62b63b3\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc32/guppi_58354_17205_672210_G253.17+1.21_0001.0000.h5",
+     "bytes": 2623786494,
+     "etag": "\"5b8efd73-9c63cdfe\""
+    }
+   }
+  },
+  {
+   "target": "G351.40+1.21",
+   "scan": "58354_36365",
+   "mjd": 58354,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc01/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2656746084,
+     "etag": "\"5c58eed6-9e5aba64\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc03/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2753752444,
+     "etag": "\"5c58ef0b-a422ed7c\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc05/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2670652003,
+     "etag": "\"5c58ef29-9f2eea63\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc07/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2642933081,
+     "etag": "\"5c58ef2b-9d87f559\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc11/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2836074277,
+     "etag": "\"5c58ef5d-a90b0f25\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc13/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2666280794,
+     "etag": "\"5c58ef86-9eec375a\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc15/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2613654901,
+     "etag": "\"5c58ef0a-9bc93575\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc17/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2790977552,
+     "etag": "\"5c58ef16-a65af010\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc21/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2776816273,
+     "etag": "\"5c58eeed-a582da91\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc23/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2773591561,
+     "etag": "\"5c58ef2a-a551a609\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc25/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2838630622,
+     "etag": "\"5c58ef45-a93210de\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc27/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2670865048,
+     "etag": "\"5c58ef67-9f322a98\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0348_2018-08-24T01:00/blc31/guppi_58354_36365_680204_G351.40+1.21_0001.0000.h5",
+     "bytes": 2658631769,
+     "etag": "\"5c58ef1b-9e778059\""
+    }
+   }
+  },
+  {
+   "target": "G254.57+1.21",
+   "scan": "58372_66021",
+   "mjd": 58372,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc02/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2802509353,
+     "etag": "\"5b99e1b3-a70ae629\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc04/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2771395694,
+     "etag": "\"5b99e300-a530246e\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc06/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2640038849,
+     "etag": "\"5b99ddb2-9d5bcbc1\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc10/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2747051510,
+     "etag": "\"5b99de60-a3bcadf6\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc12/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2614895052,
+     "etag": "\"5b99dfbd-9bdc21cc\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc14/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2695414048,
+     "etag": "\"5b99e195-a0a8c120\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc16/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2644422686,
+     "etag": "\"5b99de8b-9d9eb01e\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc20/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2745814329,
+     "etag": "\"5b99dcce-a3a9cd39\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc22/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2764823465,
+     "etag": "\"5b99da51-a4cbdba9\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc24/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2756845970,
+     "etag": "\"5b99e2cd-a4522192\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc26/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2787416003,
+     "etag": "\"5b99dfa0-a62497c3\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc30/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2754755524,
+     "etag": "\"5b99da14-a4323bc4\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0356_2018-09-11T09:00/blc32/guppi_58372_66021_013236_G254.57+1.21_0001.0000.h5",
+     "bytes": 2611672013,
+     "etag": "\"5b99da37-9baaf3cd\""
+    }
+   }
+  },
+  {
+   "target": "G288.05-38.53",
+   "scan": "58373_61048",
+   "mjd": 58373,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc02/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2803049405,
+     "etag": "\"5b9a367b-a71323bd\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc04/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2622474891,
+     "etag": "\"5b9a3701-9c4fca8b\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc06/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2642046907,
+     "etag": "\"5b9a34d0-9d7a6fbb\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc10/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2616819521,
+     "etag": "\"5b9a3465-9bf97f41\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc12/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2762540028,
+     "etag": "\"5b9a34d2-a4a903fc\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc14/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2719218897,
+     "etag": "\"5b9a34cd-a213fcd1\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc16/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2780593123,
+     "etag": "\"5b9a3a2a-a5bc7be3\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc20/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2614422512,
+     "etag": "\"5b9a2c3f-9bd4ebf0\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc22/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2765109260,
+     "etag": "\"5b9a2c5b-a4d0380c\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc24/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2761943671,
+     "etag": "\"5b9a3580-a49fea77\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc26/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2790547618,
+     "etag": "\"5b9a3646-a65460a2\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc30/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2786655124,
+     "etag": "\"5b9a218a-a618fb94\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc32/guppi_58373_61048_047210_G288.05-38.53_0001.0000.h5",
+     "bytes": 2757907530,
+     "etag": "\"5b9a2ab6-a462544a\""
+    }
+   }
+  },
+  {
+   "target": "G331.92+3.84",
+   "scan": "58373_38337",
+   "mjd": 58373,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc01/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2612013745,
+     "etag": "\"5c58ed89-9bb02ab1\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc03/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2641113383,
+     "etag": "\"5c58ed8b-9d6c3127\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc05/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2612757153,
+     "etag": "\"5c58ed61-9bbb82a1\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc07/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2829524614,
+     "etag": "\"5c58edac-a8a71e86\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc11/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2799815599,
+     "etag": "\"5c58ede5-a6e1cbaf\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc13/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2894764759,
+     "etag": "\"5c58edcd-ac8a9ad7\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc15/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2768252744,
+     "etag": "\"5c58edd4-a5002f48\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc17/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2637776417,
+     "etag": "\"5c58edb3-9d394621\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc21/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2779210998,
+     "etag": "\"5c58ed9f-a5a764f6\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc23/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2657812244,
+     "etag": "\"5c58eda8-9e6aff14\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc25/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2761800039,
+     "etag": "\"5c58edbb-a49db967\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc27/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2647034890,
+     "etag": "\"5c58edc1-9dc68c0a\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0357_2018-09-12T10:00/blc31/guppi_58373_38337_037734_G331.92+3.84_0001.0000.h5",
+     "bytes": 2615631244,
+     "etag": "\"5c58edcb-9be75d8c\""
+    }
+   }
+  },
+  {
+   "target": "G280.12+3.84",
+   "scan": "58392_76809",
+   "mjd": 58392,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc02/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2658549272,
+     "etag": "\"5bb6125d-9e763e18\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc04/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2770384102,
+     "etag": "\"5bb60b2a-a520b4e6\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc06/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2778841158,
+     "etag": "\"5bb618c1-a5a1c046\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc10/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2613419031,
+     "etag": "\"5bb61078-9bc59c17\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc12/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2631433417,
+     "etag": "\"5bb611a7-9cd87cc9\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc14/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2723534451,
+     "etag": "\"5bb60cfe-a255d673\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc16/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2642987751,
+     "etag": "\"5bb61314-9d88cae7\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc20/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2772176106,
+     "etag": "\"5bb60cea-a53c0cea\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc22/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2628438900,
+     "etag": "\"5bb60c00-9caacb74\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc24/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2754118445,
+     "etag": "\"5bb61192-a428832d\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc26/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2787217226,
+     "etag": "\"5bb6122c-a6218f4a\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc30/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2784380083,
+     "etag": "\"5bb6106d-a5f644b3\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc32/guppi_58392_76809_109641_G280.12+3.84_0001.0000.h5",
+     "bytes": 2750652618,
+     "etag": "\"5bb60e36-a3f3a0ca\""
+    }
+   }
+  },
+  {
+   "target": "G291.32+3.84",
+   "scan": "58392_84028",
+   "mjd": 58392,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc01/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2799910321,
+     "etag": "\"5c58f476-a6e33db1\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc03/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2778264456,
+     "etag": "\"5c58f5b2-a598f388\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc05/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2624609088,
+     "etag": "\"5c58f640-9c705b40\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc07/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2687381276,
+     "etag": "\"5c58f635-a02e2f1c\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc11/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2657509119,
+     "etag": "\"5c58f620-9e665eff\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc13/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2895382145,
+     "etag": "\"5c58f6af-ac940681\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc15/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2774682187,
+     "etag": "\"5c58f502-a5624a4b\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc17/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2769937011,
+     "etag": "\"5c58f508-a519e273\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc21/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2633167159,
+     "etag": "\"5c58f4b8-9cf2f137\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc23/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2764159322,
+     "etag": "\"5c58f5f5-a4c1b95a\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc25/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2648129794,
+     "etag": "\"5c58f5fc-9dd74102\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc27/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2649217826,
+     "etag": "\"5c58f67e-9de7db22\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc31/guppi_58392_84028_112653_G291.32+3.84_0001.0000.h5",
+     "bytes": 2750911436,
+     "etag": "\"5c58f4f4-a3f793cc\""
+    }
+   }
+  },
+  {
+   "target": "G302.17+3.64",
+   "scan": "58393_03815",
+   "mjd": 58393,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc02/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2802674769,
+     "etag": "\"5bb618e7-a70d6c51\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc04/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2656024243,
+     "etag": "\"5bb61085-9e4fb6b3\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc06/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2800688642,
+     "etag": "\"5bb61fde-a6ef1e02\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc10/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2783926015,
+     "etag": "\"5bb617d6-a5ef56ff\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc12/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2652449840,
+     "etag": "\"5bb61747-9e192c30\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc14/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2731899454,
+     "etag": "\"5bb61431-a2d57a3e\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc16/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2667475964,
+     "etag": "\"5bb61844-9efe73fc\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc20/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2642332914,
+     "etag": "\"5bb6143d-9d7eccf2\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc22/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2796476241,
+     "etag": "\"5bb6165e-a6aed751\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc24/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2776912541,
+     "etag": "\"5bb61483-a584529d\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc26/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2799726936,
+     "etag": "\"5bb6187b-a6e07158\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc30/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2653310588,
+     "etag": "\"5bb6165f-9e264e7c\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc32/guppi_58393_03815_115235_G302.17+3.64_0001.0000.h5",
+     "bytes": 2637631923,
+     "etag": "\"5bb615f9-9d3711b3\""
+    }
+   }
+  },
+  {
+   "target": "G315.12+3.84",
+   "scan": "58393_17349",
+   "mjd": 58393,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc01/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2662077686,
+     "etag": "\"5c58f509-9eac14f6\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc03/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2784878539,
+     "etag": "\"5c58f669-a5fddfcb\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc05/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2615064956,
+     "etag": "\"5c58f70b-9bdeb97c\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc07/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2691831407,
+     "etag": "\"5c58f713-a072166f\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc11/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2653585706,
+     "etag": "\"5c58f6e6-9e2a812a\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc13/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2896434429,
+     "etag": "\"5c58f77a-aca414fd\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc15/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2765609264,
+     "etag": "\"5c58f5aa-a4d7d930\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc17/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2765362134,
+     "etag": "\"5c58f5bb-a4d413d6\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc21/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2774295165,
+     "etag": "\"5c58f550-a55c627d\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc23/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2780732010,
+     "etag": "\"5c58f6b6-a5be9a6a\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc25/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2629769554,
+     "etag": "\"5c58f69d-9cbf1952\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc27/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2647214840,
+     "etag": "\"5c58f74d-9dc94af8\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb_2/PKS_0364_2018-10-01T19:00/blc31/guppi_58393_17349_120881_G315.12+3.84_0001.0000.h5",
+     "bytes": 2768326249,
+     "etag": "\"5c58f59b-a5014e69\""
+    }
+   }
+  },
+  {
+   "target": "G301.35-46.56",
+   "scan": "58648_80689",
+   "mjd": 58648,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc02/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2767464565,
+     "etag": "\"5d0e9525-a4f42875\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc04/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2772164479,
+     "etag": "\"5d0e99fa-a53bdf7f\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc06/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2651520316,
+     "etag": "\"5d0e997f-9e0afd3c\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc10/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2769308639,
+     "etag": "\"5d0e925a-a5104bdf\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc12/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2623834899,
+     "etag": "\"5d0e9b3b-9c648b13\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc14/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2811655658,
+     "etag": "\"5d0e90b3-a79675ea\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc16/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2780591088,
+     "etag": "\"5d0e98f5-a5bc73f0\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc20/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2649853229,
+     "etag": "\"5d0e9118-9df18d2d\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc22/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2637268597,
+     "etag": "\"5d0e933d-9d318675\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc24/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2635475960,
+     "etag": "\"5d0e8daa-9d162bf8\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc26/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2650676471,
+     "etag": "\"5d0e967b-9dfe1cf7\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc00/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2785674546,
+     "etag": "\"5d0e97e1-a60a0532\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc32/guppi_58648_80689_257512_G301.35-46.56_0001.0000.h5",
+     "bytes": 2627878711,
+     "etag": "\"5d0e976c-9ca23f37\""
+    }
+   }
+  },
+  {
+   "target": "G302.40-46.76",
+   "scan": "58648_81035",
+   "mjd": 58648,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc01/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2745493863,
+     "etag": "\"5d0eb67a-a3a4e967\""
+    },
+    "2": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc03/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2784879006,
+     "etag": "\"5d0ec9e7-a5fde19e\""
+    },
+    "3": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc05/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2787536969,
+     "etag": "\"5d0ebf56-a6267049\""
+    },
+    "4": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc07/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2750341847,
+     "etag": "\"5d0ea31a-a3eee2d7\""
+    },
+    "5": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc11/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2751750383,
+     "etag": "\"5d0ec1eb-a40460ef\""
+    },
+    "6": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc13/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2647451919,
+     "etag": "\"5d0ec308-9dcce90f\""
+    },
+    "7": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc15/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2644116781,
+     "etag": "\"5d0ec1d9-9d9a052d\""
+    },
+    "8": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc17/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2638075903,
+     "etag": "\"5d0ec5d5-9d3dd7ff\""
+    },
+    "9": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc21/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2771507348,
+     "etag": "\"5d0eb983-a531d894\""
+    },
+    "10": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc23/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2611118742,
+     "etag": "\"5d0ebe08-9ba28296\""
+    },
+    "11": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc25/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2793234918,
+     "etag": "\"5d0ebc1a-a67d61e6\""
+    },
+    "12": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc27/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2636816425,
+     "etag": "\"5d0eb6d4-9d2aa029\""
+    },
+    "13": {
+     "url": "http://blpd11.ssl.berkeley.edu/collate_mb/PKS_0465_2019-06-14T20:00/blc31/guppi_58648_81035_257656_G302.40-46.76_0001.0000.h5",
+     "bytes": 2758770904,
+     "etag": "\"5d0ec174-a46f80d8\""
+    }
+   }
+  },
+  {
+   "target": "G228.20-6.06",
+   "scan": "58657_82995",
+   "mjd": 58657,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc02/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 555412186,
+     "etag": "\"5d112d2d-211aeada\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc04/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 695334765,
+     "etag": "\"5d115ab2-2971f76d\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc06/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 556889467,
+     "etag": "\"5d111e17-2131757b\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc10/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 689853456,
+     "etag": "\"5d11172b-291e5410\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc12/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 553147555,
+     "etag": "\"5d11748f-20f85ca3\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc14/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 701373980,
+     "etag": "\"5d11402e-29ce1e1c\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc16/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 695845946,
+     "etag": "\"5d113392-2979c43a\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc20/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 556731059,
+     "etag": "\"5d10e874-212f0ab3\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc22/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 553646402,
+     "etag": "\"5d10ea65-20fff942\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc24/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 691371823,
+     "etag": "\"5d1140d9-29357f2f\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc26/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 696867271,
+     "etag": "\"5d114451-298959c7\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc00/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 557427179,
+     "etag": "\"5d114329-2139a9eb\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc32/guppi_58657_82995_582914_G228.20-6.06_0001.0000.h5",
+     "bytes": 690585013,
+     "etag": "\"5d10e0a1-29297db5\""
+    }
+   }
+  },
+  {
+   "target": "G229.37+3.64",
+   "scan": "58657_85114",
+   "mjd": 58657,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc01/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2776209043,
+     "etag": "\"5d10e4cc-a5799693\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc03/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2786963917,
+     "etag": "\"5d1131df-a61db1cd\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc05/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2646213025,
+     "etag": "\"5d111f00-9dba01a1\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc07/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2769246309,
+     "etag": "\"5d11265c-a50f5865\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc11/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2756733852,
+     "etag": "\"5d115a76-a4506b9c\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc13/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2662905400,
+     "etag": "\"5d115a66-9eb8b638\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc15/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2781673566,
+     "etag": "\"5d11283c-a5ccf85e\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc17/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2637766053,
+     "etag": "\"5d110a06-9d391da5\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc21/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2631744226,
+     "etag": "\"5d10ed35-9cdd3ae2\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc23/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2757182624,
+     "etag": "\"5d1116a3-a45744a0\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc25/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2797783726,
+     "etag": "\"5d114144-a6c2caae\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc27/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2648188831,
+     "etag": "\"5d111609-9dd8279f\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc31/guppi_58657_85114_583798_G229.37+3.64_0001.0000.h5",
+     "bytes": 2747903397,
+     "etag": "\"5d111e81-a3c9ada5\""
+    }
+   }
+  },
+  {
+   "target": "G229.60+6.06",
+   "scan": "58658_10354",
+   "mjd": 58658,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc02/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2638396614,
+     "etag": "\"5d1118bf-9d42bcc6\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc04/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2774894968,
+     "etag": "\"5d114011-a5658978\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc06/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2785685565,
+     "etag": "\"5d1105a4-a60a303d\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc10/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2626789345,
+     "etag": "\"5d110060-9c919fe1\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc12/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2766067770,
+     "etag": "\"5d115acf-a4ded83a\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc14/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2659997508,
+     "etag": "\"5d11239b-9e8c5744\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc16/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2647594946,
+     "etag": "\"5d111891-9dcf17c2\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc20/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2789181278,
+     "etag": "\"5d10d576-a63f875e\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc22/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2777848488,
+     "etag": "\"5d10d721-a5929aa8\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc24/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2625839526,
+     "etag": "\"5d112625-9c8321a6\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc26/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2793027574,
+     "etag": "\"5d1129ae-a67a37f6\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc00/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2786520755,
+     "etag": "\"5d112ccc-a616eeb3\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc32/guppi_58658_10354_588654_G229.60+6.06_0001.0000.h5",
+     "bytes": 2626216762,
+     "etag": "\"5d10cf49-9c88e33a\""
+    }
+   }
+  },
+  {
+   "target": "G254.92+6.26",
+   "scan": "58658_22760",
+   "mjd": 58658,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc01/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2766442504,
+     "etag": "\"5d110652-a4e49008\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc03/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2788610055,
+     "etag": "\"5d1154da-a636d007\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc05/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2785084182,
+     "etag": "\"5d114028-a6010316\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc07/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2627752893,
+     "etag": "\"5d11434b-9ca053bd\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc11/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2619512706,
+     "etag": "\"5d117913-9c229782\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc13/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2803924200,
+     "etag": "\"5d117a35-a7207ce8\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc15/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2642364523,
+     "etag": "\"5d114463-9d7f486b\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc17/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2776699550,
+     "etag": "\"5d112e31-a581129e\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc21/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2770086784,
+     "etag": "\"5d1113bf-a51c2b80\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc23/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2754516860,
+     "etag": "\"5d11381c-a42e977c\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc25/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2795598712,
+     "etag": "\"5d115778-a6a17378\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc27/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2636800728,
+     "etag": "\"5d113260-9d2a62d8\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0471_2019-06-23T21:00/blc31/guppi_58658_22760_593831_G254.92+6.26_0001.0000.h5",
+     "bytes": 2757775283,
+     "etag": "\"5d114466-a4604fb3\""
+    }
+   }
+  },
+  {
+   "target": "G284.20-32.67",
+   "scan": "58661_81876",
+   "mjd": 58661,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc02/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2634854715,
+     "etag": "\"5d15f5df-9d0cb13b\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc04/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2782852080,
+     "etag": "\"5d15f94f-a5def3f0\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc06/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2784461885,
+     "etag": "\"5d15f64f-a5f7843d\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc10/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2759457612,
+     "etag": "\"5d15f312-a479fb4c\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc12/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2762966109,
+     "etag": "\"5d15f5cd-a4af845d\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc14/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2802935499,
+     "etag": "\"5d15f49e-a71166cb\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc16/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2642806849,
+     "etag": "\"5d15f6f9-9d860841\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc20/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2788953446,
+     "etag": "\"5d15f5f5-a63c0d66\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc22/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2772116469,
+     "etag": "\"5d15f6eb-a53b23f5\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc24/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2760914550,
+     "etag": "\"5d15f81e-a4903676\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc26/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2790992170,
+     "etag": "\"5d15f7ec-a65b292a\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc00/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2786941690,
+     "etag": "\"5d15f8dc-a61d5afa\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc32/guppi_58661_81876_726642_G284.20-32.67_0001.0000.h5",
+     "bytes": 2757283993,
+     "etag": "\"5d15f64e-a458d099\""
+    }
+   }
+  },
+  {
+   "target": "G283.15-32.46",
+   "scan": "58661_81531",
+   "mjd": 58661,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc01/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2757529030,
+     "etag": "\"5d15f27e-a45c8dc6\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc03/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2788073756,
+     "etag": "\"5d15f1d3-a62ea11c\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc05/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2784618916,
+     "etag": "\"5d15f142-a5f9e9a4\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc07/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2752941573,
+     "etag": "\"5d15f077-a4168e05\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc11/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2755428711,
+     "etag": "\"5d15f13e-a43c8167\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc13/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2787291640,
+     "etag": "\"5d15f091-a622b1f8\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc15/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2781567312,
+     "etag": "\"5d15ef93-a5cb5950\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc17/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2775272020,
+     "etag": "\"5d15f1fb-a56b4a54\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc21/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2771172465,
+     "etag": "\"5d15f185-a52cbc71\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc23/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2753009186,
+     "etag": "\"5d15f078-a4179622\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc25/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2796526132,
+     "etag": "\"5d15f0fe-a6af9a34\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc27/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2776209320,
+     "etag": "\"5d15f264-a57997a8\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc31/guppi_58661_81531_726499_G283.15-32.46_0001.0000.h5",
+     "bytes": 2755563381,
+     "etag": "\"5d15f229-a43e8f75\""
+    }
+   }
+  },
+  {
+   "target": "G247.68-5.86",
+   "scan": "58662_00376",
+   "mjd": 58662,
+   "mhz": 1280,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc02/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2640437324,
+     "etag": "\"5d1608eb-9d61e04c\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc04/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2779495303,
+     "etag": "\"5d160bec-a5abbb87\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc06/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2786579735,
+     "etag": "\"5d160666-a617d517\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc10/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2762842337,
+     "etag": "\"5d15ffa9-a4ada0e1\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc12/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2763501321,
+     "etag": "\"5d160718-a4b7af09\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc14/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2807996237,
+     "etag": "\"5d160c6d-a75e9f4d\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc16/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2788141463,
+     "etag": "\"5d16059c-a62fa997\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc20/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2788805225,
+     "etag": "\"5d16034f-a639ca69\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc22/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2769737640,
+     "etag": "\"5d1605ec-a516d7a8\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc24/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2767062224,
+     "etag": "\"5d160ab5-a4ee04d0\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc26/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2788449121,
+     "etag": "\"5d1605a4-a6345b61\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc00/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2786895152,
+     "etag": "\"5d1615e3-a61ca530\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc32/guppi_58662_00376_728687_G247.68-5.86_0001.0000.h5",
+     "bytes": 2761703063,
+     "etag": "\"5d16057f-a49c3e97\""
+    }
+   }
+  },
+  {
+   "target": "G267.17-6.06",
+   "scan": "58662_19941",
+   "mjd": 58662,
+   "mhz": 1440,
+   "blocks": [
+    11,
+    22,
+    33
+   ],
+   "files": {
+    "1": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc01/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2630284630,
+     "etag": "\"5d162190-9cc6f556\""
+    },
+    "2": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc03/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2644815528,
+     "etag": "\"5d161305-9da4aea8\""
+    },
+    "3": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc05/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2642036815,
+     "etag": "\"5d16137a-9d7a484f\""
+    },
+    "4": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc07/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2775709384,
+     "etag": "\"5d160f9a-a571f6c8\""
+    },
+    "5": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc11/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2646079342,
+     "etag": "\"5d161400-9db7f76e\""
+    },
+    "6": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc13/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2803953070,
+     "etag": "\"5d161904-a720edae\""
+    },
+    "7": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc15/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2639169210,
+     "etag": "\"5d161100-9d4e86ba\""
+    },
+    "8": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc17/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2633875615,
+     "etag": "\"5d161a76-9cfdc09f\""
+    },
+    "9": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc21/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2632136503,
+     "etag": "\"5d1615b9-9ce33737\""
+    },
+    "10": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc23/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2619220565,
+     "etag": "\"5d1611be-9c1e2255\""
+    },
+    "11": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc25/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2656402473,
+     "etag": "\"5d16149f-9e557c29\""
+    },
+    "12": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc27/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2774046181,
+     "etag": "\"5d16154d-a55895e5\""
+    },
+    "13": {
+     "url": "http://blpd12.ssl.berkeley.edu/collate_mb/PKS_0472_2019-06-27T22:00/blc31/guppi_58662_19941_736850_G267.17-6.06_0001.0000.h5",
+     "bytes": 2616556344,
+     "etag": "\"5d161f1d-9bf57b38\""
+    }
+   }
+  }
+ ]
+}

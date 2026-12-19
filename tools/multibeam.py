@@ -3,6 +3,8 @@ recordings that have no OFF look (docs/multibeam.md).
 
     python tools/multibeam.py "G9.92-3.44" 58270_66189 --blocks 11 22 33
     python tools/multibeam.py --days 12 --part 1/4          a fixed random draw of scans, one a day
+    python tools/multibeam.py --sample docs/multibeam-validation.json --part 1/4     the scans of a list fixed beforehand
+    python tools/multibeam.py --draw docs/multibeam-validation.json                  makes that list
 
 All 13 beams record at once. A transmitter on the sky is in the beam that points
 at it; interference from the ground or the telescope's own electronics usually
@@ -26,7 +28,13 @@ one, and were searched to the end.
 One beam is weaker evidence than an ON-OFF cadence: interference can arise in
 one receiver chain. Passes that do not drift are counted apart, and kept: that
 is usual of such electronics, but a transmitter can correct for the Earth.
-Even a drifting pass is not a candidate. What the test is worth is measured on
+Even a drifting pass is not a candidate. `family` names what ties a pass to
+others in its beam (below), as one unsteady clock in a receiver does. The kinds
+of tie are those used to settle BLC1 (Sheikh et al. 2021, arXiv:2111.06350):
+lines that drift alike in proportion to their frequency, that mirror each other,
+that stand a clock's multiples apart. They looked by eye, so the limits here are
+this project's own. A transmitter could send such a family too: a tied pass is
+held back and counted, not called interference. What the test is worth is measured on
 real recordings: the real hits that pass, and the planted signals it keeps. A
 planted signal is put at a random place within half power of a random beam, and
 in all 13 beams as strongly as each would show it.
@@ -36,7 +44,7 @@ import collections
 import gzip
 import json
 import sys
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -62,6 +70,14 @@ EACH = 25
 PLANT_DRIFT = 2.0               # Hz a second at most
 BEAMS = range(1, 14)
 CHANNELS = 1048576              # a block, 3.5 MHz
+ALIKE_HZ_S = 0.1                # how near two drifts are, at 1,400 MHz, that count as alike
+APART_HZ, CLOCK_HZ, CLOCK_SLACK_HZ = 500.0, 1000.0, 25.0
+OTHERS = 2                      # passes of the beam a pass must be tied to
+FEW_BEAMS = 4                   # at most this many beams over full: the beams' own trouble, not the band's
+KINDS = ("plain", "level", "curved", "half the time", "at the beam's edge", "five in a row", "on interference")
+STILL = (30, 300)               # strengths of those, as a tone that stays in its channel would have
+OF_EACH = 10
+DEVELOPED_ON = (58264, 58268, 58270, 58275, 58326, 58338, 58345, 58355, 58410, 58574, 58663, 58664, 58665)     # days (MJD) the rules were made from
 
 
 def whole_scans(mhz=1440):
@@ -133,6 +149,29 @@ def met(hit, others, width_hz, span_s=0.0):
     return False
 
 
+def family(hit, others):
+    """What ties a pass to OTHERS or more of `others`, the same beam's other passes in the block: some of `drift alike`
+    (either way, in proportion to frequency), `whole kilohertz apart` and `one wandering line`."""
+    def hz(h):
+        return (h["frequency_mhz"] - hit["frequency_mhz"]) * 1e6
+    away = [h for h in others if abs(hz(h)) > APART_HZ]
+    rate = hit["drift_hz_s"] / hit["frequency_mhz"] * 1400
+    out = []
+    if hit["drifts"] and sum(abs(abs(h["drift_hz_s"] / h["frequency_mhz"] * 1400) - abs(rate)) <= ALIKE_HZ_S for h in away if h["drifts"]) >= OTHERS:
+        out.append("drift alike")
+    if sum(abs((hz(h) + CLOCK_HZ / 2) % CLOCK_HZ - CLOCK_HZ / 2) <= CLOCK_SLACK_HZ for h in away) >= OTHERS:
+        out.append("whole kilohertz apart")
+    if sum(NEAR_CHANNELS * 3.338 < abs(hz(h)) <= APART_HZ for h in others) >= OTHERS:
+        out.append("one wandering line")
+    return out
+
+
+def troubled(blocks):
+    """The beams that were over full in some block of a scan where most beams were not."""
+    cut = [b["inconclusive"].get("beams_with_too_many_hits", []) for b in blocks if "inconclusive" in b]
+    return sorted({b for some in cut if len(some) <= FEW_BEAMS for b in some})
+
+
 def shares(beam, place, rng):
     """{beam: strength beside the source's own beam's}, for a source `place` arcminutes from that beam's centre: each
     beam's main lobe there, or a sidelobe of any strength up to its coma lobe, over its noise."""
@@ -149,20 +188,50 @@ def drifts(hit, span_s, width_hz):
     return abs(hit["drift_hz_s"]) * span_s >= width_hz * 0.99
 
 
-def plant(spectra, first_channel, drift_channels, strength):
-    """Adds a steady tone that moves `drift_channels` a spectrum, with the strength a full sum along it would have."""
+def plant(spectra, first_channel, drift_channels, strength, bend=0.0, on=None, steady=False):
+    """Adds a tone that moves `drift_channels` a spectrum, with the strength a full sum along it would have. `steady`:
+    the strength is what it would have standing still, so its power stays the same however many channels it crosses.
+    `bend` is channels a spectrum, a spectrum; `on` the spectra it is sent in."""
     n_t, n_f = spectra.shape
-    for t in range(n_t):
-        start = first_channel + drift_channels * t
-        cells = np.unique(np.floor(np.linspace(start, start + drift_channels, 1 + 4 * int(np.ceil(abs(drift_channels)) or 1))[:-1]).astype(int))
+    for t in range(n_t) if on is None else on:
+        start, pace = first_channel + drift_channels * t + bend * t * t / 2, drift_channels + bend * (t + 0.5)
+        cells = np.unique(np.floor(np.linspace(start, start + pace, 1 + 4 * int(np.ceil(abs(pace)) or 1))[:-1]).astype(int))
         cells = cells[(cells >= 0) & (cells < n_f)]
         if len(cells):
             near = spectra[t, max(0, cells[0] - 512):cells[0] + 512]
             noise = 1.4826 * np.median(np.abs(near - np.median(near)))
-            spectra[t, cells] += strength * noise / np.sqrt(n_t) / np.sqrt(len(cells))
+            spectra[t, cells] += strength * noise / np.sqrt(n_t) / (len(cells) if steady else np.sqrt(len(cells)))
 
 
-def block(files, number, rng=None, say=print):
+def kinds_planted(spectra, real, first_mhz, foff, tsamp, rng):
+    """Plants OF_EACH of every kind at every strength of STILL, in all 13 beams, and says what was planted where."""
+    per, n_t, out = spectra[1].shape[1], spectra[1].shape[0], []
+    for kind in KINDS:
+        for strength in STILL:
+            group = None
+            for k in range(OF_EACH):
+                if group is None or kind != "five in a row" or k % 5 == 0:
+                    beam, channel = int(rng.integers(1, 14)), int(rng.integers(per // 20, per - per // 4))
+                    drift, gap = float(rng.uniform(-PLANT_DRIFT, PLANT_DRIFT)), int(rng.integers(300, per // 25))
+                    far = 1.0 if kind == "at the beam's edge" else np.sqrt(rng.uniform())
+                    place, group = FWHM / 2 * far * np.exp(2j * np.pi * rng.uniform()), len(out)
+                elif kind == "five in a row":
+                    channel += gap
+                if kind == "level":
+                    drift = 0.0
+                if kind == "on interference" and real:
+                    channel = round((real[int(rng.integers(len(real)))] - first_mhz) / foff) + int(rng.integers(-3, 4))
+                bend = float(rng.uniform(0.0005, 0.003) * rng.choice([-1, 1])) if kind == "curved" else 0.0         # Hz a second, a second
+                on = range(*(lambda a: (a, a + n_t // 2))(int(rng.integers(0, n_t - n_t // 2 + 1)))) if kind == "half the time" else None
+                step = tsamp / (foff * 1e6)
+                for b, share in shares(beam, place, rng).items():
+                    plant(spectra[b], channel, drift * step, strength * share, bend * tsamp * step, on, steady=True)
+                out.append({"kind": kind, "strength": strength, "beam": beam, "group": group, "freq_mhz": first_mhz + channel * foff,
+                            "drift_hz_s": drift, "bend": bend})
+    return out
+
+
+def block(files, number, rng=None, say=print, kinds=False):
     """One block of channels in all the beams: the hits in one beam only, and how planted signals fare."""
     def stop(**why):
         say(f"block {number}: inconclusive, {why}", flush=True)
@@ -207,6 +276,8 @@ def block(files, number, rng=None, say=print):
     alone = [{"beam": b, **{k: h[k] for k in ("frequency_mhz", "drift_hz_s", "snr")}, "drifts": drifts(h, span, width),
               "met_by_another_line": met(h, {o: x.hits for o, x in looks.items() if o != b}, width, span)}
              for b, h, v in said if v == "one beam"]
+    for x in alone:
+        x["family"] = family(x, [y for y in alone if y is not x and y["beam"] == x["beam"]])
     tally = {"drifting": sum(x["drifts"] and not x["met_by_another_line"] for x in alone),
              "level": sum(not x["drifts"] and not x["met_by_another_line"] for x in alone),
              "drifting_met": sum(x["drifts"] and x["met_by_another_line"] for x in alone),
@@ -215,8 +286,33 @@ def block(files, number, rng=None, say=print):
            "distinct_frequencies": int(apart.sum()) + bool(every), "unknown": sum(v == "unknown" for _, _, v in said),
            "one_beam": tally, "passing": alone, "every_hit": every}
     say(f"block {number} ({mhz[0]} to {mhz[1]} MHz): {len(strong)} hits at {out['distinct_frequencies']} frequencies, "
-        f"{out['unknown']} unknown, in one beam: {tally}", flush=True)
+        f"{out['unknown']} unknown, in one beam: {tally}, {sum(bool(x['family']) for x in alone)} of them tied to others", flush=True)
     if rng is None:
+        return out
+    if kinds:
+        planted = kinds_planted(spectra, [x[0] for x in every], fch1, foff, tsamp, rng)
+        looks, cut = all_beams()
+        if cut:
+            out["planting_inconclusive"] = cut
+            say(f"  planting inconclusive: too many hits in beams {cut}", flush=True)
+            return out
+        kept = []
+        for p in planted:
+            middle = p["drift_hz_s"] + p["bend"] * span / 2
+            slack = 0.15 + abs(p["bend"]) * span / 2
+            near = [h for h in looks[p["beam"]].hits if h["snr"] >= searching.SNR_MIN and abs(h["drift_hz_s"] - middle) <= slack
+                    and abs(h["frequency_mhz"] - p["freq_mhz"]) * 1e6 <= 20 * width + abs(p["bend"]) * span ** 2 / 2]
+            best = max(near, key=lambda h: h["snr"], default=None)
+            kept.append(None if best is None or verdict(best, p["beam"], looks) != "one beam" else {**best, "drifts": drifts(best, span, width)})
+            p["found"] = best is not None
+        count = collections.defaultdict(lambda: [0, 0, 0, 0])
+        for k, (p, h) in enumerate(zip(planted, kept)):
+            beside = [x for x in alone if x["beam"] == p["beam"]]
+            beside += [x for j, x in enumerate(kept) if x is not None and j != k and planted[j]["group"] == p["group"] and p["kind"] == "five in a row"]
+            for m, true in enumerate((True, p["found"], h is not None, h is not None and not family(h, beside))):
+                count[f"{p['kind']}, {p['strength']}"][m] += bool(true)
+        out["planted_found_one_beam_untied"] = dict(count)
+        say(f"  planted, found, in one beam, and tied to nothing: {dict(count)}", flush=True)
         return out
     planted = []
     for strength in STRENGTHS:
@@ -259,6 +355,50 @@ def draw(scans, days, seed):
     return [[by_day[d][k] for k in rng.permutation(len(by_day[d]))] for d in some]
 
 
+def first_together(job):
+    """(choice, {beam: index}) of the first of a day's scans whose beams recorded together, or None."""
+    for target, scan, day, files in job[:TRIES]:
+        index = {b: reading.chunk_index(u) for b, u in files.items()}
+        if not at_once(index):
+            return target, scan, day, {b: {"url": u, "bytes": index[b]["size"], "etag": index[b]["etag"]} for b, u in sorted(files.items())}
+    return None
+
+
+def manifest(path, seed=20261220):
+    """Fixes, before any is read, a scan of each half of the band on every day the rules were not made from: the first in a
+    random order whose beams recorded together, by the files' headers alone."""
+    out = []
+    with ProcessPoolExecutor(8) as pool:
+        for mhz in (1440, 1280):
+            scans = {k: v for k, v in whole_scans(mhz).items() if v[0] not in DEVELOPED_ON}
+            jobs = [[(*k, *scans[k]) for k in choices] for choices in draw(scans, 1000, seed + mhz)]
+            for got in pool.map(first_together, jobs):
+                if got:
+                    target, scan, day, files = got
+                    out.append({"target": target, "scan": scan, "mjd": day, "mhz": mhz, "blocks": [11, 22, 33], "files": files})
+                print(len(out), "scans", flush=True)
+    out.sort(key=lambda x: (x["mjd"], x["mhz"]))
+    path.write_text(json.dumps({"seed": seed, "days_left_out": DEVELOPED_ON, "scans": out}, indent=1) + "\n", encoding="utf-8")
+
+
+def validate(path, part, parts):
+    """Searches the scans of a list that manifest() made, and keeps each one's result."""
+    fixed = json.loads(path.read_text(encoding="utf-8"))
+    for n, x in enumerate(fixed["scans"]):
+        kept = OUT / "multibeam" / path.stem / f"{x['target']}-{x['scan']}-{x['mhz']}.json"
+        if n % parts != part - 1 or kept.exists():
+            continue
+        print(x["target"], x["scan"], x["mhz"], flush=True)
+        changed = [b for b, f in x["files"].items() if reading.chunk_index(f["url"])["etag"] != f["etag"]]
+        if changed:
+            raise SystemExit(f"the files of beams {changed} are not the ones that were fixed")
+        rng = np.random.default_rng([fixed["seed"], n])
+        blocks = [block({int(b): f["url"] for b, f in x["files"].items()}, k, rng, kinds=True) for k in x["blocks"]]
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        kept.write_text(json.dumps({**{k: x[k] for k in ("target", "scan", "mjd", "mhz")}, "troubled_beams": troubled(blocks), "blocks": blocks},
+                                   indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     ask = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ask.add_argument("target", nargs="?")
@@ -268,8 +408,14 @@ def main():
     ask.add_argument("--blocks", type=int, nargs="+", default=[11, 22, 33])
     ask.add_argument("--mhz", type=int, choices=(1280, 1440), default=1440, help="the half of the band")
     ask.add_argument("--seed", type=int, default=20261219)
+    ask.add_argument("--draw", type=Path, help="make a list of scans to validate on, and stop")
+    ask.add_argument("--sample", type=Path, help="search the scans of such a list")
     args = ask.parse_args()
+    if args.draw:
+        return manifest(args.draw)
     part, parts = map(int, args.part.split("/"))
+    if args.sample:
+        return validate(args.sample, part, parts)
     scans = whole_scans(args.mhz)
     for n, choices in enumerate(draw(scans, args.days, args.seed) if args.days else [[(args.target, args.scan)]]):
         if n % parts != part - 1:

@@ -76,6 +76,35 @@ class OneBeam(unittest.TestCase):
         self.assertFalse(multibeam.drifts(hit(250), 290, WIDTH))
         self.assertTrue(multibeam.drifts(hit(250, drift=-0.0115), 290, WIDTH))
 
+    def test_the_unsteady_receiver_that_was_seen_is_one_family(self):
+        seen = [(1474.879397, 0.619), (1472.824387, 0.6554), (1474.468397, 0.619), (1473.961396, 0.619), (1474.280408, 0.5704), (1472.133387, 0.6554)]
+        hits = [{**hit(11, f, d), "drifts": True} for f, d in seen]
+        for h in hits:
+            self.assertEqual(multibeam.family(h, [x for x in hits if x is not h]), ["drift alike", "whole kilohertz apart"])
+        lone = {**hit(20, 1473.1234567, -1.7), "drifts": True}
+        self.assertEqual(multibeam.family(lone, hits), [])
+        self.assertIn("drift alike", multibeam.family({**lone, "drift_hz_s": -0.62}, hits))            # mirrored
+        wander = [{**hit(11, 1397.353795 + k * 1e-4, 2.0 + 0.4 * k), "drifts": True} for k in range(3)]
+        self.assertEqual(multibeam.family(wander[0], wander[1:]), ["one wandering line"])
+
+    def test_a_beam_in_trouble_is_not_a_crowded_band(self):
+        def full(*beams):
+            return {"inconclusive": {"beams_with_too_many_hits": list(beams)}}
+        self.assertEqual(multibeam.troubled([full(7), full(*range(1, 14)), {"block": 33}]), [7])
+
+    def test_a_steady_sender_is_weaker_in_each_channel_it_crosses(self):
+        made = {}
+        for steady in (False, True):
+            spectra = np.random.default_rng(4).normal(100, 1, (20, 4096)).astype(np.float64)
+            before = spectra.copy()
+            multibeam.plant(spectra, 1000, 9.0, 100, steady=steady)
+            made[steady] = (spectra - before).sum()
+        still = np.random.default_rng(4).normal(100, 1, (20, 4096))
+        before = still.copy()
+        multibeam.plant(still, 1000, 0.0, 100, steady=True)
+        self.assertAlmostEqual(made[True] / (still - before).sum(), 1.0, delta=0.05)
+        self.assertGreater(made[False], 2 * made[True])
+
     def test_a_planted_signal_is_found_where_it_was_put(self):
         rng = np.random.default_rng(3)
         foff, tsamp = -WIDTH / 1e6, 15.28
