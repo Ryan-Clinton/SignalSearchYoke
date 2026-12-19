@@ -1225,3 +1225,26 @@ Within one star, the held-out runs of the same blocks are a fair test (about 10%
 threshold set on KIC8462852 is exceeded by a third of the other blocks' control runs. The highest control runs are in
 KIC8462852-227 and HIP17147-078, -088 and -089. So a gap from a 10-block test (all one star) says nothing about
 false alarms on the other star. That includes every gap that starts at 4.8.
+
+### The settings change of 19 December 2026
+
+The re-test above showed that a 10-block threshold says nothing about the other star (see "Why the threshold moved").
+With common's agreement, three settings of this project's domain change, from the next job each engine starts after
+commit 1844b3d's successor (live15-cell, already running, keeps the old ones):
+
+| Setting | Until 19 December | From 19 December |
+|---|---|---|
+| CONTROL_SPLIT | "arrangement": the even control runs of every block set the threshold, the odd ones test it | "block": every control run of the even blocks sets it, one run of each odd block tests it |
+| Order of a class's blocks | target after target (the first 30 clean blocks are KIC8462852) | the targets take turns, two blocks at a time |
+| TEST_BLOCKS | 10 | 20; re-runs of gap claims use 40 |
+
+The stored block runs are unchanged and reused: the control runs of a block depend on its own number, not its place in
+the list, and the split is applied after the runs. What changes is which blocks are run and which runs set the
+threshold. **Gaps and false rates from before and after the change are not alike and are not compared as if they
+were**: every result before it was calibrated on KIC8462852 alone (10 blocks) or mostly (40 blocks). The adapter's
+note on `control_choices` still describes the arrangement split; it is left as it is, because the adapter's code is
+part of every stored run's key.
+
+The gaps that start at 4.8 are re-run this way, 40 blocks a class, no model, in the re-test copy: x0002, x0004,
+x0025, x0021 and x0005 on the pin; x0032, x0033 and x0036, made on 454d1e3, on 454d1e3 (copied from pass2 without
+their stages).

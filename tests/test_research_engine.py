@@ -262,7 +262,7 @@ class Domain(unittest.TestCase):
         self.assertEqual(dom.OUT.name, "explore_common")
         self.assertNotEqual(dom.OUT, ROOT / "data" / "explore")
         self.assertEqual({Path(p).name for p in dom.DEPENDS}, {"searching.py", "onoff.py"})
-        self.assertEqual((dom.CONTROL_SPLIT, dom.FALSE_RATE_GATE, dom.PUBLISH), ("arrangement", "stop_failed", False))
+        self.assertEqual((dom.CONTROL_SPLIT, dom.FALSE_RATE_GATE, dom.PUBLISH), ("block", "stop_failed", False))
         self.assertEqual((dom.REQUIRED, dom.REPLICATE, dom.SEARCH), (("clean",), ("clean",), "where_gap"))
         self.assertEqual(dom.PROPOSERS, ("claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5"))
 
@@ -345,6 +345,16 @@ class Domain(unittest.TestCase):
             whole = dom.blocks("clean")
             with mock.patch.object(dom, "SKIP", 2):
                 self.assertEqual(dom.blocks("clean"), whole[2:])
+
+    def test_blocks_take_turns(self):
+        """The targets take turns two blocks at a time, so any first N stand for each, and the even and the odd
+        blocks have each target alike."""
+        plan = {"KIC8462852": {"blocks": {str(k): "clean" for k in range(5)}},
+                "HIP17147": {"blocks": {str(k): "clean" for k in range(3)}}}
+        with mock.patch.object(dom, "_plan", lambda name: plan), mock.patch.object(Path, "exists", lambda self: True):
+            got = [Path(b).name for b in dom.blocks("clean")]
+        self.assertEqual(got, ["KIC8462852-000", "KIC8462852-001", "HIP17147-000", "HIP17147-001", "KIC8462852-002",
+                               "KIC8462852-003", "HIP17147-002", "KIC8462852-004"])
 
     def test_held_out(self):
         plan = {"KIC8462852": {"blocks": {"17": "clean", "6": "crowded"}}, "HIP17147": {"blocks": {"3": "crowded"}}}

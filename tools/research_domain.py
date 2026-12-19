@@ -37,7 +37,11 @@ DEPENDS = (ROOT / "searching.py", ROOT / "onoff.py")
 
 CLASSES = ("clean", "crowded")
 CROWDED_TARGET = "HIP17147"                     # the crowded class: HIP 17147's crowded blocks (2016)
-CONTROL_SPLIT = "arrangement"
+# "block" since 19 December 2026: every control run of the even blocks sets the threshold, one run of each odd block
+# tests it. Held-out runs of the same blocks ("arrangement", until then) passed within one star and missed the other:
+# a threshold set on KIC 8462852 alone was beaten by a third of the HIP 17147 blocks' control runs
+# (research-engine-migration.md, "the settings change of 19 December").
+CONTROL_SPLIT = "block"
 FALSE_RATE_GATE = "stop_failed"                 # a "failed" verdict stops a hypothesis; "insufficient" goes on
 REQUIRED = REPLICATE = ("clean",)
 SEARCH = "where_gap"
@@ -54,7 +58,7 @@ PROPOSERS = tuple(m.strip() for m in os.environ.get(
     "SSY_RESEARCH_PROPOSERS", "claude-fable-5-2,claude-opus-5-5,claude-sonnet-5-5").split(",") if m.strip())
 
 STRENGTHS = (0.3, 1.2, 4.8, 19.0, 75.0, 300.0)
-TEST_BLOCKS = 10
+TEST_BLOCKS = 20                                # 10 until 19 December 2026; 40 for re-runs (--blocks 40)
 # Blocks of each class passed over, for a check on blocks that played no part in choosing the settings (the
 # controls were chosen after seeing results on the first TEST_BLOCKS): SSY_RESEARCH_SKIP=10 starts at the 11th.
 SKIP = int(os.environ.get("SSY_RESEARCH_SKIP", "0"))
@@ -120,16 +124,26 @@ def held_out(block):
 
 
 def blocks(cls):
-    """The cached development blocks of a class, in plan order (explore.cached_blocks): clean blocks of every
-    session; crowded blocks of HIP 17147 only."""
-    out = []
+    """The cached development blocks of a class: clean blocks of every session, crowded blocks of HIP 17147 only.
+    Each target's blocks are in plan order, and the targets take turns two blocks at a time (A A B B A A B B ...), so
+    any first N stand for every target, and the even and the odd blocks (CONTROL_SPLIT "block") have each target
+    alike. Until 19 December 2026 a class's blocks ran target after target, so the first 10 clean blocks were all
+    KIC 8462852."""
+    each = []
     for target, p in _plan("plan.json").items():
         if cls == "crowded" and target != CROWDED_TARGET:
             continue
+        mine = []
         for k, c in sorted(p["blocks"].items(), key=lambda x: int(x[0])):
             folder = BLOCKS / f"{target}-{int(k):03d}"
             if c == cls and (folder / "look5.npy").exists() and (folder / "block.json").exists():
-                out.append(str(folder))
+                mine.append(str(folder))
+        if mine:
+            each.append(mine)
+    out = []
+    for at in range(0, max((len(m) for m in each), default=0), 2):
+        for mine in each:
+            out += mine[at:at + 2]
     return out[SKIP:]
 
 
