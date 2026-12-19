@@ -1203,9 +1203,12 @@ calibration and 20 held-out control runs). There, x0004's and x0025's held-out c
 | Clean gap | 4.8 to 300 | 75 to 300 (19: 5%) | 4.8 | none (4.8: 31%, baseline 0.8%; 19: 62%, baseline 33%) |
 | Held-out clean runs over | 5 of 20 | 7 of 80, insufficient | 5 of 20 | 9 of 80, insufficient |
 
-x0004's crowded stage did not finish: one block's worker took more than OP_S (an hour) over one order. OP_S changes no
-stored run and is not in the stage key, so `SSY_RESEARCH_OP_S` now raises it for a single job. The crowded stage is
-being run again with four hours.
+x0004's crowded stage did not finish at first: one block's worker took more than OP_S (an hour) over one order. OP_S
+changes no stored run and is not in the stage key, so `SSY_RESEARCH_OP_S` now raises it for a single job. With four
+hours it finished (12.8 hours, still under the arrangement split). On all 30 crowded blocks the threshold is 243.22,
+the gap is at 300 only (53% found, baseline none), and 4 of 60 held-out runs are over it (insufficient). The
+independent version agrees on clean: a gap at 75 to 300. So x0004 stands as a gap, not searched, at strengths of 75
+and up on clean blocks and 300 on crowded ones.
 
 **Why the threshold moved: the ten blocks were all one star.** The adapter takes a class's blocks in name order, so
 the first 10 clean blocks are all KIC8462852. The 40 are 30 of KIC8462852 and 10 of HIP17147, and the HIP17147 blocks'
