@@ -55,7 +55,7 @@ happens to lie at the same frequency.
 
 ## What it does not settle
 
-- **Nine blocks are a small sample**, about 2% of what the two scans hold, and
+- **Nine blocks are a small sample**, about 5% of what the two scans hold, and
   none is in the most crowded part of the band. There the search finds so many
   hits that a block takes over half an hour. Two such blocks were still running
   when this was written.
