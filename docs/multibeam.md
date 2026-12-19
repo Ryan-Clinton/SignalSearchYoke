@@ -150,7 +150,8 @@ where any beam can't be measured stays inconclusive, so this is never a test of
 
 [multibeam-validation.json](multibeam-validation.json): 62 scans on 34 of the 35 days
 that none of the rules was made from, 30 in the upper half of the band and 32 in
-the lower, three blocks each, drawn at random and fixed by the files' addresses, sizes and server tags.
+the lower, the scans drawn at random and fixed by the files' addresses, sizes and server tags. **The blocks were not drawn:** they are 11, 22 and 33 of every scan,
+so six places in frequency in all, and the result speaks for those and not for the whole band.
 (The archive gives no checksums.) One scan a half a day is all that can be
 separate: the survey has 43 to 45 days in each half, so a sample of 100 scans
 from 100 days does not exist. More scans of the same days can be added, but count
@@ -190,6 +191,11 @@ All 62 scans were read (19 December 2026). **21 of them, on 18 of the 34 days, h
 | The same, not drifting | 27, in 15 scans |
 | Strong (300) plain, level and curved signals found, then kept untied | 3,598, then 3,573 (99%; the mark was 90%) |
 | Weak (30) plain, level and curved signals put in, found, kept untied | 3,600, 2,801, 2,769 |
+
+The share kept is of signals in blocks that could be searched. Two things it leaves out: 66 of the 186 blocks could not be, and are sky not searched, never sky found empty; and
+a beam in trouble is held back, which would cost another 1.7% of signals (14 beams in all, in 6 of the 62 scans).
+A planted signal could also be credited with interference already there: at 22 strong hits a beam a block, a chance of 0.1% each, so it changes nothing here.
+`multibeam.py` now gives each hit to one signal only, never one that was there before, and draws the blocks of any later list from all of the band.
 
 So it keeps real signals, and lets too much else through. The 35 were looked at again in all 13 beams
 (`tools/multibeam_look.py`). What was found:

@@ -14,6 +14,17 @@ radio data were read.
 [Packages](environments/gaia-windows.txt). The result is
 `data/analysis/gaia_overlap/everyone.json`, which is not in the repository.
 
+**The figures below are from the first scoring, and are being worked out again (19 December 2026).** Five faults were found in it, all now
+put right in `gaia_everyone.py`:
+
+- A star with no blue or red measurements was scored as steady. It is now *not known*, as are stars whose distance or images are not sound enough to judge a motion.
+- A star measured more often looked odder, since more measurements reach further out. In made-up stars of pure noise the fifth seen most often was called
+  fading five times as often as the fifth seen least; in the real northern ones 1.3 times, and slowly drifting twice. Stars are now compared with others seen as often.
+- AllWISE was matched by Gaia's DR3 numbers as if they were DR4's. Of 44,862 northern stars tried, 1,401 (3%) have another number in DR4, and 162 kept a number that Gaia
+  does not think is the same star. Gaia's own table of which is which (`dr3_neighbourhood`) is now used.
+- Only stars odd in two ways were listed. The rarest 50 by each measure alone are now listed too.
+- The heavy companion below was weighed without its velocities' own errors.
+
 ## How many
 
 | | Stars |
@@ -42,7 +53,7 @@ the four others of the first census. That is not all of the literature.
 ## How a star is called odd
 
 Each star is compared only with stars of like brightness, colour and crowding
-(216 groups). *Odd* means among the rarest 1 in 1,000 of its group in one of the
+(216 groups in the first scoring; 256 now, with how often it was measured). *Odd* means among the rarest 1 in 1,000 of its group in one of the
 five, so about that many are odd by design, and the counts above are not discoveries.
 
 - **Light:** fades, brightens, restless or drifting slowly. The blue and red light must
@@ -50,7 +61,8 @@ five, so about that many are odd by design, and the counts above are not discove
   filled with close doubles, which Gaia sees now as one star and now as two.
 - **Motion:** a sound orbit that needs a heavy dark companion, or a path bent by
   something unseen. A star that Gaia's images show to be two is left out.
-- **Spectrum:** the share of visits with emission lines.
+- **Emission** ("spectrum" in the tables here)**:** the share of visits with emission lines, and nothing else. Odd absorption, or two
+  stars' light in one spectrum, is not looked for.
 - **Place:** how far it is from any other star in colour and true brightness.
 - **Infrared:** too bright at 4.6 or 12 micrometres for its 3.4.
 
@@ -121,12 +133,14 @@ orbit of 88.45 days asks for a companion of about 5.5 Suns, which Gaia's own tab
 weighs as if it gave no light. A dark companion of that weight would be a black hole.
 
 **The star's own velocities say it is probably not one.** Gaia's 25 velocities, fitted
-without the orbit from the sky, give 88.368 ± 0.007 days against 88.450 ± 0.066,
-a nearly round orbit (eccentricity 0.01), and 0.7 km/s of scatter left from 38. So the
-orbit is real. But the star swings by 62.4 ± 0.3 km/s, where a dark companion would
+without the orbit from the sky, give 88.369 ± 0.010 days against 88.450 ± 0.066,
+a nearly round orbit (eccentricity 0.01), and 0.8 km/s of scatter left from 38. Searched from 2 to 2,000 days
+with no hint, they give the same period, far ahead of any other. Gaia did not use them in its orbit (`rv_used` is 0), so the
+orbit is real. But the star swings by 62.3 ± 0.3 km/s, where a dark companion would
 give 52 ± 3. The light's centre moves less than the star does, so the companion
-gives light of its own: 5 to 18% of it, for a star of 4 Suns. Only 4 draws in 10,000
-allow a dark one, if Gaia's errors are normal.
+gives light of its own: 3 to 19% of it, for a star of 4 Suns. Only 24 draws in 10,000
+allow a dark one, if Gaia's errors are normal and go together as it says. That rests on Gaia's orbit from the sky having
+no fault of its own; spectra from the ground showing the companion's lines would settle it.
 
 A round orbit, emission lines and a heavy companion are what is left when one star has
 passed much of its mass to the other. The companion weighs 5 to 9 Suns, depending on
@@ -184,8 +198,7 @@ spectra class all three as Be stars, whose discs do this. Not in VSX.
   Faint stars, where most of the 584 million are, are counted and no more.
 - Gaia's summaries were scored, not each light curve. A short fading in a star that varies anyway is
   missed. 5888663397135458688 is itself not in the rarest 1 in 1,000 by light.
-- The infrared match is by DR3 numbers. A star whose number changed in DR4 has
-  none.
+- The infrared match is through DR3. A star DR3 did not have, or that two DR4 stars could be, has none.
 - Orbits' errors are taken as normal.
 - No star's recording has been searched. The one-beam test it needs is
   [still being measured](multibeam.md).

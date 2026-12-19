@@ -53,6 +53,7 @@ WISE = ("w1mpro", "w2mpro", "w3mpro", "cc_flags", "ext_flag", "ph_qual")
 WISE_LIMIT = 14                 # W1; a star of G_LIMIT is brighter there unless it is blue
 LIMIT = 0.001                   # the rarest share of like stars that counts as odd in a channel
 LONGEST = 400                   # stars listed
+EACH = 50                       # stars listed for each measure by itself
 LEAD = 5888663397135458688
 BY_MOTION = ("Orbital", "AstroSpectroSB1", "AstroSpectroSB2", "OrbitalAlternative")          # orbits of the light's centre
 PEAKS, LOPSIDED = 2, 0.2        # over these Gaia's own images show a second star, which gives false companions
@@ -68,14 +69,15 @@ ORBIT = ("source_id", "solution_type", "subtype", "period", "period_error", "ecc
          "semi_major_axis_error", "significance", "gof", "flags")
 BENT = ("source_id", "solution_type", "acceleration_ra", "acceleration_dec", "significance", "gof", "flags")
 MASSES = ("source_id", "combination_method", "m1", "m2", "m2_lower", "m2_upper", "fluxratio")
+NAMES = ("source_id", "dr3_source_id", "angular_distance", "magnitude_difference", "probable_match")
 TABLES = {"source": (SOURCE, "gaia_source", " AND phot_g_mean_mag<{limit}"), "orbit": (ORBIT, "nss_two_body_orbit", ""), "bent": (BENT, "nss_acceleration_astro", ""), "masses": (MASSES, "nss_masses", "")}
 
 
 def northern():
     """Take the whole northern sky in place of the beams: `gaia_north.py`'s, whose light curves are used."""
-    global HERE, NORTH, G_LIMIT, BATCH
+    global HERE, NORTH, G_LIMIT, BATCH, INFRARED_BATCH
     import gaia_north
-    HERE, NORTH, G_LIMIT, BATCH = gaia_north.HERE, True, gaia_north.G_LIMIT, 1000
+    HERE, NORTH, G_LIMIT, BATCH, INFRARED_BATCH = gaia_north.HERE, True, gaia_north.G_LIMIT, 1000, 300
 
 
 def beams(fine=False):
@@ -151,12 +153,18 @@ def touches(region, pixels):
     return np.searchsorted(pixels, first) < np.searchsorted(pixels, first + 4 ** (8 - len(digits)))
 
 
-def light(pixels=None, folder=HERE / "light", limit=G_LIMIT + 0.3):
-    """The summaries of the light curves, from ESA's bulk files, which are far quicker than its archive for this table:
-    of the stars in some level 8 pixels (those of the beams), brighter than a limit."""
-    pixels = np.array(covered(beams(), 8)) if pixels is None else pixels
+def light_files(pixels):
+    """The bulk files of light-curve summaries that hold any of the level 8 pixels."""
     files = [line.split("\t")[0].removeprefix("./") for line in requests.get(BULK + "_data_file_sizes.txt", timeout=120).text.splitlines()]
-    files = [f for f in files if "region=" in f and touches(f.split("region=")[1].split("/")[0], pixels)]
+    return [f for f in files if "region=" in f and touches(f.split("region=")[1].split("/")[0], pixels)]
+
+
+def light(pixels=None, folder=None, limit=None):
+    """The summaries of the light curves, from ESA's bulk files, which are far quicker than its archive for this table:
+    of the stars in some level 8 pixels (those of the sky taken), brighter than a limit."""
+    pixels = wanted() if pixels is None else pixels
+    folder, limit = folder or HERE / "light", limit or G_LIMIT + (0 if NORTH else 0.3)
+    files = light_files(pixels)
 
     def one(name):
         path = folder / name.rsplit("/", 1)[1]
@@ -182,9 +190,14 @@ def light(pixels=None, folder=HERE / "light", limit=G_LIMIT + 0.3):
                 print(f"{n} of {len(files)} bulk files", flush=True)
 
 
-def batches(size=None):
+def wanted():
+    """The level 8 pixels of the sky taken, in order."""
     import gaia_north
-    pixels, size = gaia_north.pixels().tolist() if NORTH else covered(beams(), 8), size or BATCH
+    return gaia_north.pixels() if NORTH else np.array(covered(beams(), 8))
+
+
+def batches(size=None):
+    pixels, size = wanted().tolist(), size or BATCH
     return [pixels[i:i + size] for i in range(0, len(pixels), size)]
 
 
@@ -219,9 +232,12 @@ def fetch():
     def select_of(kind):
         if kind == "count":
             return lambda where: f"SELECT source_id/{PIXEL[11]} AS pixel, COUNT(*) AS n FROM gaiadr4.gaia_source WHERE {where} GROUP BY pixel"
+        if kind == "names":                 # which DR3 source each one is: the same number need not be the same star
+            return lambda where: (f"SELECT d.{', d.'.join(NAMES)} FROM gaiadr4.dr3_neighbourhood AS d JOIN gaiadr4.gaia_source AS g ON g.source_id=d.source_id "
+                                  f"WHERE {where.replace('source_id', 'g.source_id')} AND g.phot_g_mean_mag<{G_LIMIT}")
         columns, name, more = TABLES[kind]
         return lambda where: f"SELECT {', '.join(columns)} FROM gaiadr4.{name} WHERE {where}{more.format(limit=G_LIMIT)}"
-    every_batch([(kind, b) for b in batches() for kind in (*(() if NORTH else ("count",)), *TABLES)], select_of)
+    every_batch([(kind, b) for b in batches() for kind in (*(() if NORTH else ("count",)), *TABLES, "names")], select_of)
 
 
 def table(kind):
@@ -230,6 +246,8 @@ def table(kind):
     got = pa.concat_tables([t for t in parts if t.num_rows], promote_options="permissive")
     if kind == "orbit":                     # a star with several solutions keeps one made from its motion
         got = got.take(np.argsort(~np.isin(got["solution_type"].to_numpy(zero_copy_only=False).astype(str), BY_MOTION), kind="stable"))
+    if kind == "names":                     # Gaia's own judgement that the two are one object, by place, motion and brightness
+        got = got.filter(pa.array([str(x).lower() == "true" for x in got["probable_match"].to_pylist()]))
     key = got["pixel" if kind == "count" else "source_id"].to_numpy()
     _, first = np.unique(key, return_index=True)
     return {c: got[c].to_numpy(zero_copy_only=False)[first] for c in got.column_names}
@@ -245,7 +263,7 @@ def held(ra, dec, places):
     return out
 
 
-def cells(*by, parts=(12, 6, 3)):
+def cells(*by, parts=(8, 4, 2, 4)):
     """A cell for each star: equal parts by the first quantity, each cut into equal parts by the second, and so on. -1 where one is missing."""
     ok = np.all([np.isfinite(b) for b in by], axis=0)
     cell = np.where(ok, 0, -1)
@@ -311,10 +329,23 @@ def joined(ids, kind, columns):
     return out, there
 
 
+def numbers_before(ids, names):
+    """The DR3 number of each star, by Gaia's own table of which are probably one object. -1 where there is none, or where two stars claim the same one."""
+    at = np.minimum(np.searchsorted(names["source_id"], ids), len(names["source_id"]) - 1)
+    claimed, times = np.unique(names["dr3_source_id"], return_counts=True)
+    before = names["dr3_source_id"][at]
+    return np.where((names["source_id"][at] == ids) & ~np.isin(before, claimed[times > 1]), before, -1)
+
+
 def gather():
     """{column: values} for every star brighter than G_LIMIT in a beam, and the count of all of Gaia's sources there. Of the whole north the
     faint sources are not counted: a star's crowd is then its bright neighbours, in a pixel of 14 arcminutes."""
     places = beams()
+    for kind in ("source", "orbit", "bent", "masses", "names", "light"):              # nothing is scored from part of the sky
+        there = {f.name for f in (HERE / kind).glob("*.parquet")}
+        due = {f.rsplit("/", 1)[1] for f in light_files(wanted())} if kind == "light" else {f"{b[0]}_{b[-1]}_{len(b)}.parquet" for b in batches()}
+        if due - there:
+            raise SystemExit(f"{len(due - there)} of {len(due)} files of {kind} are missing")
     s = table("source")
     inside = np.ones(len(s["ra"]), bool) if NORTH else held(s["ra"], s["dec"], places)
     s = {c: v[inside] if v.dtype == object or v.dtype == bool else v[inside].astype(np.int64 if c == "source_id" else float) for c, v in s.items()}
@@ -334,7 +365,8 @@ def gather():
         s.update({f"{kind}_{c}": v for c, v in more.items()}, **{f"in_{kind}": there})
     s["w1_w2"] = s["w1_w3"] = np.full(len(s["ra"]), np.nan)
     if len(list((HERE / "infrared").glob("*.parquet"))) == len(batches(INFRARED_BATCH)):              # all of it or none
-        ir, _ = joined(s["source_id"], "infrared", ("number_of_mates", *WISE))
+        s["dr3_source_id"] = before = numbers_before(s["source_id"], table("names"))
+        ir, _ = joined(before, "infrared", ("number_of_mates", *WISE))
         good = [np.array([q is not None and str(q)[k:k + 1] in tuple("AB") and str(c).zfill(4)[k] == "0" for q, c in zip(ir["ph_qual"], ir["cc_flags"])]) for k in range(3)]
         sharp = (ir["ext_flag"] == 0) & (ir["number_of_mates"] == 0) & (ir["w1mpro"] > 8)             # brighter ones saturate
         s["w1_w2"] = np.where(good[0] & good[1] & sharp, ir["w1mpro"] - ir["w2mpro"], np.nan)
@@ -343,7 +375,7 @@ def gather():
 
 
 def infrared():
-    """AllWISE beside the stars, by the match with DR3 that Gaia's archive holds: a star whose number changed since has none."""
+    """AllWISE beside DR3's stars, by the match that Gaia's archive holds. `gather` finds which DR4 star each is."""
     def select(where):
         return (f"SELECT n.source_id, n.number_of_mates, {', '.join('w.' + c for c in WISE)} FROM gaiadr3.allwise_best_neighbour AS n "
                 f"JOIN gaiadr1.allwise_original_valid AS w ON w.allwise_oid=n.allwise_oid WHERE {where.replace('source_id', 'n.source_id')} AND w.w1mpro<{WISE_LIMIT}")
@@ -386,19 +418,22 @@ def light_measures(s, cell):
     def all_three(g, way):
         """The least of the three. 0 when a band moved by less than COLOURS of the magnitudes G did: Gaia sees a close double
         now as one star and now as two, which jumps in G alone."""
-        moved = np.minimum(*(band(b, way) * np.maximum(s[f"light_mad_mag_{b}"], FLOOR) for b in ("bp", "rp"))) >= COLOURS * g
-        return np.where(many, np.where(moved, np.minimum(g / floor, np.minimum(band("bp", way), band("rp", way))), 0.0), np.nan)
+        colours = np.minimum(*(band(b, way) * np.maximum(s[f"light_mad_mag_{b}"], FLOOR) for b in ("bp", "rp")))
+        return np.where(many & np.isfinite(colours + g), np.where(colours >= COLOURS * g, np.minimum(g / floor, np.minimum(band("bp", way), band("rp", way))), 0.0), np.nan)
     unrest = np.minimum(mad, np.minimum(s["light_mad_mag_bp"], s["light_mad_mag_rp"]))
     return {"fades": all_three(s["light_max_mag_g_fov"] - middle, 1), "brightens": all_three(middle - s["light_min_mag_g_fov"], -1),
-            "restless": np.where(many, unrest, np.nan), "slow": np.where(many & (mad > 2 * usual(mad, cell)) & (unrest >= COLOURS * mad), 1 - s["light_abbe_mag_g_fov"], np.where(many, 0.0, np.nan))}
+            "restless": np.where(many, unrest, np.nan), "slow": np.where(many & np.isfinite(unrest + s["light_abbe_mag_g_fov"]), np.where((mad > 2 * usual(mad, cell)) & (unrest >= COLOURS * mad), 1 - s["light_abbe_mag_g_fov"], 0.0), np.nan)}
 
 
 def measures(s, cell):
-    """{channel: {measure: value}}, higher for odder: the light curves' measures, and those of Gaia's other findings."""
+    """{channel: {measure: value}}, higher for odder: the light curves' measures, and those of Gaia's other findings. NaN is not known: too
+    little measured, or a finding that fails its checks. 0 is judged and usual; in motion, that Gaia published no orbit or bend for a star whose
+    images are single and whose distance is sound."""
     years, size = s["orbit_period"] / 365.25, s["orbit_semi_major_axis"] / s["parallax"]
     sure = swung(s) & (s["parallax"] > 5 * s["parallax_error"])
-    function = np.where(sure & (size > 0), size ** 3 / years ** 2, 0.0)           # Suns: what a dark companion would need at the least
-    bend = np.where(single(s) & (s["bent_significance"] >= 5), np.hypot(s["bent_acceleration_ra"], s["bent_acceleration_dec"]) / s["parallax"], 0.0)
+    judged = single(s) & (s["parallax"] > 5 * s["parallax_error"])
+    function = np.where(sure & (size > 0), size ** 3 / years ** 2, np.where(judged & ~s["in_orbit"], 0.0, np.nan))           # Suns: what a dark companion would need at the least
+    bend = np.where(judged & (s["bent_significance"] >= 5), np.hypot(s["bent_acceleration_ra"], s["bent_acceleration_dec"]) / s["parallax"], np.where(judged & ~s["in_bent"], 0.0, np.nan))
     absolute = s["phot_g_mean_mag"] + 5 * np.log10(np.maximum(s["parallax"], 1e-3) / 100) - np.nan_to_num(s["ag"])
     colour = s["bp_rp"] - np.nan_to_num(s["ebpminrp"])
     placed = (s["parallax"] > 10 * s["parallax_error"]) & np.isfinite(absolute + colour) & np.isfinite(s["ag"])
@@ -407,7 +442,7 @@ def measures(s, cell):
         np.stack([colour[placed] / 0.1, absolute[placed] / 0.5], 1), k=21)[0][:, -1].clip(1e-6))
     return {"light": light_measures(s, cell),
             "motion": {"dark companion": function, "bent path": bend},
-            "spectrum": {"emission lines": np.where(s["rvs_spec_sig_to_noise"] >= 10, s["fraction_emission_lines"], np.nan)},
+            "emission": {"emission lines": np.where(s["rvs_spec_sig_to_noise"] >= 10, s["fraction_emission_lines"], np.nan)},
             "place": {"alone in brightness and colour": lonely},
             "infrared": {"excess at 4.6 micrometres": s["w1_w2"], "excess at 12 micrometres": s["w1_w3"]}}
 
@@ -472,20 +507,34 @@ def catalogued(picked, s):
     return {int(k): "; ".join(kept[str(s["source_id"][k])]) for k in picked if kept[str(s["source_id"][k])]}
 
 
+def coverage(some, rare):
+    """How many stars a channel could judge, how many of those are odd, and for how many it can say nothing; and for each measure, how many it judged and how many of those showed nothing at all."""
+    known = np.isfinite(rare)
+    return {"judged": int(known.sum()), "odd": int((rare[known] <= LIMIT).sum()), "not known": int((~known).sum()),
+            "measures": {m: {"judged": int(np.isfinite(v).sum()), "nothing found": int((v == 0).sum())} for m, v in some.items()}}
+
+
+def looked_at(s):
+    """How often Gaia measured each star. The more often, the further its extremes lie, and the finer an orbit it can have: so stars are compared
+    with others seen as often. Where there is no light curve it is the count of readings, nine to a passage."""
+    n = s["light_num_selected_g_fov"]
+    return np.where(np.isfinite(n), n, s["phot_g_n_obs"] / 9)
+
+
 def score():
     s, total = gather()
-    cell = cells(s["phot_g_mean_mag"], s["bp_rp"], s["crowd"])
+    cell = cells(s["phot_g_mean_mag"], s["bp_rp"], s["crowd"], looked_at(s))
     values = measures(s, cell)
-    rare, best = {}, {}
+    rare, best, by_measure = {}, {}, {}
     for channel, some in values.items():
-        each = {m: rarity(v, cell) for m, v in some.items()}
+        each = by_measure[channel] = {m: rarity(v, cell) for m, v in some.items()}
         stack = np.stack(list(each.values()))
         seen = np.isfinite(stack).any(0)
         low = np.where(np.isfinite(stack), stack, np.inf)
         rare[channel] = np.where(seen, np.minimum(1, low.min(0) * np.isfinite(stack).sum(0)), np.nan)
         best[channel] = np.array(list(each))[low.argmin(0)]
     sharp = single(s) & (s["blended"] != True)               # noqa: E712 (None too)
-    out = {**total, "stars_with_each_channel": {c: int(np.isfinite(v).sum()) for c, v in rare.items()}, "limit": LIMIT,
+    out = {**total, "coverage": {c: coverage(values[c], rare[c]) for c in rare}, "stars_with_each_channel": {c: int(np.isfinite(v).sum()) for c, v in rare.items()}, "limit": LIMIT,
            "odd_in_each": {c: int((v <= LIMIT).sum()) for c, v in rare.items()},
            "pairs": together(rare, cell, LIMIT), "pairs_single_images": together({c: np.where(sharp, v, np.nan) for c, v in rare.items()}, cell, LIMIT)}
     runs = np.array([int(r["source_id"]) for r in run_list()])
@@ -497,7 +546,9 @@ def score():
     picked = [k for k in order if sharp[k] and odd[k] >= 2][:LONGEST]
     two, named = (odd >= 2) & sharp, np.array([bool(c) for c in s["phot_variable_best_class"]])
     stars = np.flatnonzero(two)
-    vsx = catalogued(stars, s)
+    # a star may be odd in one way only and still be the oddest there is: the rarest by each measure, whatever the others say
+    firsts = {f"{c}: {m}": (lambda k: k[np.lexsort((-values[c][m][k], v[k]))][:EACH])(np.flatnonzero(sharp & (v <= LIMIT))) for c, some in by_measure.items() for m, v in some.items()}
+    vsx = catalogued(np.unique(np.concatenate([stars, *firsts.values()])), s)
     new = np.array([k for k in stars if not listed[k] and k not in vsx and not named[k]], int)
     out["breakdown"] = {"all of Gaia's sources in beams": total.get("sources_in_beams"), f"brighter than G {G_LIMIT:.0f}": len(odd),
                         "with a light curve of enough measurements": int((s["light_num_selected_g_fov"] >= MEASURED).sum()),
@@ -511,10 +562,15 @@ def score():
 
     def plain(v):
         return None if v is None or (isinstance(v, float) and not np.isfinite(v)) else round(float(v), 5) if isinstance(v, (float, np.floating)) else v
-    out["list"] = [{"source_id": str(s["source_id"][k]), "odd_in": {c: [best[c][k].item(), plain(float(rare[c][k]))] for c in rare if rare[c][k] <= LIMIT},
-                    "on_a_published_list": bool(listed[k]), "vsx": vsx.get(int(k)), "recorded_finely": bool(s["recorded_finely"][k]), **{c: plain(s[c][k]) for c in keep}} for k in picked]
+    def row(k):
+        return {"source_id": str(s["source_id"][k]), "odd_in": {c: [best[c][k].item(), plain(float(rare[c][k]))] for c in rare if rare[c][k] <= LIMIT},
+                "not_known": [c for c in rare if not np.isfinite(rare[c][k])],
+                    "on_a_published_list": bool(listed[k]), "vsx": vsx.get(int(k)), "recorded_finely": bool(s["recorded_finely"][k]), **{c: plain(s[c][k]) for c in keep}}
+    out["list"] = [row(k) for k in picked]
+    out["by_measure"] = {name: [{"share": plain(float(by_measure[name.split(": ")[0]][name.split(": ")[1]][k])), "value": plain(float(values[name.split(": ")[0]][name.split(": ")[1]][k])), **row(k)} for k in ks]
+                         for name, ks in firsts.items()}
     (OUT / f"{HERE.name}.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps({k: v for k, v in out.items() if k != "list"}, indent=1))
+    print(json.dumps({k: v for k, v in out.items() if k not in ("list", "by_measure")}, indent=1))
 
 
 if __name__ == "__main__":

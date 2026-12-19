@@ -4,6 +4,7 @@ import collections
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -58,7 +59,7 @@ class Everyone(unittest.TestCase):
         n = every.MEASURED + 5
         s = collections.defaultdict(lambda: np.full(2, np.nan))
         s.update({"light_num_selected_g_fov": np.full(2, n), "ipd_frac_multi_peak": np.zeros(2), "orbit_solution_type": np.array(["", ""]),
-                  "phot_g_mean_mag": np.full(2, 13.0)})
+                  "in_orbit": np.zeros(2, bool), "in_bent": np.zeros(2, bool), "phot_g_mean_mag": np.full(2, 13.0)})
         for band, jump in (("g_fov", 0.5), ("bp", (0.5, 0.05)), ("rp", (0.5, 0.05))):
             s.update({f"light_median_mag_{band}": np.full(2, 13.0), f"light_min_mag_{band}": np.full(2, 12.99),
                       f"light_max_mag_{band}": 13.0 + np.broadcast_to(jump, 2), f"light_mad_mag_{band}": np.broadcast_to(jump, 2) / 50})
@@ -67,6 +68,44 @@ class Everyone(unittest.TestCase):
         self.assertEqual(light["fades"][1], 0)
         self.assertGreater(light["restless"][0], 5 * light["restless"][1])
 
+    def test_what_was_not_measured_is_not_usual(self):
+        """Star 0 fades in every band; star 1 fades the same in G with no blue light measured; star 2 was measured and did not fade."""
+        n, fall = every.MEASURED + 5, np.array([0.5, 0.5, 0.0])
+        s = collections.defaultdict(lambda: np.full(3, np.nan))
+        s.update({"light_num_selected_g_fov": np.full(3, n), "ipd_frac_multi_peak": np.array([0, 0, 9]), "orbit_solution_type": np.array(["", "", ""]), "phot_g_mean_mag": np.full(3, 13.0),
+                  "parallax": np.full(3, 5.0), "parallax_error": np.array([0.1, 4.0, 0.1]), "in_orbit": np.zeros(3, bool), "in_bent": np.zeros(3, bool), "light_abbe_mag_g_fov": np.ones(3)})
+        for band in ("g_fov", "bp", "rp"):
+            s.update({f"light_median_mag_{band}": np.full(3, 13.0), f"light_min_mag_{band}": np.full(3, 12.99), f"light_max_mag_{band}": 13.0 + fall, f"light_mad_mag_{band}": np.full(3, 0.01)})
+        for k in ("light_median_mag_bp", "light_max_mag_bp", "light_mad_mag_bp"):
+            s[k][1] = np.nan
+        got = every.measures(s, np.zeros(3, int))
+        self.assertGreater(got["light"]["fades"][0], 10)
+        self.assertTrue(np.isnan(got["light"]["fades"][1]) and np.isnan(got["light"]["slow"][1]))
+        self.assertEqual(got["light"]["fades"][2], 0)
+        for m in ("dark companion", "bent path"):                         # judged and none found; distance unsound; two stars in its images
+            self.assertEqual(got["motion"][m][0], 0)
+            self.assertTrue(np.isnan(got["motion"][m][1:]).all())
+        rare = every.rarity(got["light"]["fades"], np.zeros(3, int))
+        self.assertEqual(every.coverage(got["light"], rare)["not known"], 1)
+
+    def test_a_number_is_followed_from_dr4_to_dr3(self):
+        """Star 1 kept its number; 2 had another's, 9; 3 and 4 both claim 7; 5 was not in DR3."""
+        names = {"source_id": np.array([1, 2, 3, 4]), "dr3_source_id": np.array([1, 9, 7, 7])}
+        self.assertEqual(every.numbers_before(np.array([1, 2, 3, 4, 5]), names).tolist(), [1, 9, -1, -1, -1])
+
+    def test_the_north_is_its_own_sky(self):
+        kept = every.HERE, every.NORTH, every.G_LIMIT, every.BATCH, every.INFRARED_BATCH
+        try:
+            every.northern()
+            self.assertEqual((every.HERE.name, every.G_LIMIT), ("north", 14.0))
+            asked = []
+            with mock.patch.object(every, "light_files", lambda pixels: asked.append(len(pixels)) or []):
+                every.light()
+            self.assertEqual(asked, [len(every.wanted())])
+            self.assertGreater(asked[0], 400000)
+        finally:
+            every.HERE, every.NORTH, every.G_LIMIT, every.BATCH, every.INFRARED_BATCH = kept
+
     def test_odd_is_odd_among_like_stars(self):
         value = np.concatenate([np.arange(100.0), 1000 + np.arange(100.0)])
         cell = np.repeat([0, 1], 100)
@@ -74,6 +113,16 @@ class Everyone(unittest.TestCase):
         self.assertEqual((rare[99], rare[199], rare[100]), (0.01, 0.01, 1.0))
         self.assertEqual(every.rarity(np.zeros(10), np.zeros(10, int)).tolist(), [1.0] * 10)            # none stands out among equals
         self.assertTrue(np.isnan(every.rarity(np.array([np.nan, 1.0]), np.zeros(2, int))[0]))
+
+    def test_a_star_seen_more_often_is_not_odder_for_it(self):
+        rng, n = np.random.default_rng(4), 64000
+        seen = np.repeat([25, 100], n // 2)
+        extreme = np.array([rng.normal(size=k).max() for k in seen])
+        plain = [rng.uniform(size=n) for _ in range(3)]
+        odd = every.rarity(extreme, every.cells(*plain, seen.astype(float))) <= 0.01
+        self.assertLess(abs(odd[seen == 25].mean() / odd[seen == 100].mean() - 1), 0.2)
+        unfair = every.rarity(extreme, every.cells(*plain, parts=(8, 4, 2))) <= 0.01
+        self.assertGreater(unfair[seen == 100].mean(), 2 * unfair[seen == 25].mean())
 
     def test_cells_hold_equal_numbers(self):
         rng = np.random.default_rng(1)

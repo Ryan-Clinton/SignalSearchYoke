@@ -394,3 +394,24 @@ The search for odd stars is wider than eclipsing pairs, and these go on side by 
 - **The watched stars.** `python tools/gaia_rare.py watch` asks for new measurements of the stars with too few fades to explain. Run it at the start of each spell of work on Gaia.
 - **The radio rule** (1 above), which does not wait for any of these. Its failures have several causes: interference in all the beams at once, steady tones counted as drifting by one channel, beams 12 and 13 with three times their share,
   and seven passes not explained. Faintness is not one, so a higher threshold is no cure.
+
+### What is looked for, and how
+
+The aim of the Gaia work is stars whose behaviour is hard to explain, as Tabby's star is: fading that does not repeat, a companion that does not fit the light, light in the infrared that should not be there, a
+system that changes. Eclipsing pairs turn up on the way and are useful, but are not the aim. Being odd in two ways is a way to choose, not a measure of strangeness, since one ordinary cause (dust, a close
+double, an active star) makes a star odd in several. So each star looked at closely gets four separate answers, never one score: how rare it is, whether the measurements can be trusted, what another survey
+shows, and which ordinary explanations have been tried and fail.
+
+In this order, each a step on tools already here:
+
+1. **The northern scores** as corrected, with how many stars each measure could judge and how many it could not.
+2. **Gaia's own signs of a false signal** (`gaiadr4.spurious_signal`: brightness or place that follows the angle of the scan) beside every star listed. A sign is shown, and is not a rejection: a real close double gives one too.
+3. **What the search can find.** Made-up dips, long fades, eclipses and slow changes put into real stars' measuring times, and run through the same scores: what share is found, by depth and length, and what is
+   missed. Until then nothing is said about how common such stars are.
+4. **Gaia's learned picture of each star's variation** (`gaiadr4.vari_unsupervised`, 102 million stars): which lie far from all others. The columns are there; whether it finds what the five scores miss is to be tested.
+5. **The other surveys for every star listed:** ZTF and ASAS-SN as now, then TESS for short dips and NEOWISE for the infrared before and after a fade.
+6. **Faint things beside a star** (`gaiadr4.gaia_source_environment`), for stars that fade or have too much infrared.
+7. **The southern sky**, the same way.
+
+Beside these, the radio rule: measure a pass's own track in all the other beams together, against tracks beside it, on blocks drawn from all of the band, and count what is lost at every step, unsearchable blocks
+among it. And for each star listed, which recordings cover it, when, and whether the star was changing then: one recording may serve many stars.

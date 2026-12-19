@@ -166,6 +166,24 @@ def family(hit, others):
     return out
 
 
+def credited(planted, found, before, width_hz):
+    """The hit each planted signal is given, or None: its strongest of `found` (a list a signal) that no other has taken and that was not there `before` it was planted
+    ({beam: hits}) at 0.7 of the strength or more. The strongest signals choose first."""
+    def old(h, beam):
+        return any(abs(b["frequency_mhz"] - h["frequency_mhz"]) * 1e6 <= NEAR_CHANNELS * width_hz and abs(b["drift_hz_s"] - h["drift_hz_s"]) <= 0.05
+                   and b["snr"] >= 0.7 * h["snr"] for b in before[beam])
+    out, taken = [None] * len(planted), set()
+    for k in sorted(range(len(planted)), key=lambda k: -planted[k]["strength"]):
+        beam = planted[k]["beam"]
+        for h in sorted(found[k], key=lambda h: -h["snr"]):
+            key = beam, h["frequency_mhz"], h["drift_hz_s"]
+            if key not in taken and not old(h, beam):
+                taken.add(key)
+                out[k] = h
+                break
+    return out
+
+
 def troubled(blocks):
     """The beams that were over full in some block of a scan where most beams were not."""
     cut = [b["inconclusive"].get("beams_with_too_many_hits", []) for b in blocks if "inconclusive" in b]
@@ -291,18 +309,19 @@ def block(files, number, rng=None, say=print, kinds=False):
         return out
     if kinds:
         planted = kinds_planted(spectra, [x[0] for x in every], fch1, foff, tsamp, rng)
+        before = {b: look.hits for b, look in looks.items()}
         looks, cut = all_beams()
         if cut:
             out["planting_inconclusive"] = cut
             say(f"  planting inconclusive: too many hits in beams {cut}", flush=True)
             return out
-        kept = []
+        kept, found = [], []
         for p in planted:
             middle = p["drift_hz_s"] + p["bend"] * span / 2
             slack = 0.15 + abs(p["bend"]) * span / 2
-            near = [h for h in looks[p["beam"]].hits if h["snr"] >= searching.SNR_MIN and abs(h["drift_hz_s"] - middle) <= slack
-                    and abs(h["frequency_mhz"] - p["freq_mhz"]) * 1e6 <= 20 * width + abs(p["bend"]) * span ** 2 / 2]
-            best = max(near, key=lambda h: h["snr"], default=None)
+            found.append([h for h in looks[p["beam"]].hits if h["snr"] >= searching.SNR_MIN and abs(h["drift_hz_s"] - middle) <= slack
+                          and abs(h["frequency_mhz"] - p["freq_mhz"]) * 1e6 <= 20 * width + abs(p["bend"]) * span ** 2 / 2])
+        for p, best in zip(planted, credited(planted, found, before, width)):
             kept.append(None if best is None or verdict(best, p["beam"], looks) != "one beam" else {**best, "drifts": drifts(best, span, width)})
             p["found"] = best is not None
         count = collections.defaultdict(lambda: [0, 0, 0, 0])
@@ -323,16 +342,16 @@ def block(files, number, rng=None, say=print, kinds=False):
             for b, share in shares(beam, place, rng).items():
                 plant(spectra[b], channel, drift * tsamp / (foff * 1e6), strength * share)
             planted.append({"beam": beam, "strength": strength, "freq_mhz": fch1 + channel * foff, "drift_hz_s": drift})
+    before = {b: look.hits for b, look in looks.items()}
     looks, cut = all_beams()
     if cut:
         out["planting_inconclusive"] = cut
         say(f"  planting inconclusive: too many hits in beams {cut}", flush=True)
         return out
     count = collections.defaultdict(lambda: [0, 0, 0, 0])
-    for p in planted:
-        near = [h for h in looks[p["beam"]].hits if h["snr"] >= searching.SNR_MIN and abs(h["frequency_mhz"] - p["freq_mhz"]) <= 20 * width / 1e6
-                and abs(h["drift_hz_s"] - p["drift_hz_s"]) <= 0.15]
-        best = max(near, key=lambda h: h["snr"], default=None)
+    found = [[h for h in looks[p["beam"]].hits if h["snr"] >= searching.SNR_MIN and abs(h["frequency_mhz"] - p["freq_mhz"]) <= 20 * width / 1e6
+              and abs(h["drift_hz_s"] - p["drift_hz_s"]) <= 0.15] for p in planted]
+    for p, best in zip(planted, credited(planted, found, before, width)):
         one = best is not None and verdict(best, p["beam"], looks) == "one beam"
         for k, true in enumerate((True, best is not None, one,
                                   one and not met(best, {o: x.hits for o, x in looks.items() if o != p["beam"]}, width, span))):
@@ -356,17 +375,25 @@ def draw(scans, days, seed):
 
 
 def first_together(job):
-    """(choice, {beam: index}) of the first of a day's scans whose beams recorded together, or None."""
+    """(target, scan, day, blocks in its band, {beam: file}) of the first of a day's scans whose beams recorded together, or None."""
     for target, scan, day, files in job[:TRIES]:
         index = {b: reading.chunk_index(u) for b, u in files.items()}
         if not at_once(index):
-            return target, scan, day, {b: {"url": u, "bytes": index[b]["size"], "etag": index[b]["etag"]} for b, u in sorted(files.items())}
+            return target, scan, day, index[1]["shape"][2] // CHANNELS, {b: {"url": u, "bytes": index[b]["size"], "etag": index[b]["etag"]} for b, u in sorted(files.items())}
     return None
 
 
-def manifest(path, seed=20261220):
+def spread(blocks, rng, parts=3):
+    """A random block from each of `parts` equal parts of a band, so that a sample covers all of it and not the same places every time."""
+    edges = np.linspace(0, blocks, parts + 1).astype(int)
+    return [int(rng.integers(a, z)) for a, z in zip(edges[:-1], edges[1:])]
+
+
+def manifest(path, seed=20261221):
     """Fixes, before any is read, a scan of each half of the band on every day the rules were not made from: the first in a
-    random order whose beams recorded together, by the files' headers alone."""
+    random order whose beams recorded together, by the files' headers alone, and a random block in each third of its band.
+    (docs/multibeam-validation.json was made before this with seed 20261220, and blocks 11, 22 and 33 of every scan.)"""
+    rng = np.random.default_rng([seed, 1])
     out = []
     with ProcessPoolExecutor(8) as pool:
         for mhz in (1440, 1280):
@@ -374,8 +401,8 @@ def manifest(path, seed=20261220):
             jobs = [[(*k, *scans[k]) for k in choices] for choices in draw(scans, 1000, seed + mhz)]
             for got in pool.map(first_together, jobs):
                 if got:
-                    target, scan, day, files = got
-                    out.append({"target": target, "scan": scan, "mjd": day, "mhz": mhz, "blocks": [11, 22, 33], "files": files})
+                    target, scan, day, many, files = got
+                    out.append({"target": target, "scan": scan, "mjd": day, "mhz": mhz, "blocks": spread(many, rng), "files": files})
                 print(len(out), "scans", flush=True)
     out.sort(key=lambda x: (x["mjd"], x["mhz"]))
     path.write_text(json.dumps({"seed": seed, "days_left_out": DEVELOPED_ON, "scans": out}, indent=1) + "\n", encoding="utf-8")

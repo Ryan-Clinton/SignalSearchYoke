@@ -153,7 +153,7 @@ does not call eclipsing had no sound period. `tools/gaia_rare.py` adds ZTF's mea
   - *Other periods.* Of all from 1.5 to 1,500 days, no other leaves every fade explained and none contradicted. 275.0 days, the next best, has a normal measurement in the middle of an eclipse, and two fades it can't explain.
     183.3, 137.5 and 91.7 leave three or four fades unexplained.
   - *Chance, and the seasons.* 550 days is close to a year and a half (547.9), and half its eclipses fall in June, when the star is little measured. Six fades were made up on nights when it was measured and normal. Put at
-    random, 0 of 250 sets had a period with no contradiction (at best 24); put at the real fades' times of year, 0 of 250 (at best 12). That leaves up to about 1% for each, at 95% confidence, not none.
+    random, 0 of 250 sets had a period with no contradiction (at best 24); put at the real fades' times of year, 0 of 250 (at best 12). That leaves up to about 1% for each, at 95% confidence, not none. These sets went through the first search only, not the judging by a whole fitted shape.
   - *The night left out.* ASAS-SN has it 0.10 mag down at MJD 61247. On the same images one of 20 neighbours was down as much, and their spread was 0.05, where it was 0.04 or less at the real fades.
     Those neighbours were 0.10 down by fault on 14 of 19,937 nights, and 0.15 down on 2, so a night must now be down by 0.15 to count. This is a reason to leave it out, not proof that the star did not fade.
   - *Colour.* In Gaia's blue and red the fade of 2016 was 0.54 to 0.66 and 0.51 to 0.62 mag deep: nearly grey, as eclipses by a star of like colour are. Fine dust would redden it; coarse or thick dust need not.

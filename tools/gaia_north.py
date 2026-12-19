@@ -89,7 +89,7 @@ def pick():
     s = {c: v[first] for c, v in s.items()}
     g = s["light_median_mag_g_fov"]
     _, place, near = np.unique(s["source_id"] // PIXEL[8], return_inverse=True, return_counts=True)
-    cell = cells(g, s["light_median_mag_bp"] - s["light_median_mag_rp"], near[place].astype(float))
+    cell = cells(g, s["light_median_mag_bp"] - s["light_median_mag_rp"], near[place].astype(float), parts=(12, 6, 3))             # not by how often each was measured, as gaia_everyone.py now does
     seen = (g >= BRIGHTEST) & (s["light_num_selected_g_fov"] >= MEASURED)
     odd = {m: rarity(v, cell) for m, v in light_measures(s, cell).items()}
     strange = seen & np.any([v <= RARE for v in odd.values()], 0)

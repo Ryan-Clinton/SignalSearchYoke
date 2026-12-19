@@ -105,6 +105,19 @@ class OneBeam(unittest.TestCase):
         self.assertAlmostEqual(made[True] / (still - before).sum(), 1.0, delta=0.05)
         self.assertGreater(made[False], 2 * made[True])
 
+    def test_what_was_there_before_is_not_a_planted_signal_found(self):
+        planted = [{"beam": 1, "strength": s} for s in (30, 300, 30)]
+        there, weak, strong = hit(40, 1400.0), hit(30, 1401.0), hit(300, 1401.0, 0.5)
+        got = multibeam.credited(planted, [[there], [strong, weak], [strong, weak]], {1: [hit(39, 1400.0)]}, WIDTH)
+        self.assertEqual(got, [None, strong, weak])                        # old interference; and each hit given once
+        self.assertEqual(multibeam.credited(planted[:1], [[hit(80, 1400.0)]], {1: [hit(39, 1400.0)]}, WIDTH)[0]["snr"], 80)
+
+    def test_blocks_are_drawn_from_the_whole_band(self):
+        rng = np.random.default_rng(1)
+        drawn = np.array([multibeam.spread(44, rng) for _ in range(500)])
+        self.assertEqual(set(drawn.ravel().tolist()), set(range(44)))
+        self.assertTrue((np.diff(drawn, axis=1) > 0).all())
+
     def test_a_planted_signal_is_found_where_it_was_put(self):
         rng = np.random.default_rng(3)
         foff, tsamp = -WIDTH / 1e6, 15.28

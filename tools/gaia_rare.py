@@ -77,12 +77,16 @@ def at_the_sun(mjd, ra, dec):
 
 
 def gaia(star):
-    """(times, magnitudes from the usual, errors) of Gaia's light curve, its own clock (TCB) put on ASAS-SN's."""
+    """(times, magnitudes from the usual, errors) of Gaia's light curve, its own clock (TCB) put on ASAS-SN's. Only what `gaia_curves.py` trusts."""
     from astropy.time import Time
+
+    from gaia_curves import BAD_DAYS, sound
     kept = OUT / "north" / "studied.json"
     curve = np.array(json.loads(kept.read_text(encoding="utf-8"))[star]["curve"]) if kept.exists() else np.empty((0, 4))
     if not len(curve):
         return np.empty(0), np.empty(0), np.empty(0)
+    curve = curve[~((curve[:, 0] >= BAD_DAYS[0]) & (curve[:, 0] <= BAD_DAYS[1]))]
+    curve = curve[sound(*curve[:, 1:4].T)]
     return Time(curve[:, 0] + GAIA_MJD, format="mjd", scale="tcb").tdb.mjd, curve[:, 1] - np.median(curve[:, 1]), 1.0857 / curve[:, 3]
 
 
@@ -147,7 +151,8 @@ def events(fades):
 
 
 def made_up(job):
-    """The fewest contradictions any period leaves for as many fades put on nights when the star was measured and normal."""
+    """The fewest contradictions any period leaves for as many fades put on nights when the star was measured and normal. It tries the first
+    search only (`fits`), not the judging against a whole fitted shape, which can only add contradictions."""
     real, normal, longest, seasons, seed = job
     rng, nights, at = np.random.default_rng(seed), np.unique(np.floor(normal)), []
     while len(at) < len(real):
