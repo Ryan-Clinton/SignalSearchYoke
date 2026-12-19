@@ -116,9 +116,9 @@ def windows(t, off, best, reach):
     return out
 
 
-def alone(t, off, best, reach, draws=600, seed=3):
+def alone(t, off, best, shapes, reach, draws=600, seed=3):
     """[(turn, middle, error)] of each eclipse seen faded on three nights or more, timed by itself with the shape held as fitted. The
-    error is from nights drawn at random with repeats, and a shape as unsure as its own nights leave it. One whose time, or that of more than
+    error is from nights drawn at random with repeats, each time with one of `shapes`, the (depth, half the whole, half the flat part) that `timed` drew. One whose time, or that of more than
     1 draw in 20, stops at the edge of the search is not fixed by its nights and is left out."""
     rng, out = np.random.default_rng(seed), []
     turn = np.round((t - best[0]) / best[1]).astype(int)
@@ -135,8 +135,7 @@ def alone(t, off, best, reach, draws=600, seed=3):
         names, drawn = np.unique(night), []
         for _ in range(draws):
             rows = np.concatenate([np.flatnonzero(night == x) for x in rng.choice(names, len(names))])
-            form = best[2:] * rng.normal(1, [0.035, 0.035, 0.09])
-            drawn.append(when(tt[rows], oo[rows], form))
+            drawn.append(when(tt[rows], oo[rows], shapes[rng.integers(len(shapes))]))
         at = when(tt, oo, best[2:])
         if np.mean(np.isin([at] * draws + drawn, tries[[0, -1]])) > 0.05:
             continue
@@ -234,7 +233,7 @@ def main():
     if not spread[[0, 3]].all():
         raise SystemExit("the fit never moved: too few measurements on the way in and out")
     if a.reach != NEAR:
-        events = alone(t, off, best, a.reach)
+        events = alone(t, off, best, others[:, 2:], a.reach)
         for n, (what, due, seen) in windows(t, off, best, a.reach).items():
             what = "seen, but its time is not fixed by its nights" if what == "seen" and n not in [e[0] for e in events] else what
             print(f"  eclipse {n}: {what} ({due} nights due half faded, {seen} seen so)")

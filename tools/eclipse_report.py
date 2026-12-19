@@ -38,6 +38,23 @@ PUBLISHED = {GIANT: ("Gaia DR4's orbit", 1577.88), THREE: ("Gaia DR4, eclipses",
 GREEN, BROWN = "#1b7f79", "#b5542b"
 COLOURS = {"g": GREEN, "V": BROWN}
 
+LICENCES = """Whose each file is, and its terms
+
+measurements.csv
+    ASAS-SN's measurements, from Sky Patrol V3, not the author's. Each is given as magnitudes from the usual of its camera, field and filter, with
+    that usual beside it, so ASAS-SN's own values can be worked back. ASAS-SN asks for Shappee and others 2014 (ApJ 788, 48) and Kochanek and
+    others 2017 (PASP 129, 104502) to be cited. No licence for passing its measurements on was found stated, and none is given here.
+
+gaia.json
+    Rows of Gaia Data Release 4: ESA/Gaia/DPAC, under CC BY-NC 3.0 IGO (https://www.cosmos.esa.int/web/gaia-users/license). "own_light" and
+    "asassn_measurements" in it were worked out here.
+
+report, figures, results.json, eclipses.csv, giant_eclipses_timed_alone.csv, predicted.csv
+    The author's analysis of those data: CC BY 4.0.
+
+The code that made them is at https://github.com/Ryan-Clinton/SignalSearchYoke, under the MIT licence but for what its THIRD_PARTY_NOTICES.md names.
+"""
+
 
 def freeze(folder):
     """Write the measurements used and Gaia's rows; return the checksums of ASAS-SN's files they came from."""
@@ -106,7 +123,7 @@ def short(star, t, off, place):
 def giant(t, off, place):
     """Its two eclipses, the shallow one from 2018 alone, and what each later window held."""
     best, drawn = ge.timed(t, off, (DEEP, 1556.06), reach=REACH)
-    events = ge.alone(t, off, best, REACH)
+    events = ge.alone(t, off, best, drawn[:, 2:], REACH)
     (middle, period), cov = ge.line(events)
     wrong, e = cov[1, 1] ** 0.5, drawn.std(axis=0)
     draws = np.random.default_rng(5).multivariate_normal((middle, period), cov, 4000)
@@ -116,7 +133,7 @@ def giant(t, off, place):
     form, shapes = ge.timed(t[only], off[only], (SHALLOW, period), reach=REACH)
     form[1] = period
     rest = np.abs(t - SHALLOW) < 700                                             # with the years round it, for the nights' usual scatter
-    late = ge.alone(t[rest], off[rest], form, REACH)
+    late = ge.alone(t[rest], off[rest], form, shapes[:, 2:], REACH)
     e, draws = shapes.std(axis=0), ge.shared(late, period, wrong, 4000)
     shallow = eclipse(late[0][1], form[2], form[3], form[4], [late[0][2], e[2], 2 * e[3], 2 * e[4]], period, wrong, draws, place, LAST)
     held["shallow"] = ge.windows(t, off, np.array([late[0][1], *form[1:]]), REACH)
@@ -300,12 +317,13 @@ def sums(folder):
 
 
 def same(a, b):
-    """Whether two sets of numbers agree, to 1 part in a million."""
+    """Whether two sets of numbers agree: each to a millionth of its unit (a tenth of a second, for days), and the smallest to 1 part in 1,000.
+    Never a share of a date, which is days counted from thousands of years ago: 1 part in a million of it is two days."""
     if isinstance(a, dict):
         return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
     if isinstance(a, list):
         return len(a) == len(b) and all(map(same, a, b))
-    return abs(a - b) <= 1e-6 * max(1, abs(a)) if isinstance(a, float) else a == b
+    return abs(a - b) <= min(1e-6, 1e-3 * abs(a)) if isinstance(a, float) else a == b
 
 
 def check(folder):
@@ -330,6 +348,7 @@ def make():
     got = json.loads(json.dumps({"commit": commit, "asassn_files_sha256": raw, **numbers(FOLDER)}))
     (FOLDER / "results.json").write_text(json.dumps(got, indent=1), encoding="utf-8", newline="\n")
     shutil.copy2(ENVIRONMENT, FOLDER / "environment.txt")
+    (FOLDER / "LICENCES.txt").write_text(LICENCES, encoding="utf-8", newline="\n")
     figures(FOLDER, got["stars"])
     tables(FOLDER, got["stars"])
     body = text(FOLDER, got["stars"], got["orbit"], commit)
@@ -361,7 +380,9 @@ def text(folder, stars, gaia, commit):
         a, b = s["eclipses"]
         rows.append(f"| {s['star']} | {s['g']:.1f} | {pm(a['period'], a['period_error'], 5)} | {pm(a['hjd'], a['errors'][0], 3).replace(',', '')} | {pm(a['depth'], a['errors'][1], 2)} | "
                     f"{pm(b['depth'], b['errors'][1], 2)} at phase {s['phase']:.3f} | {history[s['star']]} |")
-    tried = [f"| {s['star']} | {name} | {p:,.2f} | {caught} of {all_} | {normal} |" for s in stars for name, p, caught, all_, normal in s["periods"] if name != "Twice it"]
+    tried = [f"| {s['star']} | {name} | {p:,.2f} | {caught} of {all_} | {normal} |" for s in stars for name, p, caught, all_, normal in s["periods"]]
+    missed = [1 - caught / all_ for s in stars for name, _, caught, all_, _ in s["periods"] if name == "Twice it"]
+    shifts = [abs(s["phase"] - 0.5) * s["eclipses"][0]["period"] for s in (six, three, five)]
     used = [f"| {s['star']} | {s['asassn_measurements']:,} | {s['measurements']:,} | {s['nights']:,} | {day(s['from'], True)} to {day(s['to'], True)} |" for s in stars]
     cover = [f"| {name} | {pm(at + 2400000.5, e, 2).replace(',', '')} | {a} | {b} | {c} | {d} | {f} |" for name, at, e, a, b, c, d, f in stages(big, light(folder, GIANT))]
     seen, seen6 = min(big["seen"], key=lambda x: abs(x[0])), min(six["seen"], key=lambda x: abs(x[0]))
@@ -387,7 +408,7 @@ This report has not been peer reviewed.
 
 | Gaia DR4 | Known before | Added here |
 |---|---|---|
-| {GIANT} | Its orbit (Gaia DR4), and a companion showing in its velocities (Gaia DR3). One fade, unconfirmed (Juenemann 2026, first released 17 December 2026) | That it eclipses, and repeats; the eclipses' period; the second eclipse; the match with Gaia's orbit; the dates to come |
+| {GIANT} | Its orbit (Gaia DR4), and a companion showing in its velocities (Gaia DR3). One fade, unconfirmed (Juenemann 2026, first released 17 December 2026) | That it eclipses, and repeats; the eclipses' period; the second eclipse; a comparison with Gaia's orbit; the dates to come |
 | {SIX} | Variable, as a possible rotating star (ASAS-SN). One fade, unconfirmed (Juenemann 2026) | That it is an eclipsing pair; its period; both eclipses |
 | {THREE} | Eclipsing, with a period of 64.40 days (Gaia DR4) | A corrected period; both eclipses |
 | {FIVE} | Eclipsing, with no period (Gaia DR4); "dubious" (ATLAS) | Its period; both eclipses |
@@ -432,8 +453,8 @@ within {REACH} days of it, none used in the prediction. On the only one due well
 **No shorter period fits.** If the true period were {deep['period']:.0f} days divided by a whole number, up to {big['shorter'][-1][0]}, deep eclipses would have fallen between those seen. For every one of those, at least one such window had three nights or more due well inside it, and no fading.
 
 **Gaia's orbit is close, but does not match within the errors.** From the star's movement and velocity Gaia finds {pm(*gaia['period'], 0)} days, eccentricity {gaia['eccentricity'][0]:.2f}, seen at {pm(*gaia['inclination'], 1)} degrees, where 90 is edge-on. An eclipse is what such an orbit should give. But its
-period is {pm(*period, 0)} days longer than the eclipses', and it has the stars cross {pm(*first, 1)} days after the deep eclipse and {pm(-other[0], other[1], 1)} days before the shallow one. With the correlations Gaia gives for its errors, the three together
-would differ by this much by chance about 1 time in {round(1 / chance, -3):,.0f}. The cause is not known. Gaia's measurements cover only about one and a quarter turns, so its orbit may be less certain than stated. The eclipses' period rests on fewer assumptions.
+period is {pm(*period, 0)} days longer than the eclipses', and it has the stars cross {pm(*first, 1)} days after the deep eclipse and {pm(-other[0], other[1], 1)} days before the shallow one. With the shape fitted here, errors taken as normal,
+and the correlations Gaia gives for its own, the nominal probability of the three together differing by this much by chance is about {chance:.5f}. Errors that neither side has allowed for would make it less remarkable. The cause is not known. Gaia's measurements cover only about one and a quarter turns, so its orbit may be less certain than stated. The eclipses' period rests on fewer assumptions.
 
 **Gaia's own light agrees.** The one fade in Juenemann's catalogue, on {day(SEEN[GIANT] + GAIA_DAY, True)}, fell {abs(seen[0]):.1f} days {'before' if seen[0] < 0 else 'after'} the middle of a deep eclipse that lasts {seen[1]:.1f} days each way.
 
@@ -449,7 +470,7 @@ would differ by this much by chance about 1 time in {round(1 / chance, -3):,.0f}
 
 ![Brightness of {FIVE} over its whole orbit, and its two eclipses]({FIVE}.png)
 
-None of the second eclipses is half way round, so none of the orbits is a circle. Which eclipse of {SIX} is the deeper is not settled, and phase 0 is the better covered one. The fade of it in Juenemann's
+None of the second eclipses is half way round: they are {min(shifts):.1f} to {max(shifts):.1f} days from it. In a circular orbit of these periods only the light's travel time would shift them, by minutes, so the orbits are not circles. Which eclipse of {SIX} is the deeper is not settled, and phase 0 is the better covered one. The fade of it in Juenemann's
 catalogue fell {abs(seen6[0]) * 24:.1f} hours {'before' if seen6[0] < 0 else 'after'} the middle of one of these eclipses, which last {seen6[1] * 24:.1f} hours each way.
 
 ## Are these the right periods?
@@ -462,7 +483,8 @@ catalogue fell {abs(seen6[0]) * 24:.1f} hours {'before' if seen6[0] < 0 else 'af
 |---|---|---|---|---|
 {chr(10).join(tried)}
 
-The published periods miss most of the fading. Half of each period catches as much, but has the star at its usual brightness in many of the same places ({half[GIANT][4]}, {half[SIX][4]}, {half[THREE][4]} and {half[FIVE][4]} times), where it should have been eclipsed.
+The published periods miss most of the fading. Half of each period catches as much, but has the star at its usual brightness in many of the same places ({half[GIANT][4]}, {half[SIX][4]}, {half[THREE][4]} and {half[FIVE][4]} times), where it should have been eclipsed. Twice each period misses
+{100 * min(missed):.0f} to {100 * max(missed):.0f}% of the fading.
 
 ## Limits
 
@@ -486,7 +508,7 @@ The record on Zenodo holds:
 
 - `measurements.csv`: every ASAS-SN measurement used in the fits, as magnitudes from the star's usual. `gaia.json`: the rows of Gaia DR4 used.
 - `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables.
-- `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file.
+- `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
 
 All of it was made in one run by `tools/eclipse_report.py` at commit {commit} of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone. The stars were chosen with `tools/gaia_north.py`.
 
