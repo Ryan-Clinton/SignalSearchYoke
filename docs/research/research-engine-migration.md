@@ -1245,6 +1245,19 @@ were**: every result before it was calibrated on KIC8462852 alone (10 blocks) or
 note on `control_choices` still describes the arrangement split; it is left as it is, because the adapter's code is
 part of every stored run's key.
 
+**The blocks that set the high thresholds are all in occupied bands.** Every block with a control run over 20 for
+x0004 or x0025 is in a band the lead tool lists:
+
+- HIP17147-078, -082, -088, -089, -108 and -109, at 1254 to 1350 MHz: L-band air-route radar, with GLONASS L2 and
+  Galileo E6. The highest control runs are here: x0025 has 448 and 295 in -089 and -088.
+- KIC8462852-227, at 2484 MHz: Globalstar downlink.
+- KIC8462852-039 and -054, at 1933 to 1979 MHz: PCS mobile downlink.
+- HIP17147-157, at 1490 MHz: aeronautical telemetry.
+
+The clean HIP17147 blocks lie in the radar band, so "the other star" also means "the radar band". A threshold set where
+there is no pulsed radar does not hold where there is. The interleaved order and the block split both make the
+threshold carry the radar blocks.
+
 The gaps that start at 4.8 are re-run this way, 40 blocks a class, no model, in the re-test copy: x0002, x0004,
 x0025, x0021 and x0005 on the pin; x0032, x0033 and x0036, made on 454d1e3, on 454d1e3 (copied from pass2 without
 their stages).
