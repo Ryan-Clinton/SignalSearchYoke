@@ -11,7 +11,7 @@ import json
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 
@@ -180,13 +180,18 @@ def tables(stars):
 
 
 def pm(value, error, places):
-    return f"{value:,.{places}f} ± {error:.{places}f}"
+    return f"{value:,.{places}f} ± {max(error, 10.0 ** -places):.{places}f}"                # never an error of nothing
+
+
+def day(mjd, year=False):
+    d = date(1858, 11, 17) + timedelta(days=int(mjd))
+    return f"{d.day} {d:%B}" + (f" {d.year}" if year else "")
 
 
 def text(stars, gaia, commit):
     big, six, three, five = stars
     deep, shallow = big["eclipses"]
-    day = [x for x in shallow["next"]][0]
+    soon = shallow["next"][0]
     later = deep["next"][0]
     events = [pm(at + 2400000.5, e, 2).replace(",", "") for k, _, at, e in big["events"] if k == "deep"]
     apart = (gaia["period"][0] - deep["period"]) / np.hypot(gaia["period"][1], deep["period_error"])
@@ -206,8 +211,8 @@ Association of Variable Star Observers' index of variable stars, as of 19 Decemb
 
 - **Gaia DR4 {GIANT} (TYC 3625-1772-1)** is an orange giant eclipsed once every {pm(deep['period'], deep['period_error'], 1)} days, about 4.3 years, with a second,
   shallower eclipse in between. Gaia's own orbit of it, measured another way, is edge-on with nearly the same period.
-- **Its next eclipse is in March 2027:** the shallow one, from about {ge.clock(day[0] - shallow['whole'] / 2)[:6]} to {ge.clock(day[0] + shallow['whole'] / 2)[:6]}, its middle on {ge.clock(day[0])[:11]}, give or take
-  {24 * day[1]:.0f} hours. As far as is known, no one has followed either eclipse from start to end.
+- **Its next eclipse is in March 2027:** the shallow one, from about {day(soon[0] - shallow['whole'] / 2)} to {day(soon[0] + shallow['whole'] / 2)}, its middle on {day(soon[0], True)}, give or take
+  {24 * soon[1]:.0f} hours. As far as is known, no one has followed either eclipse from start to end.
 - The other three have periods of {three['eclipses'][0]['period']:.2f}, {six['eclipses'][0]['period']:.2f} and {five['eclipses'][0]['period']:.2f} days, on orbits that are not circles.
 
 These are ordinary pairs of stars, and nothing here suggests anything else. This report has not been peer reviewed.
@@ -241,7 +246,7 @@ It faded by {pm(deep['depth'], deep['errors'][1], 2)} mag for {deep['whole']:.0f
 evenly spaced, {pm(deep['period'], deep['period_error'], 1)} days apart. The shallow eclipse, {pm(shallow['depth'], shallow['errors'][1], 2)} mag for {shallow['whole']:.0f} days, was seen well once, in August and September 2018.
 
 **How the March 2027 date was reached.** The shallow eclipse's time comes from the one of 2018 alone, at BJD {pm(shallow['bjd'], shallow['errors'][0], 2).replace(',', '')}. Its period is taken from the deep eclipses, because two
-stars on one orbit must repeat both at the same rate. Both errors are carried forward two turns. When it came round in late 2022 only one night fell in the well faded part, 2 December; it agrees with this date and was not used for it.
+stars on one orbit must repeat both at the same rate. Both errors are carried forward two turns. When it came round in late 2022 only one night fell in the well faded part, 2 December; it agrees with this date and was not used in timing it.
 
 **Against Gaia's orbit.** Gaia finds, from the star's movement and velocity, {pm(*gaia['period'], 0)} days, eccentricity {gaia['eccentricity'][0]:.2f}, seen at {pm(*gaia['inclination'], 1)} degrees, where 90 is edge-on. The two are compatible
 but do not match exactly. Gaia's period is {gaia['period'][0] - deep['period']:.0f} days longer, {apart:.1f} standard errors. Its orbit has the stars cross {off['deep'][0]:.0f} days after the deep eclipse seen and {-off['shallow'][0]:.0f} days before the
@@ -276,7 +281,7 @@ catalogue fell {abs(seen6[0]) * 24:.1f} hours {'before' if seen6[0] < 0 else 'af
 ## For observers
 
 The giant is at RA 22h 41m 31.4s, Dec +47° 38′ 02″ (J2000), magnitude {big['usual']['g']:.1f} in g and {big['usual']['V']:.1f} in V. One careful measurement a night from late February to the end of March 2027, always through the same
-filter, would give the shallow eclipse's shape for the first time. At {shallow['depth']:.1f} mag it needs nights that agree with each other to 1 or 2 per cent. The next deep eclipse is centred on {ge.clock(later[0])[:11]}, give or take {24 * later[1]:.0f} hours.
+filter, would give the shallow eclipse's shape for the first time. At {shallow['depth']:.1f} mag it needs nights that agree with each other to 1 or 2 per cent. The next deep eclipse is centred on {day(later[0], True)}, give or take {24 * later[1]:.0f} hours.
 The dates of all four to the end of 2029, and the giant's in 2030, are in `predicted.csv`.
 
 ## Data and code
