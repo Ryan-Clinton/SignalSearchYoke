@@ -137,29 +137,73 @@ class Dimness(unittest.TestCase):
 
 
 class FromTheGround(unittest.TestCase):
-    def test_a_fading_is_measured_against_the_neighbours_and_a_repeat_found(self):
+    def test_a_fading_is_measured_against_the_neighbours(self):
         rng, t = np.random.default_rng(2), np.arange(58000.0, 60000.0)
         haze = 0.05 * ((t > 58500) & (t < 58560))                     # every star fainter: not the star
         peers = [(t, haze + rng.normal(0, 0.02, len(t))) for _ in range(5)]
         star = (t, haze + rng.normal(0, 0.02, len(t)) + 0.04 * ((t >= 59000) & (t <= 59050)))
-        depth, spread = ground.fading(star, peers, 59000, 59050)
-        self.assertAlmostEqual(depth, 0.04, delta=0.01)
-        self.assertLess(abs(ground.fading(star, peers, 58501, 58559)[0]), 0.01)
-        self.assertLess(spread, 0.01)
-        self.assertIsNone(ground.fading(star, peers, 61000, 61010)[0])
-        days, _ = ground.rhythm((t, 0.02 * np.sin(2 * np.pi * t / 102.6) + rng.normal(0, 0.02, len(t))))
-        self.assertAlmostEqual(days, 102.6, delta=1.5)
+        seen = ground.fading(star, peers, 59000, 59050)
+        self.assertAlmostEqual(seen["ground_depth"], 0.04, delta=0.01)
+        self.assertEqual((seen["as_deep"], seen["neighbours_as_deep"]), (0, 0))
+        self.assertGreaterEqual(seen["like_stretches"], 10)
+        self.assertLess(abs(ground.fading(star, peers, 58501, 58559)["ground_depth"]), 0.01)
+        self.assertIsNone(ground.fading(star, peers, 61000, 61010)["ground_depth"])
+
+    def test_a_repeat_is_found_through_the_gaps_between_seasons(self):
+        rng, t = np.random.default_rng(3), np.arange(58000.0, 60500.0)
+        t = t[(t % 365.25 < 220) & (rng.uniform(size=len(t)) < 0.6)]
+        got = ground.rhythm((t, 0.02 * np.sin(2 * np.pi * t / 102.6) + rng.normal(0, 0.02, len(t))))
+        self.assertAlmostEqual(got["days"], 102.6, delta=1.0)
+        self.assertAlmostEqual(got["half_swing"], 0.02, delta=0.004)
 
 
 class Orbits(unittest.TestCase):
+    def row(self, **over):
+        """A made-up solution whose period and time of closest approach go together, and nothing else does."""
+        order = orbit.NAMES
+        pairs = [(i, j) for j in range(12) for i in range(j)]
+        tied = {tuple(sorted((order.index("period"), order.index("t_periastron"))))}
+        value = {"parallax": 1.0, "semi_major_axis": 1.0, "period": 1000.0, "eccentricity": 0.3, "inclination": 90.0}
+        return {"solution_type": "Orbital", "bit_index": "8191", "correlations": "(" + ", ".join("0.9" if p in tied else "0.0" for p in pairs) + ")",
+                **{n: value.get(n, 0.0) for n in order}, **{f"{n}_error": 0.01 for n in order}, "period_error": 10.0, "t_periastron_error": 20.0, **over}
+
+    def test_the_correlations_are_in_the_tables_own_order(self):
+        self.assertEqual(orbit.NAMES[5:], ("semi_major_axis", "arg_periastron", "pos_ascending_node", "inclination", "eccentricity", "period",
+                                           "t_periastron"))
+        x, _ = orbit.draws(self.row(), 20000)
+        together = np.corrcoef([x[n] for n in orbit.NAMES])
+        k, m = orbit.NAMES.index("period"), orbit.NAMES.index("t_periastron")
+        self.assertAlmostEqual(together[k, m], 0.9, delta=0.02)
+        together[k, m] = together[m, k] = 0
+        self.assertLess(np.abs(together - np.eye(12)).max(), 0.05)
+        self.assertAlmostEqual(x["t_periastron"].std(), 20, delta=1)
+
+    def test_the_last_correlation_is_the_period_with_the_closest_approach(self):
+        made = self.row()["correlations"].strip("()").split(", ")
+        self.assertEqual(made.index("0.9"), 65)
+
+    def test_a_solution_of_another_kind_is_refused(self):
+        for over in ({"bit_index": "8155"}, {"solution_type": "OrbitalAlternative"}):
+            with self.assertRaises(SystemExit):
+                orbit.draws(self.row(**over))
+
     def test_crossings_of_a_round_orbit_are_half_a_period_apart(self):
         a, b = (float(orbit.crossing(1000.0, 0.0, 0.0, 0.0, d, orbit.EPOCH + 400)) - orbit.EPOCH for d in (90, 270))
         self.assertAlmostEqual(a, 250)
         self.assertAlmostEqual(abs(a - b), 500)
 
+    def test_the_distance_at_a_crossing_of_a_long_orbit(self):
+        near, fast = orbit.there(2.0, 0.5, 90.0, 90, 365.25)               # closest approach at the crossing
+        far, slow = orbit.there(2.0, 0.5, 90.0, 270, 365.25)
+        self.assertAlmostEqual(near, 1.0)
+        self.assertAlmostEqual(far, 3.0)
+        self.assertAlmostEqual(near * fast, far * slow)                    # equal areas in equal times
+
     def test_an_equal_dark_companion(self):
         size = 0.5 * 2 ** (1 / 3)                   # two Suns, a year: 2^(1/3) au apart, each half of it from the middle
         self.assertAlmostEqual(float(orbit.dark_mass(1.0, np.array([size]), np.array([1.0]))[0]), 1.0, places=5)
+        self.assertAlmostEqual(float(orbit.swing(1.0, 1.0, 0.0, 1.0)), size)
+        self.assertAlmostEqual(float(orbit.swing(1.0, 1.0, 0.5, 1.0)), 0.0)          # two equal stars: the light's centre stays still
 
 
 class Events(unittest.TestCase):

@@ -1,14 +1,24 @@
-"""Was a star's unseen companion in front of it when it faded? Gaia DR4's orbit
-for one star, drawn many times from its errors and how they go together.
+"""Was a star's unseen companion in front of it when it faded, and what could the
+companion be? Gaia DR4's orbit for one star, drawn many times from its errors and
+how they go together.
 
-    python tools/gaia_orbit.py 5888663397135458688 58375 --dimming 0.031
+    python tools/gaia_orbit.py 5888663397135458688 58363.7 58387.4 --longest 150 --dimming 0.031
 
 Gaia sees the orbit of the light's centre, not which of the two stars is nearer,
-so both crossings are given. The companion's mass is for one that gives no
-light; a companion that shines is heavier or the orbit of the two is wider. The
-orbit's errors are taken as normal, which is rough for a period as long as the
-survey, so the dates are rough too. Last: how far the light's centre could move
-if the fading were all in one of the two stars, beside the orbit's size.
+so both crossings are given. The orbit's errors are taken as normal, which is
+rough for a period as long as the survey, so the dates are rough too.
+
+Three companions are tried beside a star of Gaia's mass for it:
+  dark      gives no light: the lightest companion that swings the light's centre
+            as far as was seen. A white dwarf, say, or two faint stars close together
+  ordinary  one main-sequence star, with the light that goes with its mass: is
+            there any mass at which the light's centre swings as far as was seen?
+  wide      a dark one with something round it: how far out that must reach to
+            cover the star for as long as the fading, beside its Roche lobe, the
+            most it could hold
+A companion and star that only eclipse each other do so for at most `plain
+eclipse` days. Last: how far the light's centre could move if the fading were
+all in one of the two stars, beside the orbit's size.
 """
 import argparse
 
@@ -16,9 +26,36 @@ import numpy as np
 
 from gaia_rank import ask
 
-NAMES = ("ra", "dec", "parallax", "pmra", "pmdec", "period", "t_periastron", "eccentricity", "inclination", "arg_periastron",
-         "pos_ascending_node", "semi_major_axis")
-EPOCH = 57936.0                 # MJD of J2017.5, from which DR4's times of closest approach are counted
+# the order of the correlations of an `Orbital` solution, the table's own (nss_two_body_orbit, bit_index), and the code of all twelve fitted
+NAMES = ("ra", "dec", "parallax", "pmra", "pmdec", "semi_major_axis", "arg_periastron", "pos_ascending_node", "inclination", "eccentricity",
+         "period", "t_periastron")
+ALL_FITTED = 8191
+EPOCH = 57936.375               # MJD of J2017.5, from which DR4's times of closest approach are counted
+SUN_AU = 0.00465
+MAIN_SEQUENCE = np.array([      # Suns, absolute G: Pecaut and Mamajek's table, version of the web page read 19 December 2026
+    (0.162, 12.45), (0.23, 11.21), (0.37, 10.05), (0.44, 9.29), (0.50, 8.82), (0.57, 8.16), (0.64, 7.57), (0.70, 6.83), (0.78, 6.20),
+    (0.82, 5.83), (0.88, 5.553), (0.94, 5.098), (0.98, 4.801), (1.00, 4.635), (1.06, 4.325), (1.13, 4.105), (1.21, 3.66), (1.33, 3.26)])
+
+
+def spread(row):
+    """The covariance matrix of one `Orbital` solution with every parameter fitted, in the order of NAMES."""
+    if row["solution_type"] != "Orbital" or int(row["bit_index"]) != ALL_FITTED:
+        raise SystemExit(f"{row['solution_type']} solution, bit_index {row['bit_index']}: its correlations are in another order")
+    together = np.eye(len(NAMES))
+    upper = [(i, j) for j in range(len(NAMES)) for i in range(j)]              # column by column, as the table says
+    for (i, j), c in zip(upper, map(float, row["correlations"].strip("()").split(",")), strict=True):
+        together[i, j] = together[j, i] = c
+    errors = np.array([float(row[f"{n}_error"]) for n in NAMES])
+    return together * errors * errors[:, None]
+
+
+def draws(row, number=200000, seed=1):
+    """{parameter: values} drawn from the solution's errors, those that are orbits, and the share that are."""
+    values, turns = np.linalg.eigh(spread(row))
+    drawn = np.random.default_rng(seed).normal(size=(number, len(NAMES))) @ (turns * np.sqrt(np.clip(values, 0, None))).T
+    x = {n: float(row[n]) + drawn[:, k] for k, n in enumerate(NAMES)}
+    ok = (x["period"] > 0) & (x["eccentricity"] >= 0) & (x["eccentricity"] < 0.95) & (x["semi_major_axis"] > 0) & (x["parallax"] > 0)
+    return {n: v[ok] for n, v in x.items()}, float(ok.mean())
 
 
 def crossing(period, closest, e, argument, degrees, near):
@@ -27,6 +64,12 @@ def crossing(period, closest, e, argument, degrees, near):
     ecc = 2 * np.arctan(np.sqrt((1 - e) / (1 + e)) * np.tan(true / 2))
     at = EPOCH + closest + period * (ecc - e * np.sin(ecc)) / (2 * np.pi)
     return at + np.round((near - at) / period) * period
+
+
+def there(apart, e, argument, degrees, days):
+    """(the two stars' distance, their speed across the sky a day) at that crossing, for an orbit whose mean distance is `apart`."""
+    near = 1 + e * np.cos(np.radians(degrees - argument))
+    return apart * (1 - e ** 2) / near, 2 * np.pi * apart / days / np.sqrt(1 - e ** 2) * near
 
 
 def dark_mass(own, size_au, years):
@@ -39,36 +82,65 @@ def dark_mass(own, size_au, years):
     return (low + high) / 2
 
 
+def swing(own, other, share, years):
+    """How far, in au, the light's centre goes round, when the companion gives `share` of the light."""
+    return (own + other) ** (1 / 3) * years ** (2 / 3) * np.abs(other / (own + other) - share)
+
+
+def ordinary(own):
+    """(masses, shares of the light) of main-sequence companions no heavier than the star."""
+    masses = np.linspace(MAIN_SEQUENCE[0, 0], own, 200)
+    light = 10 ** (-0.4 * (np.interp(masses, *MAIN_SEQUENCE.T) - np.interp(own, *MAIN_SEQUENCE.T)))
+    return masses, light / (1 + light)
+
+
+def lobe(q, apart):
+    """The radius of the Roche lobe of the one that is q times the other's mass (Eggleton)."""
+    return apart * 0.49 * q ** (2 / 3) / (0.6 * q ** (2 / 3) + np.log(1 + q ** (1 / 3)))
+
+
+def said(what, v):
+    print(f"{what}: {np.percentile(v, [16, 50, 84]).round(2)}")
+
+
 def main():
     args = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     args.add_argument("source_id")
-    args.add_argument("mjd", type=float)
+    args.add_argument("first", type=float, help="MJD of the fading's first measurement")
+    args.add_argument("last", type=float)
+    args.add_argument("--longest", type=float, help="days between the normal measurements round it")
     args.add_argument("--dimming", type=float, default=0.03, help="share of the light lost")
     args.add_argument("--within", type=float, default=60)
     a = args.parse_args()
     r = ask(f"SELECT * FROM gaiadr4.nss_two_body_orbit WHERE source_id={int(a.source_id)}")[0]
     own = float(ask(f"SELECT m1 FROM gaiadr4.nss_masses WHERE source_id={int(a.source_id)}")[0]["m1"])
-    together = np.eye(len(NAMES))
-    upper = [(i, j) for j in range(len(NAMES)) for i in range(j)]              # column by column, as the table says
-    for (i, j), c in zip(upper, map(float, r["correlations"].strip("()").split(",")), strict=True):
-        together[i, j] = together[j, i] = c
-    values, turns = np.linalg.eigh(together)
-    rng = np.random.default_rng(1)
-    drawn = rng.normal(size=(200000, len(NAMES))) @ (turns * np.sqrt(np.clip(values, 0, None))).T
-    x = {n: float(r[n]) + float(r[f"{n}_error"]) * drawn[:, k] for k, n in enumerate(NAMES)}
-    ok = (x["period"] > 0) & (x["eccentricity"] >= 0) & (x["eccentricity"] < 0.95) & (x["semi_major_axis"] > 0) & (x["parallax"] > 0)
-    x = {n: v[ok] for n, v in x.items()}
-    print(f"goodness of fit {float(r['gof']):.2f}, significance {float(r['significance']):.1f}, flags {r['flags']}, {ok.mean():.0%} of draws are orbits")
-    for degrees in (90, 270):
-        at = crossing(x["period"], x["t_periastron"], x["eccentricity"], x["arg_periastron"], degrees, a.mjd)
-        print(f"crossing at {degrees}: MJD {np.percentile(at, [2.5, 50, 97.5]).round()}, within {a.within:.0f} days of {a.mjd:.0f} in "
-              f"{(np.abs(at - a.mjd) <= a.within).mean():.0%} of draws; {2 * a.within / float(r['period']):.0%} for any date at all")
+    x, ok = draws(r)
+    middle = (a.first + a.last) / 2
+    print(f"goodness of fit {float(r['gof']):.2f}, significance {float(r['significance']):.1f}, flags {r['flags']}, {ok:.0%} of draws are orbits")
     years, seen = x["period"] / 365.25, x["semi_major_axis"] / x["parallax"]
     mass = dark_mass(own, seen, years)
     apart = ((own + mass) * years ** 2) ** (1 / 3)
-    for what, v in (("companion's mass without light, Suns", mass), ("between the two, au", apart),
-                    ("from the star's centre at a crossing, au", apart * np.abs(np.cos(np.radians(x["inclination"]))))):
-        print(f"{what}: {np.percentile(v, [16, 50, 84]).round(2)}")
+    said("dark companion, Suns", mass)
+    said("between the two on average, au", apart)
+    said("its Roche lobe at their closest, au", lobe(mass / own, apart * (1 - x["eccentricity"])))
+    for degrees in (90, 270):
+        at = crossing(x["period"], x["t_periastron"], x["eccentricity"], x["arg_periastron"], degrees, middle)
+        print(f"crossing at {degrees}: MJD {np.percentile(at, [2.5, 50, 97.5]).round()}, within {a.within:.0f} days of {middle:.0f} in "
+              f"{(np.abs(at - middle) <= a.within).mean():.0%} of draws; {2 * a.within / float(r['period']):.0%} for any date at all; "
+              f"one turn later {np.percentile(at + x['period'], [2.5, 50, 97.5]).round()}")
+        gap, speed = there(apart, x["eccentricity"], x["arg_periastron"], degrees, x["period"])
+        miss = gap * np.abs(np.cos(np.radians(x["inclination"])))
+        said("  the two apart then, au", gap)
+        said("  passing this far from the star's centre, au", miss)
+        print(f"  a plain eclipse, two stars of 1.3 Suns' radius: {(miss < 2.6 * SUN_AU).mean():.0%} of draws, and {np.median(5.2 * SUN_AU / speed):.1f} days at most")
+        for days, which in ((a.last - a.first, "at least"), (a.longest, "at most")):
+            if days:
+                said(f"  to cover the star for {days:.0f} days ({which} the fading) it reaches out, au", np.hypot(miss, speed * days / 2))
+    masses, shares = ordinary(own)
+    best = np.max([swing(own, m, s, 1.0) for m, s in zip(masses, shares)])
+    k = int(np.argmax([swing(own, m, s, 1.0) for m, s in zip(masses, shares)]))
+    print(f"ordinary companion: swings the light's centre {best * np.median(years ** (2 / 3)):.2f} au at most, at {masses[k]:.2f} Suns; "
+          f"{np.median(seen):.2f} was seen; enough in {(seen <= best * years ** (2 / 3)).mean():.0%} of draws")
     print(f"the fading can move the light's centre {a.dimming * np.median(apart * x['parallax']):.2f} mas; the orbit is {float(r['semi_major_axis']):.2f} mas")
 
 

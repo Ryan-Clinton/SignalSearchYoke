@@ -148,9 +148,9 @@ where any beam can't be measured stays inconclusive, so this is never a test of
 
 ## The scans it is to be measured on
 
-[multibeam-validation.json](multibeam-validation.json): 62 scans on the 35 days
-that none of the rules was made from, 31 in each half of the band, three blocks
-each, drawn at random and fixed by the files' addresses, sizes and server tags.
+[multibeam-validation.json](multibeam-validation.json): 62 scans on 34 of the 35 days
+that none of the rules was made from, 30 in the upper half of the band and 32 in
+the lower, three blocks each, drawn at random and fixed by the files' addresses, sizes and server tags.
 (The archive gives no checksums.) One scan a half a day is all that can be
 separate: the survey has 43 to 45 days in each half, so a sample of 100 scans
 from 100 days does not exist. More scans of the same days can be added, but count

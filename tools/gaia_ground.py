@@ -6,10 +6,17 @@ each, against neighbours of like brightness and colour (docs/gaia-census.md).
 ASAS-SN measures a star every night or two through 8 arcsecond pixels, so a
 faint star is measured with its neighbours' light, which makes a fading look
 shallower by the share of the light that is not the star's. `share` gives that
-from Gaia's own list, within 8 and 16 arcseconds. Each night is one value, after
-every camera, field and band has been set to its own median; the neighbours'
-median is taken off, and the star's spread over stretches as long as the fading
-says how far to trust it.
+from Gaia's own list, within 8 and 16 arcseconds. Each night is one value, the
+median of its exposures after every camera, field and band has been set to its
+own median. No measurement is left out for being far from the usual, since that
+would leave out fadings. The neighbours' median is taken off. How far to trust a
+fading is said by like stretches: as long, at the same time of year in every
+other year, with half as many nights or more, for the star and for each of the
+neighbours against the rest of them. They say how often such a depth comes by
+itself here; they are too few, and too alike, for a significance.
+
+A repeat is looked for by Lomb and Scargle's method (astropy), beside the
+strongest the nights' own spacing would make out of nothing.
 """
 import csv
 import io
@@ -24,7 +31,9 @@ TAP = "https://gea.esac.esa.int/tap-server/tap/sync"
 PEERS = 12
 ERROR = 0.15
 LEAST = 60                      # good measurements of one camera, field and band
-PERIODS = np.arange(1 / 1500, 0.9, 1 / 12000)
+RATES = np.arange(1 / 1500, 0.9, 1 / 40000)            # turns a day
+YEAR = 365.25
+SEASON = 20                     # days either way that still count as the same time of year
 
 
 def ask(query):
@@ -63,8 +72,7 @@ def nights(source_id, client):
     for _, x in d.groupby(["camera", "field", "band"]):
         if len(x) >= LEAST:
             off = -2.5 * np.log10(x.flux / x.flux.median())
-            fine = off.abs() < 5 * 1.4826 * off.abs().median()
-            parts.append(pd.DataFrame({"night": np.floor(x.bjd[fine] - 2400000.5), "off": off[fine]}))
+            parts.append(pd.DataFrame({"night": np.floor(x.bjd - 2400000.5), "off": off}))
     if not parts:
         return None
     whole = pd.concat(parts).groupby("night").off.median()
@@ -85,20 +93,48 @@ def beside(star, peers, a, z):
 
 
 def fading(star, peers, a, z):
-    """(depth, the usual spread over stretches as long) from a to z; the depth is None where there are too few nights."""
-    long = max(z - a, 10)
-    usual = [beside(star, peers, t, t + long) for t in np.arange(star[0].min(), star[0].max(), long)]
-    usual = np.array([u for u in usual if u is not None])
-    there = beside(star, peers, a - 2, z + 2)
-    spread = 1.4826 * float(np.median(np.abs(usual - np.median(usual))))
-    return (None if there is None else round(there - float(np.median(usual)), 3)), round(spread, 3)
+    """What was seen from a to z, and in the like stretches: the same time of year, in every other year there is."""
+    a, z = a - 2, max(z, a + 10) + 2
+    nights_then = int(((star[0] >= a) & (star[0] <= z)).sum())
+    others = [k * YEAR + shift for k in range(-12, 13) if k for shift in (-SEASON, 0, SEASON)]
+
+    def like(one, rest):
+        need = max(3, ((one[0] >= a) & (one[0] <= z)).sum() / 2)
+        return [beside(one, rest, a + d, z + d) for d in others if ((one[0] >= a + d) & (one[0] <= z + d)).sum() >= need]
+    own = [x for x in like(star, peers) if x is not None]
+    there = beside(star, peers, a, z)
+    if there is None or len(own) < 3:
+        return {"nights": nights_then, "ground_depth": None, "like_stretches": len(own)}
+    usual = float(np.median(own))
+    depth = there - usual
+    theirs = []
+    for k, p in enumerate(peers):
+        rest = peers[:k] + peers[k + 1:]
+        got = [x for x in like(p, rest) if x is not None]
+        then = beside(p, rest, a, z)
+        if len(got) >= 3:
+            theirs += list(np.array(got + ([] if then is None else [then])) - np.median(got))
+    return {"nights": nights_then, "ground_depth": round(depth, 3), "usual_spread": round(1.4826 * float(np.median(np.abs(np.array(own) - usual))), 3),
+            "like_stretches": len(own), "as_deep": sum(bool(x - usual >= depth) for x in own),
+            "neighbours_stretches": len(theirs), "neighbours_as_deep": sum(bool(x >= depth) for x in theirs)}
 
 
 def rhythm(curve):
-    """(days, share of the spread) of the strongest repeat."""
+    """The strongest repeat: its days, its share of the spread, how far it swings, how much of that each half of the
+    nights shows apart, and the days at which the nights' own spacing repeats most."""
+    from astropy.timeseries import LombScargle
     t, y = curve[0], curve[1] - np.median(curve[1])
-    power = np.array([abs(np.sum(y * np.exp(-2j * np.pi * f * t))) ** 2 for f in PERIODS]) * 2 / len(y) / np.sum(y * y)
-    return round(1 / PERIODS[power.argmax()], 2), round(float(power.max()), 3)
+    power = LombScargle(t, y).power(RATES, method="fast")
+    best = float(RATES[power.argmax()])
+
+    def swing(t, y):
+        wave = np.linalg.lstsq(np.stack([np.ones(len(t)), np.sin(2 * np.pi * best * t), np.cos(2 * np.pi * best * t)], 1), y, rcond=None)[0]
+        return round(float(np.hypot(wave[1], wave[2])), 4), round(float(np.degrees(np.arctan2(wave[1], wave[2])) % 360))
+    spacing = LombScargle(t, np.ones(len(t)), fit_mean=False, center_data=False).power(RATES, method="fast")
+    half = len(t) // 2
+    return {"days": round(1 / best, 2), "share": round(float(power.max()), 3), "half_swing": swing(t, y)[0],
+            "each_half_swing_and_phase": [swing(t[:half], y[:half]), swing(t[half:], y[half:])],
+            "spacing_days": round(1 / float(RATES[spacing.argmax()]), 1), "spacing_share_there": round(float(spacing[power.argmax()]), 3)}
 
 
 def main():
@@ -115,8 +151,7 @@ def main():
         row = {"source_id": s["source_id"], "nights": len(star[0]), "peers": len(peers), "share_8_16_arcsec": [share(s, 8), share(s, 16)], "fadings": [],
                "repeat": rhythm(star), "peers_repeat": [rhythm(p) for p in peers]}
         for a, z, depth in s["event"]["runs_like_it"]:
-            there, spread = fading(star, peers, a, z)
-            row["fadings"].append({"first_mjd": a, "last_mjd": z, "gaia_depth": depth, "ground_depth": there, "usual_spread": spread})
+            row["fadings"].append({"first_mjd": a, "last_mjd": z, "gaia_depth": depth, **fading(star, peers, a, z)})
         out.append(row)
         print(json.dumps(row), flush=True)
     (OUT / "ground.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")

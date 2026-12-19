@@ -10,7 +10,7 @@ in a radio beam Breakthrough Listen recorded. No radio data were read.
     python tools/gaia_curves.py             # light curves of the most promising
     python tools/gaia_rank.py               # the ranked list
     python tools/gaia_ground.py             # the ranked stars in ASAS-SN
-    python tools/gaia_orbit.py 5888663397135458688 58375
+    python tools/gaia_orbit.py 5888663397135458688 58363.7 58387.4 --longest 150 --dimming 0.031
 
 `gaia_curves.py` and `gaia_rank.py` run in their own environment
 ([packages](environments/gaia-windows.txt)).
@@ -118,7 +118,7 @@ something other than the light curve ranks first.
 
 | | Gaia DR4 | G | What is odd | Seen from the ground? | Distance | Weakest transmitter its recording could show |
 |---|---|---|---|---|---|---|
-| 1 | 5888663397135458688 | 14.8 | Odd in two ways. It faded by 0.034 mag, equally in blue and red, at two visits 24 days apart, once in 5.5 years. And its motion shows an unseen companion: a 1,889 ± 231 day orbit seen nearly edge-on (86.5 ± 1.9 degrees) | **Can't tell** | 1.5 kpc | 9 × 10^15 W |
+| 1 | 5888663397135458688 | 14.8 | Odd in two ways that **do not go together**. It faded by 0.034 mag, equally in blue and red, at two visits 24 days apart, once in 5.5 years. And its motion shows an unseen companion: a 1,889 ± 231 day orbit seen nearly edge-on (86.5 ± 1.9 degrees). The companion was not in front at the fading | **Can't tell** | 1.5 kpc | 9 × 10^15 W |
 | 2 | 5699333095409343488 | 15.0 | Faded by 0.08 mag for at least 166 days, and again by 0.07 from about 620 days later to the end of Gaia's data, bluer light more than redder | **Yes, both times** | 5.7 kpc | 9 × 10^16 W |
 | 3 | 5875673182657899392 | 15.5 | 0.037 mag fainter at two visits 31 days apart, and 0.10 fainter four months later | Can't tell | 1.6 kpc | 9 × 10^15 W |
 | 4 | 5986431283857170688 | 13.4 | Its motion is bent by something unseen, with no orbit found. Its fadings are **ordinary**: it varies all the time, every 103 days | Yes, it repeats | 1.5 kpc | 1 × 10^16 W |
@@ -137,57 +137,89 @@ mostly could not decide for these stars: "not testable" or "not calibrated" for
 scan angle, detector agreement and colour in all three it has results for,
 and for neighbours in all but 5699333095409343488.
 
+The order is by kind of evidence, not merit. The first two are kept level:
+the first has two oddities, the second has one that two instruments saw.
+
 ### Seen from the ground
 
 `tools/gaia_ground.py` compares each star's ASAS-SN light curve, from 2016 or
 later to late 2026, with 12 or 13 neighbours of like brightness and colour
 ([packages](environments/gaia-ground-windows.txt)). ASAS-SN's pixels are 8
-arcseconds wide, so other stars' light makes a fading look shallower.
+arcseconds wide, so other stars' light makes a fading look shallower. No
+measurement is left out for being far from the usual. *Like stretches* are as
+long, at the same time of year, in other years: how often the star, and its
+neighbours, were as faint by themselves.
 
-| Gaia DR4 | Days (MJD) | Gaia's depth, mag | ASAS-SN's depth | Star's usual spread over as long | Its share of the light within 8 and 16 arcseconds |
-|---|---|---|---|---|---|
-| 5888663397135458688 | 58364 to 58387 | 0.034 | 0.012 | 0.014 | 82%, 40% |
-| 5699333095409343488 | 58203 to 58369 | 0.084 | 0.039 | 0.008 | 66%, 61% |
-| the same | 58821 to 58867 | 0.069 | 0.032 | 0.013 | 66%, 61% |
-| 5986431283857170688 | 58561 to 58582 | 0.034 | 0.024 | 0.018 | 97%, 79% |
-| 5875673182657899392 | 58331 to 58362 | 0.037 | 0.016 | 0.024 | 45%, 33% |
+| Gaia DR4 | Days (MJD) | Gaia's depth, mag | ASAS-SN's depth | As deep in the star's like stretches | As deep in its neighbours' | Its share of the light within 8 and 16 arcseconds |
+|---|---|---|---|---|---|---|
+| 5888663397135458688 | 58364 to 58387 | 0.034 | 0.008 | 8 of 19 | 78 of 260 | 82%, 40% |
+| 5699333095409343488 | 58203 to 58369 | 0.084 | 0.043 | 1 of 26 | 5 of 367 | 66%, 61% |
+| the same | 58821 to 58867 | 0.069 | 0.034 | 0 of 24 | 6 of 327 | 66%, 61% |
+| 5986431283857170688 | 58561 to 58582 | 0.034 | 0.020 | 4 of 24 | 5 of 299 | 97%, 79% |
+| 5875673182657899392 | 58331 to 58362 | 0.037 | 0.011 | 4 of 19 | 74 of 260 | 45%, 33% |
 
-- **The second star's fadings are real.** Its first is five times its usual
-  spread. The second stays at about the same depth from MJD 58850 to 58930, past
-  the end of Gaia's data. Nothing as long or as deep is seen from 2020 to 2026.
-- **The fourth star repeats every 102.6 days** in ASAS-SN, which none of its 12
-  neighbours does. Gaia's 91 measurements of it repeat at 100 to 105 days too (no
-  shuffled order of 200 did as well). Its two fadings came 198 days apart,
-  nearly two turns. It is a slow variable star that no list checked here has.
-- **The first star's fading is neither confirmed nor ruled out.** With the
-  blending, 0.014 to 0.028 is expected, and 0.012 ± 0.014 was seen.
+The stretches overlap and share nights, so these are descriptions and not
+significances.
+
+- **The second star's fadings are seen by both instruments**, at the same two
+  times, each at a depth its neighbours reach in under 2 in 100 like stretches.
+  What ASAS-SN shows is that the light *in its pixels* fell. A third or more of
+  that light is other stars', so an image sharp enough to part them (OGLE,
+  ATLAS) is still needed. Gaia, which does part them, saw this star fade.
+- **The fourth star repeats every 102 days** (Lomb and Scargle's method): 15% of
+  its spread, where the strongest repeat of any of its 12 neighbours is 5%, and
+  with the same phase in both halves of the ten years. The nights' own spacing
+  does not repeat at that length. Gaia's 91 measurements of it repeat at 100 to
+  105 days too. It is a slow variable star that no list checked here has.
+- **The first and third stars' fadings are neither confirmed nor ruled out.**
+  Depths like theirs are common there.
 
 ### The first star's orbit
 
 `tools/gaia_orbit.py` draws the orbit 200,000 times from Gaia's errors and how
 they go together.
 
-- **The fading cannot have made the orbit.** If all the lost light came from one
-  of two stars, the light's centre would move by 0.08 milliarcseconds at most.
-  The orbit is 1.16. Gaia's fit has no warning flag and a fair goodness of fit
-  (1.96, where above 3 is poor). But its significance is 6.0 and it has seen
-  barely one turn, so the orbit is likely rather than certain. Whether the scan
-  direction could imitate it needs the raw positions, which have not been read.
-- **The companion:** 0.9 Suns (0.7 to 1.3) if it gives no light, about 3.8
-  astronomical units away. Gaia's own range, allowing for light, is 0.7 to 3.1
-  Suns, beside a star of 1.1.
-- **The date says nothing.** The companion was in front within 60 days of the
-  fading in 12% of the draws for one of the two possible crossings and 2% for
-  the other. Any date at all would give 6%.
-- **What would fit.** At a crossing the companion passes about 0.2 astronomical
-  units from the star's centre, some 40 times the Sun's radius, so a plain star
-  would most likely miss it. Something wide round the companion could cover it,
-  as the disc in the 5.6-year pair EE Cephei does. No disc has been seen here.
-- **Infrared:** NEOWISE looked 28 days before the fading and five months after,
-  not during it, and saw no change over 0.03 mag then.
-- **One orbit later** is late 2023, give or take eight months. ASAS-SN shows no
-  clear fading from January to August 2024, and has a gap from late October to late December
-  2023. NASA's TESS watched this place in 2019, 2021 and 2023, in neither window.
+**Corrected on 19 December 2026.** An earlier version of this page read the
+solution's correlations in the wrong order, which gave wrong dates and
+uncertainties. It said the companion could have been in front during the fading
+in 12% or 2% of draws. It also took the distance between the two at a crossing
+as if the orbit were round. With the order in
+[Gaia's own table](https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_non--single_stars/ssec_dm_nss_two_body_orbit.html),
+checked against the solution's type and its `bit_index`:
+
+- **The companion was not in front of the star when it faded.** Its crossings
+  came about MJD 58153 (58091 to 58227) and 59010 (58757 to 59183), 95% ranges.
+  Which is the one in front is not known. The fading was at 58364 to 58387, more
+  than five standard deviations from both, and 3 draws of 160,000
+  come within 60 days of it. So nothing close round the companion made this
+  fading: it was then 2.3 astronomical units to the side on the sky (1.5 to 2.9),
+  beyond the 1.3 that its gravity could hold. That rests on Gaia's errors being normal, which
+  is rough for an orbit seen about once.
+- **The fading cannot have made the orbit** either. If all the lost light came
+  from one of two stars, the light's centre would move by 0.08
+  milliarcseconds at most. The orbit is 1.16. Gaia's fit has no warning flag and
+  a fair goodness of fit (1.96, where above 3 is poor), but a significance of
+  6.0, so the orbit is likely rather than certain. Whether the scan direction
+  could imitate it needs the raw positions, which have not been read.
+
+So the star has two oddities that are, on this evidence, unrelated.
+
+| What could the companion be? | Does it fit the orbit? | Does it fit the fading? |
+|---|---|---|
+| One ordinary star | **No.** At any mass up to the star's own, its light pulls the centre back: 1.14 au at most, where 1.63 is seen; enough in under 1% of draws | No: an eclipse would last 2 days at most, and the star was faint at visits 24 days apart |
+| Something dark: a white dwarf, or two faint stars close together | **Yes**, of 0.89 (0.77 to 1.00) Suns, 3.7 au away on average | No, for the same reason |
+| A dark one with a disc or cloud round it | Yes | Not at this date. To cover the star for 24 days it would reach 0.2 to 0.4 au, which its gravity could hold, so the idea can be tested at the next crossings |
+
+The mass is for a star of 1.12 Suns, Gaia's estimate, whose own error (0.98 to
+1.21) is not in the range. The next crossings are about MJD 60,000 (early 2023,
+59576 to 60277) and 60,840 (mid-2025, 60204 to 61309), both past. A fading as shallow as this one
+is below what ASAS-SN can show for this star.
+
+- **Infrared:** AllWISE shows no excess at 3.4 and 4.6 micrometres (W1 − W2 is
+  −0.13 ± 0.04), and only limits at 12 and 22. That rules out warm dust close in
+  and says nothing of cold. NEOWISE looked 28 days before the fading and five
+  months after, not during it, and saw no change over 0.03 mag.
+- NASA's TESS watched this place in 2019, 2021 and 2023, not during the fading.
   ATLAS has not been asked: it needs an account.
 
 **The other four of the eight are known**, and kept as checks on the method:
