@@ -54,9 +54,11 @@ eclipses of all five.
 | 4 | 24 December 2026, 00:32 | 21:07 to 02:37 | The way in and the floor, beside a full Moon |
 | **4** | **1 January 2027, 01:23** | 31 December, 21:58 to 02:08 | **The way in and the floor, the Moon down** |
 | 3 | 13 January 2027, 19:35 | 18:01 to 20:11 | The floor; its frames must be shorter, at G 12.2 |
-| 4 | 11, 19 and 27 January, 4 February 2027, at 18:31, 19:22, 20:13 and 21:04 | About 18:00 to 23:00 | The floor and the way out; view not yet checked |
+| **4** | **4 February 2027, 21:04** | 18:40 to 23:25 | **The floor and the way out, no Moon** |
+| 4 | 27 January 2027, 20:13 | 18:19 to 23:49 | The same; the spare night |
+| 4 | 11 and 19 January 2027, 18:31 and 19:22 | About 18:00 to 23:00 | The same, less well placed |
 
-The way in on one night and the way out on another make a whole eclipse of star 4. It also needs nights out of eclipse in the same
+31 December and 4 February together make a whole eclipse of star 4. It also needs nights out of eclipse in the same
 filter. None of the five has a neighbour within 15 arcseconds that would spoil the measurement.
 
 **What an observation adds:** a well-covered eclipse from one telescope. ASAS-SN has only a few points in each, so
