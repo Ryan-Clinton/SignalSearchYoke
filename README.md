@@ -156,7 +156,7 @@ Of other telescopes' data it reads only Breakthrough Listen's Parkes files of
 
 Python 3.11 or later. The core needs only numpy, requests, h5py and
 hdf5plugin; turboSETI, BLISS and CUDA are needed only to repeat the
-comparisons. The offline tests run on every push on Linux (Python 3.11,
+comparisons. The offline tests run once a day, when something has changed, on Linux (Python 3.11,
 3.12, 3.13), Windows (3.12) and macOS (3.12); the published results were
 made on Windows with Python 3.12 (docs/reproducing-results.md).
 

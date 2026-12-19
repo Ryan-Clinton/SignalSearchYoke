@@ -1,14 +1,37 @@
 name: tests
 
+# Once a day when something was pushed since the day before, on a pull request,
+# and by hand from the Actions tab (before a release, say).
 on:
-  push:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
+  changed:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.look.outputs.run }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: look
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          # 26 hours, since GitHub starts scheduled runs late
+          if [ "$EVENT" != schedule ] || [ "$(git log -1 --format=%ct)" -gt "$(date -d '26 hours ago' +%s)" ]; then
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=no" >> "$GITHUB_OUTPUT"
+          fi
+
   offline:
+    needs: changed
+    if: needs.changed.outputs.run == 'yes'
     # The offline checks only: no archive, no turboSETI, no BLISS, no data/.
     # Windows too: the published records were made on Windows. macOS and 3.13
     # because the README offers them.

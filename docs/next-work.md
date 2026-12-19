@@ -21,7 +21,7 @@ What is missing:
 
 1. **A run on another machine.** Both timings are from the Windows PC that
    made the records, and no reproduction of the package is recorded on any
-   other. The offline tests run on Linux, Windows and macOS on every push; a
+   other. The offline tests run on Linux, Windows and macOS once a day; a
    reproduction does not (F16-03 of [audits.md](audits.md), planned, not
    built). To build: a workflow, started by hand, that downloads the deposited
    package from Zenodo on GitHub's Linux machine, checks its SHA-256 against

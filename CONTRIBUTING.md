@@ -12,10 +12,10 @@ python -m unittest discover -s tests -v
 ```
 
 The tests are offline and take about ten seconds; GitHub runs the same on
-every push and pull request (Linux on Python 3.11, 3.12 and 3.13, Windows
+every pull request, and once a day when something has changed (Linux on Python 3.11, 3.12 and 3.13, Windows
 and macOS on 3.12). `tests/integration_quickstart.py` runs the README's
 quick start against the archive (about 100 MB); it is run by hand, or from
-the Actions tab (`quick start`), not on every push. They need no archive access, no turboSETI or BLISS, and nothing in
+the Actions tab (`quick start`) only. They need no archive access, no turboSETI or BLISS, and nothing in
 `data/`.
 
 ## Two tiers of checks
