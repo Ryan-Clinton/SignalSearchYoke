@@ -125,7 +125,7 @@ It would be the first good cover of the shallow eclipse's whole shape.
 
 **Not claimed as a discovery.** Gaia's orbit is published in DR4, and DR3 already had its velocity changing as a companion would make it. Its eclipses are marked in neither.
 VizieR's lists of variable and binary stars, Zenodo, arXiv and web searches of its names gave nothing else (19 December 2026). SIMBAD was down. A report on
-this star and stars 3, 5 and 6 is made by `tools/eclipse_report.py`.
+this star and stars 3, 5 and 6, made by `tools/eclipse_report.py`, is at <https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/> (version 1.0, 19 December 2026, doi:10.5281/zenodo.25430223).
 
 ## The search of the northern sky
 

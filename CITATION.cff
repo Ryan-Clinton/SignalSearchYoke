@@ -19,6 +19,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.24577702"
     description: "Report 1.12 with its evidence package and the source at its commit"
+  - type: doi
+    value: "10.5281/zenodo.25430223"
+    description: "Report on four eclipsing binary stars, 1.0, with its measurements and the source at its commit"
 preferred-citation:
   type: report
   title: "Comparing radio-signal searches on Breakthrough Listen data"

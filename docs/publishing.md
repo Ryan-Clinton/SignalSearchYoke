@@ -47,6 +47,12 @@ site. When a second comes along, this gets revisited then.
 - **Ryan's accounts.** Zenodo and ORCID are in Ryan's name. Each version goes
   to Zenodo only on his go, because a DOI is permanent.
 
+## The second report: four eclipsing pairs
+
+*Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year period*, version 1.0, 19 December 2026:
+<https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/>, doi:10.5281/zenodo.25430223, a Zenodo record of its own. `tools/eclipse_report.py make --doi DOI` makes
+the whole package from a clean commit, and `check FOLDER` works every number in it out again. `LICENCES.txt` in it says whose each file is.
+
 ## On ryanclinton.uk
 
 The reports appear at `https://ryanclinton.uk/astro/signalsearch/`,

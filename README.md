@@ -49,6 +49,10 @@ reproducibility testing but has not been formally peer reviewed.
 
 ## What has been found
 
+A second report, [Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year
+period](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/) (doi:10.5281/zenodo.25430223), predicts an eclipse of a giant star for
+3 to 20 March 2027.
+
 The report, [Comparing radio-signal searches on Breakthrough Listen
 data](docs/report/report.md) (version 1.14; a draft, not yet posted.
 Version 1.13 is on
