@@ -1193,25 +1193,35 @@ discrete values (6, 7, 10), so those two may be equal by chance rather than copi
 (x0019's four runs in three clean blocks have the same top score to 15 figures and differ below it), but they are not
 copies of the run.
 
-**x0004 on 40 blocks a class (19 December).** On 20 blocks, x0004's held-out clean runs went over its threshold in 5 of
-20, against 2 of 20 calibration runs. On 40 blocks a class, the same test (stages reused, one block at a time) gives:
+**x0004 and x0025 on 40 blocks a class (19 December).** The re-test used the default, 10 blocks a class (20
+calibration and 20 held-out control runs). There, x0004's and x0025's held-out clean runs each went over the threshold
+5 times in 20. Both were run again on 40 blocks a class (stages reused, one block at a time, the pin):
 
-- threshold 26.33 instead of 5.18, so the 20-block threshold was set by too few calibration runs;
-- clean gap 75 to 300, instead of 4.8 to 300 (strength 19 found in 5%);
-- held-out clean runs over the threshold 7 of 80: 8.75%, 95% interval 4.1% to 16.4%. That is insufficient, not failed.
+| | x0004, 10 blocks | x0004, 40 blocks | x0025, 10 blocks | x0025, 40 blocks |
+|---|---|---|---|---|
+| Threshold | 5.18 | 26.33 | 5.24 | 33.06 |
+| Clean gap | 4.8 to 300 | 75 to 300 (19: 5%) | 4.8 | none (4.8: 31%, baseline 0.8%; 19: 62%, baseline 33%) |
+| Held-out clean runs over | 5 of 20 | 7 of 80, insufficient | 5 of 20 | 9 of 80, insufficient |
 
-The crowded stage did not finish: one block's worker took more than OP_S (an hour) over one order. OP_S changes no
+x0004's crowded stage did not finish: one block's worker took more than OP_S (an hour) over one order. OP_S changes no
 stored run and is not in the stage key, so `SSY_RESEARCH_OP_S` now raises it for a single job. The crowded stage is
-being run again with four hours, after x0025 on 40 blocks (also with four hours).
+being run again with four hours.
 
-**x0025 on 40 blocks a class (19 December).** The same test for x0025, with x0004 in its family, leaves no gap:
+**Why the threshold moved: the ten blocks were all one star.** The adapter takes a class's blocks in name order, so
+the first 10 clean blocks are all KIC8462852. The 40 are 30 of KIC8462852 and 10 of HIP17147, and the HIP17147 blocks'
+control runs score far higher. Measured from the stored 40-block files, with no new runs:
 
-| | 20 blocks | 40 blocks |
+| | x0004 | x0025 |
 |---|---|---|
-| Threshold | 5.24 | 33.06 |
-| Strength 4.8 found | gap (over half) | 31%, baseline 0.8% |
-| Strength 19 found | | 62%, baseline 33% |
-| Held-out clean runs over | 5 of 20 | 9 of 80 (11%, 95% interval 5.9% to 19.6%), insufficient |
+| Threshold from blocks 1 to 20 (all KIC8462852) | 7.50 | 9.14 |
+| Threshold from blocks 21 to 40 (10 KIC8462852, 10 HIP17147) | 44.08 | 100.28 |
+| Blocks 1-20 threshold on blocks 21-40's held-out runs | 13 of 40 over | 13 of 40 over |
+| 10-block threshold on the other 30 blocks' control runs | 39 of 120 over | 45 of 120 over |
+| KIC8462852 alone (30 blocks): threshold, held-out runs over | 7.50, 6 of 60 | 9.14, 4 of 60 |
+| HIP17147 alone (10 blocks): threshold, held-out runs over | 44.08, 1 of 20 | 109.48, 2 of 20 |
+| Blocks with a control run over the 40-block threshold | 9 | 5 |
 
-Its gap at 4.8 on 20 blocks came from a threshold set by too few calibration runs, as x0004's did. With 40 blocks
-the threshold rises six-fold and the gap goes. The re-test table above gives the 20-block results.
+Within one star, the held-out runs of the same blocks are a fair test (about 10% over). Across stars they are not: a
+threshold set on KIC8462852 is exceeded by a third of the other blocks' control runs. The highest control runs are in
+KIC8462852-227 and HIP17147-078, -088 and -089. So a gap from a 10-block test (all one star) says nothing about
+false alarms on the other star. That includes every gap that starts at 4.8.
