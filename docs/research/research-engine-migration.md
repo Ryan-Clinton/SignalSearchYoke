@@ -1214,5 +1214,4 @@ being run again with four hours, after x0025 on 40 blocks (also with four hours)
 | Held-out clean runs over | 5 of 20 | 9 of 80 (11%, 95% interval 5.9% to 19.6%), insufficient |
 
 Its gap at 4.8 on 20 blocks came from a threshold set by too few calibration runs, as x0004's did. With 40 blocks
-the threshold rises six-fold and the gap goes. The re-test table above keeps the 20-block results; x0025's line there
-now reads "no gap" on 40 blocks.
+the threshold rises six-fold and the gap goes. The re-test table above gives the 20-block results.
