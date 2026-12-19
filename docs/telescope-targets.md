@@ -67,10 +67,14 @@ the shape, the two depths and a timing to a minute or two are new. Star 6 is the
 most worth having when it can be had: it never sets from Britain, Gaia gave it no class, and its second eclipse is the least well timed.
 Stars 3, 5 and 6 have their second eclipse well off the half-way point (0.27, 0.57 and 0.58 of the way round), so their orbits are not circles.
 
-**Not claimed as discoveries.** Gaia itself classes all but star 6 as eclipsing. None is in VSX within 15
-arcseconds, nor in ZTF's, WISE's or TESS's lists or Gaia DR3's of eclipsing pairs. Stars 4 and 5 are in ATLAS's list as
-"dubious", with no usable period. SIMBAD was down and papers on single stars have not been searched.
-After an eclipse of our own has been measured, VSX is where they would be reported, which is Ryan's to decide.
+**What others have already.** None is in VSX, looked up live on 19 December 2026 (within 36 arcseconds), nor in ZTF's, WISE's or TESS's lists or Gaia DR3's of
+eclipsing pairs. Gaia DR4 itself classes all but star 6 as eclipsing. Its table of eclipsing pairs has star 2 with the period found here, star 4
+with twice it, star 3 with a wrong one, and not stars 5 and 6. ATLAS's list has stars 4 and 5 as "dubious", star 4 with the right period (2.6785 days). An earlier version
+of this page said ATLAS had no usable period for it, which was wrong. SIMBAD has not been asked: its servers in France, the United States and South Africa were all down.
+Papers have not been searched properly either, so none is called a discovery.
+
+**Where they would be reported:** VSX takes variable stars found in public survey data, without observations of one's own, with a
+phase plot, period, epoch and range, the surveys credited ([its questions and answers](https://vsx.aavso.org/index.php?view=about.faq)). Reporting them is Ryan's to decide.
 
 ## 7. 1983808186729549696: a giant eclipsed every 4.3 years
 
