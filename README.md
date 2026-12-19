@@ -218,6 +218,7 @@ python -m unittest discover -s tests -v
 
 | Document | What it is |
 |---|---|
+| [docs/telescope-targets.md](docs/telescope-targets.md) | stars found here to measure with a small telescope, with dates and results |
 | [docs/gaia-everyone.md](docs/gaia-everyone.md) | Unusual stars in Gaia's data: the other half of the project |
 | [docs/report/report.md](docs/report/report.md) | the report: question, method, results, limits |
 | [docs/reproducing-results.md](docs/reproducing-results.md) | the environments, the evidence package and the commands behind each published number |
