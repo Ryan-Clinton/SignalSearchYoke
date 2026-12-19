@@ -75,6 +75,8 @@ Papers have not been searched properly either, so none is called a discovery.
 
 **Where they would be reported:** VSX takes variable stars found in public survey data, without observations of one's own, with a
 phase plot, period, epoch and range, the surveys credited ([its questions and answers](https://vsx.aavso.org/index.php?view=about.faq)). Reporting them is Ryan's to decide.
+**It is closed to new accounts** since about 14 December 2026, and will stop all submissions about a month later, until VSX 2.0, hoped for by the middle of 2027
+([its notice](https://aavso.org/blog/preparing-for-vsx-2-0/)). It takes none by email. So these wait for VSX 2.0, and a report with a DOI comes first.
 
 ## 7. 1983808186729549696: a giant eclipsed every 4.3 years
 
