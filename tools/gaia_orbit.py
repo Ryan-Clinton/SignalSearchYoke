@@ -11,8 +11,10 @@ rough for a period as long as the survey, so the dates are rough too.
 Three companions are tried beside a star of Gaia's mass for it:
   dark      gives no light: the lightest companion that swings the light's centre
             as far as was seen. A white dwarf, say, or two faint stars close together
-  ordinary  one main-sequence star, with the light that goes with its mass: is
-            there any mass at which the light's centre swings as far as was seen?
+  ordinary  one main-sequence star no heavier than the star, with the light that
+            goes with its mass: is there any at which the light's centre swings as
+            far as was seen? The star is given the light of its own mass, and then
+            the light it is seen to have, for it may be older or heavier
   wide      a dark one with something round it: how far out that must reach to
             cover the star for as long as the fading, beside its Roche lobe, the
             most it could hold
@@ -87,10 +89,11 @@ def swing(own, other, share, years):
     return (own + other) ** (1 / 3) * years ** (2 / 3) * np.abs(other / (own + other) - share)
 
 
-def ordinary(own):
-    """(masses, shares of the light) of main-sequence companions no heavier than the star."""
-    masses = np.linspace(MAIN_SEQUENCE[0, 0], own, 200)
-    light = 10 ** (-0.4 * (np.interp(masses, *MAIN_SEQUENCE.T) - np.interp(own, *MAIN_SEQUENCE.T)))
+def ordinary(own, seen=None):
+    """(masses, shares of the light) of main-sequence companions no heavier than the star, whose absolute G is `seen` or
+    what goes with its mass."""
+    masses = np.linspace(MAIN_SEQUENCE[0, 0], min(own, MAIN_SEQUENCE[-1, 0]), 200)
+    light = 10 ** (-0.4 * (np.interp(masses, *MAIN_SEQUENCE.T) - (np.interp(own, *MAIN_SEQUENCE.T) if seen is None else seen)))
     return masses, light / (1 + light)
 
 
@@ -113,7 +116,9 @@ def main():
     args.add_argument("--within", type=float, default=60)
     a = args.parse_args()
     r = ask(f"SELECT * FROM gaiadr4.nss_two_body_orbit WHERE source_id={int(a.source_id)}")[0]
-    own = float(ask(f"SELECT m1 FROM gaiadr4.nss_masses WHERE source_id={int(a.source_id)}")[0]["m1"])
+    masses = ask(f"SELECT m1, m1_lower, m1_upper FROM gaiadr4.nss_masses WHERE source_id={int(a.source_id)}")[0]
+    own = float(masses["m1"])
+    star = ask(f"SELECT phot_g_mean_mag, ag FROM gaiadr4.gaia_source WHERE source_id={int(a.source_id)}")[0]
     x, ok = draws(r)
     middle = (a.first + a.last) / 2
     print(f"goodness of fit {float(r['gof']):.2f}, significance {float(r['significance']):.1f}, flags {r['flags']}, {ok:.0%} of draws are orbits")
@@ -136,11 +141,15 @@ def main():
         for days, which in ((a.last - a.first, "at least"), (a.longest, "at most")):
             if days:
                 said(f"  to cover the star for {days:.0f} days ({which} the fading) it reaches out, au", np.hypot(miss, speed * days / 2))
-    masses, shares = ordinary(own)
-    best = np.max([swing(own, m, s, 1.0) for m, s in zip(masses, shares)])
-    k = int(np.argmax([swing(own, m, s, 1.0) for m, s in zip(masses, shares)]))
-    print(f"ordinary companion: swings the light's centre {best * np.median(years ** (2 / 3)):.2f} au at most, at {masses[k]:.2f} Suns; "
-          f"{np.median(seen):.2f} was seen; enough in {(seen <= best * years ** (2 / 3)).mean():.0%} of draws")
+    absolute = float(star["phot_g_mean_mag"]) - float(star["ag"] or 0) + 5 * np.log10(float(r["parallax"]) / 100)
+    print(f"the light's centre swings {np.median(seen):.2f} au; with one ordinary companion it would swing at most")
+    for mass_of_star in (float(masses["m1_lower"]), own, float(masses["m1_upper"])):
+        for what, light in (("the light of its mass", None), (f"the light it has (absolute G {absolute:.2f})", absolute)):
+            others, shares = ordinary(mass_of_star, light)
+            far = swing(mass_of_star, others, shares, 1.0)
+            k = int(np.argmax(far))
+            print(f"  {far[k] * np.median(years ** (2 / 3)):.2f} au, at {others[k]:.2f} Suns, for a star of {mass_of_star:.2f} with {what}: "
+                  f"enough in {(seen <= far[k] * years ** (2 / 3)).mean():.1%} of draws")
     print(f"the fading can move the light's centre {a.dimming * np.median(apart * x['parallax']):.2f} mas; the orbit is {float(r['semi_major_axis']):.2f} mas")
 
 

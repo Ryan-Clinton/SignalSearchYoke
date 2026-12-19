@@ -199,6 +199,11 @@ class Orbits(unittest.TestCase):
         self.assertAlmostEqual(far, 3.0)
         self.assertAlmostEqual(near * fast, far * slow)                    # equal areas in equal times
 
+    def test_a_companion_gives_a_smaller_share_of_a_brighter_stars_light(self):
+        masses, shares = orbit.ordinary(1.0)
+        self.assertAlmostEqual(shares[-1], 0.5)                             # its equal gives half
+        self.assertLess(orbit.ordinary(1.0, 3.0)[1][-1], 0.25)
+
     def test_an_equal_dark_companion(self):
         size = 0.5 * 2 ** (1 / 3)                   # two Suns, a year: 2^(1/3) au apart, each half of it from the middle
         self.assertAlmostEqual(float(orbit.dark_mass(1.0, np.array([size]), np.array([1.0]))[0]), 1.0, places=5)

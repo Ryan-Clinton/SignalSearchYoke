@@ -206,12 +206,16 @@ So the star has two oddities that are, on this evidence, unrelated.
 
 | What could the companion be? | Does it fit the orbit? | Does it fit the fading? |
 |---|---|---|
-| One ordinary star | **No.** At any mass up to the star's own, its light pulls the centre back: 1.14 au at most, where 1.63 is seen; enough in under 1% of draws | No: an eclipse would last 2 days at most, and the star was faint at visits 24 days apart |
+| One ordinary star | **Unlikely, not ruled out.** Its own light pulls the centre back: 1.1 to 1.4 au at most, where 1.63 is seen. Enough in 0.3 to 7% of draws, by the star's mass and brightness | No: an eclipse would last 2 days at most, and the star was faint at visits 24 days apart |
 | Something dark: a white dwarf, or two faint stars close together | **Yes**, of 0.89 (0.77 to 1.00) Suns, 3.7 au away on average | No, for the same reason |
 | A dark one with a disc or cloud round it | Yes | Not at this date. To cover the star for 24 days it would reach 0.2 to 0.4 au, which its gravity could hold, so the idea can be tested at the next crossings |
 
-The mass is for a star of 1.12 Suns, Gaia's estimate, whose own error (0.98 to
-1.21) is not in the range. The next crossings are about MJD 60,000 (early 2023,
+Nothing here identifies it: a white dwarf is one possibility. The mass is for a
+star of 1.12 Suns, Gaia's estimate, whose own error (0.98 to 1.21) is not in the
+range. The star is also brighter than an ordinary one of that mass (absolute G
+3.0 where 4.1 is usual), so it is older or heavier than Gaia takes it to be, or
+the light is of more than one star. The pair's light and colours have not been
+fitted together. The next crossings are about MJD 60,000 (early 2023,
 59576 to 60277) and 60,840 (mid-2025, 60204 to 61309), both past. A fading as shallow as this one
 is below what ASAS-SN can show for this star.
 
