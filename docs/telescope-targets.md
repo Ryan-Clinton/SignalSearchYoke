@@ -144,8 +144,14 @@ or more: 2,368,401. It does not depend on where a radio telescope pointed.
 
 **No star like Tabby's yet.** Of the 47 that faded most oddly and are not in VSX,
 most look like eclipsing pairs once ASAS-SN's nights are added, star 6 among them. Star 7 was another. Three that Gaia
-does not call eclipsing still have no sound period:
-370895959591587712 (G 13.6, 0.6 mag; ASAS-SN has it faint on five nights in 11 years), 4322617750005006976 and 1859138579047528576. Rare eclipses of a long period are the likely answer.
+does not call eclipsing had no sound period. ZTF's measurements were added on 19 December 2026 (a first look, not yet a tool here):
+
+- **370895959591587712** (G 13.6): probably a pair eclipsed every **550 days**. Its fades of up to 0.7 mag, in ASAS-SN, Gaia and ZTF, are five
+  eclipses, at MJD 56625, 57725, 58826, 59375 and 59926, about a day long, and one of another kind at 59125, seen by ASAS-SN and ZTF on the same night. Of every period from 1.5 to 1,500 days,
+  only 550.0 ± 0.2 has no normal measurement where an eclipse should be, among 5,337. Next best is 275.0, with three. The other kind was seen once, so its repeat is untested, and one
+  night of ASAS-SN's, 61247, 0.1 mag down with errors of 0.05, fits nothing and is left out. Next main eclipse: about 19 June 2027. Not yet checked against other catalogues than VSX.
+- **4322617750005006976**: two fades of 0.4 mag, at MJD 58031 (Gaia) and 61091 (ASAS-SN). ZTF saw none. Too few to give a period.
+- **1859138579047528576**: ASAS-SN's faint nights have errors of about 0.1 mag each and may be noise. Only Gaia's, 0.10 mag at MJD 57920, is sure.
 
 Not looked at: the 1,718 pairs beyond the odd ones, the 36 slow changers fetched, and the sudden brightenings, nearly all of stars whose
 place Gaia measured badly, which is the mark of a close double.
