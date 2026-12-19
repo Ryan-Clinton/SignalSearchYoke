@@ -49,6 +49,23 @@ class Eclipses(unittest.TestCase):
         best, cov = ecl.line([(0, 100.0, 0.1), (1, 200.0, 0.1), (2, 302.0, 0.1)])              # times that disagree widen the error
         self.assertGreater(cov[1, 1] ** 0.5, 0.4)
 
+    def test_an_eclipse_seen_on_one_faded_night_is_not_timed(self):
+        best = np.array([58364.1, 1556.0, 0.10, 8.2, 2.4])
+        t = np.repeat([58354.0, 58359.3, 58361.5, 58362.4, 58367.4, 58375.0, 59911.1, 59913.1, 59915.1, 59927.2, 59931.1], 3) + np.tile([0, 0.001, 0.002], 11)
+        events = ecl.alone(t, ecl.shape(best, t), best, 15, draws=20)
+        self.assertEqual([e[0] for e in events], [0])                               # the second has one night at half its depth
+        drawn = ecl.shared([(0, 58364.1, 0.6)], 1556.0, 0.2, 4000)
+        self.assertAlmostEqual((drawn[:, 0] + 2 * drawn[:, 1]).std(), np.hypot(0.6, 0.4), delta=0.03)
+
+    def test_the_second_eclipse_is_timed_with_the_period_held(self):
+        rng = np.random.default_rng(2)
+        t = np.sort(rng.uniform(57000, 61400, 5000))
+        off = ecl.shape([57010.07, 12.354, 0.5, 0.2, 0.02], t) + rng.normal(0, 0.02, len(t))
+        best, others = ecl.second(t, off, 57010.0, 12.354, draws=20)
+        self.assertAlmostEqual(best[0], 57010.07, delta=0.01)
+        self.assertAlmostEqual(best[1], 0.5, delta=0.05)
+        self.assertLess(others[:, 0].std(), 0.01)
+
     @unittest.skipUnless(importlib.util.find_spec("astropy"), "needs astropy")
     def test_a_time_at_the_suns_centre_is_not_a_clock_on_earth(self):
         ra, dec = 90.0, 23.4                                                        # on the ecliptic, opposite the Sun about 21 December

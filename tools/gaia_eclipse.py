@@ -7,7 +7,8 @@ One shape is fitted to every eclipse: straight in and out with a flat floor betw
 again to the eclipses drawn at random with repeats, whole eclipses at a time. A third star would carry the pair to and
 fro, and its eclipses would come early and late: each few years' are timed apart to see. Where an eclipse lasts for days
 (`--reach`) few have been seen, and nights drawn at random would make the period look surer than it is: each eclipse is
-timed by itself, and the period and its error come from those times.
+timed by itself, and the period and its error come from those times. One seen well only once gives no period: `--orbit DAYS ERROR`
+takes the period from the pair's other eclipse, which must come round just as often, and both errors go into the dates.
 
 ASAS-SN's times are BJD (TDB): at the solar system's centre, by a clock 69 seconds ahead of UTC. The fit is made in them. The
 eclipses to come are given in UTC as seen from Earth, up to 8.3 minutes and 69 seconds away, and the epoch in HJD (UTC) too, which VSX uses.
@@ -92,7 +93,7 @@ def early_or_late(t, off, best, parts=5):
 
 
 def alone(t, off, best, reach, draws=150, seed=3):
-    """[(turn, middle, error)] of each eclipse seen on three nights or more, timed by itself with the shape held as fitted. The
+    """[(turn, middle, error)] of each eclipse seen at least half faded on three nights or more, timed by itself with the shape held as fitted. The
     error is from nights drawn at random with repeats, and a shape as unsure as its own nights leave it."""
     rng, out = np.random.default_rng(seed), []
     turn = np.round((t - best[0]) / best[1]).astype(int)
@@ -100,7 +101,7 @@ def alone(t, off, best, reach, draws=150, seed=3):
         middle = best[0] + n * best[1]
         k = (turn == n) & (np.abs(t - middle) < reach)
         tt, oo, night = t[k], off[k], np.floor(t[k])
-        if len(np.unique(night[np.abs(tt - middle) < best[3]])) < 3:
+        if len(np.unique(night[np.abs(tt - middle) < (best[3] + best[4]) / 2])) < 3:
             continue
         tries = middle + np.arange(-reach / 4, reach / 4, reach / 750)
 
@@ -124,6 +125,35 @@ def line(events):
     free = len(n) - 2
     worse = (((at - best[0] - best[1] * n) / error) ** 2).sum() / free if free else 1.0
     return best, cov * max(1.0, worse)
+
+
+def shared(events, period, error, draws, seed=5):
+    """Draws of (middle of turn 0, period) for an eclipse whose period and its error come from the pair's other eclipse."""
+    rng = np.random.default_rng(seed)
+    n, at, off = (np.array(x, float) for x in zip(*events))
+    periods = rng.normal(period, error, draws)
+    each = at + rng.normal(0, off, (draws, len(n))) - n * periods[:, None]
+    return np.stack([np.average(each, axis=1, weights=1 / off ** 2), periods], 1)
+
+
+def second(t, off, middle, period, draws=200, seed=1):
+    """(fit, draws) of (middle, depth, half the whole, half the flat part) of one eclipse of a pair, its period held. Whole eclipses are drawn."""
+    from scipy.optimize import least_squares
+    away = (t - middle + period / 2) % period - period / 2
+    k = np.abs(away) < NEAR
+    away, off, turn = away[k], off[k], np.round((t[k] - middle) / period)
+
+    def fit(x, y, starts):
+        return min((least_squares(lambda p: shape([p[0], 1e6, p[1], p[2], p[3]], x) - y, s, bounds=((-0.5, 0.02, 0.05, 0), (0.5, 3, 1, 1)), loss="soft_l1",
+                                  f_scale=0.05, x_scale=(0.05, 0.1, 0.1, 0.1)) for s in starts), key=lambda r: r.cost).x
+    wide = [(m, 0.4, h, 0.02) for m in (-0.1, 0, 0.1) for h in (0.1, 0.15, 0.25)]
+    best = fit(away, off, wide)
+    rng, names, others = np.random.default_rng(seed), np.unique(turn), []
+    for _ in range(draws):
+        rows = np.concatenate([np.flatnonzero(turn == n) for n in rng.choice(names, len(names))])
+        others.append(fit(away[rows], off[rows], wide))
+    shift = np.array([middle, 0, 0, 0])
+    return best + shift, np.array(others) + shift
 
 
 def from_earth(mjd, ra, dec):
@@ -152,6 +182,7 @@ def main():
     ask.add_argument("--middle", type=float, required=True, help="MJD of one eclipse")
     ask.add_argument("--from", dest="start", type=float, required=True, help="MJD from which to say the next ones")
     ask.add_argument("--reach", type=float, default=NEAR, help="days either side of mid-eclipse to fit, for eclipses that last days")
+    ask.add_argument("--orbit", type=float, nargs=2, metavar=("DAYS", "ERROR"), help="with --reach: the period, from the pair's other eclipse")
     a = ask.parse_args()
     t, off = measurements(a.source_id)
     best, others = timed(t, off, (a.middle, a.period), reach=a.reach)
@@ -163,10 +194,14 @@ def main():
         events = alone(t, off, best, a.reach)
         for event in events:
             print("  eclipse %d by itself: BJD - 2400000.5 = %.2f +- %.2f" % event)
-        if len(events) < 2:
-            raise SystemExit("one eclipse alone gives no period")
-        best[:2], cov = line(events)
-        others[:, :2] = np.random.default_rng(5).multivariate_normal(best[:2], cov, len(others))
+        if len(events) < (1 if a.orbit else 2):
+            raise SystemExit("too few eclipses seen well enough: give the other eclipse's period with --orbit")
+        if a.orbit:
+            others[:, :2] = shared(events, *a.orbit, len(others))
+            best[:2] = others[:, 0].mean(), a.orbit[0]
+        else:
+            best[:2], cov = line(events)
+            others[:, :2] = np.random.default_rng(5).multivariate_normal(best[:2], cov, len(others))
         spread = others.std(axis=0)
     print(f"{len(t)} measurements, MJD {t[0]:.0f} to {t[-1]:.0f}")
     print(f"  epoch, HJD (UTC): {from_earth(best[0], ra, dec)[1]:.4f}")

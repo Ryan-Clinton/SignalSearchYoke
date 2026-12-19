@@ -64,11 +64,12 @@ filter. None of the five has a neighbour within 15 arcseconds that would spoil t
 
 **What an observation adds:** a well-covered eclipse from one telescope. ASAS-SN has only a few points in each, so
 the shape, the two depths and a timing to a minute or two are new. Star 6 is the
-most worth having when it can be had: it never sets from Britain, Gaia gave it no class, and which of its two eclipses is the deeper is not settled (0.65 and 0.72 ± 0.07 mag).
+most worth having when it can be had: it never sets from Britain, Gaia gave it no class, and which of its two eclipses is the deeper is not settled (0.65 ± 0.01 and 0.67 ± 0.07 mag).
 Stars 3, 5 and 6 have their second eclipse well off the half-way point (0.27, 0.57 and 0.58 of the way round), so their orbits are not circles.
 
 **What others have already.** None is in VSX, looked up live on 19 December 2026 (within 36 arcseconds), nor in ZTF's, WISE's or TESS's lists or Gaia DR3's of
-eclipsing pairs. Gaia DR4 itself classes all but star 6 as eclipsing. Its table of eclipsing pairs has star 2 with the period found here, star 4
+eclipsing pairs. **ASAS-SN's own list (VizieR II/366, 2021) has two of them**, which an earlier version of this page missed by asking the wrong table: star 4 as an eclipsing pair,
+ASASSN-V J032634.44+420014.3, with twice the period found here (5.3556 days), and star 6 as ASASSN-V J013719.92+673209.6, a rotating star, uncertain, with no period. Gaia DR4 itself classes all but star 6 as eclipsing. Its table of eclipsing pairs has star 2 with the period found here, star 4
 with twice it, star 3 with a wrong one, and not stars 5 and 6. ATLAS's list has stars 4 and 5 as "dubious", star 4 with the right period (2.6785 days). An earlier version
 of this page said ATLAS had no usable period for it, which was wrong. SIMBAD has not been asked: its servers in France, the United States and South Africa were all down.
 Papers have not been searched properly either, so none is called a discovery.
@@ -84,8 +85,9 @@ An orange giant, 4,400 K, about 4,000 parsecs away, not in VSX and with no class
 measurement agree on it:**
 
 - **Its light.** ASAS-SN saw it fade by 0.26 mag for 13 days in October 2017, January 2022 and April 2026, and by 0.10 mag for 16 days in
-  between, in August 2018. Each deep fading was timed by itself, at BJD 2458048.91 ± 0.30, 2459604.79 ± 0.57 and 2461160.98 ± 0.36: evenly spaced,
-  **1,556.0 ± 0.2 days** apart. The shallow ones give 1,555.9 ± 0.8 on their own, the second having been caught only as it began. (An earlier version gave the deep period to ± 0.12, from nights drawn
+  between, in August and September 2018. Each deep fading was timed by itself, at BJD 2458048.91 ± 0.30, 2459604.79 ± 0.57 and 2461160.98 ± 0.36: evenly spaced,
+  **1,556.0 ± 0.2 days** apart. The shallow eclipse was seen well only that once, so it gives no period of its own: when it came round in
+  late 2022 one night fell in the well faded part, 2 December, and it agrees. (An earlier version gave the deep period to ± 0.12, from nights drawn
   at random, which is too sure with three eclipses.)
 - **Its motion.** Gaia, from its path and its velocity together, finds an orbit of 1,578 ± 11 days, eccentricity 0.54, seen
   at 91.4 ± 1.6 degrees, which is edge-on. Its two stars should cross at MJD 58060 ± 5 and 58349 ± 7; the fadings were at 58048.4 and
@@ -104,11 +106,13 @@ has not been measured.
 
     python tools/gaia_eclipse.py 1983808186729549696 --period 1556 --middle 58048.6 --from 61393 --reach 15
 
-and the same with `--period 1556.063 --middle 58364` for the shallow one.
+and the same with `--period 1556.063 --middle 58364 --orbit 1556.03 0.23` for the shallow one: its middle comes from 2018 alone, its period and that
+period's error from the deep eclipses, since two stars on one orbit repeat both at the same rate. Both errors are carried into the dates. (An earlier version also used the one night of 2022 as
+an eclipse timed in its own right, and gave ± 14 hours, which was too sure.)
 
 | Eclipse | Begins | Middle | Ends |
 |---|---|---|---|
-| **Shallow, 0.10 mag** | 3 or 4 March 2027 | 12 March, 03:00 ± 14 hours | 20 March |
+| **Shallow, 0.10 mag** | 3 or 4 March 2027 | 12 March, about 05:30 ± 19 hours | 20 March |
 | Deep, 0.26 mag | 27 July 2030 | 3 August, 11:00 ± 13 hours | 10 August |
 
 **To watch in March 2027:** one short set of frames every clear night from 4 to 20 March, before dawn, when the star is 34 to 36 degrees up
@@ -119,8 +123,9 @@ night 1 to 2% is realistic. Frames of 2 seconds or a lower gain, so as not to fi
 nearly 8 magnitudes fainter or more.
 It would be the first good cover of the shallow eclipse's whole shape.
 
-**Not claimed as a discovery.** A web search of its names and VizieR's lists found no mention; SIMBAD was down and
-the literature has not been searched properly. Gaia's orbit is published in DR4, its eclipses are not marked there.
+**Not claimed as a discovery.** Gaia's orbit is published in DR4, and DR3 already had its velocity changing as a companion would make it. Its eclipses are marked in neither.
+VizieR's lists of variable and binary stars, Zenodo, arXiv and web searches of its names gave nothing else (19 December 2026). SIMBAD was down. A report on
+this star and stars 3, 5 and 6 is made by `tools/eclipse_report.py`.
 
 ## The search of the northern sky
 
