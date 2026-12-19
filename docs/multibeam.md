@@ -176,6 +176,7 @@ at 95% confidence, if all can be used. Every such pass is also looked at.
 switched to part way through: a crowded band had taken over an hour a block. The rules did not change.
 `tests/test_quick_search.py` holds the two searches to the same hits, and one whole
 scan searched both ways (G22.28-3.44, planted signals included) came out identical.
+`tests/integration_quick_search.py` does the same on a real block with over 2,000 hits a beam.
 
 ## Before any star's recording is searched
 

@@ -149,14 +149,29 @@ strange.
 It is also a check on the method: the same question, asked of 5888663397135458688,
 found its companion nowhere near the front when it faded.
 
-### 1827796970057388416: one to watch from Britain
+### 1827796970057388416: an eclipsing pair that can be watched from Britain
 
-G 13.5, at +22.6 degrees, not in VSX. Gaia classes it as an eclipsing pair of 39.15 days and
-also finds its path bent by something further out, so there may be three stars. Gaia
-caught four eclipses, each about 0.5 mag deep or more and half a day long. They fit one eclipse every 19.576 days
-(19.569 to 19.580), or two alike every 39.15. The next are about **26 December 2026, 18:00 UTC**
-(anywhere from the evening of the 25th to the morning of the 27th), then 15 January 2027. A 150 mm telescope can see a drop that
-deep, and catching one would fix the period.
+G 13.5, at +22.6 degrees, not in VSX. Gaia classes it as an eclipsing pair of 39.15 days, so
+the pair is not a discovery, and also finds its path bent, as a third body farther out would bend it.
+
+    python tools/gaia_eclipse.py 1827796970057388416 --period 19.5737 --middle 58718.9 --from 61393
+
+ASAS-SN has 3,595 good measurements of it from 2015 to 9 December 2026 ([packages](environments/gaia-ground-windows.txt)). They show:
+
+- **An eclipse every 19.573 days**, 0.58 ± 0.02 mag deep, about 40% of the light, lasting 13.5 hours with 2.5 at
+  the floor.
+- **Probably two stars of nearly the same size, going round in 39.146 days** and eclipsing each other in turn: every
+  second eclipse is a little deeper (0.60 against 0.55 in ASAS-SN, and the same way round in
+  Gaia). That rests on 13 measurements at the floor.
+- **No sign of the third body in the timing.** Five stretches from 2017 to 2026 are each on time to within
+  their errors, 0.005 to 0.03 days. That limits how far it can carry the pair towards
+  us and away over those years, and does not rule it out.
+
+**Next eclipses, middle, UTC (± 6 minutes):** 26 December 2026 09:28, 14 January 2027 23:13, 3 February 12:59,
+23 February 02:44, 14 March 16:30, 3 April 06:15. **An earlier version of this page said 26 December at 18:00, give or take most
+of a day, from Gaia alone. That evening the eclipse is already over.** From Britain the
+first that can be seen well, in the dark with the star 20 degrees up or more, are before dawn on 23 February
+(from the floor, brightening) and 3 April (fading to near the floor). Any clear evening before then gives the star's usual brightness to compare with.
 
 ### 5542697665352197376, 5317163916129198976 and 2929976219182449792: discs coming and going
 

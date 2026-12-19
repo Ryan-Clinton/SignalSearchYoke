@@ -372,5 +372,7 @@ Next, in this order:
 5. Odd stars that can be checked from here, recorded or not, first those a 150 mm
    telescope in Britain can see (north of about −15 degrees, brighter than G 15):
    22 of the 72 single stars odd in two ways are. The clearest is
-   1827796970057388416 ([gaia-everyone.md](gaia-everyone.md)), whose next eclipse can be timed. Then
+   1827796970057388416 ([gaia-everyone.md](gaia-everyone.md)), whose eclipses are timed
+   to 6 minutes; the first seen well from Britain is on 23 February 2027. TelescopeYoke
+   already measures stars of magnitude 10.5 to 16, so nothing is built for it here. Then
    bright northern stars outside the beams, scored in the same way.
