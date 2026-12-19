@@ -149,6 +149,15 @@ strange.
 It is also a check on the method: the same question, asked of 5888663397135458688,
 found its companion nowhere near the front when it faded.
 
+### 1827796970057388416: one to watch from Britain
+
+G 13.5, at +22.6 degrees, not in VSX. Gaia classes it as an eclipsing pair of 39.15 days and
+also finds its path bent by something further out, so there may be three stars. Gaia
+caught four eclipses, each about 0.5 mag deep or more and half a day long. They fit one eclipse every 19.576 days
+(19.569 to 19.580), or two alike every 39.15. The next are about **26 December 2026, 18:00 UTC**
+(anywhere from the evening of the 25th to the morning of the 27th), then 15 January 2027. A 150 mm telescope can see a drop that
+deep, and catching one would fix the period.
+
 ### 5542697665352197376, 5317163916129198976 and 2929976219182449792: discs coming and going
 
 Each changed by 0.2 mag over months and settled or went on changing. Gaia's

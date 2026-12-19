@@ -170,7 +170,12 @@ nor in a beam in trouble, and 90% or more of the plain, level and curved signals
 that are found at 300 are kept and untied.** Two or fewer in 62 means under 10% of scans
 at 95% confidence, if all can be used. Every such pass is also looked at.
 
-    python tools/multibeam.py --sample docs/multibeam-validation.json --part 1/4
+    python tools/multibeam.py --quick --sample docs/multibeam-validation.json --part 1/4
+
+`--quick` runs the same search compiled ([packages](environments/quick-windows.txt)),
+switched to part way through: a crowded band had taken over an hour a block. The rules did not change.
+`tests/test_quick_search.py` holds the two searches to the same hits, and one whole
+scan searched both ways (G22.28-3.44, planted signals included) came out identical.
 
 ## Before any star's recording is searched
 
@@ -178,6 +183,7 @@ at 95% confidence, if all can be used. Every such pass is also looked at.
 2. A pass then has to come back in another recording of the same field (363
    fields have two or more whole scans in the upper half of the band). It is
    never a candidate by itself.
-3. Beam responses measured for each feed, before anything is said in watts about
-   what the test would have seen.
+3. Beam responses for each feed, before anything is said in watts about what the
+   test would have seen: from public data first (the archive's own recordings of
+   bright pulsars and calibrators in different feeds). Until then no power is given.
 4. The star's beam and the rule written down before the recording is read.

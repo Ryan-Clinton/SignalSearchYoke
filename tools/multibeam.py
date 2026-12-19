@@ -410,7 +410,11 @@ def main():
     ask.add_argument("--seed", type=int, default=20261219)
     ask.add_argument("--draw", type=Path, help="make a list of scans to validate on, and stop")
     ask.add_argument("--sample", type=Path, help="search the scans of such a list")
+    ask.add_argument("--quick", action="store_true", help="the same search, compiled (tools/quick_search.py)")
     args = ask.parse_args()
+    if args.quick:
+        import quick_search
+        quick_search.switch_on()
     if args.draw:
         return manifest(args.draw)
     part, parts = map(int, args.part.split("/"))

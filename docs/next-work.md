@@ -343,9 +343,10 @@ hypotheses that differ, and test differently, from the old.
 
 ## 6. Gaia DR4 and the radio archive
 
-Added 18 December 2026. Proposed; the census of stars in
-recorded beams and a first ranked list are made
-([gaia-census.md](gaia-census.md)):
+Begun 18 December 2026. A standing part of the project beside the radio search, with
+no end date: unusual stars are followed up whether or not a radio recording
+of them exists. The census of stars in recorded beams and a first ranked list are made
+([gaia-census.md](gaia-census.md)); the first plan is
 [gaia-dr4-proposal.md](gaia-dr4-proposal.md). Find which stars inside the radio
 archive's beams are strange in Gaia's new data, in any way, search their
 recordings, and look for any recorded while Gaia saw the star changing. An all-sky search of
@@ -368,3 +369,8 @@ Next, in this order:
    left: SIMBAD for all when it is back, OGLE's images and ATLAS (needs an
    account) for the second.
 4. 5313528758879725952: whether its heavy, shining companion is already known.
+5. Odd stars that can be checked from here, recorded or not, first those a 150 mm
+   telescope in Britain can see (north of about −15 degrees, brighter than G 15):
+   22 of the 72 single stars odd in two ways are. The clearest is
+   1827796970057388416 ([gaia-everyone.md](gaia-everyone.md)), whose next eclipse can be timed. Then
+   bright northern stars outside the beams, scored in the same way.

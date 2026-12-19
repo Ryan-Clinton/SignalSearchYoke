@@ -1,6 +1,7 @@
 # Gaia DR4: a proposal
 
-Written 18 December 2026, revised the same day. A proposal:
+Written 18 December 2026, revised the same day. The first plan for Gaia, now a standing
+part of the project ([next-work.md](next-work.md), section 6). Of what is below,
 only the [census](gaia-census.md) of step 1, with a
 first ranked list, is built (`tools/gaia_census.py`, `tools/gaia_curves.py`,
 `tools/gaia_rank.py`), and no protocol is frozen. The figures marked *measured* came from trial queries made
