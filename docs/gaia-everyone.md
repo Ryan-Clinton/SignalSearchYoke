@@ -170,8 +170,8 @@ ASAS-SN has 3,595 good measurements of it from 2015 to 9 December 2026 ([package
 **Next eclipses, middle, UTC (± 6 minutes):** 26 December 2026 09:28, 14 January 2027 23:13, 3 February 12:59,
 23 February 02:44, 14 March 16:30, 3 April 06:15. **An earlier version of this page said 26 December at 18:00, give or take most
 of a day, from Gaia alone. That evening the eclipse is already over.** From Britain the
-first that can be seen well, in the dark with the star 20 degrees up or more, are before dawn on 23 February
-(from the floor, brightening) and 3 April (fading to near the floor). Any clear evening before then gives the star's usual brightness to compare with.
+star is low in the dark until summer: 23 February and 3 April, before dawn, need a clear eastern horizon. The best of
+2027 are the evenings of 6 September (from the floor back to normal) and 15 October (fading to the floor). Any clear evening before then gives the star's usual brightness to compare with.
 
 ### 5542697665352197376, 5317163916129198976 and 2929976219182449792: discs coming and going
 

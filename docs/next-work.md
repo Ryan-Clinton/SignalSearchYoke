@@ -373,6 +373,6 @@ Next, in this order:
    telescope in Britain can see (north of about −15 degrees, brighter than G 15):
    22 of the 72 single stars odd in two ways are. The clearest is
    1827796970057388416 ([gaia-everyone.md](gaia-everyone.md)), whose eclipses are timed
-   to 6 minutes; the first seen well from Britain is on 23 February 2027. TelescopeYoke
+   to 6 minutes; the best of 2027 from Britain are on the evenings of 6 September and 15 October. TelescopeYoke
    already measures stars of magnitude 10.5 to 16, so nothing is built for it here. Then
    bright northern stars outside the beams, scored in the same way.
