@@ -25,17 +25,18 @@ NEAR = 1.0                      # days either side of mid-eclipse that are fitte
 DRAWS = 300
 
 
-def measurements(star):
-    """(MJD, magnitudes from the usual) of every good measurement, each camera and band on its own usual."""
+def measurements(star, errors=False):
+    """(MJD, magnitudes from the usual) of every good measurement, each camera and band on its own usual; with `errors`, each one's too."""
     import pandas as pd
     from asassnV3 import Client
     nights(star, Client())                                        # keeps the answer
     d = pd.read_csv(OUT / "ground" / f"{star}.csv")
     d = d[(d.quality == 0) & (d.flux > 0) & (d.flux_err < ERROR * d.flux)]
-    parts = [(x.bjd.to_numpy() - 2400000.5, -2.5 * np.log10(x.flux / x.flux.median()).to_numpy()) for _, x in d.groupby(["camera", "field", "band"]) if len(x) >= LEAST]
-    t, off = (np.concatenate(x) for x in zip(*parts))
+    parts = [(x.bjd.to_numpy() - 2400000.5, -2.5 * np.log10(x.flux / x.flux.median()).to_numpy(), 1.0857 * (x.flux_err / x.flux).to_numpy())
+             for _, x in d.groupby(["camera", "field", "band"]) if len(x) >= LEAST]
+    t, off, error = (np.concatenate(x) for x in zip(*parts))
     k = np.argsort(t)
-    return t[k], off[k]
+    return (t[k], off[k], error[k]) if errors else (t[k], off[k])
 
 
 def shape(p, t):

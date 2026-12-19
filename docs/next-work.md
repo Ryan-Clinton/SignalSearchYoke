@@ -381,12 +381,13 @@ Next, in this order:
    [telescope-targets.md](telescope-targets.md). The whole
    northern sky to G 14 has been searched for eclipses and odd light (`tools/gaia_north.py`): five eclipsing pairs not in VSX
    are timed, and one can be watched on 31 December. 1983808186729549696, a giant, is eclipsed every
-   1,556.1 ± 0.3 days, and Gaia's own orbit is edge-on and nearly matches; its next eclipse is in March 2027. A report on it and three others is published ([publishing.md](publishing.md)). Of the three that faded with no period, one is probably eclipsed every 550 days (19 December 2026). Left: whether the giant is in SIMBAD.
+   1,556.1 ± 0.3 days, and Gaia's own orbit is edge-on and nearly matches; its next eclipse is in March 2027. A report on it and three others is published ([publishing.md](publishing.md)). Of the three that faded with no period, one is a strong candidate for eclipses every 550 days (19 December 2026). Left: whether the giant is in SIMBAD.
 
 The search for odd stars is wider than eclipsing pairs, and these go on side by side:
 
 - **Odd in more than one way, over the whole northern sky.** `gaia_everyone.py` scores light, motion, spectrum, place and infrared, but only for stars in a recorded radio beam; `gaia_north.py` covers the north but scores light
-  alone. Next: the same five scores for the northern stars, and those odd in two ways or more looked at first.
+  alone. `gaia_everyone.py` now takes `north` after any of its commands, for the same five scores over the north to G 14: being fetched since 19 December 2026. Those odd in two ways or more are
+  looked at first. The north comes first because its stars can be watched from Britain; the south follows.
 - **The 1,718 pairs not in VSX, ranked by what is strange about them**, from tables already held where they can be. First: eclipses that change in depth or length, a period that changes, fading outside the eclipses, and an orbit or
   path that disagrees with the eclipses. Then: very long periods, infrared no star of that colour has, and a heavy or unseen companion. Ordinary steady pairs last, and not worked up one by one. Changes
   in eclipses need ASAS-SN's nights for each star, which it limits, so the tables narrow them first.

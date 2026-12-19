@@ -6,6 +6,7 @@ there are, and which of the bright ones are odd, each measure apart
     python tools/gaia_everyone.py light     the same stars' light-curve summaries
     python tools/gaia_everyone.py infrared  AllWISE beside them
     python tools/gaia_everyone.py score     the count, the scores and the list
+    python tools/gaia_everyone.py fetch north     any of them with `north`: every star north of -5 degrees brighter than G 14, recorded or not
 
 Both need the packages of docs/environments/gaia-windows.txt, and
 `gaia_census.py count` to have been run.
@@ -38,9 +39,11 @@ from gaia_overlap import unit
 from gaia_rank import COLOURS, known
 
 HERE = OUT / "everyone"
+NORTH = False                   # the sky taken: the beams, or all of the north (`northern`)
 G_LIMIT = 15.0
 FULL = 50000                    # rows, where the archive cuts an answer short without saying so
 BATCH = 100                     # pixels a query
+INFRARED_BATCH = 100            # the same for AllWISE, whose match is slow
 THREADS = 3
 BULK = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Variability/VariSummary/"
 BULK_THREADS = 6
@@ -65,7 +68,14 @@ ORBIT = ("source_id", "solution_type", "subtype", "period", "period_error", "ecc
          "semi_major_axis_error", "significance", "gof", "flags")
 BENT = ("source_id", "solution_type", "acceleration_ra", "acceleration_dec", "significance", "gof", "flags")
 MASSES = ("source_id", "combination_method", "m1", "m2", "m2_lower", "m2_upper", "fluxratio")
-TABLES = {"source": (SOURCE, "gaia_source", f" AND phot_g_mean_mag<{G_LIMIT}"), "orbit": (ORBIT, "nss_two_body_orbit", ""), "bent": (BENT, "nss_acceleration_astro", ""), "masses": (MASSES, "nss_masses", "")}
+TABLES = {"source": (SOURCE, "gaia_source", " AND phot_g_mean_mag<{limit}"), "orbit": (ORBIT, "nss_two_body_orbit", ""), "bent": (BENT, "nss_acceleration_astro", ""), "masses": (MASSES, "nss_masses", "")}
+
+
+def northern():
+    """Take the whole northern sky in place of the beams: `gaia_north.py`'s, whose light curves are used."""
+    global HERE, NORTH, G_LIMIT, BATCH
+    import gaia_north
+    HERE, NORTH, G_LIMIT, BATCH = gaia_north.HERE, True, gaia_north.G_LIMIT, 1000
 
 
 def beams(fine=False):
@@ -172,9 +182,10 @@ def light(pixels=None, folder=HERE / "light", limit=G_LIMIT + 0.3):
                 print(f"{n} of {len(files)} bulk files", flush=True)
 
 
-def batches():
-    pixels = covered(beams(), 8)
-    return [pixels[i:i + BATCH] for i in range(0, len(pixels), BATCH)]
+def batches(size=None):
+    import gaia_north
+    pixels, size = gaia_north.pixels().tolist() if NORTH else covered(beams(), 8), size or BATCH
+    return [pixels[i:i + size] for i in range(0, len(pixels), size)]
 
 
 def every_batch(jobs, select_of):
@@ -209,8 +220,8 @@ def fetch():
         if kind == "count":
             return lambda where: f"SELECT source_id/{PIXEL[11]} AS pixel, COUNT(*) AS n FROM gaiadr4.gaia_source WHERE {where} GROUP BY pixel"
         columns, name, more = TABLES[kind]
-        return lambda where: f"SELECT {', '.join(columns)} FROM gaiadr4.{name} WHERE {where}{more}"
-    every_batch([(kind, b) for b in batches() for kind in ("count", *TABLES)], select_of)
+        return lambda where: f"SELECT {', '.join(columns)} FROM gaiadr4.{name} WHERE {where}{more.format(limit=G_LIMIT)}"
+    every_batch([(kind, b) for b in batches() for kind in (*(() if NORTH else ("count",)), *TABLES)], select_of)
 
 
 def table(kind):
@@ -301,28 +312,34 @@ def joined(ids, kind, columns):
 
 
 def gather():
-    """{column: values} for every star brighter than G_LIMIT in a beam, and the count of all of Gaia's sources there."""
+    """{column: values} for every star brighter than G_LIMIT in a beam, and the count of all of Gaia's sources there. Of the whole north the
+    faint sources are not counted: a star's crowd is then its bright neighbours, in a pixel of 14 arcminutes."""
     places = beams()
     s = table("source")
-    inside = held(s["ra"], s["dec"], places)
+    inside = np.ones(len(s["ra"]), bool) if NORTH else held(s["ra"], s["dec"], places)
     s = {c: v[inside] if v.dtype == object or v.dtype == bool else v[inside].astype(np.int64 if c == "source_id" else float) for c, v in s.items()}
     s["recorded_finely"] = held(s["ra"], s["dec"], beams(fine=True))
-    count = table("count")
-    lon, lat = HEALPix(nside=2 ** 11, order="nested").healpix_to_lonlat(count["pixel"])
-    kept = held(lon.deg, lat.deg, places)
-    near = np.minimum(np.searchsorted(count["pixel"], s["source_id"] // PIXEL[11]), len(count["pixel"]) - 1)
-    s["crowd"] = np.where(count["pixel"][near] == s["source_id"] // PIXEL[11], count["n"][near], np.nan).astype(float)
+    if NORTH:
+        _, near, many = np.unique(s["source_id"] // PIXEL[8], return_inverse=True, return_counts=True)
+        s["crowd"], total = many[near].astype(float), {"sky": "north of -5 degrees"}
+    else:
+        count = table("count")
+        lon, lat = HEALPix(nside=2 ** 11, order="nested").healpix_to_lonlat(count["pixel"])
+        kept = held(lon.deg, lat.deg, places)
+        near = np.minimum(np.searchsorted(count["pixel"], s["source_id"] // PIXEL[11]), len(count["pixel"]) - 1)
+        s["crowd"] = np.where(count["pixel"][near] == s["source_id"] // PIXEL[11], count["n"][near], np.nan).astype(float)
+        total = {"sources_in_beams": int(count["n"][kept].sum()), "square_degrees": round(int(kept.sum()) * 41252.96 / (12 * 4 ** 11))}
     for kind, columns in (("light", LIGHT[1:]), ("orbit", ORBIT[1:]), ("bent", ("significance", "acceleration_ra", "acceleration_dec")), ("masses", MASSES[1:])):
         more, there = joined(s["source_id"], kind, columns)
         s.update({f"{kind}_{c}": v for c, v in more.items()}, **{f"in_{kind}": there})
     s["w1_w2"] = s["w1_w3"] = np.full(len(s["ra"]), np.nan)
-    if len(list((HERE / "infrared").glob("*.parquet"))) == len(batches()):              # all of it or none
+    if len(list((HERE / "infrared").glob("*.parquet"))) == len(batches(INFRARED_BATCH)):              # all of it or none
         ir, _ = joined(s["source_id"], "infrared", ("number_of_mates", *WISE))
         good = [np.array([q is not None and str(q)[k:k + 1] in tuple("AB") and str(c).zfill(4)[k] == "0" for q, c in zip(ir["ph_qual"], ir["cc_flags"])]) for k in range(3)]
         sharp = (ir["ext_flag"] == 0) & (ir["number_of_mates"] == 0) & (ir["w1mpro"] > 8)             # brighter ones saturate
         s["w1_w2"] = np.where(good[0] & good[1] & sharp, ir["w1mpro"] - ir["w2mpro"], np.nan)
         s["w1_w3"] = np.where(good[0] & good[2] & sharp, ir["w1mpro"] - ir["w3mpro"], np.nan)
-    return s, {"sources_in_beams": int(count["n"][kept].sum()), "brighter_than": G_LIMIT, "stars": int(inside.sum()), "square_degrees": round(int(kept.sum()) * 41252.96 / (12 * 4 ** 11))}
+    return s, {**total, "brighter_than": G_LIMIT, "stars": int(inside.sum())}
 
 
 def infrared():
@@ -330,7 +347,7 @@ def infrared():
     def select(where):
         return (f"SELECT n.source_id, n.number_of_mates, {', '.join('w.' + c for c in WISE)} FROM gaiadr3.allwise_best_neighbour AS n "
                 f"JOIN gaiadr1.allwise_original_valid AS w ON w.allwise_oid=n.allwise_oid WHERE {where.replace('source_id', 'n.source_id')} AND w.w1mpro<{WISE_LIMIT}")
-    every_batch([("infrared", b) for b in batches()], lambda kind: select)
+    every_batch([("infrared", b) for b in batches(INFRARED_BATCH)], lambda kind: select)
 
 
 def single(s):
@@ -482,7 +499,7 @@ def score():
     stars = np.flatnonzero(two)
     vsx = catalogued(stars, s)
     new = np.array([k for k in stars if not listed[k] and k not in vsx and not named[k]], int)
-    out["breakdown"] = {"all of Gaia's sources in beams": total["sources_in_beams"], f"brighter than G {G_LIMIT:.0f}": len(odd),
+    out["breakdown"] = {"all of Gaia's sources in beams": total.get("sources_in_beams"), f"brighter than G {G_LIMIT:.0f}": len(odd),
                         "with a light curve of enough measurements": int((s["light_num_selected_g_fov"] >= MEASURED).sum()),
                         "with a recording of fine channels": int(s["recorded_finely"].sum()),
                         "with an orbit or a bent path found by Gaia": int((s["in_orbit"] | s["in_bent"]).sum()),
@@ -496,9 +513,11 @@ def score():
         return None if v is None or (isinstance(v, float) and not np.isfinite(v)) else round(float(v), 5) if isinstance(v, (float, np.floating)) else v
     out["list"] = [{"source_id": str(s["source_id"][k]), "odd_in": {c: [best[c][k].item(), plain(float(rare[c][k]))] for c in rare if rare[c][k] <= LIMIT},
                     "on_a_published_list": bool(listed[k]), "vsx": vsx.get(int(k)), "recorded_finely": bool(s["recorded_finely"][k]), **{c: plain(s[c][k]) for c in keep}} for k in picked]
-    (OUT / "everyone.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    (OUT / f"{HERE.name}.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k != "list"}, indent=1))
 
 
 if __name__ == "__main__":
+    if "north" in sys.argv[2:]:
+        northern()
     {"fetch": fetch, "light": light, "infrared": infrared, "score": score}[sys.argv[1]]()

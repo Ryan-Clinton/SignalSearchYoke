@@ -1,4 +1,5 @@
 """Rare fades and the periods behind them, on stars made up here."""
+import importlib.util
 import sys
 import unittest
 from pathlib import Path
@@ -37,10 +38,35 @@ class Rare(unittest.TestCase):
         real = 56400 + np.array([37.1, 911.6, 1702.3, 2555.9, 3301.2, 4444.7])
         self.assertGreater(rare.made_up((real, self.t, 1.3, False, 1)), 0)
 
+    def test_eclipses_that_did_not_come_count_against_a_period(self):
+        fades = 56625.0 + 550.0 * np.arange(5)
+        missed = 56625.0 + 550.0 * np.array([5, 6])
+        self.assertEqual(min(b for b, p in rare.fits(fades, missed, 1.3) if abs(p - 550) < 0.01), 2)
+
+    def test_each_eclipse_due_gets_its_verdict(self):
+        p = np.array([100.0, 50.0, 0.6, 0.7, 0.1])
+        t = np.array([60.0, 100.0, 149.9, 150.1, 200.6, 310.0])              # seen; down and up missed; only its edge; never measured
+        off = np.array([0.0, 0.6, 0.01, 0.0, 0.0, 0.0])
+        what = {round(at): v for _, at, v, _ in rare.verdicts(t, off, np.full(6, 0.02), p)}
+        self.assertEqual(what, {100: "observed", 150: "contradicted", 200: "too little", 250: "not measured", 300: "not measured"})
+        loose = {round(at): v for _, at, v, _ in rare.verdicts(t, off, np.full(6, 0.2), p)}
+        self.assertEqual(loose[150], "too little")                             # errors too wide to say
+
+    def test_a_fit_that_misses_a_fade_says_so(self):
+        p = np.array([100.0, 50.0, 0.6, 0.3, 0.1])
+        self.assertEqual(list(rare.unexplained(np.array([100.0, 150.0, 200.5]), np.array([0.6, 0.6, 0.4]), p)), [200.5])
+
     def test_the_next_eclipse(self):
         off = self.off + np.random.default_rng(1).normal(0, 0.01, len(self.t))
-        _, _, dates = rare.ahead(self.t, off, 550.0, 56625.5, 1.3, 61420)
+        best, _, dates = rare.ahead(self.t, off, np.full(len(off), 0.01), self.t[self.off > 0.2], 550.0, 1.3, 61420)
         self.assertAlmostEqual(dates[0][0], 56625.4 + 9 * 550.05, delta=0.1)
+        self.assertNotIn("contradicted", [v for _, _, v, _ in rare.verdicts(self.t, off, np.full(len(off), 0.01), best)])
+
+    @unittest.skipUnless(importlib.util.find_spec("astropy"), "needs astropy")
+    def test_clocks_agree(self):
+        from gaia_eclipse import from_earth
+        there = rare.at_the_sun(np.array([59125.3]), 16.0, 39.6)[0]
+        self.assertAlmostEqual(from_earth(there, 16.0, 39.6)[0], 59125.3, delta=1e-6)
 
 
 if __name__ == "__main__":

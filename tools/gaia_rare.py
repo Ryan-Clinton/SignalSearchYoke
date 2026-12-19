@@ -2,14 +2,16 @@
 
     python tools/gaia_rare.py period 370895959591587712               every period from 1.5 to 1,500 days, tried on every fade
     python tools/gaia_rare.py period 370895959591587712 --chance 250  the same for made-up fades, at random and at the real ones' times of year (6 minutes)
-    python tools/gaia_rare.py next 370895959591587712 550.05 56625.4  one shape fitted to the eclipses of that period, and the next ones
+    python tools/gaia_rare.py next 370895959591587712 550           the shapes fitted to the eclipses of that period, a verdict on each one due, and the next
     python tools/gaia_rare.py watch                                   new measurements of the stars in WATCH, and any fade among them
 
 Needs docs/environments/gaia-ground-windows.txt. Measurements: ASAS-SN's nights, Gaia's light curve (kept by `gaia_north.py study`) and ZTF's.
 A period fits when every fade falls in one of two eclipses no longer than `--longest` days. A contradiction is a normal measurement between
-two fades of one eclipse. An eclipse seen once can't be contradicted, so what it adds is little.
+two fades of one eclipse. The best periods are then held against every eclipse due, seen or not, with the whole shape fitted to all the measurements:
+observed, contradicted, too little measured, or not measured. Times are BJD (TDB) - 2400000.5 throughout, but for the forecasts, in UTC at Earth.
 """
 import argparse
+import collections
 import io
 import json
 import time
@@ -22,6 +24,7 @@ from gaia_ground import OUT, ask
 from gaia_overlap import GAIA_MJD
 
 SHORT, LONG = 1.5, 1500.0
+EDGE = 0.05                     # days an eclipse is taken to last beyond its first and last fade: no pair goes 0.15 mag down and back within the hour
 NIGHT = 0.15                    # mag: the least an ASAS-SN night must be down to count. 20 neighbours of the first star below were, by fault, on 2 of 19,937 nights; by 0.10 on 14
 ZTF = "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves"
 # stars with too few fades to explain, or a period to test, and the last day looked at (MJD)
@@ -29,15 +32,15 @@ WATCH = {"370895959591587712": 61392, "4322617750005006976": 61357, "18591385790
 
 
 def ztf(star, fresh=False):
-    """[(MJD, magnitudes from the usual)] of ZTF's unflagged measurements, each field, filter and detector on its own usual."""
+    """(times, magnitudes from the usual, errors) of ZTF's unflagged measurements, each field, filter and detector on its own usual."""
     import pandas as pd
     import requests
     path = OUT / "ground" / f"ztf-{star}.csv"
+    ra, dec = place(star)
     if fresh or not path.exists():
-        r = ask(f"SELECT ra, dec FROM gaiadr4.gaia_source WHERE source_id={int(star)}")[0]
         for k in range(3):
             try:
-                got = requests.get(ZTF, params={"POS": f"CIRCLE {float(r['ra']):.6f} {float(r['dec']):.6f} 0.0005", "FORMAT": "CSV"}, timeout=90)
+                got = requests.get(ZTF, params={"POS": f"CIRCLE {ra:.6f} {dec:.6f} 0.0005", "FORMAT": "CSV"}, timeout=90)
                 why = f"ZTF answered {got.status_code}"
                 if got.ok and got.text.startswith("oid"):
                     path.write_text(got.text, encoding="utf-8")
@@ -52,24 +55,63 @@ def ztf(star, fresh=False):
     d = pd.read_csv(io.StringIO(path.read_text(encoding="utf-8")))
     d = d[d.catflags == 0]
     d = d[d.groupby("oid").mag.transform("size") >= 15]
-    return d.mjd.to_numpy(), (d.mag - d.groupby("oid").mag.transform("median")).to_numpy()
+    if not len(d):
+        return np.empty(0), np.empty(0), np.empty(0)
+    return at_the_sun(d.mjd.to_numpy() + d.exptime.to_numpy() / 2 / 86400, ra, dec), (d.mag - d.groupby("oid").mag.transform("median")).to_numpy(), d.magerr.to_numpy()
+
+
+def place(star):
+    r = ask(f"SELECT ra, dec FROM gaiadr4.gaia_source WHERE source_id={int(star)}")[0]
+    return float(r["ra"]), float(r["dec"])
+
+
+def at_the_sun(mjd, ra, dec):
+    """BJD (TDB) - 2400000.5, the clock ASAS-SN keeps, of times in UTC at Earth. The observatory is taken as Earth's centre: 0.02 seconds."""
+    from astropy import units
+    from astropy.coordinates import EarthLocation, SkyCoord
+    from astropy.time import Time
+    from astropy.utils import iers
+    iers.conf.auto_download, iers.conf.iers_degraded_accuracy = False, "warn"
+    here = Time(mjd, format="mjd", scale="utc", location=EarthLocation.from_geocentric(0, 0, 0, units.m))
+    return (here.tdb + here.light_travel_time(SkyCoord(ra * units.deg, dec * units.deg), "barycentric")).mjd
+
+
+def gaia(star):
+    """(times, magnitudes from the usual, errors) of Gaia's light curve, its own clock (TCB) put on ASAS-SN's."""
+    from astropy.time import Time
+    kept = OUT / "north" / "studied.json"
+    curve = np.array(json.loads(kept.read_text(encoding="utf-8"))[star]["curve"]) if kept.exists() else np.empty((0, 4))
+    if not len(curve):
+        return np.empty(0), np.empty(0), np.empty(0)
+    return Time(curve[:, 0] + GAIA_MJD, format="mjd", scale="tcb").tdb.mjd, curve[:, 1] - np.median(curve[:, 1]), 1.0857 / curve[:, 3]
 
 
 def seen(star):
-    """(times of the fades, how deep, times of normal measurements, every measurement's time and depth)."""
-    t, off = measurements(star)
+    """(times of the fades, how deep, times of normal measurements, (every measurement's time, depth and error)). ASAS-SN's are by the night. All are BJD (TDB) - 2400000.5."""
+    t, off, error = measurements(star, errors=True)
     at, down, many = by_night(t, off)
     usual = 1.4826 * np.median(np.abs(down))
-    parts = [(at[many >= 2], down[many >= 2], max(NIGHT, 5 * usual), 2.5 * usual)]
-    kept = OUT / "north" / "studied.json"
-    curve = np.array(json.loads(kept.read_text(encoding="utf-8"))[star]["curve"]) if kept.exists() else np.empty((0, 2))
-    for x, y, least in ((curve[:, 0] + GAIA_MJD, curve[:, 1] - np.median(curve[:, 1]), 0.04), (*ztf(star), 0.2)):
+    each = np.array([np.median(error[np.floor(t) == n]) for n in np.floor(at)]) / np.sqrt(many)
+    k = many >= 2
+    parts = [(at[k], down[k], np.hypot(each[k], 0.01), max(NIGHT, 5 * usual), 2.5 * usual)]
+    for (x, y, e), least in ((gaia(star), 0.04), (ztf(star), 0.2)):
         if len(x):
             usual = max(0.004, 1.4826 * np.median(np.abs(y)))
-            parts.append((x, y, max(least, 8 * usual), 2.5 * usual))
-    fades = [np.concatenate(x) for x in zip(*((x[y > deep], y[y > deep]) for x, y, deep, _ in parts))]
+            parts.append((x, y, np.hypot(e, usual), max(least, 8 * usual), 2.5 * usual))
+    fades = [np.concatenate(x) for x in zip(*((x[y > deep], y[y > deep]) for x, y, _, deep, _ in parts))]
     order = np.argsort(fades[0])
-    return fades[0][order], fades[1][order], np.concatenate([x[np.abs(y) < flat] for x, y, _, flat in parts]), np.concatenate([p[0] for p in parts]), np.concatenate([p[1] for p in parts])
+    return fades[0][order], fades[1][order], np.concatenate([x[np.abs(y) < flat] for x, y, _, _, flat in parts]), tuple(np.concatenate([p[i] for p in parts]) for i in range(3))
+
+
+def groups(fades, period, longest):
+    """[(first, length)] of the eclipses that the folded fades fall in, or None if one would be too long."""
+    z = np.sort((fades - fades[0]) / period % 1 * period)
+    cut = np.flatnonzero(np.diff(np.r_[z, z[0] + period]) > longest)
+    if not len(cut):
+        return None
+    starts = z[(cut + 1) % len(z)]
+    lengths = (z[np.roll(cut, -1)] - starts) % period
+    return list(zip(fades[0] + starts, lengths)) if (lengths <= longest).all() else None
 
 
 def fits(fades, normal, longest):
@@ -82,12 +124,9 @@ def fits(fades, normal, longest):
         place = np.sort((late / some[:, None]) % 1 * some[:, None], axis=1)
         gaps = np.diff(np.c_[place, place[:, 0] + some], axis=1)
         for p in some[((gaps > longest).sum(1) <= 2) & ((gaps > longest).sum(1) > 0)]:
-            z = np.sort((late / p) % 1 * p)
-            cut = np.flatnonzero(np.diff(np.r_[z, z[0] + p]) > longest)
-            starts = z[(cut + 1) % len(z)]
-            lengths = (z[np.roll(cut, -1)] - starts) % p
-            if (lengths <= longest).all():
-                out.append((sum(int((((normal - fades[0] - a) % p) < b).sum()) for a, b in zip(starts, lengths)), float(p)))
+            both = groups(fades, p, longest)
+            if both:
+                out.append((sum(int((((normal - a + EDGE) % p) < b + 2 * EDGE).sum()) for a, b in both), float(p)))
     return sorted(out)
 
 
@@ -121,25 +160,80 @@ def made_up(job):
     return found[0][0] if found else None
 
 
-def ahead(t, off, period, middle, longest, start, number=4):
-    """(shape, [(date, error)]) of the eclipses next after `start`. Each error is from leaving out one eclipse at a time."""
+def fitted(t, off, error, fades, period, longest, keep=None):
+    """[middle, period, then (middle,) depth, half the length and the flat share of each eclipse]: the shapes nearest every measurement, faded or not."""
     from scipy.optimize import least_squares
-    turn = np.round((t - middle) / period)
-    near = np.abs(t - middle - turn * period) < longest
-    t, off, turn = t[near], off[near], turn[near]
+    both = groups(fades, period, longest)
+    middles = [a + b / 2 for a, b in both]
+    main = int(np.argmax([np.sum(np.abs((fades - m + period / 2) % period - period / 2) <= longest) for m in middles]))
+    middles = [middles[main], *(m for i, m in enumerate(middles) if i != main)]
+    near = np.any([np.abs((t - m + period / 2) % period - period / 2) < longest for m in middles], axis=0)
+    if keep is not None:
+        near &= keep
+    x, y, e = t[near], off[near], np.hypot(error[near], 0.01)
+    night = np.floor(x)
+    e = e * np.sqrt([np.sum(night == n) for n in night])                     # a night counts as one, however many its measurements
+    low, high = [middles[0] - 1, period - 1, 0.05, 0.1, 0], [middles[0] + 1, period + 1, 3, longest, 0.99]
+    for m in middles[1:]:
+        low, high = low + [m - 1, 0.05, 0.1, 0], high + [m + 1, 3, longest, 0.99]
+    got = []
+    for a in (-0.2, 0, 0.2):
+        for half in (0.3, 0.5, 0.8):
+            start = [middles[0] + a, period, 0.65, half, 0.3]
+            for m in middles[1:]:
+                start += [m, 0.45, half, 0.3]
+            got.append(least_squares(lambda p: (light(p, x) - y) / e, start, loss="soft_l1", f_scale=3, bounds=(low, high), x_scale=np.where(np.arange(len(low)) == 1, 0.02, 0.1)))
+    return min(got, key=lambda g: g.cost).x
 
-    def fit(k):
-        # measurements of one night count as one night, however many
-        weight = 1 / np.sqrt([np.sum(np.floor(t[k]) == n) for n in np.floor(t[k])])
-        got = [least_squares(lambda p: (shape([p[0], p[1], p[2], p[3], p[3] * p[4]], t[k]) - off[k]) * weight, (middle + a, period, 0.65, w, 0.3), loss="soft_l1", f_scale=0.05,
-                             bounds=((middle - 1, period - 1, 0.05, 0.1, 0), (middle + 1, period + 1, 3, longest, 0.99)), x_scale=(0.1, 0.1, 0.1, 0.1, 0.3)) for a in (-0.2, 0, 0.2) for w in (0.5, 0.8)]
-        return min(got, key=lambda r: r.cost).x
-    best = fit(np.ones(len(t), bool))
-    faded = [n for n in np.unique(turn) if off[turn == n].max() > 0.15]
-    others = np.array([fit(turn != n) for n in faded])
+
+def eclipses(p):
+    """[(middle, period, depth, half the length, half the flat part)] of each eclipse of a fit."""
+    return [(p[0], p[1], p[2], p[3], p[3] * p[4]), *((p[i], p[1], p[i + 1], p[i + 2], p[i + 2] * p[i + 3]) for i in range(5, len(p), 4))]
+
+
+def light(p, t):
+    return sum(shape(x, t) for x in eclipses(p))
+
+
+def verdicts(t, off, error, p):
+    """[(which eclipse, its middle, verdict, measurements where half its depth or more is due, the surest of them in errors from what is due)] for each
+    eclipse due in the years measured. "contradicted": one such measurement shows less than a quarter of the depth, with an error under an eighth of it."""
+    out = []
+    for which, one in enumerate(eclipses(p)):
+        middle, period, depth, half, _ = one
+        for n in range(int(np.ceil((t.min() - middle) / period)), int((t.max() - middle) / period) + 1):
+            at = middle + n * period
+            inside = np.abs(t - at) < half
+            deep = inside & (shape(one, t) >= depth / 2)
+            sure = deep & (error < depth / 8)
+            if (inside & (off >= np.maximum(0.15, 4 * error))).any():
+                what = "observed"
+            elif (sure & (off < depth / 4)).any():
+                what = "contradicted"
+            else:
+                what = "too little" if inside.any() else "not measured"
+            # an eclipse both seen and refuted is refuted
+            if what == "observed" and (sure & (off < depth / 4)).any():
+                what = "contradicted"
+            out.append(("main" if which == 0 else "other", at, what, int(deep.sum())))
+    return out
+
+
+def unexplained(fades, deep, p):
+    """The fades, one time each, at which a fit has less than a quarter of what was seen: a fit may shrink its eclipses until they miss some."""
+    return events(fades[light(p, fades) < deep / 4]) if (light(p, fades) < deep / 4).any() else np.empty(0)
+
+
+def ahead(t, off, error, fades, period, longest, start, number=4):
+    """(fit, the fits without each faded eclipse in turn, [(date, error)] of the main eclipses after `start`). The errors take the period as the true one of those apart."""
+    best = fitted(t, off, error, fades, period, longest)
+    turn, mine = np.round((t - best[0]) / best[1]), np.round((fades - best[0]) / best[1])
+    main = np.abs(fades - best[0] - mine * best[1]) < longest
+    others = np.array([fitted(t, off, error, fades, period, longest, turn != n) for n in np.unique(mine[main])])
     n = np.ceil((start - best[0]) / best[1]) + np.arange(number)
     dates, each = best[0] + n * best[1], others[:, :1] + n * others[:, 1:2]
-    return best, others, list(zip(dates, np.sqrt((len(faded) - 1) / len(faded) * ((each - each.mean(0)) ** 2).sum(0))))
+    many = len(others)
+    return best, others, list(zip(dates, np.sqrt((many - 1) / many * ((each - each.mean(0)) ** 2).sum(0))))
 
 
 def watch():
@@ -156,7 +250,7 @@ def watch():
             if not kept:
                 continue
             path.write_bytes(kept)
-        fades, deep, _, t, _ = seen(star)
+        fades, deep, _, (t, _, _) = seen(star)
         new = fades > last + 1
         print(f"{star}: {(t > last + 1).sum()} new nights or measurements, to MJD {t.max():.1f}; " + (", ".join(f"FADED {d:.2f} mag at {x:.2f}" for x, d in zip(fades[new], deep[new])) or "no fade"))
 
@@ -166,25 +260,36 @@ def main():
     a.add_argument("what", choices=("period", "next", "watch"))
     a.add_argument("star", nargs="?")
     a.add_argument("period", nargs="?", type=float)
-    a.add_argument("middle", nargs="?", type=float)
     a.add_argument("--longest", type=float, default=1.3)
     a.add_argument("--chance", type=int, default=0)
     a.add_argument("--from", dest="start", type=float, default=61420)
     a = a.parse_args()
     if a.what == "watch":
         return watch()
-    fades, deep, normal, t, off = seen(a.star)
+    fades, deep, normal, (t, off, error) = seen(a.star)
     if a.what == "next":
-        from gaia_eclipse import clock
-        best, others, dates = ahead(t, off, a.period, a.middle, a.longest, a.start)
-        for name, x, e in zip(("middle, MJD", "period", "depth", "half the length", "flat share"), best, others.std(0) * np.sqrt(len(others) - 1)):
+        from gaia_eclipse import clock, from_earth
+        best, others, dates = ahead(t, off, error, fades, a.period, a.longest, a.start)
+        spread = others.std(0) * np.sqrt(len(others) - 1)
+        for name, x, e in zip(("middle, BJD (TDB) - 2400000.5", "period", "depth", "half the length", "flat share", "other: middle", "depth", "half the length", "flat share"), best, spread):
             print(f"{name}: {x:.3f} +- {e:.3f}")
         print("without each eclipse in turn, the period:", others[:, 1].round(3))
+        for which, at, what, many in verdicts(t, off, error, best):
+            print(f"  {which} {at:.2f}: {what}, {many} measurements at half its depth or deeper")
+        sky = place(a.star)
         for x, e in dates:
-            print(f"next: {clock(x)} +- {24 * e:.0f} hours")
+            print(f"next, if the period is right: {clock(from_earth(x, *sky)[0])} UTC +- {24 * e:.0f} hours")
         return
     print(f"{len(normal)} normal measurements or nights; fades: " + ", ".join(f"{x:.2f} ({d:.2f})" for x, d in zip(fades, deep)))
-    print("contradictions and period:", [(n, round(p, 2)) for n, p in apart(fits(fades, normal, a.longest))])
+    best = apart(fits(fades, normal, a.longest))
+    print("contradictions and period:", [(n, round(p, 2)) for n, p in best])
+    for bad, p in best[:6]:
+        if bad > 40:
+            break
+        fit = fitted(t, off, error, fades, p, a.longest)
+        got = collections.Counter((which, what) for which, _, what, _ in verdicts(t, off, error, fit))
+        print(f"  {p:.2f} days, every eclipse due, against the whole fitted shape: " + ", ".join(f"{which} {what} {n}" for (which, what), n in sorted(got.items()))
+              + f"; fades left unexplained {len(unexplained(fades, deep, fit))}")
     if a.chance:
         real = events(fades)
         print("one time for each fade:", apart(fits(real, normal[np.abs(normal[:, None] - real).min(1) > 0.35], a.longest), 3))

@@ -146,14 +146,18 @@ or more: 2,368,401. It does not depend on where a radio telescope pointed.
 most look like eclipsing pairs once ASAS-SN's nights are added, star 6 among them. Star 7 was another. Three that Gaia
 does not call eclipsing had no sound period. `tools/gaia_rare.py` adds ZTF's measurements, tries every period on them, and watches them for new fades (19 December 2026):
 
-- **370895959591587712** (G 13.6, 01h 04m 00.9s, +39° 37′ 17″): very probably a pair eclipsed every **550.07 ± 0.03 days**. Five eclipses fit, at MJD 56625, 57725, 58826, 59375 and 59926, in ASAS-SN, Gaia and
-  ZTF: one shape about 1.5 days long and 0.67 ± 0.07 mag deep fits them all. A sixth fade, at MJD 59125, seen by ASAS-SN and ZTF on the same night, is of another kind: probably the second eclipse, seen once only.
-  - *Not the seasons.* 550 days is close to a year and a half (547.9), and half its eclipses fall in June, when the star is little measured. So six fades were made up on nights when it was measured and normal, 250 times
-    at random and 250 at the real fades' times of year. None had a period free of contradiction. The real ones have one, of all from 1.5 to 1,500 days; the next best, 275.0, has three.
+- **370895959591587712** (G 13.6, 01h 04m 00.9s, +39° 37′ 17″): a strong candidate for a pair eclipsed every **550.07 ± 0.02 days**. Five fades in ASAS-SN, Gaia and
+  ZTF fit one shape, about 1.5 days long and 0.67 ± 0.07 mag deep. A sixth, at MJD 59125, seen by ASAS-SN and ZTF on the same night, is of another kind: probably the second eclipse, seen once only.
+  - *Every eclipse due.* With this period nine main eclipses were due in the years measured: five were seen, at MJD 56625, 57725, 58826, 59375 and 59926, and nobody was measuring at the other four (57175, 58275, 60476, 61026). Ten of the other
+    kind were due: one seen, one too little measured, eight not measured. None is contradicted, but none was seen that had not been used to find the period.
+  - *Other periods.* Of all from 1.5 to 1,500 days, no other leaves every fade explained and none contradicted. 275.0 days, the next best, has a normal measurement in the middle of an eclipse, and two fades it can't explain.
+    183.3, 137.5 and 91.7 leave three or four fades unexplained.
+  - *Chance, and the seasons.* 550 days is close to a year and a half (547.9), and half its eclipses fall in June, when the star is little measured. Six fades were made up on nights when it was measured and normal. Put at
+    random, 0 of 250 sets had a period with no contradiction (at best 24); put at the real fades' times of year, 0 of 250 (at best 12). That leaves up to about 1% for each, at 95% confidence, not none.
   - *The night left out.* ASAS-SN has it 0.10 mag down at MJD 61247. On the same images one of 20 neighbours was down as much, and their spread was 0.05, where it was 0.04 or less at the real fades.
-    Those neighbours were 0.10 down by fault on 14 of 19,937 nights, and 0.15 down on 2, so a night must now be down by 0.15 to count. Every real fade is, by 0.20 or more.
-  - *Colour.* In Gaia's blue and red the eclipse of 2016 was 0.54 to 0.66 and 0.51 to 0.62 mag deep: nearly grey, as when two stars of like colour eclipse, and not as dust does.
-  - *Next:* 20 June 2027, about 01:00 UTC ± 6 hours, then 21 December 2028. In June from Britain the star is only 20 to 35 degrees up, in twilight, from about 00:00 to 02:00 UTC, so December 2028 is the better one.
+    Those neighbours were 0.10 down by fault on 14 of 19,937 nights, and 0.15 down on 2, so a night must now be down by 0.15 to count. This is a reason to leave it out, not proof that the star did not fade.
+  - *Colour.* In Gaia's blue and red the fade of 2016 was 0.54 to 0.66 and 0.51 to 0.62 mag deep: nearly grey, as eclipses by a star of like colour are. Fine dust would redden it; coarse or thick dust need not.
+  - *Next, if the period is right:* 20 June 2027, about 01:00 UTC ± 5 hours, then 21 December 2028. In June from Britain the star is only 20 to 35 degrees up, in twilight, from about 00:00 to 02:00 UTC, so December 2028 is the better one.
   - *Known?* Not in VSX, Gaia's eclipsing pairs or orbits, ASAS-SN's, ATLAS's or TESS's lists, or Juenemann's catalogue, bar three of its files not read. SIMBAD was down.
 - **4322617750005006976**: two fades of 0.4 mag, at MJD 58031 (Gaia) and 61091 (ASAS-SN). ZTF saw none. Too few to give a period.
 - **1859138579047528576**: ASAS-SN's faint nights have errors of about 0.1 mag each and may be noise. Only Gaia's, 0.10 mag at MJD 57920, is sure.
