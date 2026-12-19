@@ -356,6 +356,15 @@ class Domain(unittest.TestCase):
         self.assertEqual(got, ["KIC8462852-000", "KIC8462852-001", "HIP17147-000", "HIP17147-001", "KIC8462852-002",
                                "KIC8462852-003", "HIP17147-002", "KIC8462852-004"])
 
+    def test_measures_by_band(self):
+        """Control runs over the threshold, counted apart in the radar band's blocks and the rest."""
+        done = [{"block": "a", "controls": [1.0, 5.0, None, 9.0]}, {"block": "b", "controls": [6.0, 2.0, 3.0, 4.0]}]
+        with mock.patch.object(dom, "_in_radar", lambda b: b == "a"):
+            got = dom.measures({"threshold": 4.5}, done)["by_band"]
+        self.assertEqual(got, {"radar": {"blocks": 1, "control_runs": 4, "over": 2},
+                               "other": {"blocks": 1, "control_runs": 4, "over": 1}})
+        self.assertIsNone(dom.measures({"threshold": None}, done))
+
     def test_held_out(self):
         plan = {"KIC8462852": {"blocks": {"17": "clean", "6": "crowded"}}, "HIP17147": {"blocks": {"3": "crowded"}}}
         sealed = {"HIP17147": {"blocks": {"3": "crowded"}}, "HIP99": {"blocks": {"5": "clean"}}}

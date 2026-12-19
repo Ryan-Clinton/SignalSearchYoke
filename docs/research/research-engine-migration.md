@@ -1254,9 +1254,20 @@ x0004 or x0025 is in a band the lead tool lists:
 - KIC8462852-039 and -054, at 1933 to 1979 MHz: PCS mobile downlink.
 - HIP17147-157, at 1490 MHz: aeronautical telemetry.
 
-The clean HIP17147 blocks lie in the radar band, so "the other star" also means "the radar band". A threshold set where
-there is no pulsed radar does not hold where there is. The interleaved order and the block split both make the
-threshold carry the radar blocks.
+Six of HIP17147's 30 clean blocks are in the radar band (1215 to 1400 MHz), and all six were among the 40. Counted
+apart (the domain's `measures`, which every stage records as `project_measures` from 19 December):
+
+| Control runs over the 40-block threshold | x0004 | x0025 |
+|---|---|---|
+| The 6 radar-band blocks (24 runs) | 9 | 12 |
+| The other 34 blocks (136 runs) | 6 | 5 |
+
+So it is the radar band, more than the star, that sets the threshold, and a threshold set where there is no pulsed
+radar does not hold where there is. The blocks keep the project's own classes (crowded means more than
+matched.CROWDED_HITS narrowband hits, which pulsed radar does not raise). The clean class is the one used everywhere else
+in the project, its sealed final blocks included, so it is not changed for research alone. Instead the block split
+and the interleaved order make the threshold hold across both kinds of block, and the radar count shows how much of a
+false rate comes from the radar band.
 
 The gaps that start at 4.8 are re-run this way, 40 blocks a class, no model, in the re-test copy: x0002, x0004,
 x0025, x0021 and x0005 on the pin; x0032, x0033 and x0036, made on 454d1e3, on 454d1e3 (copied from pass2 without

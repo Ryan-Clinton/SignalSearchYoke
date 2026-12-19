@@ -147,6 +147,39 @@ def blocks(cls):
     return out[SKIP:]
 
 
+RADAR_MHZ = (1215.0, 1400.0)                    # L-band air-route radar (research_lead_bands.py), with GPS and GLONASS
+
+
+def _in_radar(block):
+    """Whether a block's frequencies reach into the L-band air-route radar band (from its first header)."""
+    import numpy
+    try:
+        h = json.loads((Path(block) / "block.json").read_text(encoding="utf-8"))["headers"][0]
+        width = numpy.load(Path(block) / "look0.npy", mmap_mode="r").shape[-1]
+    except (OSError, ValueError, KeyError, IndexError):
+        return None
+    ends = sorted((h["fch1"], h["fch1"] + h["foff"] * width))
+    return ends[0] < RADAR_MHZ[1] and ends[1] > RADAR_MHZ[0]
+
+
+def measures(stage, done):
+    """Beside the engine's measures: the control runs over the stage's threshold in blocks in the radar band and in the
+    rest, so a threshold carried by the radar blocks (or a false rate made there) shows. A block's class stays the
+    project's own (narrowband hit count, as matched.CROWDED_HITS), which pulsed radar does not raise."""
+    t = stage.get("threshold")
+    if t is None:
+        return None
+    out = {}
+    for b in done:
+        k = {True: "radar", False: "other", None: "unknown"}[_in_radar(b["block"])]
+        g = out.setdefault(k, {"blocks": 0, "control_runs": 0, "over": 0})
+        runs = [x for x in b.get("controls") or [] if x is not None]
+        g["blocks"] += 1
+        g["control_runs"] += len(b.get("controls") or [])
+        g["over"] += sum(1 for x in runs if x > t)
+    return {"by_band": out, "radar_mhz": list(RADAR_MHZ)}
+
+
 def block_key(block):
     """TARGET:K, so a planting's seed (hypothesis:block:strength) is the old engine's own (explore._seed_of)."""
     tk = _target_block(block)
