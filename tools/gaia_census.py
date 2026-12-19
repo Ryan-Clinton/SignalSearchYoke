@@ -14,8 +14,9 @@ BY-NC 4.0), has 46,337 stars; the catalogue's own file gives places for 17,929.
 
 A recording's place is used only when it can be trusted (`place`): northern
 records, southern ones SETI Commons' corrections cover, and Parkes' survey
-fields whose beam lies where the 13-beam receiver puts it round the centre the
-field is named for. Other southern records are counted and left out, since most
+fields whose beam lies where the 13-beam receiver puts that beam (`field_beams`:
+its number from the recorder's node, its place from the field's named centre and
+the receiver's angle, found from the other beams). Other southern records are counted and left out, since most
 checked ones are wrong. Stars are taken at DR4's epoch: their motion in a few
 years is far below a beam.
 
@@ -63,8 +64,13 @@ FIELD = re.compile(r"G(\d+\.?\d*)([+-]\d+\.?\d*)(?:_.*)?$")
 GALACTIC = np.array([[-0.0548755604162154, -0.8734370902348850, -0.4838350155487132],     # ICRS to galactic
                      [0.4941094278755837, -0.4448296299600112, 0.7469822444972189],
                      [-0.8676661490190047, -0.1980763734312015, 0.4559837761750669]])
-RINGS = (0.0, 29.3, 50.9)       # arcminutes of Parkes' 13 beams from the centre
-RING_SLACK = 1.5
+SCAN = re.compile(r"/blc(\d)(\d)/.*?guppi_(\d+_\d+)_")          # the recorder's node, the scan's start
+# Parkes' 13 beams on the sky: arcminutes from beam 1, and degrees from beam 2 (east towards north),
+# medians of 4,884 recordings in this archive with all 13 in place; each holds to a degree or so
+RECEIVER = {1: (0.0, 0), **{b: (29.09, (60 * (2 - b)) % 360) for b in range(2, 8)},
+            **{b: (50.76, (30 - 60 * (b - 8)) % 360) for b in range(8, 14)}}
+PLACE_SLACK = 1.5               # arcminutes a beam may lie from where the receiver puts it
+FINE = re.compile(r"\.0000(\.hires)?\.(h5x?|hdf|fil)$")           # the product with channels of about 3 Hz
 CAP = 10000
 KEEP = ("id", "target", "ra", "decl", "mjd", "telescope", "center_freq", "file_type", "url", "size")
 COLUMNS = ("source_id", "ra", "dec", "ref_epoch", "pmra", "pmdec", "parallax", "parallax_error", "phot_g_mean_mag",
@@ -160,23 +166,63 @@ def stars():
     print(f"{len(found)} of {len(ids)} stars placed, {len(missing)} not in gaia_source")
 
 
-def apart(a, b):
-    """Arcminutes between two unit vectors."""
-    return float(np.degrees(2 * np.arcsin(min(1.0, np.linalg.norm(a - b) / 2))) * 60)
+def node_beam(tens, ones):
+    """The beam a recorder node took: two nodes a beam, one for each half of the band. Node 00 stood in for 30."""
+    node = int(tens) * 8 + int(ones) or 24
+    return (node + 1) // 2
 
 
-def place(row, corrected):
+def field_offset(target, ra, dec):
+    """Arcminutes east and north, as a complex number, of a place from the centre a field is named for."""
+    field = FIELD.match(target)
+    lon, lat = np.radians(float(field[1])), np.radians(float(field[2]))
+    centre = GALACTIC.T @ np.array([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)])
+    east = np.cross([0, 0, 1], centre)
+    east /= np.linalg.norm(east)
+    there = unit(ra, dec)
+    return complex(there @ east, there @ np.cross(centre, east)) / float(there @ centre) * 60 * 180 / np.pi
+
+
+def in_place(offsets):
+    """{beam: offset} of one recording to the beams that lie where the receiver, at one angle, puts them."""
+    turns = [offsets[b] / abs(offsets[b]) * np.exp(-1j * np.radians(RECEIVER[b][1])) for b in offsets
+             if b > 1 and abs(abs(offsets[b]) - RECEIVER[b][0]) <= PLACE_SLACK]
+    good = {1} if abs(offsets.get(1, 99)) <= PLACE_SLACK else set()
+    if len(turns) >= 3:
+        turn = complex(np.median(np.real(turns)), np.median(np.imag(turns)))
+        if abs(turn) > 0.5:
+            turn /= abs(turn)
+            good |= {b for b in offsets if b > 1 and
+                     abs(offsets[b] - RECEIVER[b][0] * np.exp(1j * np.radians(RECEIVER[b][1])) * turn) <= PLACE_SLACK}
+    return good
+
+
+def field_beams(files):
+    """{url: (scan's start, beam, whether the beam lies where it should)} for Parkes' survey fields."""
+    scans = collections.defaultdict(lambda: collections.defaultdict(list))
+    for r in files:
+        target, scan = str(r["target"]).strip(), SCAN.search(r["url"])
+        if r["telescope"] == "Parkes" and FIELD.match(target) and scan and r["ra"] is not None and r["decl"] is not None:
+            scans[target, scan[3]][node_beam(scan[1], scan[2])].append((r["url"], field_offset(target, r["ra"], r["decl"])))
+    out = {}
+    for (_, start), beams in scans.items():
+        middle = {b: complex(np.median([z.real for _, z in got]), np.median([z.imag for _, z in got])) for b, got in beams.items()}
+        good = in_place(middle)
+        for b, got in beams.items():
+            for url, z in got:
+                out[url] = (start, b, b in good and abs(z - middle[b]) <= PLACE_SLACK)
+    return out
+
+
+def place(row, corrected, beams):
     """A file's (kind, declination), the declination None when the record can't be trusted."""
     if row["url"] in corrected:
         dec = corrected[row["url"]]
         return ("corrected or checked", float(dec)) if dec else ("known wrong", None)
-    field = FIELD.match(str(row["target"]).strip())
-    if field and row["telescope"] == "Parkes":
-        lon, lat = np.radians(float(field[1])), np.radians(float(field[2]))
-        centre = GALACTIC.T @ np.array([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)])
-        off = apart(centre, unit(row["ra"], row["decl"]))
-        on_ring = min(abs(off - r) for r in RINGS) <= RING_SLACK
-        return ("field, on the receiver's pattern", row["decl"]) if on_ring else ("field, off the pattern", None)
+    if row["telescope"] == "Parkes" and FIELD.match(str(row["target"]).strip()):
+        if beams.get(row["url"], (None, None, False))[2]:
+            return "field, beam where the receiver puts it", row["decl"]
+        return "field, beam out of place", None
     if row["decl"] >= 0:
         return "north", row["decl"]
     return "south, not checked", None
@@ -188,23 +234,37 @@ def half_width(telescope, mhz):
 
 
 def looks(files, corrected):
-    """Recordings: files of one telescope, name, minute and place together, at their middle frequency."""
-    kinds, groups = collections.Counter(), collections.defaultdict(list)
+    """Recordings, each with its files by 10 MHz of centre frequency. A field's is one beam of one scan, by the
+    scan's own start; any other's is the files of one telescope, name, minute and place, which is an
+    approximation. How long a recording lasted is not in the archive's records, only in the files' headers."""
+    kinds, groups, beams = collections.Counter(), collections.defaultdict(list), field_beams(files)
     for r in files:
         if r["telescope"] not in ("GBT", "Parkes"):
             continue
         if r["ra"] is None or r["decl"] is None or not r["mjd"] or not r["center_freq"] or (r["ra"] == 0 and r["decl"] == 0):
             kinds["no place, time or frequency"] += 1
             continue
-        kind, dec = place(r, corrected)
+        kind, dec = place(r, corrected, beams)
         kinds[kind] += 1
-        if dec is not None:
-            groups[r["telescope"], r["target"], round(r["mjd"] * 1440), round(r["ra"], 2), round(dec, 2)].append((r, dec, kind))
+        if dec is None:
+            continue
+        if kind.startswith("field"):
+            key = ("field", r["target"], *beams[r["url"]][:2])
+        else:
+            key = (r["telescope"], r["target"], round(r["mjd"] * 1440), round(r["ra"], 2), round(dec, 2))
+        groups[key].append((r, dec))
     out = []
-    for (telescope, target, *_), got in groups.items():
-        mhz = float(np.median([float(r["center_freq"]) for r, _, _ in got]))
-        out.append({"telescope": telescope, "target": target, "mjd": got[0][0]["mjd"], "ra": got[0][0]["ra"],
-                    "dec": got[0][1], "mhz": mhz, "field": got[0][2].startswith("field"), "url": got[0][0]["url"]})
+    for key, got in groups.items():
+        first, dec = min(got, key=lambda g: g[0]["mjd"])
+        bands = collections.defaultdict(list)
+        for r, _ in got:
+            bands[round(float(r["center_freq"]), -1)].append(r)
+        out.append({"telescope": first["telescope"], "target": first["target"], "mjd": first["mjd"], "ra": first["ra"], "dec": dec,
+                    "field": key[0] == "field", "beam": key[3] if key[0] == "field" else None,
+                    "scan": key[2] if key[0] == "field" else None,
+                    "bands": [{"mhz": float(np.median([float(r["center_freq"]) for r in rows])),
+                               "fine": any(FINE.search(r["url"]) for r in rows), "files": [r["id"] for r in rows]}
+                              for _, rows in sorted(bands.items())]})
     return out, kinds
 
 
@@ -221,8 +281,12 @@ def count(files=None):
     with gzip.open(pinned("position_corrections.csv.gz", *CORRECTIONS), "rt", encoding="utf-8", newline="") as f:
         corrected = {r["url"]: r["dec_corrected"] for r in csv.DictReader(f)}
     recordings, kinds = looks(files, corrected)
-    beams = unit(np.array([r["ra"] for r in recordings]), np.array([r["dec"] for r in recordings]))
-    edge = np.cos(np.radians([half_width(r["telescope"], r["mhz"]) for r in recordings]))
+    (OUT / "recordings.json.gz").write_bytes(gzip.compress(json.dumps(recordings).encode(), mtime=0))
+    of = np.array([k for k, r in enumerate(recordings) for _ in r["bands"]])        # each beam below: a recording's band
+    bands = [b for r in recordings for b in r["bands"]]
+    beams = unit(np.array([recordings[k]["ra"] for k in of]), np.array([recordings[k]["dec"] for k in of]))
+    widths = np.array([half_width(recordings[k]["telescope"], b["mhz"]) for k, b in zip(of, bands)])
+    edge = np.cos(np.radians(widths))
     mjd = np.array([r["mjd"] for r in recordings])
     field = np.array([r["field"] for r in recordings])
 
@@ -232,7 +296,9 @@ def count(files=None):
     stars = placed["stars"]
     places = unit(np.array([float(s["ra"]) for s in stars]), np.array([float(s["dec"]) for s in stars]))
     found = []
-    for k, at in in_beams(places, beams, edge):
+    for k, here in in_beams(places, beams, edge):
+        at = np.unique(of[here])
+        off = np.degrees(np.arccos(np.minimum(1, beams[here] @ places[k]))) / widths[here]
         star, more = stars[k], detail.get(stars[k]["source_id"], {})
         first, last = more.get("t_first_event"), more.get("t_last_event")
         between = None
@@ -246,7 +312,10 @@ def count(files=None):
                       "recordings_in_gaia_span": int(((mjd[at] >= SPAN[0]) & (mjd[at] <= SPAN[1])).sum()),
                       "mjds": sorted({round(float(mjd[j]), 3) for j in at}),
                       "recordings_between_marks": between, "only_in_fields": bool(field[at].all()),
-                      "bands_mhz": sorted({round(recordings[j]["mhz"]) for j in at}),
+                      "nights_with_fine_files": len({int(mjd[of[j]]) for j in here if bands[j]["fine"]}),
+                      "looks": [{"recording": int(of[j]), "mjd": round(float(mjd[of[j]]), 3), "beam": recordings[of[j]]["beam"],
+                                 "mhz": round(bands[j]["mhz"]), "fine": bands[j]["fine"], "response": round(float(2 ** -(x ** 2)), 3)}
+                                for j, x in zip(here, off)],
                       "targets": sorted({str(recordings[j]["target"]) for j in at})[:6]})
 
     others = {}
@@ -257,7 +326,7 @@ def count(files=None):
         held = [{"source_id": rows[k]["source_id"], "ra": rows[k]["ra"], "dec": rows[k]["dec"], "recordings": len(at),
                  "nights": len({int(mjd[j]) for j in at}), "only_in_fields": bool(field[at].all()),
                  "also_in_run_list": rows[k]["source_id"] in listed,
-                 "targets": sorted({str(recordings[j]["target"]) for j in at})[:6]} for k, at in in_beams(where, beams, edge)]
+                 "targets": sorted({str(recordings[j]["target"]) for j in at})[:6]} for k, at in ((k, np.unique(of[here])) for k, here in in_beams(where, beams, edge))]
         others[name] = {"what": what, "stars": len(rows), "in_a_beam": held}
 
     def tally(some):
@@ -268,6 +337,7 @@ def count(files=None):
               "run_list_by_class": dict(collections.Counter(r["candidate_class"] for r in listed.values())),
               "in_a_beam": tally(found), "in_a_beam_of_a_named_target": tally([s for s in found if not s["only_in_fields"]]),
               "recorded_on_two_nights_or_more": sum(s["nights"] > 1 for s in found),
+              "with_a_fine_file": sum(s["nights_with_fine_files"] > 0 for s in found),
               "with_marked_times": sum(s["recordings_between_marks"] is not None for s in found),
               "recorded_between_marks": [s["source_id"] for s in found if s["recordings_between_marks"]],
               "other_lists": others, "stars": sorted(found, key=lambda s: int(s["source_id"]))}

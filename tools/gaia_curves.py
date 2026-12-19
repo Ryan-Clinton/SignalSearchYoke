@@ -6,13 +6,13 @@ what Gaia saw on either side of each radio recording.
 
 Taken: every star recorded between its first and last marked measurement, every
 star of the dip catalogue's two best classes in a beam, and every star in a beam
-that two lists name. A recording is `bracketed` when the Gaia measurements just
-before and just after it are both within NEAR days and both fainter than the
-star's median by DEEP times its usual scatter: the star was dim on both sides.
+that two lists name. Beside each recording, the Gaia measurement just before and the one just after
+say something only within NEAR days: `dim` when fainter than the star's median
+by DEEP times its usual scatter, `normal` when not. Farther off, that side is
+unknown. A recording is `bracketed` when both are dim.
 It may still have recovered between: an eclipsing pair is caught dim twice by two
 eclipses, so a star whose period in the dip catalogue is shorter than the gap
-between the two measurements is `bracketed by eclipses`. `one side` is when only
-one of the two is dim. Gaia's days 1953
+between the two measurements is `bracketed by eclipses`. Gaia's days 1953
 to 1959, when many stars read too faint, are left out.
 """
 import collections
@@ -34,6 +34,8 @@ BAD_DAYS = (1953.0, 1959.0)
 NEAR = 30.0
 DEEP = 5.0
 FLOOR = 0.002                   # mag: the least scatter assumed, so a very quiet star's noise is not an event
+VERDICTS = ("bracketed", "bracketed by eclipses", "changed between", "dim, other side unknown", "normal on both sides",
+            "normal, other side unknown", "unknown")
 BEST = ("TIER_A_COMPLETE", "TIER_A_PARTIAL")
 
 
@@ -110,11 +112,16 @@ def judge(rows, mjds, period=None):
         k = int(np.searchsorted(t, at))
         if not 0 < k < len(t):
             continue
-        sides = [bool(gap <= NEAR and d >= DEEP * scatter) for gap, d in ((at - t[k - 1], dim[k - 1]), (t[k] - at, dim[k]))]
-        both = "bracketed by eclipses" if period and period < t[k] - t[k - 1] else "bracketed"
+        sides = {None if gap > NEAR else bool(d >= DEEP * scatter) for gap, d in ((at - t[k - 1], dim[k - 1]), (t[k] - at, dim[k]))}
+        if sides == {True}:
+            verdict = "bracketed by eclipses" if period and period < t[k] - t[k - 1] else "bracketed"
+        else:
+            verdict = {frozenset({True, False}): "changed between", frozenset({True, None}): "dim, other side unknown",
+                       frozenset({False}): "normal on both sides", frozenset({False, None}): "normal, other side unknown",
+                       frozenset({None}): "unknown"}[frozenset(sides)]
         seen.append({"mjd": at, "days_before": round(at - t[k - 1], 2), "dim_before": round(float(dim[k - 1]), 4),
                      "days_after": round(t[k] - at, 2), "dim_after": round(float(dim[k]), 4),
-                     "verdict": both if all(sides) else "one side" if any(sides) else "not dim"})
+                     "verdict": verdict})
     return {"measurements": len(rows), "median_g": round(float(np.median(rows[:, 1])), 4), "scatter": round(scatter, 5),
             "deepest": round(float(dim.max()), 4), "dim_measurements": int((dim >= DEEP * scatter).sum()), "recordings": seen}
 
@@ -150,7 +157,7 @@ def main():
     verdicts = collections.Counter()
     for s in out:
         kinds = {r["verdict"] for r in s["curve"]["recordings"]} if s["curve"] else {"too few measurements"}
-        verdicts[next((v for v in ("bracketed", "bracketed by eclipses", "one side", "not dim", "too few measurements") if v in kinds), "no recording inside")] += 1
+        verdicts[next((v for v in (*VERDICTS, "too few measurements") if v in kinds), "no recording inside")] += 1
     print("stars by their best recording:", dict(verdicts))
 
 

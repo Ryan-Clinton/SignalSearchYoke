@@ -350,3 +350,16 @@ recorded beams and a first ranked list are made
 archive's beams are strange in Gaia's new data, in any way, search their
 recordings, and look for any recorded while Gaia saw the star changing. An all-sky search of
 Gaia alone is not proposed, since several are already under way.
+
+Next, in this order:
+
+1. The first star on the list, Gaia DR4 5888663397135458688, which is odd in its
+   light and in its motion: look for an independent light curve over its one
+   fading, and ask SIMBAD about all four when it is back.
+2. The one-beam test for Parkes' 13-beam recordings
+   ([multibeam.md](multibeam.md)): what has to be measured before any star's
+   recording is searched with it.
+3. Every Gaia star in a usable beam, listed or not, scored separately by light,
+   by motion, by spectrum and by infrared colour, so that a star odd in two
+   measurements made apart stands out. The first star was found that way, by
+   chance.
