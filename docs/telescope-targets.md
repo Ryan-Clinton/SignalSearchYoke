@@ -7,11 +7,11 @@ what came of it. Observing is done with TelescopeYoke, which measures stars of m
 | # | Star (Gaia DR4) | Place (RA, Dec; J2017.5) | G | What to measure | Next good date | Status |
 |---|---|---|---|---|---|---|
 | 1 | 1827796970057388416 | 19h 48m 45.8s, +22° 33′ 11″ | 13.5 | Eclipses, 0.58 mag deep | 6 September 2027 | Dates worked out; nothing scheduled |
-| 2 | 2273739850960152832 | 21h 14m 45.6s, +73° 27′ 43″ | 13.4 | One eclipse, 0.64 mag, 7.2 h, every 4.02478 days | 26 December 2026 | Dates worked out; view not checked |
-| 3 | 523649593913651072 | 00h 53m 34.7s, +62° 45′ 40″ | 12.2 | Two eclipses, 0.56 and 0.64 mag, every 12.35407 days | 28 December 2026 | Dates worked out; view not checked |
-| 4 | 237913154949424640 | 03h 26m 34.4s, +42° 00′ 14″ | 13.4 | One eclipse, 0.63 mag, 6.8 h, every 2.67844 days | 23 December 2026 | Dates worked out; view not checked |
-| 5 | 2198402757348761344 | 22h 11m 47.1s, +56° 41′ 05″ | 13.8 | Two eclipses, 0.56 and 0.18 mag, every 7.75832 days | 27 December 2026 | Dates worked out; view not checked |
-| 6 | 519576350012736640 | 01h 37m 19.9s, +67° 32′ 09″ | 12.3 | Two eclipses, 0.61 and 0.7 mag, every 20.56435 days | 10 January 2027 | Dates worked out; view not checked |
+| 2 | 2273739850960152832 | 21h 14m 45.6s, +73° 27′ 43″ | 13.4 | One eclipse, 0.64 mag, 7.2 h, every 4.02478 days | none this winter | Possible |
+| 3 | 523649593913651072 | 00h 53m 34.7s, +62° 45′ 40″ | 12.2 | Two eclipses, 0.56 and 0.64 mag, every 12.35407 days | 13 January 2027, in part | Dates worked out; nothing scheduled |
+| 4 | 237913154949424640 | 03h 26m 34.4s, +42° 00′ 14″ | 13.4 | One eclipse, 0.63 mag, 6.8 h, every 2.67844 days | **31 December 2026** | Dates worked out; nothing scheduled |
+| 5 | 2198402757348761344 | 22h 11m 47.1s, +56° 41′ 05″ | 13.8 | Two eclipses, 0.56 and 0.18 mag, every 7.75832 days | 9 September 2027, view not checked | Possible |
+| 6 | 519576350012736640 | 01h 37m 19.9s, +67° 32′ 09″ | 12.3 | Two eclipses, 0.61 and 0.7 mag, every 20.56435 days | none this winter | Possible |
 
 **Status** is one of: possible, dates worked out, scheduled, observed, measured, dropped.
 
@@ -46,22 +46,22 @@ From `tools/gaia_north.py` (next section). Times are UTC, for the star 30 degree
 Each is timed from ASAS-SN's nights since 2014 with `tools/gaia_eclipse.py`, and **every dip Gaia
 saw falls in the predicted eclipses** (for star 5, five of six), though Gaia's measurements were not used in the timing. Errors are 5 to 13 minutes unless given.
 
+**Star 4 is the one to watch first.** The view was checked with TelescopeYoke on 19 December 2026 for this winter's
+eclipses of all five.
+
 | Star | Middle of eclipse | To watch | Seen |
 |---|---|---|---|
-| 2 | 22 December 2026, 20:22 | 17:46 to 23:46 | Nearly all |
-| 2 | **26 December 2026, 20:58** | 17:36 to 00:21 | **All**, 67 down to 42 degrees up |
-| 2 | 30 December, 3, 7, 11 and 15 January, each 35 minutes later | 7 hours about the middle | All |
-| 3 | 29 December 2026, 02:12 | 20:44 to 04:44 | Three quarters |
-| 3 | 13 January 2027, 19:35 (the other eclipse) | 18:01 to 00:01 | From deep in it, out to normal |
-| 4 | 24 December 2026, 00:32 | 21:07 to 03:52 | All |
-| 4 | 1 January 2027, 01:23 | 21:58 to 03:28 | Most |
-| 5 | 27 December 2026, 21:00 | 17:44 to 00:14 | All |
-| 6 | 11 January 2027, 02:30 | 20:35 to 07:05 | Nearly all |
-| 6 | 22 January 2027, 23:06, give or take 80 minutes (the other eclipse) | 19:00 to 03:00 | All |
+| 4 | 24 December 2026, 00:32 | 21:07 to 02:37 | The way in and the floor, beside a full Moon |
+| **4** | **1 January 2027, 01:23** | 31 December, 21:58 to 02:08 | **The way in and the floor, the Moon down** |
+| 3 | 13 January 2027, 19:35 | 18:01 to 20:11 | The floor; its frames must be shorter, at G 12.2 |
+| 4 | 11, 19 and 27 January, 4 February 2027, at 18:31, 19:22, 20:13 and 21:04 | About 18:00 to 23:00 | The floor and the way out; view not yet checked |
 
-**What an observation adds:** a whole eclipse from one telescope. ASAS-SN has only a few points in each, so
+The way in on one night and the way out on another make a whole eclipse of star 4. It also needs nights out of eclipse in the same
+filter. None of the five has a neighbour within 15 arcseconds that would spoil the measurement.
+
+**What an observation adds:** a well-covered eclipse from one telescope. ASAS-SN has only a few points in each, so
 the shape, the two depths and a timing to a minute or two are new. Star 6 is the
-most worth having: it never sets from Britain, Gaia gave it no class, and its second eclipse is the least well timed.
+most worth having when it can be had: it never sets from Britain, Gaia gave it no class, and its second eclipse is the least well timed.
 Stars 3, 5 and 6 have their second eclipse well off the half-way point (0.27, 0.57 and 0.58 of the way round), so their orbits are not circles.
 
 **Not claimed as discoveries.** Gaia itself classes all but star 6 as eclipsing. None is in VSX within 15
