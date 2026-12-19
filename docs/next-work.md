@@ -359,8 +359,10 @@ Next, in this order:
    chosen for a fading have an unseen companion, beside like stars that were not.
    This does not wait for the two below.
 2. The one-beam test for Parkes' 13-beam recordings
-   ([multibeam.md](multibeam.md)): what has to be measured before any star's
-   recording is searched with it.
+   ([multibeam.md](multibeam.md)): measured on 11 days. One scan
+   in 11 had drifting signals made by one beam's own receiver, so it needs a
+   check on the beam itself, measured on new days, before any star's recording
+   is searched with it.
 3. The ranked stars. ASAS-SN shows 5699333095409343488's two fadings too, and
    that 5986431283857170688 is a slow variable star. For 5888663397135458688, odd
    in its light and its motion, it can't tell. What is left: SIMBAD for all

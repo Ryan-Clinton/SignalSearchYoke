@@ -9,6 +9,7 @@ import synth  # noqa: F401  (paths and a throwaway data folder)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import multibeam  # noqa: E402
+import onoff  # noqa: E402
 import searching  # noqa: E402
 
 WIDTH = 3.338
@@ -18,18 +19,58 @@ def hit(snr, freq=1400.0, drift=0.0):
     return {"snr": snr, "frequency_mhz": freq, "drift_hz_s": drift}
 
 
+def looks(strong, beams=3, n=4096):
+    """{beam: look}, noise but for {beam: [(channel, channels crossed, strength), ...]}."""
+    rng, out = np.random.default_rng(5), {}
+    for b in range(1, beams + 1):
+        flat = rng.normal(size=(20, n)).astype(np.float32)
+        for channel, k, snr in strong.get(b, []):
+            for t in range(20):
+                flat[t, channel + round(k * t / 19)] += snr / 20 ** 0.5
+        out[b] = onoff.Look([], 58000.0, 1400.0, -WIDTH / 1e6, 15.28, flat, 0)
+    return out
+
+
+def at(channel, k, snr):
+    return hit(snr, 1400.0 - channel * WIDTH / 1e6, -k * WIDTH / (19 * 15.28))
+
+
 class OneBeam(unittest.TestCase):
-    def test_alone_passes_and_shared_does_not(self):
-        self.assertTrue(multibeam.passes(hit(12), {2: [], 3: [hit(50, 1400.01)]}, WIDTH))
-        self.assertFalse(multibeam.passes(hit(12), {2: [], 3: [hit(5.5)]}, WIDTH))
+    def test_alone_and_shared(self):
+        self.assertEqual(multibeam.verdict(at(2000, 10, 30), 1, looks({1: [(2000, 10, 30)]})), "one beam")
+        self.assertEqual(multibeam.verdict(at(2000, 10, 30), 1, looks({1: [(2000, 10, 30)], 3: [(2000, 10, 15)]})), "shared")
 
-    def test_a_strong_signal_may_leak_a_little(self):
-        self.assertTrue(multibeam.passes(hit(1000), {3: [hit(15)]}, WIDTH))
-        self.assertFalse(multibeam.passes(hit(1000), {3: [hit(25)]}, WIDTH))
+    def test_two_lines_that_start_together_are_two_signals_and_are_named(self):
+        both = looks({1: [(2000, 19, 30)], 3: [(2000, -19, 30)]})
+        self.assertEqual(multibeam.verdict(at(2000, 19, 30), 1, both), "one beam")
+        self.assertTrue(multibeam.met(at(2000, 19, 30), {3: [at(2000, -19, 30)]}, WIDTH, 290))
+        self.assertFalse(multibeam.met(at(2000, 19, 30), {3: [at(2100, -19, 30)]}, WIDTH, 290))
+        self.assertFalse(multibeam.met(at(2000, 19, 900), {3: [at(2001, 19, 30)]}, WIDTH, 290))     # its own leak, the same line
 
-    def test_the_same_signal_with_its_drift_read_differently_is_still_the_same(self):
-        other = hit(9, 1400.0 + 30e-6, -0.1)        # 30 Hz off at the start, level at the end
-        self.assertFalse(multibeam.passes(hit(12), {3: [other]}, WIDTH, span_s=300))
+    def test_a_strong_source_may_leak_as_much_as_the_coma_lobe(self):
+        self.assertEqual(multibeam.verdict(at(2000, 10, 1000), 1, looks({3: [(2000, 10, 30)]})), "one beam")
+        self.assertEqual(multibeam.verdict(at(2000, 10, 1000), 1, looks({3: [(2000, 10, 90)]})), "shared")
+
+    def test_a_beam_that_cannot_be_measured_is_not_an_empty_one(self):
+        some = looks({1: [(2000, 10, 30)]})
+        some[3].flat[:] = np.nan
+        self.assertEqual(multibeam.verdict(at(2000, 10, 30), 1, some), "unknown")
+
+    def test_beams_must_have_recorded_together(self):
+        def index(tstart=58000.0, n=20):
+            return {"shape": (n, 1, 100), "attrs": {"tstart": tstart, "tsamp": 15.28, "fch1": 1500.0, "foff": -1e-6}}
+        beams = {b: index() for b in range(1, 14)}
+        self.assertEqual(multibeam.at_once({**beams, 4: index(n=19)}), {})
+        self.assertEqual(set(multibeam.at_once({**beams, 10: index(n=4), 2: index(tstart=58000.001)})), {2, 10})
+
+    def test_a_missing_beam_settles_nothing(self):
+        self.assertEqual(multibeam.block({1: "x"}, 11, say=lambda *a, **k: None)["inconclusive"], {"no_fine_file_in_place": list(range(2, 14))})
+
+    def test_a_source_is_strongest_in_its_own_beam(self):
+        rng = np.random.default_rng(1)
+        for beam in range(1, 14):
+            got = multibeam.shares(beam, 6.9, rng)
+            self.assertLess(max(v for b, v in got.items() if b != beam), 0.12)
 
     def test_a_level_signal_does_not_drift(self):
         self.assertFalse(multibeam.drifts(hit(250), 290, WIDTH))
