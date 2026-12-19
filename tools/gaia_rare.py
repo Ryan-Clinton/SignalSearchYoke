@@ -36,13 +36,19 @@ def ztf(star, fresh=False):
     if fresh or not path.exists():
         r = ask(f"SELECT ra, dec FROM gaiadr4.gaia_source WHERE source_id={int(star)}")[0]
         for k in range(3):
-            got = requests.get(ZTF, params={"POS": f"CIRCLE {float(r['ra']):.6f} {float(r['dec']):.6f} 0.0005", "FORMAT": "CSV"}, timeout=180)
-            if got.ok and got.text.startswith("oid"):
-                break
+            try:
+                got = requests.get(ZTF, params={"POS": f"CIRCLE {float(r['ra']):.6f} {float(r['dec']):.6f} 0.0005", "FORMAT": "CSV"}, timeout=90)
+                why = f"ZTF answered {got.status_code}"
+                if got.ok and got.text.startswith("oid"):
+                    path.write_text(got.text, encoding="utf-8")
+                    break
+            except requests.RequestException as e:
+                why = f"ZTF: {type(e).__name__}"
             time.sleep(3 * 2 ** k)
         else:
-            raise SystemExit(f"ZTF answered {got.status_code}")
-        path.write_text(got.text, encoding="utf-8")
+            if not path.exists():
+                raise SystemExit(why)
+            print(f"  {star}: {why}; the measurements kept from before are used")
     d = pd.read_csv(io.StringIO(path.read_text(encoding="utf-8")))
     d = d[d.catflags == 0]
     d = d[d.groupby("oid").mag.transform("size") >= 15]
@@ -143,10 +149,14 @@ def watch():
         path.unlink(missing_ok=True)
         try:
             ztf(star, fresh=True)
-            fades, deep, _, t, _ = seen(star)
-        finally:
-            if not path.exists() and kept:                       # ASAS-SN didn't answer: the old nights stay
-                path.write_bytes(kept)
+            measurements(star)
+        except (Exception, SystemExit) as e:
+            print(f"  {star}: not all new measurements came ({type(e).__name__})")
+        if not path.exists():                                    # ASAS-SN didn't answer: the old nights stay
+            if not kept:
+                continue
+            path.write_bytes(kept)
+        fades, deep, _, t, _ = seen(star)
         new = fades > last + 1
         print(f"{star}: {(t > last + 1).sum()} new nights or measurements, to MJD {t.max():.1f}; " + (", ".join(f"FADED {d:.2f} mag at {x:.2f}" for x, d in zip(fades[new], deep[new])) or "no fade"))
 
