@@ -52,7 +52,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import requests
 
-from gaia_curves import BAD_DAYS, DEEP, FLOOR, GAIA_MJD, OUT, blocks, bulk_folders
+from gaia_curves import BAD_DAYS, DEEP, FLOOR, GAIA_MJD, OUT, blocks, bulk_folders, sound
 from gaia_overlap import fetch, unit
 
 TAP = "https://gea.esac.esa.int/tap-server/tap/sync"
@@ -63,8 +63,8 @@ LIKE = 0.5                      # mag either side for stars of like brightness
 PEERS = 150                     # neighbours each side, in the order of Gaia's numbers (by place on the sky)
 MOMENT = 0.02                   # days
 COLUMNS = ["g_obs_time", "g_mag", "bp_mag", "rp_mag", "g_n_obs", "g_flux_over_error"]
-VERSION = 3                     # of study(): a saved one of another version is not used
-MIN_CCDS, LOOSE, COLOURS = 5, 5.0, 1 / 3
+VERSION = 4                     # of study(): a saved one of another version is not used
+COLOURS, SURE = 1 / 3, 3.0
 CLOUDS_KPC = {"SMC": 62.4, "LMC": 49.6}          # for the stars OGLE or VSX names as theirs
 OGLE = "https://www.astrouw.edu.pl/ogle/ogle4/OCVS/"
 OGLE_LISTS = ("smc/ecl", "lmc/ecl", "gd/ecl", "gd/lpv", "blg/ecl", "blg/lpv")
@@ -135,6 +135,22 @@ def weakest(kpc, beam, response):
     return 4 * np.pi * (kpc * METRES_KPC) ** 2 * jy_hz * 1e-26 / response
 
 
+def in_colours(depth, blue, red):
+    """Whether the event is in Gaia's blue and red detectors: `both bands`, `blue only`, `red only` (the other can't say),
+    `one band, not the other`, `missing from one band, the other can't say`, `neither band` or `unknown`. Each band's (depth, scatter, number) must settle it by SURE
+    times its error: that it has COLOURS of the G depth, or that it hasn't the whole of it."""
+    def band(x):
+        if not x or not x[2]:
+            return None
+        error = max(x[1], FLOOR) / x[2] ** 0.5
+        if x[0] >= max(COLOURS * depth, SURE * error):
+            return True
+        return False if x[0] < COLOURS * depth and depth - x[0] >= SURE * error else None
+    b, r = band(blue), band(red)
+    return {(True, True): "both bands", (True, None): "blue only", (None, True): "red only", (True, False): "one band, not the other",
+            (False, True): "one band, not the other", (False, False): "neither band", (None, None): "unknown"}.get((b, r), "missing from one band, the other can't say")
+
+
 def study(source_id, folders, at=None):
     star, peers = [], collections.defaultdict(list)
     for table in blocks(int(source_id), folders, COLUMNS):
@@ -152,12 +168,9 @@ def study(source_id, folders, at=None):
     star = np.concatenate(star)
     star = star[np.argsort(star[:, 0])]
     error = 1.0857 / star[:, 5]
-    sound = np.zeros(0, bool)
-    if len(star):
-        clear = np.abs(star[:, 1] - np.median(star[:, 1])) >= LOOSE * error
-        sound = (star[:, 4] >= MIN_CCDS) & ((error <= LOOSE * np.nanmedian(error)) | clear)
-    left_out = int((~sound).sum())
-    star, error = star[sound], error[sound]
+    good = sound(star[:, 1], star[:, 4], star[:, 5]) if len(star) else np.zeros(0, bool)
+    left_out = int((~good).sum())
+    star, error = star[good], error[good]
     if len(star) < 10:
         return {"measurements": len(star), "left_out": left_out, "event": None}
     t, g = star[:, 0], star[:, 1]
@@ -192,8 +205,7 @@ def study(source_id, folders, at=None):
         return [round(sign * float(np.median(there)), 3), round(usual, 3), len(there)] if len(there) else None
 
     depth = float(np.median(sign * off[a:z + 1]))
-    seen = [x[0] >= COLOURS * depth for x in (band(2), band(3)) if x]
-    out["event"] = {"in_colours": any(seen) if seen else None, "way": "dimming" if sign > 0 else "brightening", "measurements": z - a + 1, "visits": visits,
+    out["event"] = {"in_colours": in_colours(depth, band(2), band(3)), "way": "dimming" if sign > 0 else "brightening", "measurements": z - a + 1, "visits": visits,
                     "held": visits > 1, "first_mjd": round(float(t[a]) + GAIA_MJD, 2), "last_mjd": round(float(t[z]) + GAIA_MJD, 2),
                     "quiet_before_mjd": round(float(t[a - 1]) + GAIA_MJD, 2) if a else None,
                     "quiet_after_mjd": round(float(t[z + 1]) + GAIA_MJD, 2) if z < len(t) - 1 else None,
@@ -295,7 +307,7 @@ def main():
                 print(f"{n} of {len(chosen)} stars studied", flush=True)
 
     def explained(s):
-        return bool(s["vsx"] or s["ogle"] or s["close_double"] or (s["event"] and s["event"]["in_colours"] is False))
+        return bool(s["vsx"] or s["ogle"] or s["close_double"] or (s["event"] and s["event"]["in_colours"] == "neither band"))
 
     def held(s):
         return bool(s["event"] and s["event"]["held"])

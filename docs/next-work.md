@@ -353,13 +353,15 @@ Gaia alone is not proposed, since several are already under way.
 
 Next, in this order:
 
-1. The first star on the list, Gaia DR4 5888663397135458688, which is odd in its
-   light and in its motion: look for an independent light curve over its one
-   fading, and ask SIMBAD about all four when it is back.
+1. Every Gaia star in a usable beam, listed or not, counted and then scored
+   separately by light, by motion, by spectrum and by infrared colour, so that a
+   star odd in two measurements made apart stands out. With it, how often stars
+   chosen for a fading have an unseen companion, beside like stars that were not.
+   This does not wait for the two below.
 2. The one-beam test for Parkes' 13-beam recordings
    ([multibeam.md](multibeam.md)): what has to be measured before any star's
    recording is searched with it.
-3. Every Gaia star in a usable beam, listed or not, scored separately by light,
-   by motion, by spectrum and by infrared colour, so that a star odd in two
-   measurements made apart stands out. The first star was found that way, by
-   chance.
+3. The ranked stars. ASAS-SN shows 5699333095409343488's two fadings too, and
+   that 5986431283857170688 is a slow variable star. For 5888663397135458688, odd
+   in its light and its motion, it can't tell. What is left: SIMBAD for all
+   four when it is back, ATLAS (needs an account), and the next crossing, about 2029.

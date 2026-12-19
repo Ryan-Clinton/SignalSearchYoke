@@ -9,6 +9,8 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import gaia_census as census  # noqa: E402
 import gaia_curves as curves  # noqa: E402
+import gaia_ground as ground  # noqa: E402
+import gaia_orbit as orbit  # noqa: E402
 import gaia_rank as rank  # noqa: E402
 from gaia_overlap import days_outside, unit  # noqa: E402
 
@@ -126,8 +128,47 @@ class Dimness(unittest.TestCase):
         self.assertEqual(curves.judge(rows, [2150.0 + curves.GAIA_MJD])["recordings"][0]["verdict"], "unknown")
         self.assertEqual(curves.judge(rows, [2110.0 + curves.GAIA_MJD])["recordings"][0]["verdict"], "dim, other side unknown")
 
+    def test_a_poor_measurement_does_not_make_a_recording_bracketed(self):
+        rows = [[*r, 8, 500.0] for r in self.rows({100, 110})]
+        at = [2105.0 + curves.GAIA_MJD]
+        self.assertEqual(curves.judge(rows, at)["recordings"][0]["verdict"], "bracketed")
+        rows[11][2] = 3                             # three detectors only: left out, and the next one is normal
+        self.assertEqual(curves.judge(rows, at)["recordings"][0]["verdict"], "changed between")
+
+
+class FromTheGround(unittest.TestCase):
+    def test_a_fading_is_measured_against_the_neighbours_and_a_repeat_found(self):
+        rng, t = np.random.default_rng(2), np.arange(58000.0, 60000.0)
+        haze = 0.05 * ((t > 58500) & (t < 58560))                     # every star fainter: not the star
+        peers = [(t, haze + rng.normal(0, 0.02, len(t))) for _ in range(5)]
+        star = (t, haze + rng.normal(0, 0.02, len(t)) + 0.04 * ((t >= 59000) & (t <= 59050)))
+        depth, spread = ground.fading(star, peers, 59000, 59050)
+        self.assertAlmostEqual(depth, 0.04, delta=0.01)
+        self.assertLess(abs(ground.fading(star, peers, 58501, 58559)[0]), 0.01)
+        self.assertLess(spread, 0.01)
+        self.assertIsNone(ground.fading(star, peers, 61000, 61010)[0])
+        days, _ = ground.rhythm((t, 0.02 * np.sin(2 * np.pi * t / 102.6) + rng.normal(0, 0.02, len(t))))
+        self.assertAlmostEqual(days, 102.6, delta=1.5)
+
+
+class Orbits(unittest.TestCase):
+    def test_crossings_of_a_round_orbit_are_half_a_period_apart(self):
+        a, b = (float(orbit.crossing(1000.0, 0.0, 0.0, 0.0, d, orbit.EPOCH + 400)) - orbit.EPOCH for d in (90, 270))
+        self.assertAlmostEqual(a, 250)
+        self.assertAlmostEqual(abs(a - b), 500)
+
+    def test_an_equal_dark_companion(self):
+        size = 0.5 * 2 ** (1 / 3)                   # two Suns, a year: 2^(1/3) au apart, each half of it from the middle
+        self.assertAlmostEqual(float(orbit.dark_mass(1.0, np.array([size]), np.array([1.0]))[0]), 1.0, places=5)
+
 
 class Events(unittest.TestCase):
+    def test_a_band_that_cannot_tell_is_not_a_band_that_does_not_show_it(self):
+        self.assertEqual(rank.in_colours(0.03, (0.03, 0.005, 2), (0.028, 0.005, 2)), "both bands")
+        self.assertEqual(rank.in_colours(0.03, (0.02, 0.05, 2), (0.028, 0.005, 2)), "red only")
+        self.assertEqual(rank.in_colours(0.03, None, (0.02, 0.05, 1)), "unknown")
+        self.assertEqual(rank.in_colours(0.30, (0.0, 0.01, 2), (0.01, 0.01, 2)), "neither band")
+
     def test_the_event_is_the_run_round_the_largest_departure_or_the_recording(self):
         t, off = np.arange(8.0), np.array([0, .3, .2, 0, 0, .1, .1, 0])
         self.assertEqual(rank.event(t, off, 0.01), (1, 2, 1))

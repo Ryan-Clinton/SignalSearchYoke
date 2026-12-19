@@ -13,7 +13,8 @@ unknown. A recording is `bracketed` when both are dim.
 It may still have recovered between: an eclipsing pair is caught dim twice by two
 eclipses, so a star whose period in the dip catalogue is shorter than the gap
 between the two measurements is `bracketed by eclipses`. Gaia's days 1953
-to 1959, when many stars read too faint, are left out.
+to 1959, when many stars read too faint, are left out, and so are measurements
+of poor quality (sound), before anything is judged.
 """
 import collections
 import io
@@ -34,6 +35,7 @@ BAD_DAYS = (1953.0, 1959.0)
 NEAR = 30.0
 DEEP = 5.0
 FLOOR = 0.002                   # mag: the least scatter assumed, so a very quiet star's noise is not an event
+MIN_CCDS, LOOSE = 5, 5.0
 VERDICTS = ("bracketed", "bracketed by eclipses", "changed between", "dim, other side unknown", "normal on both sides",
             "normal, other side unknown", "unknown")
 BEST = ("TIER_A_COMPLETE", "TIER_A_PARTIAL")
@@ -89,20 +91,29 @@ def blocks(source_id, folders, columns):
                     yield pq.ParquetFile(f).read_row_group(g, columns=["source_id", *columns])
 
 
+def sound(mag, ccds, over_error):
+    """Which measurements to trust: MIN_CCDS detectors or more, and an error not LOOSE times the star's usual one, unless
+    the departure is that many errors itself (a star fading by magnitudes is measured less well for being faint)."""
+    error = 1.0857 / over_error
+    clear = np.abs(mag - np.median(mag)) >= LOOSE * error
+    return (ccds >= MIN_CCDS) & ((error <= LOOSE * np.nanmedian(error)) | clear)
+
+
 def curve(source_id, folders):
-    """[[day, G], ...] for one star, by time."""
+    """[[day, G, detectors, flux over its error], ...] for one star, by time."""
     import pyarrow.compute as pc
-    rows = []
-    for table in blocks(source_id, folders, ["g_obs_time", "g_mag"]):
+    names, rows = ["g_obs_time", "g_mag", "g_n_obs", "g_flux_over_error"], []
+    for table in blocks(source_id, folders, names):
         table = table.filter(pc.equal(table["source_id"], source_id))
-        rows += [[t, m] for t, m in zip(table["g_obs_time"].to_pylist(), table["g_mag"].to_pylist())
-                 if t is not None and m is not None and np.isfinite(m)]
+        rows += [list(r) for r in zip(*(table[c].to_pylist() for c in names)) if None not in r and np.isfinite(r).all()]
     return sorted(rows)
 
 
 def judge(rows, mjds, period=None):
     """The star's scatter, and for each recording inside its light curve how faint it was on either side."""
     rows = np.array([r for r in rows if not BAD_DAYS[0] <= r[0] <= BAD_DAYS[1]])
+    if len(rows) and rows.shape[1] > 2:
+        rows = rows[sound(*rows[:, 1:4].T)]
     if len(rows) < 10:
         return None
     t, dim = rows[:, 0] + GAIA_MJD, rows[:, 1] - np.median(rows[:, 1])
@@ -140,14 +151,14 @@ def main():
     folders = bulk_folders()
 
     def one(i):
-        path = OUT / "curves" / f"{i}.json"
+        path = OUT / "curves" / f"{i}-quality.json"
         if not path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(curve(int(i), folders)), encoding="utf-8")
         return json.loads(path.read_text(encoding="utf-8"))
 
     out = []
-    with ThreadPoolExecutor(4) as pool:
+    with ThreadPoolExecutor(12) as pool:
         for n, (i, rows) in enumerate(zip(wanted, pool.map(one, wanted)), 1):
             out.append({**by_id[i], "lists": lists[i], "period_d": periods.get(i),
                         "curve": judge(rows, by_id[i]["mjds"], periods.get(i))})
