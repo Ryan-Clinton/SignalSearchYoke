@@ -178,9 +178,46 @@ switched to part way through: a crowded band had taken over an hour a block. The
 scan searched both ways (G22.28-3.44, planted signals included) came out identical.
 `tests/integration_quick_search.py` does the same on a real block with over 2,000 hits a beam.
 
+## What was measured: the test failed
+
+All 62 scans were read (19 December 2026). **21 of them, on 18 of the 34 days, have a drifting pass that nothing ties,
+35 passes in all. The limit was 2 scans. The test as written is not fit to use on a star.**
+
+| | |
+|---|---|
+| Blocks read, and unusable | 186, and 66 |
+| Drifting passes, untied, in no troubled beam | 35, in 21 scans |
+| The same, not drifting | 27, in 15 scans |
+| Strong (300) plain, level and curved signals found, then kept untied | 3,598, then 3,573 (99%; the mark was 90%) |
+| Weak (30) plain, level and curved signals put in, found, kept untied | 3,600, 2,801, 2,769 |
+
+So it keeps real signals, and lets too much else through. The 35 were looked at again in all 13 beams
+(`tools/multibeam_look.py`). What was found:
+
+- **Most are in the other beams after all, too weakly to show in any one.** With the other 12 beams added together along the same
+  track, 28 of the 35 reach 5 times the noise. Of 1,995 empty places in the same spectra, 0.3% do. The rule looks at one other
+  beam at a time, so interference that reaches them all at 3 or 4 times the noise goes by.
+- **One channel of movement is not a drift.** A perfectly steady tone put between two channels is said to have moved by one in
+  about half of tries at any strength, and on a channel never. 10 of the 35 moved by one channel. This was a fault
+  of definition, but leaving them out would still give 17 scans.
+- **Beams 12 and 13 have 17 of the 35.** All 13 were usable in the same 120 blocks, so 5.4 is their share. They have no
+  more hits in all than the others and no noisier spectra. Why is not known.
+- **Not the reason:** images mirrored in a channel of the receiver (1 of 34 has anything at its mirror's place, 1.7 expected by
+  chance), or faintness (strengths from 10.0 to 21.7).
+- **Seven are not explained by the added beams**, in five scans. In three of the seven, three of the 19 spectra
+  hold two thirds or more of the strength, so they are bursts more than lines.
+
+**What may be done about it.** A check of the 12 other beams added together follows from the first point. It would leave five
+scans, still over the limit, so it is not enough alone. It must also be shown not to lose real signals, which leak a little into every beam.
+**No unread day is left to prove a new rule on:** the survey has 47 days in each half of the band, 13 made the
+rules and the rest made this measurement. About 5,000 scans of those days are unread. A new rule is to be made on some days' scans and
+measured on unread scans of the other days, and is worth less than one from new days, since the same interference returns. Until
+a rule has passed that, no star's recording is searched with this test. The limit is not raised and no beam is left
+out to make it pass.
+
 ## Before any star's recording is searched
 
-1. The measurement above.
+1. A rule that passes a measurement like the one above.
 2. A pass then has to come back in another recording of the same field (363
    fields have two or more whole scans in the upper half of the band). It is
    never a candidate by itself.

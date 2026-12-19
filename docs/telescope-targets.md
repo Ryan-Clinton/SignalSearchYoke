@@ -2,11 +2,16 @@
 
 Stars found here that a 150 mm telescope in Britain can measure: what to look for, when, and
 what came of it. Observing is done with TelescopeYoke, which measures stars of magnitude
-10.5 to 16 to about 2% a night. How each star was found is in [gaia-everyone.md](gaia-everyone.md).
+10.5 to 16 to about 2% a night. How star 1 was found is in [gaia-everyone.md](gaia-everyone.md), and the others below.
 
 | # | Star (Gaia DR4) | Place (RA, Dec; J2017.5) | G | What to measure | Next good date | Status |
 |---|---|---|---|---|---|---|
 | 1 | 1827796970057388416 | 19h 48m 45.8s, +22° 33′ 11″ | 13.5 | Eclipses, 0.58 mag deep | 6 September 2027 | Dates worked out; nothing scheduled |
+| 2 | 2273739850960152832 | 21h 14m 45.6s, +73° 27′ 43″ | 13.4 | One eclipse, 0.64 mag, 7.2 h, every 4.02478 days | 26 December 2026 | Dates worked out; view not checked |
+| 3 | 523649593913651072 | 00h 53m 34.7s, +62° 45′ 40″ | 12.2 | Two eclipses, 0.56 and 0.64 mag, every 12.35407 days | 28 December 2026 | Dates worked out; view not checked |
+| 4 | 237913154949424640 | 03h 26m 34.4s, +42° 00′ 14″ | 13.4 | One eclipse, 0.63 mag, 6.8 h, every 2.67844 days | 23 December 2026 | Dates worked out; view not checked |
+| 5 | 2198402757348761344 | 22h 11m 47.1s, +56° 41′ 05″ | 13.8 | Two eclipses, 0.56 and 0.18 mag, every 7.75832 days | 27 December 2026 | Dates worked out; view not checked |
+| 6 | 519576350012736640 | 01h 37m 19.9s, +67° 32′ 09″ | 12.3 | Two eclipses, 0.61 and 0.7 mag, every 20.56435 days | 10 January 2027 | Dates worked out; view not checked |
 
 **Status** is one of: possible, dates worked out, scheduled, observed, measured, dropped.
 
@@ -34,6 +39,59 @@ Also needed: a few nights outside eclipse, for its usual brightness.
 The long runs have gaps of under an hour. To do in spring 2027: check the view again, and work the times out again with `tools/gaia_eclipse.py`.
 
 **Observations:** none yet.
+
+## 2 to 6. Five eclipsing pairs not in VSX
+
+From `tools/gaia_north.py` (next section). Times are UTC, for the star 30 degrees up or more with the Sun 12 degrees down.
+Each is timed from ASAS-SN's nights since 2014 with `tools/gaia_eclipse.py`, and **every dip Gaia
+saw falls in the predicted eclipses** (for star 5, five of six), though Gaia's measurements were not used in the timing. Errors are 5 to 13 minutes unless given.
+
+| Star | Middle of eclipse | To watch | Seen |
+|---|---|---|---|
+| 2 | 22 December 2026, 20:22 | 17:46 to 23:46 | Nearly all |
+| 2 | **26 December 2026, 20:58** | 17:36 to 00:21 | **All**, 67 down to 42 degrees up |
+| 2 | 30 December, 3, 7, 11 and 15 January, each 35 minutes later | 7 hours about the middle | All |
+| 3 | 29 December 2026, 02:12 | 20:44 to 04:44 | Three quarters |
+| 3 | 13 January 2027, 19:35 (the other eclipse) | 18:01 to 00:01 | From deep in it, out to normal |
+| 4 | 24 December 2026, 00:32 | 21:07 to 03:52 | All |
+| 4 | 1 January 2027, 01:23 | 21:58 to 03:28 | Most |
+| 5 | 27 December 2026, 21:00 | 17:44 to 00:14 | All |
+| 6 | 11 January 2027, 02:30 | 20:35 to 07:05 | Nearly all |
+| 6 | 22 January 2027, 23:06, give or take 80 minutes (the other eclipse) | 19:00 to 03:00 | All |
+
+**What an observation adds:** a whole eclipse from one telescope. ASAS-SN has only a few points in each, so
+the shape, the two depths and a timing to a minute or two are new. Star 6 is the
+most worth having: it never sets from Britain, Gaia gave it no class, and its second eclipse is the least well timed.
+Stars 3, 5 and 6 have their second eclipse well off the half-way point (0.27, 0.57 and 0.58 of the way round), so their orbits are not circles.
+
+**Not claimed as discoveries.** Gaia itself classes all but star 6 as eclipsing. None is in VSX within 15
+arcseconds, nor in ZTF's, WISE's or TESS's lists or Gaia DR3's of eclipsing pairs. Stars 4 and 5 are in ATLAS's list as
+"dubious", with no usable period. SIMBAD was down and papers on single stars have not been searched.
+After an eclipse of our own has been measured, VSX is where they would be reported, which is Ryan's to decide.
+
+## The search of the northern sky
+
+    python tools/gaia_north.py light        then vsx, pick and study
+
+Every star north of −5 degrees between G 10.5 and 14 that has a light curve in Gaia's variability table and 20 measurements
+or more: 2,368,401. It does not depend on where a radio telescope pointed.
+
+| | |
+|---|---|
+| Possible eclipsing pairs, to Gaia | 37,764 |
+| ...single in Gaia's images, with a good fit and eclipses of 0.1 mag or more | 19,969 |
+| ...and not in VSX | 1,718 |
+| Light that fades, flares, or wanders as 1 in 10,000 like stars do | 816 |
+| ...single, not eclipsing to Gaia, not in VSX | 220 |
+
+**No star like Tabby's yet.** Of the 47 that faded most oddly and are not in VSX,
+most look like eclipsing pairs once ASAS-SN's nights are added, star 6 among them. Four that Gaia
+does not call eclipsing have no sound period, and are next to be looked at:
+370895959591587712 (G 13.6, 0.6 mag; ASAS-SN has it faint on four nights in 11 years), 4322617750005006976, 1859138579047528576 and
+1983808186729549696. Rare eclipses of a long period are the likely answer.
+
+Not looked at: the 1,718 pairs beyond the odd ones, the 36 slow changers fetched, and the sudden brightenings, nearly all of stars whose
+place Gaia measured badly, which is the mark of a close double.
 
 ## Possible, not worked up
 

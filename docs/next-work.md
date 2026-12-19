@@ -360,8 +360,11 @@ checked. Most are known kinds of star; none suggests anything artificial.
 Next, in this order:
 
 1. The one-beam test for Parkes' 13-beam recordings
-   ([multibeam.md](multibeam.md)): being measured on 62 scans of 34 days nobody
-   had looked at. No star's recording is searched with it before it passes.
+   ([multibeam.md](multibeam.md)) **failed its measurement**: 21 of 62 scans had a drifting
+   pass nothing explained, against a limit of 2. Most are weak interference in all the beams, which a
+   rule looking at one other beam at a time misses. Next: a check of the other beams added together, its cost in
+   real signals, and what the seven left are. No unread day remains, so it can be measured only on unread
+   scans of days already used. No star's recording is searched with it before it passes.
 2. If it passes, the recordings of the ranked stars and of the 21.
 3. The ranked stars. 5888663397135458688's companion was not in front when it
    faded, so its two oddities look unrelated. ASAS-SN shows 5699333095409343488's
@@ -375,5 +378,6 @@ Next, in this order:
    1827796970057388416 ([gaia-everyone.md](gaia-everyone.md)), whose eclipses are timed
    to 6 minutes; the best of 2027 from Britain are on the evenings of 6 September and 15 October. TelescopeYoke
    already measures stars of magnitude 10.5 to 16, so nothing is built for it here. Targets are tracked in
-   [telescope-targets.md](telescope-targets.md). Then
-   bright northern stars outside the beams, scored in the same way.
+   [telescope-targets.md](telescope-targets.md). The whole
+   northern sky to G 14 has been searched for eclipses and odd light (`tools/gaia_north.py`): five eclipsing pairs not in VSX
+   have whole eclipses to watch this winter. Left: the four that faded with no period, and 1,718 other pairs not in VSX.

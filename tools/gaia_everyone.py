@@ -141,14 +141,15 @@ def touches(region, pixels):
     return np.searchsorted(pixels, first) < np.searchsorted(pixels, first + 4 ** (8 - len(digits)))
 
 
-def light():
-    """The summaries of the light curves, from ESA's bulk files, which are far quicker than its archive for this table."""
-    pixels = np.array(covered(beams(), 8))
+def light(pixels=None, folder=HERE / "light", limit=G_LIMIT + 0.3):
+    """The summaries of the light curves, from ESA's bulk files, which are far quicker than its archive for this table:
+    of the stars in some level 8 pixels (those of the beams), brighter than a limit."""
+    pixels = np.array(covered(beams(), 8)) if pixels is None else pixels
     files = [line.split("\t")[0].removeprefix("./") for line in requests.get(BULK + "_data_file_sizes.txt", timeout=120).text.splitlines()]
     files = [f for f in files if "region=" in f and touches(f.split("region=")[1].split("/")[0], pixels)]
 
     def one(name):
-        path = HERE / "light" / name.rsplit("/", 1)[1]
+        path = folder / name.rsplit("/", 1)[1]
         for k in range(4):
             if path.exists():
                 return
@@ -160,7 +161,7 @@ def light():
                     raise
                 time.sleep(5 * 2 ** k)
                 continue
-            keep = (got["median_mag_g_fov"].to_numpy() < G_LIMIT + 0.3) & np.isin(got["source_id"].to_numpy() // PIXEL[8], pixels)
+            keep = (got["median_mag_g_fov"].to_numpy() < limit) & np.isin(got["source_id"].to_numpy() // PIXEL[8], pixels)
             path.parent.mkdir(parents=True, exist_ok=True)
             part = path.with_suffix(".part")
             pa.parquet.write_table(got.filter(pa.array(keep)), part)
@@ -353,8 +354,8 @@ def usual(value, cell):
     return out
 
 
-def measures(s, cell):
-    """{channel: {measure: value}}, higher for odder. Each is compared only with stars of like brightness, colour and crowding."""
+def light_measures(s, cell):
+    """{measure: value} of the light curves, higher for odder. Each is compared only with stars of like brightness, colour and crowding."""
     many = s["light_num_selected_g_fov"] >= MEASURED
     mad = s["light_mad_mag_g_fov"]
     floor = np.maximum(mad, np.maximum(FLOOR, usual(mad, cell)))
@@ -371,6 +372,12 @@ def measures(s, cell):
         moved = np.minimum(*(band(b, way) * np.maximum(s[f"light_mad_mag_{b}"], FLOOR) for b in ("bp", "rp"))) >= COLOURS * g
         return np.where(many, np.where(moved, np.minimum(g / floor, np.minimum(band("bp", way), band("rp", way))), 0.0), np.nan)
     unrest = np.minimum(mad, np.minimum(s["light_mad_mag_bp"], s["light_mad_mag_rp"]))
+    return {"fades": all_three(s["light_max_mag_g_fov"] - middle, 1), "brightens": all_three(middle - s["light_min_mag_g_fov"], -1),
+            "restless": np.where(many, unrest, np.nan), "slow": np.where(many & (mad > 2 * usual(mad, cell)) & (unrest >= COLOURS * mad), 1 - s["light_abbe_mag_g_fov"], np.where(many, 0.0, np.nan))}
+
+
+def measures(s, cell):
+    """{channel: {measure: value}}, higher for odder: the light curves' measures, and those of Gaia's other findings."""
     years, size = s["orbit_period"] / 365.25, s["orbit_semi_major_axis"] / s["parallax"]
     sure = swung(s) & (s["parallax"] > 5 * s["parallax_error"])
     function = np.where(sure & (size > 0), size ** 3 / years ** 2, 0.0)           # Suns: what a dark companion would need at the least
@@ -381,8 +388,7 @@ def measures(s, cell):
     lonely = np.full(len(colour), np.nan)
     lonely[placed] = np.log10(cKDTree(np.stack([colour[placed] / 0.1, absolute[placed] / 0.5], 1)).query(
         np.stack([colour[placed] / 0.1, absolute[placed] / 0.5], 1), k=21)[0][:, -1].clip(1e-6))
-    return {"light": {"fades": all_three(s["light_max_mag_g_fov"] - middle, 1), "brightens": all_three(middle - s["light_min_mag_g_fov"], -1),
-                      "restless": np.where(many, unrest, np.nan), "slow": np.where(many & (mad > 2 * usual(mad, cell)) & (unrest >= COLOURS * mad), 1 - s["light_abbe_mag_g_fov"], np.where(many, 0.0, np.nan))},
+    return {"light": light_measures(s, cell),
             "motion": {"dark companion": function, "bent path": bend},
             "spectrum": {"emission lines": np.where(s["rvs_spec_sig_to_noise"] >= 10, s["fraction_emission_lines"], np.nan)},
             "place": {"alone in brightness and colour": lonely},
