@@ -60,7 +60,10 @@ TEST_BLOCKS = 10
 SKIP = int(os.environ.get("SSY_RESEARCH_SKIP", "0"))
 RATE = 0.1
 GAP_DETECTOR, GAP_BASELINE = 0.5, 0.2
-CALL_S, OP_S, MEM_GB = 120, 3600, 6
+# OP_S (seconds a worker may take over one order) changes no stored run, so it is not in the stage key: a stage
+# that timed out on a slow block can be re-run with SSY_RESEARCH_OP_S raised, keeping the stages already done.
+CALL_S, MEM_GB = 120, 6
+OP_S = int(os.environ.get("SSY_RESEARCH_OP_S", "3600"))
 IMPORTS = ("math", "itertools", "collections", "functools", "heapq", "statistics", "dataclasses", "typing",
            "bisect", "numpy", "searching", "onoff")
 

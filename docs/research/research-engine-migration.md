@@ -1192,3 +1192,14 @@ hypothesis, has 2 in its non-empty runs, in the crowded blocks HIP17147-054 and 
 discrete values (6, 7, 10), so those two may be equal by chance rather than copies. Shared top candidates are commoner
 (x0019's four runs in three clean blocks have the same top score to 15 figures and differ below it), but they are not
 copies of the run.
+
+**x0004 on 40 blocks a class (19 December).** On 20 blocks, x0004's held-out clean runs went over its threshold in 5 of
+20, against 2 of 20 calibration runs. On 40 blocks a class, the same test (stages reused, one block at a time) gives:
+
+- threshold 26.33 instead of 5.18, so the 20-block threshold was set by too few calibration runs;
+- clean gap 75 to 300, instead of 4.8 to 300 (strength 19 found in 5%);
+- held-out clean runs over the threshold 7 of 80: 8.75%, 95% interval 4.1% to 16.4%. That is insufficient, not failed.
+
+The crowded stage did not finish: one block's worker took more than OP_S (an hour) over one order. OP_S changes no
+stored run and is not in the stage key, so `SSY_RESEARCH_OP_S` now raises it for a single job. The crowded stage is
+being run again with four hours, after x0025 on 40 blocks (also with four hours).
