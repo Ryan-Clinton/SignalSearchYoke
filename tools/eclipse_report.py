@@ -1,6 +1,7 @@
 """The report on four eclipsing pairs: its numbers, tables, figures and PDF, made in one run from one frozen set of measurements.
 
     python tools/eclipse_report.py make            all of it, in publish/drafts/four-eclipsing-pairs/; refused unless tools/ is committed
+    python tools/eclipse_report.py make --doi DOI  the same, with the DOI kept for it at Zenodo
     python tools/eclipse_report.py check FOLDER    the checksums, and every number worked out again from the folder's own files
 
 `make` first writes the measurements used (measurements.csv) and Gaia's rows (gaia.json) into the folder, then reads only those. Needs
@@ -9,6 +10,7 @@ docs/environments/gaia-ground-windows.txt. Nothing is posted from here. The meas
 import csv
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -52,7 +54,7 @@ gaia.json
 report, figures, results.json, eclipses.csv, giant_eclipses_timed_alone.csv, predicted.csv
     The author's analysis of those data: CC BY 4.0.
 
-The code that made them is at https://github.com/Ryan-Clinton/SignalSearchYoke, under the MIT licence but for what its THIRD_PARTY_NOTICES.md names.
+The code that made them, at https://github.com/Ryan-Clinton/SignalSearchYoke and in the source zip beside this, is under the MIT licence but for what its THIRD_PARTY_NOTICES.md names.
 """
 
 
@@ -328,7 +330,8 @@ def same(a, b):
 
 def check(folder):
     kept = dict(reversed(line.split("  ")) for line in (folder / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines())
-    if kept != sums(folder):
+    now = sums(folder)
+    if kept != {name: now.get(name) for name in kept}:
         raise SystemExit("the files are not those of SHA256SUMS.txt")
     got = json.loads(json.dumps(numbers(folder)))
     results = json.loads((folder / "results.json").read_text(encoding="utf-8"))
@@ -353,12 +356,14 @@ def make():
     tables(FOLDER, got["stars"])
     body = text(FOLDER, got["stars"], got["orbit"], commit)
     pdf = f"report-v{VERSION}.pdf"
+    doi = sys.argv[sys.argv.index("--doi") + 1] if "--doi" in sys.argv else None
+    line = [f'doi = "{doi}"'] if doi else []
     summary = "Periods and both eclipses of four eclipsing binaries from Gaia DR4 and ASAS-SN, one a giant eclipsed every 4.3 years, next in March 2027."
-    head = ["+++", f'title = "{TITLE}"', f'summary = "{summary}"', f'version = "{VERSION}"', f"date = {date.today()}", f'commit = "{commit}"', f'pdf = "{pdf}"', "",
-            "[[revisions]]", f'version = "{VERSION}"', f"date = {date.today()}", 'note = "First release."', f'pdf = "{pdf}"', "+++", ""]
+    head = ["+++", f'title = "{TITLE}"', f'summary = "{summary}"', f'version = "{VERSION}"', f"date = {date.today()}", f'commit = "{commit}"', f'pdf = "{pdf}"', *line, "",
+            "[[revisions]]", f'version = "{VERSION}"', f"date = {date.today()}", 'note = "First release."', f'pdf = "{pdf}"', *line, "+++", ""]
     (FOLDER / "report.md").write_text("\n".join(head) + body, encoding="utf-8", newline="\n")
-    report_publish.TITLE = TITLE
-    report_publish.pdf(f"# {TITLE}\n\nRyan Clinton, independent researcher. Version {VERSION}, {day((date.today() - date(1858, 11, 17)).days, True)}.\n\n{body}", sorted(FOLDER.glob("*.png")), FOLDER / pdf)
+    report_publish.TITLE, plain = TITLE, re.sub(r"<(https?://[^>]+)>", r"\1", body)           # the PDF carries no links
+    report_publish.pdf(f"# {TITLE}\n\nRyan Clinton, independent researcher. Version {VERSION}, {day((date.today() - date(1858, 11, 17)).days, True)}.{f' doi:{doi}.' if doi else ''}\n\n{plain}", sorted(FOLDER.glob("*.png")), FOLDER / pdf)
     (FOLDER / "SHA256SUMS.txt").write_text("".join(f"{h}  {n}\n" for n, h in sums(FOLDER).items()), encoding="utf-8", newline="\n")
     print(FOLDER)
 
@@ -509,6 +514,7 @@ The record on Zenodo holds:
 - `measurements.csv`: every ASAS-SN measurement used in the fits, as magnitudes from the star's usual. `gaia.json`: the rows of Gaia DR4 used.
 - `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables.
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
+- The source code at the commit below, as a zip.
 
 All of it was made in one run by `tools/eclipse_report.py` at commit {commit} of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone. The stars were chosen with `tools/gaia_north.py`.
 
