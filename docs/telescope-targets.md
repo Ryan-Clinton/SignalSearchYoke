@@ -11,7 +11,7 @@ what came of it. Observing is done with TelescopeYoke, which measures stars of m
 | 3 | 523649593913651072 | 00h 53m 34.7s, +62° 45′ 40″ | 12.2 | Two eclipses, 0.56 and 0.64 mag, every 12.35407 days | 13 January 2027, in part | Dates worked out; nothing scheduled |
 | 4 | 237913154949424640 | 03h 26m 34.4s, +42° 00′ 14″ | 13.4 | One eclipse, 0.63 mag, 6.8 h, every 2.67844 days | **31 December 2026** | Dates worked out; nothing scheduled |
 | 5 | 2198402757348761344 | 22h 11m 47.1s, +56° 41′ 05″ | 13.8 | Two eclipses, 0.56 and 0.18 mag, every 7.75832 days | 9 September 2027, view not checked | Possible |
-| 6 | 519576350012736640 | 01h 37m 19.9s, +67° 32′ 09″ | 12.3 | Two eclipses, 0.61 and 0.7 mag, every 20.56435 days | none this winter | Possible |
+| 6 | 519576350012736640 | 01h 37m 19.9s, +67° 32′ 09″ | 12.3 | Two eclipses, about 0.65 and 0.7 mag, every 20.56435 days | none this winter | Possible |
 | 7 | 1983808186729549696 (TYC 3625-1772-1) | 22h 41m 31.4s, +47° 38′ 02″ | 11.5 | An eclipse of 16 days, 0.10 mag; the deep one, 0.26 mag, is in 2030 | **4 to 20 March 2027** | Dates worked out; nothing scheduled |
 
 **Status** is one of: possible, dates worked out, scheduled, observed, measured, dropped.
@@ -19,7 +19,7 @@ what came of it. Observing is done with TelescopeYoke, which measures stars of m
 ## 1. 1827796970057388416
 
 An eclipsing pair, not in VSX. One eclipse every 19.5732 days, 13.5 hours long with 2.5 at the
-floor. Middles fall at MJD 58718.861 + 19.5732 n, good to about 6 minutes in early 2027.
+floor. Middles fall at BJD (TDB) 2458719.3611 + 19.57324 n, good to about 6 minutes in early 2027.
 
 **What an observation adds:** a timing of our own, and whether alternate eclipses differ in
 depth (0.60 against 0.55 mag in ASAS-SN, from 13 measurements). If they do, the two stars
@@ -27,11 +27,11 @@ go round in 39.146 days.
 
 | Evening | Middle (UTC) | To watch (UTC) | Seen | Use |
 |---|---|---|---|---|
-| 9 July 2027 | 10 July 02:54 | 23:50 to 01:10 | Fading, 0.39 to 0.53 mag down | Good but short |
-| 18 August 2027 | 18 August 06:25 | 00:30 to 03:00 | The start of the fading | Fair |
-| **6 September 2027** | 20:11 | 20:37 to 01:47 | From the floor nearly back to normal | **Best** |
-| **15 October 2027** | 23:42 | 18:48 to 23:18 | Fading to the floor | **Best** |
-| 4 November 2027 | 13:27 | 18:13 to 19:53 | The last of the brightening | Poor |
+| 9 July 2027 | 10 July 02:56 | 23:50 to 01:10 | Fading, 0.39 to 0.53 mag down | Good but short |
+| 18 August 2027 | 18 August 06:27 | 00:30 to 03:00 | The start of the fading | Fair |
+| **6 September 2027** | 20:13 | 20:37 to 01:47 | From the floor nearly back to normal | **Best** |
+| **15 October 2027** | 23:48 | 18:48 to 23:18 | Fading to the floor | **Best** |
+| 4 November 2027 | 13:35 | 18:13 to 19:53 | The last of the brightening | Poor |
 
 6 September is an even eclipse, and so is 15 October. The odd ones are 9 July and 18 August, so comparing
 depths needs at least one of those, or later years.
@@ -43,7 +43,7 @@ The long runs have gaps of under an hour. To do in spring 2027: check the view a
 
 ## 2 to 6. Five eclipsing pairs not in VSX
 
-From `tools/gaia_north.py` (next section). Times are UTC, for the star 30 degrees up or more with the Sun 12 degrees down.
+From `tools/gaia_north.py` (next section). Times are UTC as seen from Earth, for the star 30 degrees up or more with the Sun 12 degrees down.
 Each is timed from ASAS-SN's nights since 2014 with `tools/gaia_eclipse.py`, and **every dip Gaia
 saw falls in the predicted eclipses** (for star 5, five of six), though Gaia's measurements were not used in the timing. Errors are 5 to 13 minutes unless given.
 
@@ -52,19 +52,19 @@ eclipses of all five.
 
 | Star | Middle of eclipse | To watch | Seen |
 |---|---|---|---|
-| 4 | 24 December 2026, 00:32 | 21:07 to 02:37 | The way in and the floor, beside a full Moon |
-| **4** | **1 January 2027, 01:23** | 31 December, 21:58 to 02:08 | **The way in and the floor, the Moon down** |
-| 3 | 13 January 2027, 19:35 | 18:01 to 20:11 | The floor; its frames must be shorter, at G 12.2 |
-| **4** | **4 February 2027, 21:04** | 18:40 to 23:25 | **The floor and the way out, no Moon** |
-| 4 | 27 January 2027, 20:13 | 18:19 to 23:49 | The same; the spare night |
-| 4 | 11 and 19 January 2027, 18:31 and 19:22 | About 18:00 to 23:00 | The same, less well placed |
+| 4 | 24 December 2026, 00:25 | 21:07 to 02:37 | The way in and the floor, beside a full Moon |
+| **4** | **1 January 2027, 01:16** | 31 December, 21:58 to 02:08 | **The way in and the floor, the Moon down** |
+| 3 | 13 January 2027, 19:32 | 18:01 to 20:11 | The floor; its frames must be shorter, at G 12.2 |
+| **4** | **4 February 2027, 21:01** | 18:40 to 23:25 | **The floor and the way out, no Moon** |
+| 4 | 27 January 2027, 20:09 | 18:19 to 23:49 | The same; the spare night |
+| 4 | 11 and 19 January 2027, 18:25 and 19:17 | About 18:00 to 23:00 | The same, less well placed |
 
 31 December and 4 February together make a whole eclipse of star 4. It also needs nights out of eclipse in the same
 filter. None of the five has a neighbour within 15 arcseconds that would spoil the measurement.
 
 **What an observation adds:** a well-covered eclipse from one telescope. ASAS-SN has only a few points in each, so
 the shape, the two depths and a timing to a minute or two are new. Star 6 is the
-most worth having when it can be had: it never sets from Britain, Gaia gave it no class, and its second eclipse is the least well timed.
+most worth having when it can be had: it never sets from Britain, Gaia gave it no class, and which of its two eclipses is the deeper is not settled (0.65 and 0.72 ± 0.07 mag).
 Stars 3, 5 and 6 have their second eclipse well off the half-way point (0.27, 0.57 and 0.58 of the way round), so their orbits are not circles.
 
 **What others have already.** None is in VSX, looked up live on 19 December 2026 (within 36 arcseconds), nor in ZTF's, WISE's or TESS's lists or Gaia DR3's of
@@ -82,11 +82,19 @@ An orange giant, 4,400 K, about 4,000 parsecs away, not in VSX and with no class
 measurement agree on it:**
 
 - **Its light.** ASAS-SN saw it fade by 0.26 mag for 13 days in October 2017, January 2022 and April 2026, and by 0.10 mag for 16 days in
-  between, in August 2018. The deep fadings alone give a period of 1,556.06 ± 0.12 days, the shallow ones 1,556.26 ± 0.19. The second
-  shallow one was caught on one night only, at its start.
+  between, in August 2018. Each deep fading was timed by itself, at BJD 2458048.91 ± 0.30, 2459604.79 ± 0.57 and 2461160.98 ± 0.36: evenly spaced,
+  **1,556.0 ± 0.2 days** apart. The shallow ones give 1,555.9 ± 0.8 on their own, the second having been caught only as it began. (An earlier version gave the deep period to ± 0.12, from nights drawn
+  at random, which is too sure with three eclipses.)
 - **Its motion.** Gaia, from its path and its velocity together, finds an orbit of 1,578 ± 11 days, eccentricity 0.54, seen
-  at 91.4 ± 1.6 degrees, which is edge-on. Its two stars should cross at MJD 58060 ± 5 and 58349 ± 7; the fadings were at 58048.3 and
-  58364.1. They are 2.4 standard errors off in opposite directions, so the orbit or its errors are a little out.
+  at 91.4 ± 1.6 degrees, which is edge-on. Its two stars should cross at MJD 58060 ± 5 and 58349 ± 7; the fadings were at 58048.4 and
+  58364.1.
+
+**Someone else has listed one fading.** Fabian Juenemann's [Gaia DR4 dip candidate catalogue](https://doi.org/10.5281/zenodo.25384688) (first released 17 December 2026)
+has this star and star 6, 519576350012736640, each as a single unconfirmed event with no eclipse period. It gives Gaia's orbit beside this star without
+linking the two. Its SIMBAD check of 16 December found nothing at star 6; this star was not checked. Any report of either must cite it.
+
+**The two do not agree exactly.** Gaia's period is 22 days longer, 2.0 standard errors, and the crossings are 2.4 off, in opposite directions. Gaia's own data
+cover only about one and a quarter turns, which may be why. The eclipses give the better period.
 
 So the likely answer is two stars eclipsing each other in turn, nothing stranger. It is rare all the same: the stars' sizes and masses
 could be measured from it, at a period where few pairs can be. No mass is given here, since the companion's own velocity
@@ -98,8 +106,8 @@ and the same with `--period 1556.063 --middle 58364` for the shallow one.
 
 | Eclipse | Begins | Middle | Ends |
 |---|---|---|---|
-| **Shallow, 0.10 mag** | 4 March 2027 | 12 March, 16:00 ± 8 hours | 20 March |
-| Deep, 0.26 mag | 27 July 2030 | 3 August, 12:00 ± 6 hours | 10 August |
+| **Shallow, 0.10 mag** | 3 or 4 March 2027 | 12 March, 03:00 ± 14 hours | 20 March |
+| Deep, 0.26 mag | 27 July 2030 | 3 August, 11:00 ± 13 hours | 10 August |
 
 **To watch in March 2027:** one short set of frames every clear night from 4 to 20 March, before dawn, when the star is 34 to 36 degrees up
 in the north-east. A missed night costs little. **First, several nights outside eclipse**, in the evenings of December and

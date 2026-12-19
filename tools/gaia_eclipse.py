@@ -5,8 +5,12 @@
 Needs docs/environments/gaia-ground-windows.txt. `--period` and `--middle` are a first guess (Gaia's light curve gives them).
 One shape is fitted to every eclipse: straight in and out with a flat floor between. The errors come from fitting
 again to the eclipses drawn at random with repeats, whole eclipses at a time. A third star would carry the pair to and
-fro, and its eclipses would come early and late: each few years' are timed apart to see. Times are at the
-Sun's centre (BJD), within 8.4 minutes of a clock on Earth.
+fro, and its eclipses would come early and late: each few years' are timed apart to see. Where an eclipse lasts for days
+(`--reach`) few have been seen, and nights drawn at random would make the period look surer than it is: each eclipse is
+timed by itself, and the period and its error come from those times.
+
+ASAS-SN's times are BJD (TDB): at the solar system's centre, by a clock 69 seconds ahead of UTC. The fit is made in them. The
+eclipses to come are given in UTC as seen from Earth, up to 8.3 minutes and 69 seconds away, and the epoch in HJD (UTC) too, which VSX uses.
 """
 import argparse
 import datetime
@@ -14,6 +18,7 @@ import datetime
 import numpy as np
 
 from gaia_ground import ERROR, LEAST, OUT, nights
+from gaia_ground import ask as gaia
 
 NEAR = 1.0                      # days either side of mid-eclipse that are fitted
 DRAWS = 300
@@ -86,6 +91,56 @@ def early_or_late(t, off, best, parts=5):
     return out
 
 
+def alone(t, off, best, reach, draws=150, seed=3):
+    """[(turn, middle, error)] of each eclipse seen on three nights or more, timed by itself with the shape held as fitted. The
+    error is from nights drawn at random with repeats, and a shape as unsure as its own nights leave it."""
+    rng, out = np.random.default_rng(seed), []
+    turn = np.round((t - best[0]) / best[1]).astype(int)
+    for n in np.unique(turn):
+        middle = best[0] + n * best[1]
+        k = (turn == n) & (np.abs(t - middle) < reach)
+        tt, oo, night = t[k], off[k], np.floor(t[k])
+        if len(np.unique(night[np.abs(tt - middle) < best[3]])) < 3:
+            continue
+        tries = middle + np.arange(-reach / 4, reach / 4, reach / 750)
+
+        def when(a, b, form):
+            return tries[np.argmin([np.abs(shape([m, 1e6, *form], a) - b).sum() for m in tries])]
+        names, drawn = np.unique(night), []
+        for _ in range(draws):
+            rows = np.concatenate([np.flatnonzero(night == x) for x in rng.choice(names, len(names))])
+            form = best[2:] * rng.normal(1, [0.035, 0.035, 0.09])
+            drawn.append(when(tt[rows], oo[rows], form))
+        out.append((int(n), float(when(tt, oo, best[2:])), max(float(np.std(drawn)), reach / 750)))
+    return out
+
+
+def line(events):
+    """((middle of turn 0, period), their covariance) from the eclipses' own times; the errors are widened if the times disagree by more than them."""
+    n, at, error = (np.array(x, float) for x in zip(*events))
+    a = np.stack([np.ones(len(n)), n], 1) / error[:, None]
+    cov = np.linalg.inv(a.T @ a)
+    best = cov @ a.T @ (at / error)
+    free = len(n) - 2
+    worse = (((at - best[0] - best[1] * n) / error) ** 2).sum() / free if free else 1.0
+    return best, cov * max(1.0, worse)
+
+
+def from_earth(mjd, ra, dec):
+    """(MJD in UTC as seen from Earth, HJD in UTC) of a time given as BJD - 2400000.5 in TDB."""
+    from astropy import units
+    from astropy.coordinates import EarthLocation, SkyCoord
+    from astropy.time import Time
+    from astropy.utils import iers
+    iers.conf.auto_download, iers.conf.iers_degraded_accuracy = False, "warn"
+    star, middle = SkyCoord(ra * units.deg, dec * units.deg), EarthLocation.from_geocentric(0, 0, 0, units.m)
+    there = Time(mjd, format="mjd", scale="tdb", location=middle)
+    here = there
+    for _ in range(3):
+        here = there - here.light_travel_time(star, "barycentric")
+    return float(here.utc.mjd), float((here.utc + here.light_travel_time(star, "heliocentric")).jd)
+
+
 def clock(mjd):
     return (datetime.datetime(1858, 11, 17) + datetime.timedelta(days=float(mjd))).strftime("%d %b %Y %H:%M")
 
@@ -100,11 +155,22 @@ def main():
     a = ask.parse_args()
     t, off = measurements(a.source_id)
     best, others = timed(t, off, (a.middle, a.period), reach=a.reach)
+    ra, dec = (float(gaia(f"SELECT ra, dec FROM gaiadr4.gaia_source WHERE source_id={int(a.source_id)}")[0][c]) for c in ("ra", "dec"))
     spread = others.std(axis=0)
     if not spread[[0, 3]].all():
         raise SystemExit("the fit never moved: too few measurements on the way in and out")
+    if a.reach != NEAR:
+        events = alone(t, off, best, a.reach)
+        for event in events:
+            print("  eclipse %d by itself: BJD - 2400000.5 = %.2f +- %.2f" % event)
+        if len(events) < 2:
+            raise SystemExit("one eclipse alone gives no period")
+        best[:2], cov = line(events)
+        others[:, :2] = np.random.default_rng(5).multivariate_normal(best[:2], cov, len(others))
+        spread = others.std(axis=0)
     print(f"{len(t)} measurements, MJD {t[0]:.0f} to {t[-1]:.0f}")
-    for name, value, error in zip(("middle, MJD", "period, days", "depth, mag", "half of the whole, days", "half of the flat part, days"), best, spread):
+    print(f"  epoch, HJD (UTC): {from_earth(best[0], ra, dec)[1]:.4f}")
+    for name, value, error in zip(("middle, BJD (TDB) - 2400000.5", "period, days", "depth, mag", "half of the whole, days", "half of the flat part, days"), best, spread):
         print(f"  {name}: {value:.5f} +- {error:.5f}")
     for odd in (0, 1):
         turn = np.round((t - best[0]) / best[1]).astype(int)
@@ -115,7 +181,8 @@ def main():
     first = int(np.ceil((a.start - best[0]) / best[1]))
     for n in range(first, first + 5):
         error = (others[:, 0] + n * others[:, 1]).std()
-        print(f"  next: {clock(best[0] + n * best[1])} UTC +- {error * 24:.1f} hours; begins {clock(best[0] + n * best[1] - best[3])}, ends {clock(best[0] + n * best[1] + best[3])}")
+        middle = from_earth(best[0] + n * best[1], ra, dec)[0]
+        print(f"  next: {clock(middle)} UTC +- {error * 24:.1f} hours; begins {clock(middle - best[3])}, ends {clock(middle + best[3])}")
 
 
 if __name__ == "__main__":

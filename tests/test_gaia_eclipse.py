@@ -1,4 +1,5 @@
 """Eclipses timed from scattered nights, on stars made up here."""
+import importlib.util
 import sys
 import unittest
 from pathlib import Path
@@ -35,6 +36,25 @@ class Eclipses(unittest.TestCase):
         best, others = ecl.timed(t, off, (58048, 1555.8), draws=30, reach=15)
         for k, (true, least) in enumerate(((58048.6, 0.3), (1556.0, 0.2), (0.26, 0.02), (6.4, 0.5), (4.0, 0.8))):
             self.assertAlmostEqual(best[k], true, delta=max(least, 4 * others[:, k].std()))
+
+    def test_a_period_from_three_eclipses_is_as_unsure_as_their_times(self):
+        wrong = []
+        for seed in range(6):
+            rng = np.random.default_rng(seed)
+            t = np.sort(rng.uniform(57000, 61400, 4000))
+            off = ecl.shape([58048.6, 1556.0, 0.26, 6.4, 4.0], t) + rng.normal(0, 0.015, len(t))
+            best, cov = ecl.line(ecl.alone(t, off, np.array([58048.6, 1556.0, 0.26, 6.4, 4.0]), 15, draws=40))
+            wrong.append((best[1] - 1556.0) / cov[1, 1] ** 0.5)
+        self.assertLess(np.sqrt(np.mean(np.square(wrong))), 1.8)
+        best, cov = ecl.line([(0, 100.0, 0.1), (1, 200.0, 0.1), (2, 302.0, 0.1)])              # times that disagree widen the error
+        self.assertGreater(cov[1, 1] ** 0.5, 0.4)
+
+    @unittest.skipUnless(importlib.util.find_spec("astropy"), "needs astropy")
+    def test_a_time_at_the_suns_centre_is_not_a_clock_on_earth(self):
+        ra, dec = 90.0, 23.4                                                        # on the ecliptic, opposite the Sun about 21 December
+        utc, hjd = ecl.from_earth(61395.0, ra, dec)
+        self.assertAlmostEqual((61395.0 - utc) * 86400, 69.2 + 490, delta=15)      # Earth is nearer the star then, so it sees it sooner
+        self.assertAlmostEqual((61395.0 + 2400000.5 - hjd) * 86400, 69.2, delta=6)
 
     def test_eclipses_that_come_early_and_late_are_seen_to(self):
         t, off = nights(lambda x: 0.1 * np.sin(2 * np.pi * (x - 57000) / 4400))

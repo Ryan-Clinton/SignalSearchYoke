@@ -167,8 +167,8 @@ ASAS-SN has 3,595 good measurements of it from 2015 to 9 December 2026 ([package
   their errors, 0.005 to 0.03 days. That limits how far it can carry the pair towards
   us and away over those years, and does not rule it out.
 
-**Next eclipses, middle, UTC (± 6 minutes):** 26 December 2026 09:28, 14 January 2027 23:13, 3 February 12:59,
-23 February 02:44, 14 March 16:30, 3 April 06:15. **An earlier version of this page said 26 December at 18:00, give or take most
+**Next eclipses, middle, UTC (± 6 minutes):** 26 December 2026 09:32, 14 January 2027 23:18, 3 February 13:03,
+23 February 02:48, 14 March 16:32, 3 April 06:17 (as seen from Earth; earlier versions gave times at the Sun's centre, 2 to 5 minutes out). **An earlier version of this page said 26 December at 18:00, give or take most
 of a day, from Gaia alone. That evening the eclipse is already over.** From Britain the
 star is low in the dark until summer: 23 February and 3 April, before dawn, need a clear eastern horizon. The best of
 2027 are the evenings of 6 September (from the floor back to normal) and 15 October (fading to the floor). Any clear evening before then gives the star's usual brightness to compare with.
