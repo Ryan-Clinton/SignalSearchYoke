@@ -2,6 +2,7 @@
 files become recordings, and which stars a beam holds."""
 import sys
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 
 import numpy as np
@@ -149,6 +150,7 @@ class FromTheGround(unittest.TestCase):
         self.assertLess(abs(ground.fading(star, peers, 58501, 58559)["ground_depth"]), 0.01)
         self.assertIsNone(ground.fading(star, peers, 61000, 61010)["ground_depth"])
 
+    @unittest.skipUnless(find_spec("astropy"), "needs docs/environments/gaia-ground-windows.txt")
     def test_a_repeat_is_found_through_the_gaps_between_seasons(self):
         rng, t = np.random.default_rng(3), np.arange(58000.0, 60500.0)
         t = t[(t % 365.25 < 220) & (rng.uniform(size=len(t)) < 0.6)]
