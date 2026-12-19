@@ -28,6 +28,8 @@ ELSEWHERE = {
     "tools/pickles_choices.py": "turboSETI's environment, a script that runs on import",
     "tools/parkes_false.py": "a script that takes its store from the command line on import",
     "tools/bliss_only.py": "a script that runs on import (reads data/)",
+    "tools/gaia_everyone.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
+    "tools/gaia_velocity.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/judge_worker.py": "Linux only (WSL, in its own namespaces: fork, resource)",
     "tools/explore_worker.py": "Linux only (WSL, in its own namespaces: fork, resource)",
 }

@@ -1,0 +1,167 @@
+# Every Gaia star in the recorded beams, and our own list of odd ones
+
+Made 19 December 2026. The [first census](gaia-census.md) asked which stars
+*others* had listed as strange lie in a recorded radio beam. This one counts
+every Gaia DR4 source there, listed or not, and scores the bright ones here. No
+radio data were read.
+
+    python tools/gaia_everyone.py fetch       # Gaia's tables for the sky the beams cover
+    python tools/gaia_everyone.py light       # light-curve summaries, from ESA's bulk files
+    python tools/gaia_everyone.py infrared    # AllWISE, by the match Gaia's archive holds
+    python tools/gaia_everyone.py score       # the counts, the scores and the list
+    python tools/gaia_velocity.py 5313528758879725952     # an orbit against the star's own velocities
+
+[Packages](environments/gaia-windows.txt). The result is
+`data/analysis/gaia_overlap/everyone.json`, which is not in the repository.
+
+## How many
+
+| | Stars |
+|---|---|
+| Every Gaia source in a beam, over 1,963 square degrees | 583,730,743 |
+| Brighter than G 15: the ones scored | 6,182,543 |
+| of these, with 20 or more brightness measurements | 2,631,278 |
+| with an orbit, or a path that bends, found by Gaia | 572,840 |
+| with clean infrared colours from AllWISE | 1,954,021 |
+| with a recording of fine channels (about 3 Hz) | 6,151,067 |
+| **Odd in light** | 2,209 |
+| **Odd in motion** | 5,121 |
+| **Odd in spectrum** | 972 |
+| **Odd in place**: its brightness and colour are like no other star's | 4,550 |
+| **Odd in infrared** | 1,486 |
+| **Odd in two or more** | 113 |
+| and Gaia's images show a single star | 72 |
+| and on none of the published anomaly lists held here | 71 |
+| and not in VSX, nor given a variable class by Gaia | **21** |
+| and recorded in fine channels | 21 |
+
+The other 577 million are too faint to be scored this way, and have only been
+counted. "The published lists held here" are the dip catalogue's run list and
+the four others of the first census. That is not all of the literature.
+
+## How a star is called odd
+
+Each star is compared only with stars of like brightness, colour and crowding
+(216 groups). *Odd* means among the rarest 1 in 1,000 of its group in one of the
+five, so about that many are odd by design, and the counts above are not discoveries.
+
+- **Light:** fades, brightens, restless or drifting slowly. The blue and red light must
+  move by at least a third of what G does. Without that rule the list
+  filled with close doubles, which Gaia sees now as one star and now as two.
+- **Motion:** a sound orbit that needs a heavy dark companion, or a path bent by
+  something unseen. A star that Gaia's images show to be two is left out.
+- **Spectrum:** the share of visits with emission lines.
+- **Place:** how far it is from any other star in colour and true brightness.
+- **Infrared:** too bright at 4.6 or 12 micrometres for its 3.4.
+
+## Do oddities go together?
+
+Single stars only. *By chance* shuffles each oddity within its group of like stars; *at
+most* is the largest number the shuffles gave.
+
+| Odd in both | Found | By chance | At most |
+|---|---|---|---|
+| light and infrared | 19 | 0.45 | 2 |
+| light and spectrum | 11 | 0.28 | 1 |
+| place and infrared | 10 | 0.12 | 1 |
+| motion and place | 9 | 2.6 | 6 |
+| spectrum and infrared | 7 | 0.05 | 1 |
+| light and place | 6 | 1.4 | 4 |
+| motion and spectrum | 4 | 0.7 | 3 |
+| light and motion | 3 | 1.5 | 4 |
+| spectrum and place | 3 | 0.2 | 1 |
+| motion and infrared | 2 | 1.2 | 4 |
+
+Light, spectrum and infrared go together because young stars and hot stars with
+discs change, glow in lines and have warm dust or gas. That is known physics.
+**Light and motion**, the pair that 5888663397135458688 shows, **turn up together no more
+often than chance.**
+
+### Is that star's combination rare?
+
+Stars with an orbit, beside five like them without (of like brightness, colour,
+distance, number of measurements and crowding), asking how many show a fading as
+deep for their scatter as that star's:
+
+| Stars with | Number | Share with such a fading | Like stars without |
+|---|---|---|---|
+| any orbit | 64,830 | 1.63% | 1.53% |
+| an orbit of over 1,000 days | 31,720 | 1.46% | 1.57% |
+| an orbit within 10 degrees of edge-on | 11,346 | 3.17% | 1.49% |
+
+So a long orbit does not make a fading likelier. An edge-on one does,
+most likely because some of those pairs eclipse. Among 262,790 stars of its brightness and
+colour, 7,474 have an orbit, 1,289 of those are edge-on, and **32 of those have as deep a
+fading**. It is one of a few dozen, not one of a kind.
+
+Asked the other way round: of 1,219 single stars on the dip catalogue's run list, 11.9%
+have an unseen companion, against 8.2% of 6,095 like stars. Eclipsing pairs on
+that list would do this, and have not been taken out.
+
+## The 21
+
+Every one was looked up in Gaia's tables, catalogues of spectral types, 2MASS
+and AllWISE, and its light curve was looked at. SIMBAD is down, so **"unlisted" means not in the
+lists named here**. None of them is a sign of anything artificial.
+
+| What it looks like | Stars |
+|---|---|
+| Hot stars throwing off discs of gas (Be stars), known by their spectra to Gaia or to older surveys | 8 |
+| Pairs: a star and a companion that Gaia's orbit shows | 7 |
+| Dim, cool stars nearby, two of them passing at over 250 km/s: old stars poor in metals, which lie off the usual line | 4 |
+| A bent path and slight infrared excess, unexplained: 4296424256324069376 | 1 |
+| Scattered bright readings, unexplained, perhaps a blend: 4062570330838445056 | 1 |
+
+Three stand out.
+
+### 5313528758879725952: a heavy companion, and it shines
+
+G 10.0, 1.8 kpc away, listed as an emission-line star (SS 201, "Be:"). Gaia's
+orbit of 88.45 days asks for a companion of about 5.5 Suns, which Gaia's own table
+weighs as if it gave no light. A dark companion of that weight would be a black hole.
+
+**The star's own velocities say it is probably not one.** Gaia's 25 velocities, fitted
+without the orbit from the sky, give 88.368 ± 0.007 days against 88.450 ± 0.066,
+a nearly round orbit (eccentricity 0.01), and 0.7 km/s of scatter left from 38. So the
+orbit is real. But the star swings by 62.4 ± 0.3 km/s, where a dark companion would
+give 52 ± 3. The light's centre moves less than the star does, so the companion
+gives light of its own: 5 to 18% of it, for a star of 4 Suns. Only 4 draws in 10,000
+allow a dark one, if Gaia's errors are normal.
+
+A round orbit, emission lines and a heavy companion are what is left when one star has
+passed much of its mass to the other. The companion weighs 5 to 9 Suns, depending on
+whether the star is the stripped remnant of one (about 1 Sun) or an ordinary giant (about 4). Which,
+needs a spectrum. Gaia's list of black-hole candidates does not have it, nor do six of
+the seven papers on such pairs of December 2026 that were searched for its number; the
+seventh (arXiv:2612.13669) could not be read. Gaia marks the velocities of
+hot stars like this as not valid for its main table, so they need confirming too.
+
+### 5849475698846179968: a long eclipsing pair
+
+A red giant, G 12.2, about 110 times the Sun's width. It faded twice, by 0.20 mag at
+MJD 58212 and 0.05 at 58564, each for less than three months. It has an edge-on orbit of 2,781 ±
+134 days (88.6 ± 0.8 degrees) and a companion of about 3 Suns. Its velocities put the
+companion behind the giant at about 58224 and in front at about 58552. **Both
+fadings fall within 12 days of a crossing**, and an eclipse by a giant this size lasts 40 to 60
+days. So it is an eclipsing pair, not in VSX and not classed by Gaia, and nothing
+strange.
+
+It is also a check on the method: the same question, asked of 5888663397135458688,
+found its companion nowhere near the front when it faded.
+
+### 5542697665352197376, 5317163916129198976 and 2929976219182449792: discs coming and going
+
+Each changed by 0.2 mag over months and settled or went on changing. Gaia's
+spectra class all three as Be stars, whose discs do this. Not in VSX.
+
+## What this cannot say
+
+- Only G brighter than 15, and only stars with enough measurements in each kind.
+  Faint stars, where most of the 584 million are, are counted and no more.
+- Gaia's summaries were scored, not each light curve. A short fading in a star that varies anyway is
+  missed. 5888663397135458688 is itself not in the rarest 1 in 1,000 by light.
+- The infrared match is by DR3 numbers. A star whose number changed in DR4 has
+  none.
+- Orbits' errors are taken as normal.
+- No star's recording has been searched. The one-beam test it needs is
+  [still being measured](multibeam.md).

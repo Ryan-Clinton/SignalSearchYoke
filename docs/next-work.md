@@ -351,19 +351,20 @@ archive's beams are strange in Gaia's new data, in any way, search their
 recordings, and look for any recorded while Gaia saw the star changing. An all-sky search of
 Gaia alone is not proposed, since several are already under way.
 
+Every Gaia star in a usable beam is counted (584 million), and the 6.2 million
+brighter than G 15 are scored by light, motion, spectrum, place and infrared
+([gaia-everyone.md](gaia-everyone.md)). 21 are odd in two ways and on no list
+checked. Most are known kinds of star; none suggests anything artificial.
+
 Next, in this order:
 
-1. Every Gaia star in a usable beam, listed or not, counted and then scored
-   separately by light, by motion, by spectrum and by infrared colour, so that a
-   star odd in two measurements made apart stands out. With it, how often stars
-   chosen for a fading have an unseen companion, beside like stars that were not.
-   This does not wait for the two below.
-2. The one-beam test for Parkes' 13-beam recordings
-   ([multibeam.md](multibeam.md)): measured on 11 days. One scan
-   in 11 had drifting signals made by one beam's own receiver, so it needs a
-   check on the beam itself, measured on new days, before any star's recording
-   is searched with it.
-3. The ranked stars. ASAS-SN shows 5699333095409343488's two fadings too, and
-   that 5986431283857170688 is a slow variable star. For 5888663397135458688, odd
-   in its light and its motion, it can't tell. What is left: SIMBAD for all
-   four when it is back, ATLAS (needs an account), and the next crossing, about 2029.
+1. The one-beam test for Parkes' 13-beam recordings
+   ([multibeam.md](multibeam.md)): being measured on 62 scans of 34 days nobody
+   had looked at. No star's recording is searched with it before it passes.
+2. If it passes, the recordings of the ranked stars and of the 21.
+3. The ranked stars. 5888663397135458688's companion was not in front when it
+   faded, so its two oddities look unrelated. ASAS-SN shows 5699333095409343488's
+   two fadings too, and that 5986431283857170688 is a slow variable star. What is
+   left: SIMBAD for all when it is back, OGLE's images and ATLAS (needs an
+   account) for the second.
+4. 5313528758879725952: whether its heavy, shining companion is already known.

@@ -253,10 +253,12 @@ to 36 Jy by beam). It takes in the star's place in the beam and leaves out what
 the search loses, so it is a best case. For the Small Magellanic Cloud pair it
 is 1.4 × 10^19 W. Arecibo's radar sent about 2 × 10^13 W, in one direction.
 
-## Not done yet
+## Since then, and not done yet
 
-- How many Gaia stars of any kind, listed or not, lie in the beams.
-- Scoring by spectra, by motion and by infrared light across all the stars in
-  beams. Motion has been looked at only for the 78 above, and infrared for four.
-- Scoring stars in the beams that no one has listed.
-- Any radio search of these stars.
+- Every Gaia star in the beams is counted, and the 6.2 million brighter than G 15
+  are scored by light, motion, spectrum, place and infrared, listed or not:
+  [gaia-everyone.md](gaia-everyone.md). Stars like 5888663397135458688, with an
+  edge-on orbit and as deep a fading, are a few dozen among those of its brightness and colour.
+- Not done: SIMBAD, OGLE's images and ATLAS for the ranked stars; the raw positions
+  behind the first star's orbit; its light and colours fitted as a pair's.
+- Not done: any radio search of these stars.
