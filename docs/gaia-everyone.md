@@ -221,7 +221,9 @@ its changes may be Gaia's own.
   [disc of dust](https://arxiv.org/abs/1304.7801) in 2013, and its infrared [changes](https://arxiv.org/abs/1901.09468). The search found it unprompted, which is a check on the infrared score.
 - **1826385849976147840 is in SIMBAD as a spectroscopic binary** (UCAC4 553-103463), with two papers, not read yet.
 - **Nine are not in SIMBAD at all:** 524552194182708992, 1828006358322340224, 2164169119225403776, 2034396888562290688, 2124298044443869056, 2203595853840534656, 517937016834895616, 184683323148148224 and 3369987166154163200.
-  The first and sixth are likely Be stars by J/A+A/638/A21. Eight of the nine are there for their infrared, which a cloud or a neighbour can fake, so the images come first.
+  The first and sixth are likely Be stars by J/A+A/638/A21. Eight of the nine are there for their infrared, which a cloud or a neighbour can fake, so the WISE images were looked at
+  (with 4578454898686682624, for which SIMBAD gave no answer). At 12 micrometres the glow is a cloud's in 524552194182708992, 1828006358322340224 and 517937016834895616, and a neighbour's, 11 arcseconds off, in 2124298044443869056. 2034396888562290688 is faint in a
+  crowded field beside a bright star. 3369987166154163200 is a red dwarf, whose colours are near what such stars have. In 184683323148148224 and 4578454898686682624 the excess is slight. Only 2203595853840534656 glows strongly and by itself, as a Be star does.
 
 ### Dark companions
 
