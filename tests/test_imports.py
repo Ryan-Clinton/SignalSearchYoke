@@ -29,6 +29,7 @@ ELSEWHERE = {
     "tools/parkes_false.py": "a script that takes its store from the command line on import",
     "tools/bliss_only.py": "a script that runs on import (reads data/)",
     "tools/gaia_everyone.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
+    "tools/gaia_inject.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_north.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_velocity.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/quick_search.py": "numba (docs/environments/quick-windows.txt)",

@@ -410,11 +410,13 @@ def usual(value, cell):
     return out
 
 
-def light_measures(s, cell):
-    """{measure: value} of the light curves, higher for odder. Each is compared only with stars of like brightness, colour and crowding."""
+def light_measures(s, cell, typical=None):
+    """{measure: value} of the light curves, higher for odder. Each is compared only with stars of like brightness, colour and crowding.
+    `typical` is the usual scatter of each star's group, worked out from these stars unless given."""
     many = s["light_num_selected_g_fov"] >= MEASURED
     mad = s["light_mad_mag_g_fov"]
-    floor = np.maximum(mad, np.maximum(FLOOR, usual(mad, cell)))
+    typical = usual(mad, cell) if typical is None else typical
+    floor = np.maximum(mad, np.maximum(FLOOR, typical))
     middle = s["light_median_mag_g_fov"]
 
     def band(b, way):
@@ -429,7 +431,7 @@ def light_measures(s, cell):
         return np.where(many & np.isfinite(colours + g), np.where(colours >= COLOURS * g, np.minimum(g / floor, np.minimum(band("bp", way), band("rp", way))), 0.0), np.nan)
     unrest = np.minimum(mad, np.minimum(s["light_mad_mag_bp"], s["light_mad_mag_rp"]))
     return {"fades": all_three(s["light_max_mag_g_fov"] - middle, 1), "brightens": all_three(middle - s["light_min_mag_g_fov"], -1),
-            "restless": np.where(many, unrest, np.nan), "slow": np.where(many & np.isfinite(unrest + s["light_abbe_mag_g_fov"]), np.where((mad > 2 * usual(mad, cell)) & (unrest >= COLOURS * mad), 1 - s["light_abbe_mag_g_fov"], 0.0), np.nan)}
+            "restless": np.where(many, unrest, np.nan), "slow": np.where(many & np.isfinite(unrest + s["light_abbe_mag_g_fov"]), np.where((mad > 2 * typical) & (unrest >= COLOURS * mad), 1 - s["light_abbe_mag_g_fov"], 0.0), np.nan)}
 
 
 def measures(s, cell):
