@@ -198,16 +198,18 @@ def fitted(t, off, error, fades, period, longest, keep=None):
     x, y, e = t[near], off[near], np.hypot(error[near], 0.01)
     night = np.floor(x)
     e = e * np.sqrt([np.sum(night == n) for n in night])                     # a night counts as one, however many its measurements
-    low, high = [middles[0] - 1, period - 1, 0.05, 0.1, 0], [middles[0] + 1, period + 1, 3, longest, 0.99]
+    size = max(1, longest / 1.3)                                             # the guesses below are for eclipses of up to 1.3 days
+    low, high = [middles[0] - size, period - 1, 0.05, 0.1, 0], [middles[0] + size, period + 1, 3, longest, 0.99]
     for m in middles[1:]:
-        low, high = low + [m - 1, 0.05, 0.1, 0], high + [m + 1, 3, longest, 0.99]
+        low, high = low + [m - size, 0.05, 0.1, 0], high + [m + size, 3, longest, 0.99]
+    scale = np.array([0.1 * size, 0.02 * size, 0.1, 0.1 * size, 0.1] + [0.1 * size, 0.1, 0.1 * size, 0.1] * (len(middles) - 1))
     got = []
-    for a in (-0.2, 0, 0.2):
-        for half in (0.3, 0.5, 0.8):
+    for a in (-0.2 * size, 0, 0.2 * size):
+        for half in (0.3 * size, 0.5 * size, 0.8 * size):
             start = [middles[0] + a, period, 0.65, half, 0.3]
             for m in middles[1:]:
                 start += [m, 0.45, half, 0.3]
-            got.append(least_squares(lambda p: (light(p, x) - y) / e, start, loss="soft_l1", f_scale=3, bounds=(low, high), x_scale=np.where(np.arange(len(low)) == 1, 0.02, 0.1)))
+            got.append(least_squares(lambda p: (light(p, x) - y) / e, start, loss="soft_l1", f_scale=3, bounds=(low, high), x_scale=scale))
     return min(got, key=lambda g: g.cost).x
 
 
@@ -287,11 +289,15 @@ def main():
     a.add_argument("period", nargs="?", type=float)
     a.add_argument("--longest", type=float, default=1.3)
     a.add_argument("--chance", type=int, default=0)
+    a.add_argument("--without", type=float, nargs="+", default=[], help="fades to leave out, by their times: a survey's stray nights")
     a.add_argument("--from", dest="start", type=float, default=61420)
     a = a.parse_args()
     if a.what == "watch":
         return watch()
     fades, deep, normal, (t, off, error) = seen(a.star)
+    if a.without:
+        stray = lambda x: np.abs(np.subtract.outer(x, a.without)).min(1) < 0.02
+        fades, deep, t, off, error = fades[~stray(fades)], deep[~stray(fades)], t[~stray(t)], off[~stray(t)], error[~stray(t)]
     if a.what == "next":
         from gaia_eclipse import clock, from_earth
         best, others, dates = ahead(t, off, error, fades, a.period, a.longest, a.start)

@@ -68,6 +68,18 @@ class Rare(unittest.TestCase):
         there = rare.at_the_sun(np.array([59125.3]), 16.0, 39.6)[0]
         self.assertAlmostEqual(from_earth(there, 16.0, 39.6)[0], 59125.3, delta=1e-6)
 
+    def test_eclipses_of_days_are_fitted_whole(self):
+        import gaia_rare as rare
+        r = np.random.default_rng(5)
+        t = np.sort(r.integers(0, 4000, 1800) + r.uniform(0.1, 0.4, 1800)) + 57000
+        off = sum(rare.shape(p, t) for p in ((57803.0, 904.7, 0.25, 7.5, 4.8), (57598.0, 904.7, 0.21, 5.0, 2.0)))
+        got = rare.fitted(t, off + r.normal(0, 0.02, len(t)), np.full(len(t), 0.02), t[off > 0.15], 904.5, 16)
+        self.assertAlmostEqual(got[1], 904.7, delta=0.3)
+        for n, want in ((2, 0.25), (6, 0.21)):
+            self.assertAlmostEqual(got[n], want, delta=0.03)
+        for n, want in ((3, 7.5), (7, 5.0)):
+            self.assertAlmostEqual(got[n], want, delta=0.6)
+
     def test_smeared_and_hazy_ztf_images_are_left_out_and_a_sharp_fade_is_kept(self):
         import pandas as pd
 

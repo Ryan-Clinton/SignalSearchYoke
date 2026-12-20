@@ -133,6 +133,29 @@ and of 20 to 2,000 days for eclipses of days. 456 are searched (20 December 2026
 30 of the periods are over 200 days. Folded, nearly all show a clean eclipse seen on several passes; 513567110946268544, 3059247549300502784 and 4514458610373185280 are the weakest. The longest are 1983808186729549696 (1,556 days,
 published), 3095633417018320256 (1,469), 2060571037709464064 (1,075, below), 514491868948367872 (817) and 278437064743662976 (679). By the choice of the list, none is in VSX or classed by Gaia.
 
+The other 202 were searched again in two ways: for dips at any phase up to 40 days, in ASAS-SN and ZTF apart (`tools/gaia_fades_dips.py`), which found 40 more, 18 of them at one period in both surveys; and with every fade of a star at once
+(`tools/gaia_fades_events.py`). The Moon's month turned up as a false period in ten stars, and is left out.
+
+Three found from all their fades, with both kinds of eclipse seen several times:
+
+| Star | G | Period | What was seen |
+|---|---|---|---|
+| 469659419765261312 | 13.5, very red | **904.6 ± 0.4 days** | Eclipses of 15 and 10 days, 0.24 mag each, four passes of each |
+| 2054562103578195456 | 13.7 | 35.80 days | 23 eclipses of the two kinds |
+| 1965025641912948608 | 10.9 | 23.73 days | 20 eclipses of the two kinds |
+
+**469659419765261312 is the best of them: a giant eclipsed every two and a half years, on a long oval orbit.** Gaia has its orbit twice over, and neither solution used the eclipses: from its wobble on the sky, 933 ± 13 days and seen
+within 5 ± 4 degrees of edge-on; and from its velocities, 883 ± 5 days, which is 3.9 of its errors short of the eclipses' period. The eclipses come 0.227 of an orbit apart rather than half, and the oval orbits expect that: 0.18 ± 0.02 from the
+velocities, 0.25 ± 0.08 from the sky. Gaia gives the stars 2.3 and 2.0 Suns; at that and this period the giant should move at 20.2 km/s, and Gaia has 20.1 ± 2.2. It is a red giant of about 4,700 K, some 3,900 parsecs away.
+**The next 15-day eclipse is centred on 17 January 2027, 04:30 UTC ± 18 hours: about 9 to 24 January.** The one after is in July 2029.
+
+    python tools/gaia_rare.py next 469659419765261312 904.745 --longest 16 --without 58718.64 58768.26
+
+The two left out are single faint nights of ASAS-SN's, outside both eclipses.
+
+**ZTF's own faults.** On five nights (MJD 59302, 59449, 60141, 60156 and 60295) 12 to 17 of the 422 stars "faded" together, by up to 2 mag, in images that were smeared and that ZTF does not flag; on two more the sky was hazy. `gaia_rare.py` now leaves such
+images out: 93 of the 103 false fades go, with 0.14% of all measurements. No dated eclipse or published figure rested on them.
+
 ## Two that fade without a period
 
 329 of the 456 have enough measurements in both ASAS-SN and ZTF to ask whether the two see the same slow changes. In four they do, by more than 0.04 mag. Two are cool and change little (518535803993772288, 3146212188845908864). The others:

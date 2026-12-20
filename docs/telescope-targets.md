@@ -13,6 +13,7 @@ what came of it. Observing is done with TelescopeYoke, which measures stars of m
 | 5 | 2198402757348761344 | 22h 11m 47.1s, +56° 41′ 05″ | 13.8 | Two eclipses, 0.56 and 0.18 mag, every 7.75832 days | 9 September 2027, view not checked | Possible |
 | 6 | 519576350012736640 | 01h 37m 19.9s, +67° 32′ 09″ | 12.3 | Two eclipses, about 0.65 and 0.7 mag, every 20.56435 days | none this winter | Possible |
 | 7 | 1983808186729549696 (TYC 3625-1772-1) | 22h 41m 31.4s, +47° 38′ 02″ | 11.5 | An eclipse of 16 days, 0.10 mag; the deep one, 0.26 mag, is in 2030 | **4 to 20 March 2027** | Dates worked out; nothing scheduled |
+| 8 | 469659419765261312 | 03h 59m 37.6s, +56° 54′ 43″ | 13.5 | An eclipse of 15 days, 0.24 mag, every 904.6 days | **9 to 24 January 2027** | Dates worked out; nothing scheduled |
 
 **Status** is one of: possible, dates worked out, scheduled, observed, measured, dropped.
 
