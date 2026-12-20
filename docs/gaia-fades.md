@@ -105,6 +105,10 @@ None is in VSX. SIMBAD did not answer for them. Around each of the 45, up to 40 
 Blue and red fade alike. An ordinary star would cross in days, so what crossed is likely large: another giant, or a companion with a disc about it. Gaia's velocities drift by 0.6 +- 0.1 km/s
 a year, which hints at a companion on a long orbit. No repeat is seen in 1,127 nights. A repeat in under 2,032 days is ruled out, but for one near 1,382. The deepest light is known from one night.
 
+Harvard's photographic plates ([DASCH](https://dasch.cfa.harvard.edu/)) measured it 1,358 times from 1890 to 1989, and show no sure earlier fade. Two plates in May 1987 have it
+0.36 and 0.85 mag faint nine days apart, like 2017's, but with the plates shuffled chance does as well 84 times in 100. There was a plate near enough to show such a fade only a fifth of the time,
+so one could have been missed.
+
 The [ASAS-SN search for such stars](https://arxiv.org/abs/2507.19594) took only those between g 13 and 14, and this one is brighter.
 
 ### 1105208987794187392: an eclipsing pair of about six years
@@ -117,4 +121,4 @@ One near 2,195 days does not, and it agrees with one faint night, 12 January 202
 
 - The stars beside each of the 532 are being asked whether they dimmed at the same moments (`neighbours`), which would be a fault of Gaia's.
 - The short fades are mostly eclipses, by their look: their periods are to be searched for.
-- Older surveys are to be looked at for an earlier fade of 4474736351929729024.
+- SIMBAD and the papers are to be gone through for the four above, before any is called new.
