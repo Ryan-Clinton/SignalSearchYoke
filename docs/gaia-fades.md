@@ -57,6 +57,26 @@ more. "Of all" can be higher than the two before it multiplied, since a deep dip
 What the test leaves out: Gaia drops some measurements as faulty, and might drop a real short dip. A star with such dips might be given a kind by Gaia, or
 be in VSX, and so be set aside. And a star in a close pair is left out whatever it does. So these shares are the most to be hoped for.
 
+## First look: three hot stars that fade for months
+
+`tools/gaia_fades_ground.py` asks ASAS-SN and ZTF about the stars that stayed faint for over a day in Gaia. Of the first eight, taken before all 892 had
+arrived, three show long fades there too (20 December 2026):
+
+| Star | G | Gaia's temperature | Fades, and how deep |
+|---|---|---|---|
+| **458026719880692096** (NGC 957 167) | 12.2 | 18,100 K | Faint from April 2015 at the latest, back by June 2016, 0.15 mag. **Fading again since about August 2026**, 0.13 to 0.17 mag by 18 December |
+| 430961489551802752 | 12.9 | 16,600 K | July 2019 to May 2022, 0.14 mag |
+| 511561739182662400 (LS I +62 175) | 12.2 | 22,400 K | July 2019 to February 2020, 0.08 mag; again in 2025, first seen faint in June and back by October |
+
+ASAS-SN has the first star's present fading in all four cameras that see it, in two fields.
+
+**The likeliest cause is a known one.** A fast-spinning hot star (a Be star) throws off a disc of gas now and then. Seen edge-on, the disc
+dims the star by up to about 0.2 mag for months or years ([a model](https://arxiv.org/pdf/1712.02858), [Be stars in ground surveys](https://arxiv.org/pdf/1609.08449)).
+It is not proved here. Such discs shine in a red line of hydrogen, and Gaia's averaged spectra (DR3) show that line dark in all three, as in an ordinary hot star. The disc may have been absent for most of them.
+A spectrum of the first star while it is faint would tell.
+
+None is in VSX. None is in the Be lists looked at either, though one Be search (J/A+A/638/A21) gives the second an 11% chance. Not every list was read, so they are not called new.
+
 ## Next
 
 Every Gaia measurement of the 892 is being fetched. `rank` then says for each: how many fades, how long, how deep, how much deeper in blue than in red, and whether a second measurement within a day confirms
