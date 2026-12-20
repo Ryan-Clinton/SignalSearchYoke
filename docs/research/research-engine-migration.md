@@ -1292,3 +1292,10 @@ So where it says no gap, the hypothesis's pending steps in pass2 are taken off t
   Its pass2 record reads "no gap", so the owed-independent run has nothing of its to write.
 
 The owed chain was queued again in the same order without them (live13-*, then the next cell, live18-cell).
+
+**A retry for block reads (20 December).** Twice (x0035 on 17 December, x0021 on 20 December) a worker read a block's
+look file short, though every look file checks whole: a passing read fault on /mnt/c. Common's 98d37c0 starts a
+worker whose loading of the block failed once more after 5 s. The change is to engine.py only, outside every stage key,
+so no stored stage is affected. It is in both engines' worktrees as an uncommitted change on top of their commits (a
+cherry-pick on 454d1e3, the same change by hand on the pin d33376b), so results from 20 December on still record
+d33376b or 454d1e3 as the engine's commit.
