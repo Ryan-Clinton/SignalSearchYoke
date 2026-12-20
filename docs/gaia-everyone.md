@@ -14,7 +14,7 @@ radio data were read.
 [Packages](environments/gaia-windows.txt). The result is
 `data/analysis/gaia_overlap/everyone.json`, which is not in the repository.
 
-**The figures below are from the first scoring, and are being worked out again (19 December 2026).** Five faults were found in it, all now
+**The figures below are from the first scoring, and are being worked out again (19 December 2026).** Six faults were found in it, all now
 put right in `gaia_everyone.py`:
 
 - A star with no blue or red measurements was scored as steady. It is now *not known*, as are stars whose distance or images are not sound enough to judge a motion.
@@ -24,6 +24,7 @@ put right in `gaia_everyone.py`:
   does not think is the same star. Gaia's own table of which is which (`dr3_neighbourhood`) is now used.
 - Only stars odd in two ways were listed. The rarest 50 by each measure alone are now listed too.
 - The heavy companion below was weighed without its velocities' own errors.
+- Gaia's own correction to every distance (about 0.058 mas more parallax) was left out, so far companions came out too heavy. Put right 20 December 2026.
 
 ## How many
 
@@ -194,35 +195,35 @@ spectra class all three as Be stars, whose discs do this. Not in VSX.
 
 ## The northern sky, by the corrected scores
 
-Every star north of −5 degrees and brighter than G 14, in a beam or not (`north` after a command), scored 20 December 2026: 7,493,153 stars.
+Every star north of −5 degrees and brighter than G 14, in a beam or not (`north` after a command), scored 20 December 2026: 7,493,153 stars. Distances have Gaia's correction.
 
 | | Could be judged | Odd |
 |---|---|---|
 | Light | 2,470,104 | 1,952 |
-| Motion | 4,932,523 | 4,719 |
+| Motion | 4,950,251 | 4,727 |
 | Emission lines | 7,021,302 | 2,436 |
-| Place in colour and brightness | 6,764,344 | 6,645 |
+| Place in colour and brightness | 6,843,024 | 6,720 |
 | Infrared | 4,884,863 | 4,220 |
 
-245 are odd in two or more, 163 of those are single in Gaia's images, and **40** of those are on none of the lists held here, not in VSX and given no kind of variation by Gaia.
+249 are odd in two or more, 160 of those are single in Gaia's images, and **33** of those are on none of the lists held here, not in VSX and given no kind of variation by Gaia.
 
-Most pairs of oddities turn up together more often than chance, as in the beams: emission with infrared 34 times (0.2 by chance), place with infrared 35 (0.8), light with emission 27 (0.7). Two do not stand out, motion
-with emission (none) and light with motion (3; 1.3 by chance, 4 at most), and motion with infrared hardly does (6; 2.5, 5 at most).
+Most pairs of oddities turn up together more often than chance, as in the beams: place with infrared 36 times (0.9 by chance), emission with infrared 34 (0.2), light with emission 27 (0.7). Motion with place does so less (9; 2.8 by chance, 6 at most),
+and three do not: motion with emission (none), motion with infrared (4; 2.5) and light with motion (2; 1.1).
 
-### The 40
+### The 33
 
-A provisional reading, from catalogues on VizieR. SIMBAD has not answered for them yet. In Gaia's table of false signals two stand out, 1894125833606606592 and 1828006358322340224: their light follows the angle of the scan strongly, so
-their changes may be Gaia's own.
+A provisional reading, from catalogues on VizieR. SIMBAD has not answered for them yet. In Gaia's table of false signals one stands out, 1828006358322340224: its light follows the angle of the scan strongly, so
+its changes may be Gaia's own.
 
 - **14 are hot or emission-line stars already listed as such** (spectral types Be, B7e, B8, B9 or "em", or a likely Be star by J/A+A/638/A21). Known physics, as above.
-- **11 are odd in motion and place:** pairs, or stars of unusual colour with a bent path. One is listed as a subdwarf (432999228188074624, FBS 0300+439). Three with heavy companions are below.
+- **6 are odd in motion and place:** stars with an orbit that asks for a heavy companion. One is listed as a subdwarf (432999228188074624, FBS 0300+439). All are tested below.
 - **1923682286712356992 is a known white dwarf, WD 2329+407**, 36 parsecs away and 16,600 K, far too bright at 4.6 and 12 micrometres. That is known too: it was listed as having a
   [disc of dust](https://arxiv.org/abs/1304.7801) in 2013, and its infrared [changes](https://arxiv.org/abs/1901.09468). The search found it unprompted, which is a check on the infrared score.
 - The rest have no explanation here yet.
 
 ### Dark companions
 
-The 50 strongest cases for a heavy dark companion were held against Gaia's own table of 126 black-hole candidates (`gaiadr4.bh_two_body_orbit`). Six are in it: Gaia BH1, three that Gaia calls uncertain, and two it has refuted.
+The distance correction changed 19 of the 50 strongest cases for a heavy dark companion, and left the stars named here in. All 50 were held against Gaia's own table of 126 black-hole candidates (`gaiadr4.bh_two_body_orbit`). Six are in it: Gaia BH1, three that Gaia calls uncertain, and two it has refuted.
 Four were tested against their own velocities, and none is a dark companion that can be believed:
 
 | Star | What the velocities say |
@@ -234,17 +235,18 @@ Four were tested against their own velocities, and none is a dark companion that
 
 So this score finds candidates, and the velocities and Gaia's own table are to be asked before anything is said of one.
 
-Six of the 40 with a heavy companion were tested the same way. Three have velocities that do not settle it. In the other three the velocities and the sky give one orbit:
+The 6 of the 33 with a heavy companion were tested the same way, with 13 others high on the list. In four the velocities and the sky give one orbit; in the rest the velocities are too few or too scattered to settle it:
 
 | Star | Orbit | Companion | Its share of the light |
 |---|---|---|---|
 | 1826385849976147840, G 12.4, 7,850 K | 164.4 days, nearly round | 2.5 Suns if the star is 0.5; 5.3 if it is 4 | 7 to 10%, and 0.5% at the least |
 | 3431894343721892352 (LS V +25 30), G 9.5, A2 II | 2,056 ± 89 days | 2.1 to 4.7 Suns | 2%, and none is allowed |
 | 445064684677614848, G 12.8, 4,100 K | 1,452.8 ± 2.5 days | 2.6 to 5.4 Suns | 9 to 13%, and 2% at the least |
+| 2061037471150838144, G 12.8, a very red giant | 763.5 ± 1.7 days | 1.7 to 4.0 Suns | 2 to 3%, and none is allowed |
 
 The first is the odd one. Gaia's own table weighs the two at 3.9 and 5.3 Suns. An ordinary star of 5.3 Suns would give nearly half of the light, and this companion gives under a fifth. But if the bright star is the stripped core
 of a larger one, at about half a Sun, the companion is an ordinary star of about 2.5 Suns, which gives about the light seen. The round orbit fits that too. A spectrum would tell; nothing here needs a dark companion.
-The other two are giants bright enough to drown an ordinary companion.
+The other three are giants bright enough to drown an ordinary companion.
 
 ## What this cannot say
 
