@@ -9,6 +9,7 @@ behind its fade is below it. From there to REAL it is inconclusive: dust, and tw
 
 Gaia's own table `spurious_signal` is asked too: how far G follows faults known to go with the direction of the scan. It had no part in the line.
 """
+import collections
 import json
 
 import numpy as np
@@ -18,12 +19,13 @@ from gaia_fades_period import HERE
 from gaia_ground import ask
 
 REAL, FAULT = 0.7, 0.4
+UNLIKE = 4, 0.25                  # errors, and share of the fall in G, by which blue and red must differ to be called unlike
 FOLLOWS, SWINGS = 0.7, 7             # G follows the excess of blue and red light; G swings with the angle of the scan, in errors
-SUPPORTED, ARTEFACT, UNSURE = "supported by all bands", "likely artefact", "inconclusive"
+SUPPORTED, ARTEFACT, UNSURE, ALONE = "supported by all bands", "likely artefact", "inconclusive", "one colour alone"
 
 
 def share(g, others, depth):
-    """(the fall in the other bands as a share of G's, its error, faint measurements)."""
+    """(the fall in the other bands as a share of G's, its error, faint measurements, [(share, error) of blue, of red])."""
     g = g - np.median(g)
     faint, usual, falls = g > max(0.6 * depth, 0.03), np.abs(g) < max(0.02, 0.2 * depth), []
     for x in others:
@@ -37,10 +39,22 @@ def share(g, others, depth):
     fall, error = np.array(falls).T
     weight = error ** -2
     deep = np.median(g[faint])
-    return float((fall * weight).sum() / weight.sum() / deep), float(weight.sum() ** -0.5 / deep), int(faint.sum())
+    return float((fall * weight).sum() / weight.sum() / deep), float(weight.sum() ** -0.5 / deep), int(faint.sum()), [(float(a / deep), float(b / deep)) for a, b in zip(fall, error)]
 
 
-def verdict(part, error):
+def colours(each):
+    """Whether blue and red fall alike. A fade of one colour alone, or deeper in one, is something to look at and no reason to set a star aside."""
+    (blue, a), (red, b) = each
+    seen = [x - 2 * e > 0 for x, e in each]
+    if sum(seen) < 2:
+        return "blue alone" if seen[0] else "red alone" if seen[1] else "neither seen"
+    apart = blue - red
+    return "alike" if abs(apart) < max(UNLIKE[0] * np.hypot(a, b), UNLIKE[1]) else "deeper in blue" if apart > 0 else "deeper in red"
+
+
+def verdict(part, error, each):
+    if sum(x - 2 * e > 0 for x, e in each) == 1 and part - 2 * error > 0 and part + 2 * error >= FAULT:
+        return ALONE
     return ARTEFACT if part + 2 * error < FAULT else SUPPORTED if part - 2 * error > 0 and part + error >= REAL else UNSURE
 
 
@@ -69,14 +83,15 @@ def main():
         if not got:
             out[star] = {"verdict": UNSURE}
         else:
-            out[star] = {"share": round(got[0], 2), "error": round(got[1], 2), "faint": got[2], "verdict": verdict(*got[:2])}
+            out[star] = {"share": round(got[0], 2), "error": round(got[1], 2), "faint": got[2], "verdict": verdict(*got[:2], got[3]), "blue": [round(x, 2) for x in got[3][0]], "red": [round(x, 2) for x in got[3][1]], "colours": colours(got[3])}
     scan = with_the_scan(periods)
     out = {s: {**v, "goes with the scan": s in scan} for s, v in out.items()}
     (HERE / "bands.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     rest = set(left())
     for name, some in (("explained", [v for s, v in out.items() if s not in rest]), ("not explained", [v for s, v in out.items() if s in rest])):
         print(f"{name}: {len(some)}, the other bands' usual share {np.median([v['share'] for v in some if 'share' in v]):.2f}; "
-              + ", ".join(f"{w} {sum(v['verdict'] == w for v in some)} ({sum(v['verdict'] == w and v['goes with the scan'] for v in some)} go with the scan)" for w in (SUPPORTED, ARTEFACT, UNSURE)))
+              + ", ".join(f"{w} {sum(v['verdict'] == w for v in some)} ({sum(v['verdict'] == w and v['goes with the scan'] for v in some)} go with the scan)" for w in (SUPPORTED, ARTEFACT, UNSURE, ALONE))
+              + "; blue and red: " + ", ".join(f"{w} {n}" for w, n in collections.Counter(v.get('colours', 'not measured') for v in some if v["verdict"] == SUPPORTED).items()))
 
 
 if __name__ == "__main__":

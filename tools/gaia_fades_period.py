@@ -48,6 +48,15 @@ def kept_by(path, rules):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
+def timed_by(x):
+    """The fade a star is timed from: its deepest confirmed one. Of a fade on visits days apart, with nothing known between, the deepest stretch that a second measurement confirms."""
+    fade = max((f for f in x["fades"] if f["confirmed"]), key=lambda f: f["depth"])
+    if x["longest"] <= LASTS:
+        return fade
+    first, last, _, depth = max((s for s in fade["stretches"] if s[2] > 1), key=lambda s: s[3])
+    return {**fade, "mjd": [first, last], "depth": depth}
+
+
 def visits(t, off):
     k = np.argsort(t)
     t, off = t[k], off[k]
@@ -129,7 +138,7 @@ def gaia(star):
 
 
 def main(most=None):
-    stars = [x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"] if x["longest"] <= LASTS and any(f["confirmed"] for f in x["fades"])][:most]
+    stars = [x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"] if any(f["confirmed"] for f in x["fades"])][:most]
     path = HERE / "periods.json"
     done = kept_by(path, RULES)
     stars = [x for x in stars if "days" not in done.get(x["source_id"], {})]
@@ -153,7 +162,7 @@ def main(most=None):
         far = [three.submit(asked, lambda x=x: ztf(x["source_id"], at=(x["ra"], x["dec"])), x["source_id"], "ZTF") for x in stars]
 
         def both(x, a, z):
-            fade = max((f for f in x["fades"] if f["confirmed"]), key=lambda f: f["depth"])
+            fade = timed_by(x)
             series = [gaia(x["source_id"]), a.result(), z.result()]
             if series[1] is None:
                 return x, None

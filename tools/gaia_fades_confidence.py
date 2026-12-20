@@ -1,17 +1,21 @@
 """How sure is each explanation of a short fade? One test for all of them, whichever search gave the period.
 
     python tools/gaia_fades_confidence.py [WORKERS]              data/analysis/gaia_overlap/fades/confidence.json
-    python tools/gaia_fades_confidence.py chance [WORKERS]       how often shuffled nights earn each level
 
 The searches each have a bar of their own, some of them low. Here every period is put to each survey by itself, Gaia, ASAS-SN and ZTF: timed from the fade
 in Gaia, is the survey fainter in the eclipse than it is for nearly all of OTHERS periods taken at random nearby? Gaia's fade itself is left out. The period
 was chosen with these surveys in it, so one that speaks for it proves little; two that do, each alone, had to agree in period and phase.
 
-repeating       two surveys or more see it, each alone, on 3 eclipses or more; or Gaia's orbit has the period, and one survey sees it
-one survey      one survey sees it, on 3 eclipses or more, and few good measurements contradict it. With the nights shuffled (`chance`) 37 of 80 stars earn this and none
-                earns the one above, so it adds nothing to the bar of the search that gave the period
-orbit           Gaia's orbit has the two stars in line at the fade, with a known tilt; or has the period at which two or three fades repeat
+repeating       two surveys or more see it, each alone, with ECLIPSES different eclipses or more between them, the fade in Gaia being one; or Gaia's orbit has the
+                period, and one survey sees one eclipse or more besides
+one survey      one survey sees it, on 3 eclipses or more, and few good measurements contradict it. It rests on the bar of the search that gave
+                the period: `gaia_fades_control.py` says how often shuffled nights earn it
+orbit           Gaia's orbit has the two stars in line at the fade, with a known tilt, and some period within its error is not ruled out by good measurements; or
+                it has the period at which two or three fades repeat
 possible        the rest
+
+The good measurements in mid-eclipse of every survey count against it, also of those that do not see it. A survey too noisy to tell is not counted. The
+evidence itself is kept beside the word.
 """
 import json
 import os
@@ -21,7 +25,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from gaia_eclipse import measurements
-from gaia_fades_period import HERE, HOURS, OUT, gaia, search, visits
+from gaia_fades_period import HERE, OUT, gaia, visits
 from gaia_rare import ztf
 
 OTHERS = 2000
@@ -32,6 +36,7 @@ AGAINST = 0.3                   # of the good measurements in the middle of the 
 ECLIPSES = 3
 WORKERS = 8
 BY_HAND = {"469659419765261312": 904.63, "2005242100771710080": 1137.28}       # docs/gaia-fades.md
+SHORT = 0.1                     # days either side of mid-eclipse: an eclipse on an orbit of months lasts longer
 HALVES = (0.04, 0.1, 0.25, 0.7, 2.0)     # days
 
 
@@ -74,8 +79,8 @@ def level(got, orbit_agrees, lined_up, repeats):
     """The word for it, from what the surveys say alone and what Gaia's orbit says."""
     sees = [x for x in got["surveys"].values() if x["as good at random"] <= SEEN and x["eclipses"]] if got else []
     eclipses = {0} | {n for x in sees for n in x["eclipses"]}                  # Gaia's fade is one
-    middle = sum(x["in the middle"] for x in sees)
-    contradicted = middle > 0 and sum(x["normal there"] for x in sees) > AGAINST * middle
+    middle = sum(x["in the middle"] for x in got["surveys"].values()) if got else 0
+    contradicted = middle > 0 and sum(x["normal there"] for x in got["surveys"].values()) > AGAINST * middle
     if sees and not contradicted and ((len(sees) >= 2 and len(eclipses) >= ECLIPSES) or (orbit_agrees and len(eclipses) >= 2)):
         return "repeating"
     if sees and not contradicted and len(eclipses) >= ECLIPSES:
@@ -98,6 +103,30 @@ def measured(x, middle):
     return series
 
 
+def evidence(got, orbit_agrees):
+    """What the word rests on. Eclipses are counted by turn, and Gaia's fade is turn 0."""
+    sees = [set(x["eclipses"]) - {0} for x in got["surveys"].values() if x["as good at random"] <= SEEN and x["eclipses"]]
+    seen = [n for x in sees for n in x]
+    return {"surveys that see it": len(sees), "eclipses besides Gaia's fade": len(set(seen)), "of them in two surveys": sum(seen.count(n) > 1 for n in set(seen)),
+            "good measurements in mid-eclipse": sum(x["in the middle"] for x in got["surveys"].values()), "of them normal": sum(x["normal there"] for x in got["surveys"].values()),
+            "Gaia's orbit has the period": bool(orbit_agrees)}
+
+
+def left_open(series, middle, depth, period, error, seed=1):
+    """The share of the periods within 3 errors of Gaia's that the good measurements of all surveys do not rule out. Over many turns the error moves the
+    eclipse by days, so a normal measurement at the date of the middle value alone says little."""
+    some = period + 3 * error * np.random.default_rng(seed).uniform(-1, 1, OTHERS)
+    some = some[some > 10 * SHORT]
+    inside, normal = np.zeros(len(some)), np.zeros(len(some))
+    for t, off in series.values():
+        if len(t) < 20 or max(1.4826 * float(np.median(np.abs(off - np.median(off)))), 0.003) >= depth / 5:
+            continue
+        turn = (t - middle) / some[:, None]
+        core = np.abs(turn - np.round(turn)) * some[:, None] < SHORT
+        inside, normal = inside + core.sum(1), normal + (core & (off - np.median(off) < DOWN * depth)).sum(1)
+    return float(1 - ((normal >= 2) & (normal > AGAINST * inside)).mean())
+
+
 def graded(series, middle, depth, periods, orbits=(), lined_up=False, repeats=False):
     """The surest level any of the periods earns, with what the surveys say. Where none earns more than "possible", twice, three times and half of each is
     tried: a search can give half the true period, where every other eclipse is missing."""
@@ -108,35 +137,30 @@ def graded(series, middle, depth, periods, orbits=(), lined_up=False, repeats=Fa
             agrees = any(abs(period * n / p - 1) < max(0.006, 3 * e / p) for p, e in orbits for n in (1, 2, 0.5))
             word = level(got, agrees, lined_up, repeats)
             if best is None or order.index(word) < order.index(best["level"]):
-                best = {"level": word, "period": round(period, 6), "Gaia's orbit agrees": agrees, **(got or {})}
+                best = {"level": word, "period": round(period, 6), "Gaia's orbit agrees": agrees, **({**got, "evidence": evidence(got, agrees)} if got else {})}
         if best and best["level"] != "possible":
             break
     return best or {"level": level(None, False, lined_up, repeats)}
 
 
-def by_chance(job):
-    """The level given to the best period of one star's own measurements with their nights shuffled, each survey's apart, and whether that search would have passed it."""
-    x, fade, seed = job
-    middle, r = float(np.mean(fade["mjd"])), np.random.default_rng(seed)
-    series = {n: (t, off[r.permutation(len(t))]) for n, (t, off) in measured(x, middle).items()}
-    got = search(list(series.values()), middle, fade["depth"], HOURS, seed)
-    return graded(series, middle, fade["depth"], [got["period"]] if got.get("period") else [])["level"], got["found"]
-
-
 def one(job):
     x, fade, periods, orbits, lined_up, repeats = job
-    star = x["source_id"]
-    middle = float(np.mean(fade["mjd"]))
-    return star, graded(measured(x, middle), middle, fade["depth"], periods, orbits, lined_up, repeats)
+    star, middle = x["source_id"], float(np.mean(fade["mjd"]))
+    series = measured(x, middle)
+    still = max((left_open(series, middle, fade["depth"], p, e) for p, e in lined_up), default=None)
+    got = graded(series, middle, fade["depth"], periods, orbits, bool(still), repeats)
+    return star, {**got, **({} if still is None else {"share of Gaia's periods left open": round(still, 3)})}
 
 
-def control(workers, number=80):
-    stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
-    periods = json.loads((HERE / "periods.json").read_text(encoding="utf-8"))
-    some = list(periods)[::max(1, len(periods) // number)][:number]
-    with ProcessPoolExecutor(workers) as work:
-        got = list(work.map(by_chance, [(stars[s], periods[s]["fade"], n) for n, s in enumerate(some)]))
-    print(f"nights shuffled, {len(got)} stars: " + ", ".join(f"{w} {sum(a == w for a, _ in got)}" for w in ("repeating", "one survey", "possible")) + f"; passed by the search itself: {sum(b for _, b in got)}")
+def explained(found, dips, every, orbits, repeats, by_hand=None):
+    """(how a star is explained or None, the periods to ask about, Gaia's orbits as (period, error), those of known tilt that line up, whether fades repeat at one)."""
+    ways = {"one fade": [y["period"] for y in (found, found.get("days") or {}) if y.get("found")],
+            "dips": [dips[n]["period"] for n in ("ASAS-SN", "ZTF") if n in dips and (dips[n]["found"] or dips["both"])] if dips.get("found") else [],
+            "every fade": [y["period"] for y in every.values() if isinstance(y, dict) and y.get("found")],
+            "by hand": [by_hand] if by_hand else [], "repeats": [y["period"] for y in repeats if y["found"]]}
+    lined_up = [o for o in orbits if o["lined up"]]
+    way = next((w for w, p in ways.items() if p), "lined up" if lined_up else None)
+    return (way, sum(ways.values(), []) or [o["period"] for o in lined_up], [(o["period"], o["its error"]) for o in orbits], [(o["period"], o["its error"]) for o in lined_up if o["tilt"] is not None], bool(ways["repeats"]))
 
 
 def main(workers):
@@ -144,18 +168,10 @@ def main(workers):
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     jobs, by = [], {}
     for star, x in kept["periods"].items():
-        dips, every = kept["dips"].get(star, {}), kept["events"].get(star, {})
-        ways = {"one fade": [y["period"] for y in (x, x.get("days") or {}) if y.get("found")],
-                "dips": [dips[n]["period"] for n in ("ASAS-SN", "ZTF") if n in dips and (dips[n]["found"] or dips["both"])] if dips.get("found") else [],
-                "every fade": [y["period"] for y in every.values() if isinstance(y, dict) and y.get("found")],
-                "by hand": [BY_HAND[star]] if star in BY_HAND else [], "repeats": [y["period"] for y in kept["repeats"].get(star, []) if y["found"]]}
-        orbits = kept["orbits"].get(star, {}).get("orbits", [])
-        lined_up = [o for o in orbits if o["lined up"]]
-        way = next((w for w, p in ways.items() if p), "lined up" if lined_up else None)
+        way, periods, *more = explained(x, *(kept[n].get(star, {}) for n in ("dips", "events")), kept["orbits"].get(star, {}).get("orbits", []), kept["repeats"].get(star, []), BY_HAND.get(star))
         if way:
             by[star] = way
-            jobs.append((stars[star], x["fade"], sum(ways.values(), []) or [o["period"] for o in lined_up], [(o["period"], o["its error"]) for o in orbits],
-                         any(o["tilt"] is not None for o in lined_up), bool(ways["repeats"])))
+            jobs.append((stars[star], x["fade"], periods, *more))
     with ProcessPoolExecutor(workers) as work:
         out = {star: {"by": by[star], **got} for star, got in work.map(one, jobs, chunksize=4)}
     (HERE / "confidence.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
@@ -171,4 +187,4 @@ def main(workers):
 if __name__ == "__main__":
     os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")          # for the workers, one thread each
     count = next((int(a) for a in sys.argv[1:] if a.isdigit()), WORKERS)
-    control(count) if "chance" in sys.argv else main(count)
+    main(count)

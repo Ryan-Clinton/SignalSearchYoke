@@ -4,7 +4,7 @@
 
 `gaia_fades_events.py` needs four fades to find a period from nothing. Where Gaia's orbit gives the period, fewer will do. Every fade of the star, in
 Gaia, ASAS-SN and ZTF, must fall in one eclipse at a period within 3 errors of Gaia's, with no measurement that rules a fade out inside it. The same
-is asked of as many fades put at random on nights when the star was normal. Stars whose fade is a fault in G (`gaia_fades_bands.py`) are left out.
+is asked of as many fades put at random on nights when the star was normal, each with the measurements beside it left out as the real ones' are. Stars whose fade is a fault in G (`gaia_fades_bands.py`) are left out.
 """
 import json
 import os
@@ -19,7 +19,7 @@ from gaia_fades_period import HERE
 from gaia_rare import EDGE, events, groups, seen
 
 LONGEST = (1.3, 0.06)           # an eclipse lasts no more days than the first, and no more of the orbit than the second
-MADE_UP = 200
+MADE_UP = 1000
 RARE = 0.01                     # of the made-up sets may do as well
 WORKERS = 8
 
@@ -46,7 +46,8 @@ def repeats(fades, normal, period, error, seed=1):
         return {"found": False, "fades": len(fades)}
     r, as_good = np.random.default_rng(seed), 0
     for _ in range(MADE_UP):
-        other = fewest(np.sort(np.r_[fades[0], r.choice(clear, len(fades) - 1, replace=False)]), clear, low, high, longest)
+        made = np.sort(np.r_[fades[0], r.choice(clear, len(fades) - 1, replace=False)])
+        other = fewest(made, clear[np.abs(clear[:, None] - made).min(1) > 0.35], low, high, longest)
         as_good += other is not None and other[0] <= got[0]
     return {"found": bool(got[0] == 0 and as_good <= RARE * MADE_UP), "fades": len(fades), "period": round(got[1], 3), "contradictions": got[0], "made-up sets as good": as_good, "last": round(float(fades[-1]), 2)}
 

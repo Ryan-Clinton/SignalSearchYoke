@@ -31,6 +31,7 @@ SCORE, DEEP = 10.0, 0.05        # the least fading score (gaia_everyone.light_me
 APART = 30.0                    # days without a faint measurement that part two fades, as one does in which the star was seen back within BACK of the bar
 BACK = 0.4
 LASTS = 1.0                     # days: longer than most eclipses
+SWINGS = 20                     # errors by which G follows the angle of Gaia's scan (its table spurious_signal). The stars that jump between two levels have 49 to 90, the 456 short fades at most 13
 AGAIN = 1.0                     # days within which a second faint measurement confirms a first: Gaia's two telescopes pass 2 hours apart
 NEAR, MOST, MOMENT = 0.5, 40, 0.02      # degrees, neighbours, and days: stars that close cross Gaia's field within minutes of one another
 COLUMNS = ("g_obs_time", "g_mag", "g_n_obs", "g_flux_over_error", "bp_mag", "rp_mag")
@@ -86,7 +87,8 @@ def curves():
 
 
 def told(t, g, bp, rp, usual):
-    """What a star did, from its measurements by time: each fade's first and last faint day, faint measurements, whether a second one confirms
+    """What a star did, from its measurements by time: each fade's first and last faint day, the stretches in it with no gap of over AGAIN (first, last,
+    measurements, depth) and its longest gap, for what happened in a gap is not known, faint measurements, whether a second one confirms
     it, its depth, and how much deeper it was in blue than in red (0 for grey)."""
     off = {b: m - np.nanmedian(m) for b, m in (("g", g), ("bp", bp), ("rp", rp))}
     bar = max(5 * max(usual, every.FLOOR), 0.02)
@@ -97,20 +99,29 @@ def told(t, g, bp, rp, usual):
     for some in np.split(faint, parted) if len(faint) else []:
         when = t[some]
         deepest = some[np.argmax(off["g"][some])]
+        near = np.split(some, np.flatnonzero(np.diff(when) > AGAIN) + 1)
         out.append({"mjd": [round(float(when[0] + GAIA_MJD), 3), round(float(when[-1] + GAIA_MJD), 3)], "faint measurements": len(some),
                     "confirmed": bool(len(when) > 1 and np.diff(when).min() <= AGAIN), "depth": round(float(off["g"][deepest]), 3),
-                    "blue less red": round(float(off["bp"][deepest] - off["rp"][deepest]), 3)})
+                    "stretches": [[round(float(t[k[0]] + GAIA_MJD), 3), round(float(t[k[-1]] + GAIA_MJD), 3), len(k), round(float(off["g"][k].max()), 3)] for k in near],
+                    "longest gap": round(float(np.diff(when).max()), 3) if len(when) > 1 else 0.0, "blue less red": round(float(off["bp"][deepest] - off["rp"][deepest]), 3)})
     return out
 
 
 def two_levels(g, fades):
-    """Whether the light jumps between two levels with nothing between: Gaia measuring now one star of a close double, now both.
+    """Whether the light jumps between two levels with nothing between, as when Gaia measures now one star of a close double, now both. An eclipse with a long flat
+    floor could do the same, so `rank` also asks whether G follows the angle of the scan.
     An eclipse is caught on its way down or up now and then, and is not there for a quarter of the visits at one depth to a hundredth."""
     if len(fades) < 5:
         return False
     depth = np.array([f["depth"] for f in fades])
     off = (g - np.nanmedian(g)) / np.median(depth)
     return bool(depth.std() < 0.02 * depth.mean() and (off > 0.6).mean() > 0.25 and not ((off > 0.2) & (off <= 0.6)).any())
+
+
+def swings(star):
+    """By how many errors a star's G follows the angle of Gaia's scan."""
+    got = every.ask(f"SELECT phot_g_scanangle_sig24 FROM gaiadr4.spurious_signal WHERE source_id={int(star)}")
+    return float(got.to_pylist()[0]["phot_g_scanangle_sig24"] or 0) if len(got) else 0.0
 
 
 def rank():
@@ -126,11 +137,13 @@ def rank():
         k = np.flatnonzero(k)[np.argsort(day[k])]
         fades = told(day[k], g[k], bp[k], rp[k], x["typical"])
         jumps = two_levels(g[k], fades)
+        x["two levels"] = jumps
+        jumps = jumps and swings(x["source_id"]) > SWINGS
         if jumps:
             fades = [{**f, "confirmed": False} for f in fades]
         sure = [f for f in fades if f["confirmed"]]
         longest = round(max((f["mjd"][1] - f["mjd"][0] for f in sure), default=0), 2)
-        kind = "a close double that Gaia measures now as one star, now as two" if jumps else "a confirmed fade lasting over a day" if longest > LASTS else "several fades, one or more confirmed" if sure and len(fades) > 1 else "one fade, confirmed" if sure else "fades seen once each, unconfirmed" if fades else "none left after the checks"
+        kind = "jumps between two levels with the angle of Gaia's scan, as a close double does" if jumps else "a confirmed fade on visits over a day apart" if longest > LASTS else "several fades, one or more confirmed" if sure and len(fades) > 1 else "one fade, confirmed" if sure else "fades seen once each, unconfirmed" if fades else "none left after the checks"
         kinds[kind] += 1
         rows.append({**{c: v for c, v in x.items() if c != "taken"}, "kind": kind, "measurements": len(k), "longest": longest, "fades": fades})
     rows.sort(key=lambda r: (r["longest"] <= LASTS, -any(f["confirmed"] for f in r["fades"]), -max((f["depth"] for f in r["fades"] if f["confirmed"]), default=0)))

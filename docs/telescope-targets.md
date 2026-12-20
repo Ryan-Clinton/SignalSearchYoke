@@ -16,6 +16,7 @@ the private repository `common`), checks each against its own view of the sky, a
 | 7 | 1983808186729549696 (TYC 3625-1772-1) | 22h 41m 31.4s, +47° 38′ 02″ | 11.5 | An eclipse of 16 days, 0.10 mag; the deep one, 0.26 mag, is in 2030 | **4 to 20 March 2027** | Dates worked out; nothing scheduled |
 | 8 | 469659419765261312 | 03h 59m 37.6s, +56° 54′ 43″ | 13.5 | An eclipse of 15 days, 0.24 mag, every 904.6 days | **9 to 24 January 2027** | Dates worked out; nothing scheduled |
 | 9 | 2011040856365236736 | 23h 39m 46.3s, +58° 46′ 53″ | 11.7 | Whether an eclipse comes at all: 0.2 mag, about 10 h, every 50.73 days | **17 January 2027, about 04:30 UTC ± 5 hours** | Dates worked out; nothing scheduled |
+| 10 | 458026719880692096 (NGC 957 167) | 02h 33m 01.9s, +57° 36′ 06″ | 12.2 | **Fading now**: 0.13 to 0.17 mag down in December 2026, since about August | One short set a week until it is back | Asked for; nothing scheduled |
 
 **Status** is one of: possible, dates worked out, scheduled, observed, measured, dropped.
 
@@ -200,3 +201,10 @@ Both come from [gaia-fades.md](gaia-fades.md), which has the evidence. Neither i
 The two middles fall at the same hour by accident. For star 8, nights that agree with each other matter more than long runs: the same filter, exposure and pointing throughout.
 
     python tools/gaia_rare.py next 2011040856365236736 50.731
+
+## 10. 458026719880692096: a hot star in NGC 957, fading now
+
+It was faint for months in 2015 and 2016, and is faint again ([gaia-fades.md](gaia-fades.md)). The likeliest cause is a disc of gas round a fast-spinning hot star, seen edge-on; that is not proved.
+
+**What an observation adds:** when the light is lowest and when it returns, which ASAS-SN's 8 arcsecond pixels measure with the cluster's other stars mixed in. The same filter, exposure, pointing and comparison stars each week matter more than long runs.
+A set in blue and one in red on one night now and then would help to tell gas from dust. There are no nights of usual brightness to be had now, so the fall is set against ASAS-SN's earlier years. A spectrum would settle the cause, and no telescope here takes one.

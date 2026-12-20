@@ -413,9 +413,13 @@ In this order, each a step on tools already here:
 3. **What the search can find.** Made-up dips, long fades, eclipses and slow changes put into real stars' measuring times, and run through the same scores: what share is found, by depth and length, and what is
    missed. Until then nothing is said about how common such stars are.
    *Done for light, 20 December 2026 ([gaia-fades.md](gaia-fades.md)): the ranking finds 4% of the 10-day dips of 0.2 mag that Gaia measured, for eclipsing pairs fill its rarest places. With the known kinds set aside first,
-   74%. That gives 892 northern stars that faded with no known reason. Of the 485 with short fades, 456 are searched. 254 are seen to repeat, as eclipsing pairs do; 92 have a weaker explanation; of the other 110, 9 are likely faults in Gaia's G, 35 can't be told, and 66 are left to go through.*
+   74%. That gives 892 northern stars that faded with no known reason. Of the 485 with short fades, 456 are searched. 248 are seen to repeat, as eclipsing pairs do; 94 have a weaker explanation; of the other 114, 9 are likely faults in Gaia's G, 34 can't be told, 1 was seen in one colour alone, and 70 are left to go through.*
 4. **Gaia's learned picture of each star's variation** (`gaiadr4.vari_unsupervised`, 102 million stars): which lie far from all others. The columns are there; whether it finds what the five scores miss is to be tested.
-5. **The other surveys for every star listed:** ZTF and ASAS-SN as now, then TESS for short dips and NEOWISE for the infrared before and after a fade.
+5. **The other surveys for every star listed:** ZTF and ASAS-SN as now, then TESS for short dips and NEOWISE for the infrared before and after a fade. TESS is asked by place and brightness, not by Gaia number (`tools/gaia_tess.py`), and says how long it watched and what it could have seen.
+   - **A few stars worked through properly**, each with the rival explanations, what limits them, and the measurement that would decide: the 40%-dimmed giant 4474736351929729024 first, then 2060571037709464064 (its velocities), 2056352761339940608 and 458026719880692096.
+   - **The fades Gaia measured only once** (`tools/gaia_fades_single.py`), where the search loses nearly half of the dips of days. One fade is no less interesting than many.
+   - **Stars already classified that do something more.** The lists leave out every star in VSX or with a kind from Gaia. Take out the ordinary change (the eclipses, the pulsation) and look at what is left, the 1,694 listed pairs first. A star with a name for its kind is not a star understood.
+   - **Gaia's dated spectra and path** of the best few: the spectrum in a fade against the usual one.
 6. **Faint things beside a star** (`gaiadr4.gaia_source_environment`), for stars that fade or have too much infrared.
 7. **The southern sky**, the same way.
 

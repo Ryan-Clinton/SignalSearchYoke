@@ -31,6 +31,8 @@ class Fades(unittest.TestCase):
         g[[5, 6, 7, 8]] = 13.1                                  # faint all through
         got = fades.told(t, g, g, g, 0.003)
         self.assertEqual([round(f["mjd"][1] - f["mjd"][0], 2) for f in got], [0.07, 0.07, 20])
+        self.assertEqual([len(f["stretches"]) for f in got], [1, 1, 3])              # what it did between those visits is not known
+        self.assertAlmostEqual(got[2]["longest gap"], 10, places=1)
 
     def test_neighbours_that_dimmed_too_are_told(self):
         import gaia_fades as fades

@@ -23,11 +23,13 @@ import pyarrow.parquet
 
 import gaia_everyone as every
 import gaia_fades
+import gaia_fades_bands
 from gaia_curves import BAD_DAYS, MIN_CCDS, blocks, bulk_folders
 
 HERE = every.OUT / "inject"
 DRAWN, EACH = 240, 20           # random stars whose blocks of a bulk file are read, and the most taken from a block, so that crowded sky counts no more than it should
 COLUMNS = ("g_obs_time", "g_mag", "g_n_obs", "g_flux_over_error", "bp_mag", "rp_mag")
+STAGES = ("confirmed by a second measurement", "and not set aside as two levels", "and supported by all bands")
 BANDS = ("g_fov", "bp", "rp")
 DEPTHS = (0.02, 0.05, 0.1, 0.2, 0.5, 1.0)
 DUST = {"g_fov": 1.0, "bp": 1.27, "rp": 0.75}            # how much more a fine dust dims blue than red, for a star like the Sun
@@ -184,6 +186,16 @@ class Judge:
         return each, np.any(list(each.values()), axis=0), faded
 
 
+def after(curve, typical):
+    """Whether a star taken by the rule of gaia_fades.py would get through what follows: a second measurement confirms a fade, it is not set aside for jumping between
+    two levels, and both colours support it. A real star is also left out if it is in VSX, is a close double or has a kind from Gaia, which a made-up event can't be asked."""
+    fades = gaia_fades.told(curve["t"], curve["g_fov"], curve["bp"], curve["rp"], typical)
+    sure = [f["depth"] for f in fades if f["confirmed"]]
+    jumps = gaia_fades.two_levels(curve["g_fov"], fades)
+    got = gaia_fades_bands.share(curve["g_fov"], (curve["bp"], curve["rp"]), max(sure)) if sure else None
+    return bool(sure), bool(sure) and not jumps, bool(sure) and not jumps and bool(got) and gaia_fades_bands.verdict(*got[:2], got[3]) == gaia_fades_bands.SUPPORTED
+
+
 def run(seed=7):
     s, cell = population()
     judge, mine = Judge(s, cell), trusted(s)
@@ -199,18 +211,21 @@ def run(seed=7):
     kinds = events(np.random.default_rng(seed))
     for name, (colour, shape) in kinds.items():
         for depth in DEPTHS:
-            rows, caught = [], []
+            rows, caught, held = [], [], []
             for i in ids:
                 c = mine[i]
                 part = shape(c["t"], c["t"][0], c["t"][-1])
                 caught.append(part.max() >= 0.5)
-                rows.append(summary({"t": c["t"], **{b: c[b] + depth * colour[b] * part for b in BANDS}}))
+                with_it = {"t": c["t"], **{b: c[b] + depth * colour[b] * part for b in BANDS}}
+                rows.append(summary(with_it))
+                held.append(after(with_it, rows[-1]["light_mad_mag_g_fov"]))
             each, found, faded = judge.odd(rows, own, typical)
-            caught = np.array(caught)
+            caught, held = np.array(caught), np.array(held) & np.array(faded)[:, None]
             out["events"].append({"event": name, "depth": depth, "measured at half depth or more": round(float(caught.mean()), 4), "found": round(float(found.mean()), 4),
                                   "found of those measured": round(float(found[caught].mean()), 4) if caught.any() else None, "faded": round(float(faded.mean()), 4),
-                                  "faded of those measured": round(float(faded[caught].mean()), 4) if caught.any() else None, "by": {m: round(float(v.mean()), 4) for m, v in each.items()}})
-        print(name, [(e["depth"], e["measured at half depth or more"], e["found"], e["faded"], e["faded of those measured"]) for e in out["events"][-len(DEPTHS):]], flush=True)
+                                  "faded of those measured": round(float(faded[caught].mean()), 4) if caught.any() else None,
+                                  "then of those measured": {w: round(float(x), 4) for w, x in zip(STAGES, held[caught].mean(axis=0))} if caught.any() else None, "by": {m: round(float(v.mean()), 4) for m, v in each.items()}})
+        print(name, [(e["depth"], e["measured at half depth or more"], e["found"], e["faded"], e["faded of those measured"], *(e["then of those measured"] or {}).values()) for e in out["events"][-len(DEPTHS):]], flush=True)
         (HERE / "found.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 

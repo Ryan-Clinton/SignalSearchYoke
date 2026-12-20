@@ -25,10 +25,26 @@ class Confidence(unittest.TestCase):
             return fc.level(fc.weighed(surveys, 57100.3, 0.2, 7.235), False, False, False)
         self.assertEqual(said(a=self.survey(1), b=self.survey(2)), "repeating")
         self.assertEqual(said(a=self.survey(1)), "one survey")
-        self.assertEqual(said(a=self.survey(1), b=self.survey(2, late=2.0)), "one survey")     # the same period at another phase is no agreement
+        self.assertEqual(said(a=self.survey(1), b=self.survey(2, late=2.0)), "possible")       # the same period at another phase: the second survey sees it normal when it is due
         self.assertEqual(said(a=self.survey(1, deep=0), b=self.survey(2, deep=0)), "possible")
         self.assertEqual(fc.level(None, False, True, False), "orbit")
 
+    def test_a_survey_that_sees_nothing_there_counts_against(self):
+        import gaia_fades_confidence as fc
+        sees = {"as good at random": 0.0, "errors": 20, "eclipses": [3, 9], "in the middle": 5, "normal there": 0}
+        blank = {"as good at random": 0.9, "errors": 0, "eclipses": [], "in the middle": 100, "normal there": 100}
+        self.assertEqual(fc.level({"surveys": {"a": sees, "b": sees}}, False, False, False), "repeating")
+        self.assertEqual(fc.level({"surveys": {"a": sees, "b": sees, "c": blank}}, False, False, False), "possible")
+        self.assertEqual(fc.evidence({"surveys": {"a": sees, "b": sees, "c": blank}}, False)["of them in two surveys"], 2)
+
+
+    def test_an_orbit_is_ruled_out_only_if_every_period_it_allows_is(self):
+        import gaia_fades_confidence as fc
+        t = 57000 + np.arange(0, 3000, 0.07)
+        normal = {"ZTF": (t, np.random.default_rng(1).normal(0, 0.005, len(t)))}
+        self.assertEqual(fc.left_open(normal, 58000.0, 0.2, 100.0, 0.1), 0.0)
+        seldom = {"ZTF": (t[::200], normal["ZTF"][1][::200])}
+        self.assertGreater(fc.left_open(seldom, 58000.0, 0.2, 100.0, 0.1), 0.2)
 
 if __name__ == "__main__":
     unittest.main()
