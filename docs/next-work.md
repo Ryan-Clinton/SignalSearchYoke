@@ -405,6 +405,8 @@ shows, and which ordinary explanations have been tried and fail.
 In this order, each a step on tools already here:
 
 1. **The northern scores** as corrected, with how many stars each measure could judge and how many it could not.
+   Then the 28,656 northern stars brighter than 13.8 that have a light curve and are not in `gaia_source`, by their light alone. Gaia keeps there only stars whose place and brightness are both sound, and
+   gives the rest in its `all_source` tables: of 300 tried, 285 are marked as left out, and all 300 as variable or possibly so. Many will be faults of measurement, but a strange star could be among them.
 2. **Gaia's own signs of a false signal** (`gaiadr4.spurious_signal`: brightness or place that follows the angle of the scan) beside every star listed. A sign is shown, and is not a rejection: a real close double gives one too.
 3. **What the search can find.** Made-up dips, long fades, eclipses and slow changes put into real stars' measuring times, and run through the same scores: what share is found, by depth and length, and what is
    missed. Until then nothing is said about how common such stars are.

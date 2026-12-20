@@ -337,6 +337,12 @@ def numbers_before(ids, names):
     return np.where((names["source_id"][at] == ids) & ~np.isin(before, claimed[times > 1]), before, -1)
 
 
+def left_out(light, ids, limit):
+    """The stars with a light curve that Gaia's main table does not have, for it holds only those whose place and brightness are both sound. Nothing here scores them."""
+    bright = light["median_mag_g_fov"] < limit - 0.2                 # its mean, by which the main table was cut, may differ from the median
+    return light["source_id"][bright & ~np.isin(light["source_id"], ids)]
+
+
 def gather():
     """{column: values} for every star brighter than G_LIMIT in a beam, and the count of all of Gaia's sources there. Of the whole north the
     faint sources are not counted: a star's crowd is then its bright neighbours, in a pixel of 14 arcminutes."""
@@ -347,6 +353,7 @@ def gather():
         if due - there:
             raise SystemExit(f"{len(due - there)} of {len(due)} files of {kind} are missing")
     s = table("source")
+    without = len(left_out(table("light"), s["source_id"], G_LIMIT))
     inside = np.ones(len(s["ra"]), bool) if NORTH else held(s["ra"], s["dec"], places)
     s = {c: v[inside] if v.dtype == object or v.dtype == bool else v[inside].astype(np.int64 if c == "source_id" else float) for c, v in s.items()}
     s["recorded_finely"] = held(s["ra"], s["dec"], beams(fine=True))
@@ -371,7 +378,7 @@ def gather():
         sharp = (ir["ext_flag"] == 0) & (ir["number_of_mates"] == 0) & (ir["w1mpro"] > 8)             # brighter ones saturate
         s["w1_w2"] = np.where(good[0] & good[1] & sharp, ir["w1mpro"] - ir["w2mpro"], np.nan)
         s["w1_w3"] = np.where(good[0] & good[2] & sharp, ir["w1mpro"] - ir["w3mpro"], np.nan)
-    return s, {**total, "brighter_than": G_LIMIT, "stars": int(inside.sum())}
+    return s, {**total, "light curves in these pixels of stars not in Gaia's main table, not scored": without, "brighter_than": G_LIMIT, "stars": int(inside.sum())}
 
 
 def infrared():

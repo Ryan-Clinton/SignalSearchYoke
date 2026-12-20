@@ -93,6 +93,10 @@ class Everyone(unittest.TestCase):
         names = {"source_id": np.array([1, 2, 3, 4]), "dr3_source_id": np.array([1, 9, 7, 7])}
         self.assertEqual(every.numbers_before(np.array([1, 2, 3, 4, 5]), names).tolist(), [1, 9, -1, -1, -1])
 
+    def test_stars_gaia_left_out_are_counted(self):
+        light = {"source_id": np.array([1, 2, 3, 4]), "median_mag_g_fov": np.array([12.0, 12.0, 13.95, np.nan])}
+        self.assertEqual(every.left_out(light, np.array([1]), 14.0).tolist(), [2])
+
     def test_the_north_is_its_own_sky(self):
         kept = every.HERE, every.NORTH, every.G_LIMIT, every.BATCH, every.INFRARED_BATCH
         try:
