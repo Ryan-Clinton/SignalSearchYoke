@@ -9,7 +9,9 @@ the real Gaia measurements of ordinary northern stars, and scored as
 Needs the packages of docs/environments/gaia-windows.txt, and gaia_everyone.py's
 tables of the north. An event is added in magnitudes to each star's own
 measurements at their own times, so the gaps, the noise and the faults are real.
-A star keeps the group of like stars it is compared with.
+A star keeps the group of like stars it is compared with. Gaia drops some measurements
+as faulty; whether it would drop a real short event is not known, so the shares found are
+the most that can be hoped for.
 """
 import json
 import sys
@@ -20,6 +22,7 @@ import pyarrow as pa
 import pyarrow.parquet
 
 import gaia_everyone as every
+import gaia_fades
 from gaia_curves import BAD_DAYS, MIN_CCDS, blocks, bulk_folders
 
 HERE = every.OUT / "inject"
@@ -69,7 +72,7 @@ def sample(seed=20261220):
 
 
 def curves():
-    """{Gaia number: {"t": days, "g_fov", "bp", "rp": magnitudes}} of the sample, by time, the measurements Gaia's summaries would trust."""
+    """{Gaia number: {"t": days, "g_fov", "bp", "rp": magnitudes}} of the sample, by time, without the poorest and the bad days."""
     out = {}
     for path in sorted((HERE / "curves").glob("*.parquet")):
         t = pa.parquet.read_table(path)
@@ -82,6 +85,27 @@ def curves():
             k = np.isfinite(day + g) & (ccds >= MIN_CCDS) & ~((day >= BAD_DAYS[0]) & (day <= BAD_DAYS[1]))
             out[int(i)] = {"t": day[k], "g_fov": g[k], "bp": bp[k], "rp": rp[k]}
     return out
+
+
+def accepted(curve, least, most):
+    """The measurements inside the range of Gaia's own summary in each band ({band: magnitude}): it drops faulty ones by rules it does not publish
+    star by star, and a fade is scored by the extremes. One outside in G goes whole; in blue or red, only that colour's."""
+    slack = 1e-4
+    k = (curve["g_fov"] >= least["g_fov"] - slack) & (curve["g_fov"] <= most["g_fov"] + slack)
+    out = {"t": curve["t"][k], "g_fov": curve["g_fov"][k]}
+    for b in ("bp", "rp"):
+        m = curve[b][k]
+        with np.errstate(invalid="ignore"):
+            out[b] = np.where((m >= least[b] - slack) & (m <= most[b] + slack), m, np.nan)
+    return out
+
+
+def trusted(s):
+    """The sample's curves as Gaia's summaries took them, for the stars scored."""
+    mine = curves()
+    ids = np.array(sorted(mine))
+    at = np.searchsorted(s["source_id"], ids)
+    return {int(i): accepted(mine[i], *({b: s[f"light_{side}_mag_{b}"][k] for b in BANDS} for side in ("min", "max"))) for i, k in zip(ids, at)}
 
 
 def summary(curve):
@@ -99,14 +123,14 @@ def summary(curve):
 
 def check():
     s, _ = population()
-    mine = curves()
+    mine = trusted(s)
     ids = np.array(sorted(mine))
     at = np.searchsorted(s["source_id"], ids)
     rows = [summary(mine[i]) for i in ids]
     print(len(ids), "stars")
     for c in rows[0]:
         a, b = np.array([r[c] for r in rows], float), s[c][at].astype(float)
-        ok = np.isfinite(a) & np.isfinite(b)
+        ok = np.isfinite(a) & np.isfinite(b) & (b != 0)
         apart = a[ok] - b[ok]
         print(f"{c}: Gaia's median {np.median(b[ok]):.4f}; mine less Gaia's, 5, 50 and 95%: {np.percentile(apart, [5, 50, 95]).round(4).tolist()}; ratio {np.median(a[ok] / b[ok]):.3f}")
 
@@ -148,27 +172,29 @@ class Judge:
         self.groups = {c: {m: np.sort(v[k][np.isfinite(v[k])]) for m, v in values.items()} for c, k in zip(names, np.split(order, first[1:])) if c >= 0}
 
     def odd(self, rows, cell, typical):
-        """{measure: whether it alone makes the star odd}, and whether any does. A channel's limit is shared among the measures that could be taken."""
+        """{measure: whether it alone makes the star odd}, whether any does, and whether gaia_fades.py's rule takes it. A channel's limit is shared
+        among the measures that could be taken."""
         s = {c: np.array([r[c] for r in rows], float) for c in rows[0]}
         values = every.light_measures(s, cell, typical)
         share = {m: np.array([(len(g) - np.searchsorted(g, x, "left") + 1) / (len(g) + 1) if np.isfinite(x) else np.nan
                               for x, g in ((x, self.groups[c][m]) for x, c in zip(v, cell))]) for m, v in values.items()}
         known = np.sum([np.isfinite(v) for v in share.values()], axis=0)
         each = {m: np.nan_to_num(v, nan=9) * known <= every.LIMIT for m, v in share.items()}
-        return each, np.any(list(each.values()), axis=0)
+        faded = gaia_fades.fading(np.nan_to_num(values["fades"], nan=-1), s["light_max_mag_g_fov"] - s["light_median_mag_g_fov"])
+        return each, np.any(list(each.values()), axis=0), faded
 
 
 def run(seed=7):
     s, cell = population()
-    judge, mine = Judge(s, cell), curves()
+    judge, mine = Judge(s, cell), trusted(s)
     at = np.searchsorted(s["source_id"], sorted(mine))
     ids = [i for i, k in zip(sorted(mine), at) if len(mine[i]["t"]) >= every.MEASURED]
     at = np.searchsorted(s["source_id"], ids)
     own, typical = cell[at], judge.mad[at]
-    none, plain = judge.odd([summary(mine[i]) for i in ids], own, typical)
-    out = {"stars": len(ids), "limit": every.LIMIT, "odd with nothing added": round(float(plain.mean()), 4), "events": []}
+    _, plain, faded = judge.odd([summary(mine[i]) for i in ids], own, typical)
+    out = {"stars": len(ids), "limit": every.LIMIT, "odd with nothing added": round(float(plain.mean()), 4), "faded with nothing added": round(float(faded.mean()), 4), "events": []}
     print(out, flush=True)
-    ordinary = [k for k in range(len(ids)) if not plain[k]]
+    ordinary = [k for k in range(len(ids)) if not plain[k] and not faded[k]]
     ids, own, typical = [ids[k] for k in ordinary], own[ordinary], typical[ordinary]
     kinds = events(np.random.default_rng(seed))
     for name, (colour, shape) in kinds.items():
@@ -179,11 +205,12 @@ def run(seed=7):
                 part = shape(c["t"], c["t"][0], c["t"][-1])
                 caught.append(part.max() >= 0.5)
                 rows.append(summary({"t": c["t"], **{b: c[b] + depth * colour[b] * part for b in BANDS}}))
-            each, found = judge.odd(rows, own, typical)
+            each, found, faded = judge.odd(rows, own, typical)
             caught = np.array(caught)
             out["events"].append({"event": name, "depth": depth, "measured at half depth or more": round(float(caught.mean()), 4), "found": round(float(found.mean()), 4),
-                                  "found of those measured": round(float(found[caught].mean()), 4) if caught.any() else None, "by": {m: round(float(v.mean()), 4) for m, v in each.items()}})
-        print(name, [(e["depth"], e["measured at half depth or more"], e["found"]) for e in out["events"][-len(DEPTHS):]], flush=True)
+                                  "found of those measured": round(float(found[caught].mean()), 4) if caught.any() else None, "faded": round(float(faded.mean()), 4),
+                                  "faded of those measured": round(float(faded[caught].mean()), 4) if caught.any() else None, "by": {m: round(float(v.mean()), 4) for m, v in each.items()}})
+        print(name, [(e["depth"], e["measured at half depth or more"], e["found"], e["faded"], e["faded of those measured"]) for e in out["events"][-len(DEPTHS):]], flush=True)
         (HERE / "found.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 

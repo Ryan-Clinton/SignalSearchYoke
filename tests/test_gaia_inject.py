@@ -27,18 +27,27 @@ class Inject(unittest.TestCase):
         judge = inject.Judge(s, cell)
         some = [star(rng) for _ in range(100)]
         zeros, typical = np.zeros(100, int), np.full(100, judge.mad[0])
-        _, plain = judge.odd([inject.summary(x) for x in some], zeros, typical)
+        _, plain, _ = judge.odd([inject.summary(x) for x in some], zeros, typical)
         self.assertLess(plain.mean(), 0.05)
 
         def faded(x, colour):
             part = inject.dip(x["t"], x["t"][30], 20)
             return inject.summary({"t": x["t"], **{b: x[b] + 0.3 * colour[b] * part for b in inject.BANDS}})
-        each, found = judge.odd([faded(x, inject.DUST) for x in some], zeros, typical)
+        each, found, taken = judge.odd([faded(x, inject.DUST) for x in some], zeros, typical)
         self.assertGreater(found.mean(), 0.95)
         self.assertGreater(each["fades"].mean(), 0.95)
-        _, alone = judge.odd([faded(x, {"g_fov": 1, "bp": 0, "rp": 0}) for x in some], zeros, typical)       # G alone: a close double, not a fade
+        _, alone, alone_taken = judge.odd([faded(x, {"g_fov": 1, "bp": 0, "rp": 0}) for x in some], zeros, typical)       # G alone: a close double, not a fade
         self.assertLess(alone.mean(), 0.1)
+        self.assertGreater(taken.mean(), 0.95)
+        self.assertEqual(alone_taken.sum(), 0)
         self.assertEqual(every.LIMIT, 0.001)
+
+    def test_only_what_gaia_took_is_used(self):
+        import gaia_inject as inject
+        curve = {"t": np.arange(4.0), "g_fov": np.array([13.0, 13.1, 15.0, 13.0]), "bp": np.array([13.5, 11.0, 13.5, np.nan]), "rp": np.full(4, 12.5)}
+        got = inject.accepted(curve, {"g_fov": 13.0, "bp": 13.4, "rp": 12.4}, {"g_fov": 13.1, "bp": 13.6, "rp": 12.6})
+        self.assertEqual(got["t"].tolist(), [0, 1, 3])
+        self.assertEqual(np.isfinite(got["bp"]).tolist(), [True, False, False])
 
     def test_shapes(self):
         import gaia_inject as inject

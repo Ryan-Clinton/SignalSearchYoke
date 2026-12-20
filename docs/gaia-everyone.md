@@ -194,6 +194,8 @@ spectra class all three as Be stars, whose discs do this. Not in VSX.
 
 ## What this cannot say
 
+- **It finds few dips.** Of made-up 10-day dips of 0.2 mag that Gaia measured, the light score finds 4%, since eclipsing pairs fill its rarest
+  places. [gaia-fades.md](gaia-fades.md) has the search made for those.
 - Only G brighter than 15, and only stars with enough measurements in each kind.
   Faint stars, where most of the 584 million are, are counted and no more.
 - Gaia's summaries were scored, not each light curve. A short fading in a star that varies anyway is
