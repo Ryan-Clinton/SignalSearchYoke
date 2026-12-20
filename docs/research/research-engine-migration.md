@@ -1281,3 +1281,14 @@ x0002 has no gap: threshold 60.30; the detector finds 25%, 17% and 23% at streng
 to 3%); 0 of 20 held-out runs are over. Its gap at 19 to 300 on 10 blocks was what confirmed it and made its search
 owed. With common's agreement, its search in pass2 (live12-x0002-search) was taken off the queue, so no search is run
 on a gap that does not hold. The next live cell is queued after x0035's test instead.
+
+**Pending pass2 steps dropped where the 40-block re-run finds no gap (rule agreed with common, 20 December).** A
+40-block re-run under the block split is a stronger test than a 20-block one, and a 20-block run cannot overturn it.
+So where it says no gap, the hypothesis's pending steps in pass2 are taken off the queue:
+
+- x0002: its search (19 December).
+- x0025: no gap (threshold 60.55; 31% at 4.8; at 75 and 300 it finds 99%, but the baseline finds 65% and 53%; held-out
+  1 of 20; 11 of 24 radar-block control runs over, against 2 of 136 elsewhere). Its pass2 test and search are dropped.
+  Its pass2 record reads "no gap", so the owed-independent run has nothing of its to write.
+
+The owed chain was queued again in the same order without them (live13-*, then the next cell, live18-cell).
