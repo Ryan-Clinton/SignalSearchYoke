@@ -31,12 +31,12 @@ ZTF = "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves"
 WATCH = {"370895959591587712": 61392, "4322617750005006976": 61357, "1859138579047528576": 61385}
 
 
-def ztf(star, fresh=False):
-    """(times, magnitudes from the usual, errors) of ZTF's unflagged measurements, each field, filter and detector on its own usual."""
+def ztf(star, fresh=False, at=None):
+    """(times, magnitudes from the usual, errors) of ZTF's unflagged measurements, each field, filter and detector on its own usual. `at`: its (ra, dec), if known."""
     import pandas as pd
     import requests
     path = OUT / "ground" / f"ztf-{star}.csv"
-    ra, dec = place(star)
+    ra, dec = at or place(star)
     if fresh or not path.exists():
         for k in range(3):
             try:
