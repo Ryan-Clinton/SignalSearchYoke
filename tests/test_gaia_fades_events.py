@@ -1,0 +1,45 @@
+"""A period from every fade at once, on made-up fades of a long orbit and on fades with none."""
+import importlib.util
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+READY = all(importlib.util.find_spec(m) for m in ("astropy", "scipy", "pandas"))
+
+
+def nights(seed, period=None, lasts=1.0, number=12):
+    """(times of the fades, times of normal measurements)."""
+    r = np.random.default_rng(seed)
+    t = np.sort(r.integers(0, 3500, 1500) + r.uniform(0.1, 0.4, 1500)) + 57000
+    if period:
+        low = np.abs((t - 57100) % period - period / 2) < lasts / 2
+    else:
+        low = np.isin(np.arange(1500), r.choice(1500, number, replace=False))
+    return t[low], t[~low]
+
+
+@unittest.skipUnless(READY, "needs the ground-survey environment")
+class Events(unittest.TestCase):
+    def test_a_long_orbit_is_found_with_a_stray_fade_among_them(self):
+        import gaia_fades_events as fe
+        fades, normal = nights(1, 120.4)
+        got = fe.timed(fades, normal, 1.3)
+        self.assertTrue(got["found"], got)
+        self.assertAlmostEqual(got["period"], 120.4, delta=0.1)
+        got = fe.timed(np.sort(np.append(fades, 58321.7)), normal, 1.3)
+        self.assertTrue(got["found"], got)                        # left out, or taken as the other eclipse
+        self.assertAlmostEqual(got["period"], 120.4, delta=0.1)
+
+    def test_fades_at_random_have_no_period(self):
+        import gaia_fades_events as fe
+        for seed in (2, 3):
+            got = fe.timed(*nights(seed), 1.3)
+            self.assertFalse(got["found"], got)
+        self.assertIsNone(fe.timed(*nights(4, number=2), 1.3))
+
+
+if __name__ == "__main__":
+    unittest.main()

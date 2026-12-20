@@ -82,7 +82,17 @@ def gaia(star):
 
     from gaia_curves import BAD_DAYS, sound
     kept = OUT / "north" / "studied.json"
-    curve = np.array(json.loads(kept.read_text(encoding="utf-8"))[star]["curve"]) if kept.exists() else np.empty((0, 4))
+    known = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {}
+    path = OUT / "fades" / "curves" / f"{star}.parquet"           # kept by gaia_fades.py
+    if star in known:
+        curve = np.array(known[star]["curve"])
+    elif path.exists():
+        import pyarrow.parquet as pq
+        got = pq.read_table(path)
+        curve = np.stack([got[c].to_numpy(zero_copy_only=False).astype(float) for c in ("g_obs_time", "g_mag", "g_n_obs", "g_flux_over_error")], 1)
+        curve = curve[np.isfinite(curve).all(1)]
+    else:
+        curve = np.empty((0, 4))
     if not len(curve):
         return np.empty(0), np.empty(0), np.empty(0)
     curve = curve[~((curve[:, 0] >= BAD_DAYS[0]) & (curve[:, 0] <= BAD_DAYS[1]))]
@@ -90,7 +100,7 @@ def gaia(star):
     return Time(curve[:, 0] + GAIA_MJD, format="mjd", scale="tcb").tdb.mjd, curve[:, 1] - np.median(curve[:, 1]), 1.0857 / curve[:, 3]
 
 
-def seen(star):
+def seen(star, where=None):
     """(times of the fades, how deep, times of normal measurements, (every measurement's time, depth and error)). ASAS-SN's are by the night. All are BJD (TDB) - 2400000.5."""
     t, off, error = measurements(star, errors=True)
     at, down, many = by_night(t, off)
@@ -98,7 +108,7 @@ def seen(star):
     each = np.array([np.median(error[np.floor(t) == n]) for n in np.floor(at)]) / np.sqrt(many)
     k = many >= 2
     parts = [(at[k], down[k], np.hypot(each[k], 0.01), max(NIGHT, 5 * usual), 2.5 * usual)]
-    for (x, y, e), least in ((gaia(star), 0.04), (ztf(star), 0.2)):
+    for (x, y, e), least in ((gaia(star), 0.04), (ztf(star, at=where), 0.2)):
         if len(x):
             usual = max(0.004, 1.4826 * np.median(np.abs(y)))
             parts.append((x, y, np.hypot(e, usual), max(least, 8 * usual), 2.5 * usual))
