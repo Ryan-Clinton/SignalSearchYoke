@@ -170,17 +170,22 @@ def events(fades):
     return np.array([x.mean() for x in np.split(fades, np.flatnonzero(np.diff(fades) > 3) + 1)])
 
 
-def made_up(job):
-    """The fewest contradictions any period leaves for as many fades put on nights when the star was measured and normal. It tries the first
-    search only (`fits`), not the judging against a whole fitted shape, which can only add contradictions."""
-    real, normal, longest, seasons, seed = job
-    rng, nights, at = np.random.default_rng(seed), np.unique(np.floor(normal)), []
+def scattered(real, normal, seasons, rng):
+    """As many fades as the real ones, more than 3 days apart, on nights when the star was measured and normal; `seasons`: at the real ones' times of year."""
+    nights, at = np.unique(np.floor(normal)), []
     while len(at) < len(real):
         near = np.abs((nights - real[len(at)] + 182.6) % 365.25 - 182.6) <= 20
         x = rng.choice(normal[np.floor(normal) == rng.choice(nights[near] if seasons else nights)])
         if all(abs(x - y) > 3 for y in at):
             at.append(x)
-    at = np.sort(at)
+    return np.sort(at)
+
+
+def made_up(job):
+    """The fewest contradictions any period leaves for as many fades put on nights when the star was measured and normal. It tries the first
+    search only (`fits`), not the judging against a whole fitted shape, which can only add contradictions."""
+    real, normal, longest, seasons, seed = job
+    at = scattered(real, normal, seasons, np.random.default_rng(seed))
     found = fits(at, normal[np.abs(normal[:, None] - at).min(1) > 0.35], longest)
     return found[0][0] if found else None
 

@@ -26,10 +26,10 @@ class Events(unittest.TestCase):
     def test_a_long_orbit_is_found_with_a_stray_fade_among_them(self):
         import gaia_fades_events as fe
         fades, normal = nights(1, 120.4)
-        got = fe.timed(fades, normal, 1.3)
+        got = fe.timed(fades, normal, 1.3, number=20)
         self.assertTrue(got["found"], got)
         self.assertAlmostEqual(got["period"], 120.4, delta=0.1)
-        got = fe.timed(np.sort(np.append(fades, 58321.7)), normal, 1.3)
+        got = fe.timed(np.sort(np.append(fades, 58321.7)), normal, 1.3, number=3)
         self.assertTrue(got["found"], got)                        # left out, or taken as the other eclipse
         self.assertAlmostEqual(got["period"], 120.4, delta=0.1)
 
@@ -38,16 +38,17 @@ class Events(unittest.TestCase):
         got = fe.telling(np.array([1.0]), np.array([0.06]), np.array([2.0, 3.0, 4.0]), np.array([0.0, 0.0, 0.03]), np.array([0.004, 0.04, 0.004]))
         self.assertEqual(list(got), [2.0])
 
-    def test_a_period_with_many_contradictions_is_not_believed(self):
+    def test_a_fade_another_survey_rules_out_is_dropped(self):
         import gaia_fades_events as fe
-        self.assertEqual([fe.believed(*x) for x in ((254, None, 19), (1, None, 12), (0, 300, 23), (94, 279, 13), (0, 0, 4), (0, 4, 5), (0, 11, 5), (69, 274, 13))], [False, True, True, False, False, False, True, False])
+        got = fe.stray(np.array([10.0, 20.0]), np.array([0.2, 0.2]), np.array([10.0, 10.02, 20.0, 20.07]), np.array([0.2, 0.0, 0.2, 0.0]), np.full(4, 0.01))
+        self.assertEqual(list(got), [True, False])
 
     def test_fades_at_random_have_no_period(self):
         import gaia_fades_events as fe
         for seed in (2, 3):
-            got = fe.timed(*nights(seed), 1.3)
+            got = fe.timed(*nights(seed), 1.3, number=20)
             self.assertFalse(got["found"], got)
-        self.assertIsNone(fe.timed(*nights(4, number=2), 1.3))
+        self.assertIsNone(fe.timed(*nights(4, number=2), 1.3, number=20))
 
 
 if __name__ == "__main__":
