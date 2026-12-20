@@ -14,7 +14,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from gaia_eclipse import measurements
-from gaia_fades_period import HERE, OUT, visits
+from gaia_fades_period import HERE, OUT, kept_by, visits
 from gaia_rare import ztf
 
 SHORTEST, LONGEST = 0.25, 40.0
@@ -31,6 +31,7 @@ NIGHTS = 0.003                  # turns a day from a half or a third of a whole 
 MOON = (29.4, 29.65)           # days, not believed: its signals here all fall within 0.05 of 29.53
 RATIOS = (1, 2, 3, 1 / 2, 1 / 3, 3 / 2, 2 / 3)
 WORKERS = 10
+RULES = 3                       # raised when the same measurements would give another answer
 BLOCK = 12                      # periods at a time; more do not fit the processor's own memory, and take three times as long
 
 
@@ -104,7 +105,7 @@ def main():
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     periods = json.loads((HERE / "periods.json").read_text(encoding="utf-8"))
     path = HERE / "dips.json"
-    done = {s: settled(v) for s, v in json.loads(path.read_text(encoding="utf-8")).items()} if path.exists() else {}
+    done = {s: settled(v) for s, v in kept_by(path, RULES).items()}
     path.write_text(json.dumps(done, indent=1), encoding="utf-8")
     left = [stars[s] for s, v in periods.items() if not v.get("found") and not v.get("days", {}).get("found") and s not in done and s in stars]
     with ProcessPoolExecutor(WORKERS) as work:

@@ -13,6 +13,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from gaia_fades_alone import left
+from gaia_fades_bands import ARTEFACT
 from gaia_fades_events import telling
 from gaia_fades_period import HERE
 from gaia_rare import EDGE, events, groups, seen
@@ -62,7 +63,7 @@ def one(star, where, orbits):
 def main():
     orbits, bands = (json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("orbits", "bands"))
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
-    some, out = [s for s in left() if s in orbits and bands.get(s, {}).get("verdict") != "a fault in G"], {}
+    some, out = [s for s in left() if s in orbits and bands.get(s, {}).get("verdict") != ARTEFACT], {}
     with ProcessPoolExecutor(WORKERS) as work:
         jobs = [(s, work.submit(one, s, (stars[s]["ra"], stars[s]["dec"]), [(o["period"], o["its error"]) for o in orbits[s]["orbits"]])) for s in some]
         for star, job in jobs:

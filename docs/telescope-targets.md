@@ -2,7 +2,8 @@
 
 Stars found here that a 150 mm telescope in Britain can measure: what to look for, when, and
 what came of it. Observing is done with TelescopeYoke, which measures stars of magnitude
-10.5 to 16 to about 2% a night. How star 1 was found is in [gaia-everyone.md](gaia-everyone.md), and the others below.
+10.5 to 16 to about 2% a night. TelescopeYoke reads them, with every date and the error on it, from a folder the two projects share (`observing/requests` in
+the private repository `common`), checks each against its own view of the sky, and puts what it measures there. No place or view is kept here. How star 1 was found is in [gaia-everyone.md](gaia-everyone.md), and the others below.
 
 | # | Star (Gaia DR4) | Place (RA, Dec; J2017.5) | G | What to measure | Next good date | Status |
 |---|---|---|---|---|---|---|
@@ -14,6 +15,7 @@ what came of it. Observing is done with TelescopeYoke, which measures stars of m
 | 6 | 519576350012736640 | 01h 37m 19.9s, +67° 32′ 09″ | 12.3 | Two eclipses, about 0.65 and 0.7 mag, every 20.56435 days | none this winter | Possible |
 | 7 | 1983808186729549696 (TYC 3625-1772-1) | 22h 41m 31.4s, +47° 38′ 02″ | 11.5 | An eclipse of 16 days, 0.10 mag; the deep one, 0.26 mag, is in 2030 | **4 to 20 March 2027** | Dates worked out; nothing scheduled |
 | 8 | 469659419765261312 | 03h 59m 37.6s, +56° 54′ 43″ | 13.5 | An eclipse of 15 days, 0.24 mag, every 904.6 days | **9 to 24 January 2027** | Dates worked out; nothing scheduled |
+| 9 | 2011040856365236736 | 23h 39m 46.3s, +58° 46′ 53″ | 11.7 | Whether an eclipse comes at all: 0.2 mag, about 10 h, every 50.73 days | **17 January 2027, about 04:30 UTC ± 5 hours** | Dates worked out; nothing scheduled |
 
 **Status** is one of: possible, dates worked out, scheduled, observed, measured, dropped.
 
@@ -181,3 +183,20 @@ A star goes in the first table when it has a brightness TelescopeYoke can measur
 5% or more, a reason to measure it that existing surveys don't already meet, and a date or season
 when it is up in the dark. The view from the site is checked with TelescopeYoke before a date is given here.
 Results go under the star, whatever they show.
+
+## 8 and 9. Two eclipses due in January 2027
+
+Both come from [gaia-fades.md](gaia-fades.md), which has the evidence. Neither is in VSX.
+
+| | 8. 469659419765261312 | 9. 2011040856365236736 |
+|---|---|---|
+| How sure the eclipse is | Sure: four passes of each eclipse, and Gaia's orbit from two kinds of measurement | Likely: three fades, each 26 turns of 50.73 days apart, the period of Gaia's orbit |
+| Depth | 0.24 mag | About 0.2 mag |
+| Length | 14.9 days | About 10 hours, from few measurements |
+| Middle | 17 January 2027, 04:30 UTC ± 18 hours | 17 January 2027, 04:30 UTC ± 5 hours; then 8 March, about 22:00 |
+| Nights of usual brightness | Five, before 8 or after 26 January | Three, any |
+| What it adds | The first close cover of the eclipse's shape, and a middle to set against 904.6 ± 0.4 days | The first eclipse watched through, or a star that stays bright, which would rule the period out |
+
+The two middles fall at the same hour by accident. For star 8, nights that agree with each other matter more than long runs: the same filter, exposure and pointing throughout.
+
+    python tools/gaia_rare.py next 2011040856365236736 50.731

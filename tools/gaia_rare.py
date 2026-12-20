@@ -112,12 +112,17 @@ def gaia(star):
 
 def seen(star, where=None):
     """(times of the fades, how deep, times of normal measurements, (every measurement's time, depth and error)). ASAS-SN's are by the night. All are BJD (TDB) - 2400000.5."""
-    t, off, error = measurements(star, errors=True)
-    at, down, many = by_night(t, off)
-    usual = 1.4826 * np.median(np.abs(down))
-    each = np.array([np.median(error[np.floor(t) == n]) for n in np.floor(at)]) / np.sqrt(many)
-    k = many >= 2
-    parts = [(at[k], down[k], np.hypot(each[k], 0.01), max(NIGHT, 5 * usual), 2.5 * usual)]
+    parts = []
+    try:
+        t, off, error = measurements(star, errors=True)
+    except ValueError:                                         # no camera of ASAS-SN's has enough of it; the other surveys may
+        t = []
+    if len(t):
+        at, down, many = by_night(t, off)
+        usual = 1.4826 * np.median(np.abs(down))
+        each = np.array([np.median(error[np.floor(t) == n]) for n in np.floor(at)]) / np.sqrt(many)
+        k = many >= 2
+        parts.append((at[k], down[k], np.hypot(each[k], 0.01), max(NIGHT, 5 * usual), 2.5 * usual))
     for (x, y, e), least in ((gaia(star), 0.04), (ztf(star, at=where), 0.2)):
         if len(x):
             usual = max(0.004, 1.4826 * np.median(np.abs(y)))
@@ -147,7 +152,8 @@ def fits(fades, normal, longest):
     for some in np.array_split(periods, max(1, len(periods) // 20000)):
         place = np.sort((late / some[:, None]) % 1 * some[:, None], axis=1)
         gaps = np.diff(np.c_[place, place[:, 0] + some], axis=1)
-        for p in some[((gaps > longest).sum(1) <= 2) & ((gaps > longest).sum(1) > 0)]:
+        many, rest = (gaps > longest).sum(1), some - np.where(gaps > longest, gaps, 0).sum(1)      # what is left of the period is the eclipses' own length
+        for p in some[(many > 0) & (many <= 2) & (rest <= many * longest + 1e-6)]:
             both = groups(fades, p, longest)
             if both:
                 out.append((sum(int((((normal - a + EDGE) % p) < b + 2 * EDGE).sum()) for a, b in both), float(p)))
@@ -171,14 +177,20 @@ def events(fades):
 
 
 def scattered(real, normal, seasons, rng):
-    """As many fades as the real ones, more than 3 days apart, on nights when the star was measured and normal; `seasons`: at the real ones' times of year."""
+    """As many fades as the real ones, more than 3 days apart, on nights when the star was measured and normal; `seasons`: at the real ones' times of year.
+    None where the star was measured too seldom for it."""
     nights, at = np.unique(np.floor(normal)), []
-    while len(at) < len(real):
+    for _ in range(50 * len(real)):
+        if len(at) == len(real):
+            return np.sort(at)
         near = np.abs((nights - real[len(at)] + 182.6) % 365.25 - 182.6) <= 20
-        x = rng.choice(normal[np.floor(normal) == rng.choice(nights[near] if seasons else nights)])
+        some = nights[near] if seasons else nights
+        if not len(some):
+            return None
+        x = rng.choice(normal[np.floor(normal) == rng.choice(some)])
         if all(abs(x - y) > 3 for y in at):
             at.append(x)
-    return np.sort(at)
+    return np.sort(at) if len(at) == len(real) else None
 
 
 def made_up(job):
@@ -186,6 +198,8 @@ def made_up(job):
     search only (`fits`), not the judging against a whole fitted shape, which can only add contradictions."""
     real, normal, longest, seasons, seed = job
     at = scattered(real, normal, seasons, np.random.default_rng(seed))
+    if at is None:
+        return None
     found = fits(at, normal[np.abs(normal[:, None] - at).min(1) > 0.35], longest)
     return found[0][0] if found else None
 

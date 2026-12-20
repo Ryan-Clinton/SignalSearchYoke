@@ -32,8 +32,20 @@ LEAST, SHARE = 4, 0.7           # nights seen faint in the fade besides the one 
 FAINT = 0.3                     # of the depth
 LASTS = 1.0                     # days, as gaia_fades.py has it
 WORKERS = 8
+RULES = 3                       # raised when the same measurements would give another answer
 BLOCK = 2000
 HERE = Path(__file__).resolve().parent.parent / "data" / "analysis" / "gaia_overlap" / "fades"
+
+
+def kept_by(path, rules):
+    """The results kept in `path`, if the same rules made them. Those of other rules are put aside under their own name, and the search starts again."""
+    note = path.with_name("rules.json")
+    made = json.loads(note.read_text(encoding="utf-8")) if note.exists() else {}
+    if path.exists() and made.get(path.stem) != rules:
+        path.replace(path.with_name(f"{path.stem}-rules-{made.get(path.stem, 'unknown')}.json"))
+    if made.get(path.stem) != rules:
+        note.write_text(json.dumps({**made, path.stem: rules}, indent=1), encoding="utf-8")
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
 def visits(t, off):
@@ -119,7 +131,7 @@ def gaia(star):
 def main(most=None):
     stars = [x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"] if x["longest"] <= LASTS and any(f["confirmed"] for f in x["fades"])][:most]
     path = HERE / "periods.json"
-    done = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    done = kept_by(path, RULES)
     stars = [x for x in stars if "days" not in done.get(x["source_id"], {})]
 
     full = []

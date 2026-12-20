@@ -37,6 +37,7 @@ def drawn(row, number=4000):
 def against(row, fade):
     """How far the fade is from the stars lining up, in days and in orbits, and when the same eclipse comes next."""
     period, *rest = (float(row.get(n) or 0) for n in ("period", "t_periastron", "eccentricity", "arg_periastron"))
+    whole = all(row.get(n) and row.get(f"{n}_error") for n in ("period", "t_periastron", "eccentricity", "arg_periastron"))      # an error not given is not an error of nought
     x, found = drawn(row), []
     turns = np.ceil((TODAY - fade) / period)                        # counted from the fade itself, which is timed better than the orbit
     for degrees in (90, 270):
@@ -47,7 +48,7 @@ def against(row, fade):
     tilt = abs(float(row["inclination"]) - 90) if row.get("inclination") else None
     return {"solution": row["solution_type"], "period": round(period, 3), "its error": round(float(row.get("period_error") or 0), 3), "tilt": None if tilt is None else round(tilt, 1),
             "off, days": round(off, 2), "error, days": round(error, 2), "off, orbits": round(off / period, 4), "which": degrees,
-            "lined up": bool(abs(off / period) < NEAR and error / period < SURE and (tilt is None or tilt < TILT)),
+            "lined up": bool(whole and abs(off / period) < NEAR and error / period < SURE and (tilt is None or tilt < TILT)),
             "the same eclipse next": round(float(fade + turns * period), 1), "give or take": round(float(turns * float(row.get("period_error") or 0)), 1)}
 
 

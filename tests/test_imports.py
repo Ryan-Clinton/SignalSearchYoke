@@ -27,6 +27,8 @@ ELSEWHERE = {
     "tools/pickles_check.py": "turboSETI's environment, a script that runs on import",
     "tools/pickles_choices.py": "turboSETI's environment, a script that runs on import",
     "tools/parkes_false.py": "a script that takes its store from the command line on import",
+    "tools/research_lead_onoff.py": "a script that takes its block from the command line on import",
+    "tools/research_lead_peaks.py": "a script that takes its block from the command line on import",
     "tools/bliss_only.py": "a script that runs on import (reads data/)",
     "tools/gaia_everyone.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_fades.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
