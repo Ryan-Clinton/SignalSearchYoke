@@ -413,7 +413,7 @@ In this order, each a step on tools already here:
 3. **What the search can find.** Made-up dips, long fades, eclipses and slow changes put into real stars' measuring times, and run through the same scores: what share is found, by depth and length, and what is
    missed. Until then nothing is said about how common such stars are.
    *Done for light, 20 December 2026 ([gaia-fades.md](gaia-fades.md)): the ranking finds 4% of the 10-day dips of 0.2 mag that Gaia measured, for eclipsing pairs fill its rarest places. With the known kinds set aside first,
-   74%. That gives 892 northern stars that faded with no known reason. Of the 485 with short fades, 456 are searched for a period and 254 have one; the rest are being gone through.*
+   74%. That gives 892 northern stars that faded with no known reason. Of the 485 with short fades, 456 are searched: 342 are explained, nearly all as eclipsing pairs, and 114 are left to go through one by one.*
 4. **Gaia's learned picture of each star's variation** (`gaiadr4.vari_unsupervised`, 102 million stars): which lie far from all others. The columns are there; whether it finds what the five scores miss is to be tested.
 5. **The other surveys for every star listed:** ZTF and ASAS-SN as now, then TESS for short dips and NEOWISE for the infrared before and after a fade.
 6. **Faint things beside a star** (`gaiadr4.gaia_source_environment`), for stars that fade or have too much infrared.
