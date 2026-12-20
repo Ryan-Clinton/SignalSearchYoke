@@ -24,6 +24,7 @@ put right in `gaia_everyone.py`:
   does not think is the same star. Gaia's own table of which is which (`dr3_neighbourhood`) is now used.
 - Only stars odd in two ways were listed. The rarest 50 by each measure alone are now listed too.
 - The heavy companion below was weighed without its velocities' own errors.
+- Gaia publishes the velocities it rejects beside the good ones, marked, and `tools/gaia_velocity.py` used them all. Put right 20 December 2026, and all 33 stars with a sky orbit asked before were asked again. For 20 nothing changes, since Gaia rejects none of theirs. What did change is said at each star below; the most is 2228172687493835392, whose orbit the bad ones had hidden.
 - Gaia's own correction to every distance (about 0.058 mas more parallax) was left out, so far companions came out too heavy. Put right 20 December 2026.
 
 ## How many
@@ -150,8 +151,9 @@ passed much of its mass to the other. The companion weighs 5 to 9 Suns, dependin
 whether the star is the stripped remnant of one (about 1 Sun) or an ordinary giant (about 4). Which,
 needs a spectrum. Gaia's list of black-hole candidates does not have it, nor do six of
 the seven papers on such pairs of December 2026 that were searched for its number; the
-seventh (arXiv:2612.13669) could not be read. Gaia marks the velocities of
-hot stars like this as not valid for its main table, so they need confirming too.
+seventh (arXiv:2612.13669) could not be read. **Gaia rejects all 25 of these velocities, because the star has emission lines,** so all said here of the
+companion's light waits on velocities from elsewhere. That they repeat in the sky's own period to 0.8 km/s says they follow the orbit; whether their swing is the star's true one is not known
+(`tools/gaia_velocity.py 5313528758879725952 rejected`).
 
 ### 5849475698846179968: a long eclipsing pair
 
@@ -236,13 +238,35 @@ Four were tested against their own velocities, and none is a dark companion that
 | Star | What the velocities say |
 |---|---|
 | 4254464831022874240 | Gaia-BHOI-079, which Gaia has refuted. They do repeat in 83.3 days, as the sky orbit does (83.6), but swing by 6.9 ± 0.8 km/s where a dark companion of about 10 Suns needs 50, and a quarter of a turn out of step |
-| 1635836292952239104 | No orbit; scattered by up to 1,000 km/s, so most likely not sound |
-| 2254761318192990592 | The same |
-| 2060571037709464064 | No orbit of that period. Its companion is seen to shine: it is [eclipsed](gaia-fades.md) |
+| 1635836292952239104 | Gaia rejects 18 of its 44, and those made nearly all the scatter. The 26 good ones swing by 9 ± 7 km/s on the sky's orbit, where a dark companion needs 65 |
+| 2254761318192990592 | The same: 36 of 58 rejected, and the 22 good ones swing by 2 ± 6 km/s, where a dark companion needs 36 |
+| 2060571037709464064 | No orbit of that period, with the 2 of 25 that Gaia rejects left out or in. Its companion is seen to shine: it is [eclipsed](gaia-fades.md) |
 
 So this score finds candidates, and the velocities and Gaia's own table are to be asked before anything is said of one.
 
-The 6 of the 33 with a heavy companion were tested the same way, with 13 others high on the list. In four the velocities and the sky give one orbit; in the rest the velocities are too few or too scattered to settle it:
+### 2228172687493835392: a companion of two Suns or more that does not show
+
+A star of G 14.0 in Cepheus, 4,900 K, 1,900 parsecs away and a little evolved. Gaia has an orbit for it from its path on the sky, and weighs the two at 1.7 and 3.5 Suns (2.6 to 4.5). It was passed over here because its velocities ran from −892 to +894 km/s.
+Gaia rejects 10 of the 37, the wildest among them. **The 27 good ones follow an orbit** (20 December 2026):
+
+| | From the velocities alone | From the sky |
+|---|---|---|
+| Period, days | 98.58 ± 0.09 | 97.77 ± 0.19 |
+| Eccentricity | 0.47 | 0.61 ± 0.12 |
+| Swing of the star | 52 ± 6 km/s | 68 (55 to 83) if the companion is dark |
+
+They fit to within their errors (chi squared 18.7 for 21). Each velocity left out in turn is foretold to 6.8 km/s, where the errors are about 6, and none of 200 shuffled sets comes near (194 at the least). Of the ten rejected, five lie within two errors of the same orbit, and five do not.
+
+**The companion weighs at least 2.1 Suns if the star is 1 Sun, and 2.6 (2.1 to 3.2) if it is 1.7.** A single ordinary star so heavy would outshine the one seen, and the two swings allow a dark one. So it is a neutron star or black hole, a close pair of lesser stars, or a fault not found yet. What speaks against haste:
+
+- The two periods differ by 3.8 errors. Gaia used the velocities in its own work on the orbit (`rv_used` is 1), perhaps the bad ones too.
+- A close pair of two stars of 1.2 Suns would give about a third of the light. The swings make that unlikely, not impossible. Its lines would also hold back the swing seen, and the companion would then be heavier.
+- Other stars here with sky orbits near 98 days (1635836292952239104 at 97.5, 2254761318192990592 at 99.6) turned out to be no such thing, so that period may be one Gaia makes by itself. The velocities are what sets this star apart.
+
+ZTF has 1,406 measurements, steady to 0.0135 mag, with no swing over 0.002 at that period. No other star as bright as G 20 lies within 7 arcseconds. It is not in Gaia's table of black-hole candidates, and no abstract on arXiv gives its number; the lists inside papers have not been gone through, and SIMBAD did not answer.
+**What would settle it:** velocities from the ground at the two ends of the orbit, and a spectrum sharp enough to show a second set of lines.
+
+The 6 of the 33 with a heavy companion were tested the same way, with 13 others high on the list. In four the velocities and the sky give one orbit; in the rest the velocities are too few or too scattered to settle it, but for 2228172687493835392, above, once the bad ones are left out:
 
 | Star | Orbit | Companion | Its share of the light |
 |---|---|---|---|

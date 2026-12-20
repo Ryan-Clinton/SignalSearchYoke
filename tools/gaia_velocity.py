@@ -1,11 +1,14 @@
 """Tests an orbit Gaia read from a star's path on the sky against the star's own velocities, and asks whether its companion shines.
 
-    .venv-gaia\\Scripts\\python tools/gaia_velocity.py SOURCE_ID
+    .venv-gaia\\Scripts\\python tools/gaia_velocity.py SOURCE_ID [rejected]
 
 Gaia DR4 publishes the velocity of each passage in bulk files. The orbit is fitted to them alone, so its period is a check
 on the one from the sky. Gaia measures the path of the pair's light; the velocities measure the star's. A dark companion
 leaves the two the same size. One that shines pulls the light towards itself, and the star then moves faster than the path
 of the light says: the difference gives the companion's share of the light.
+
+Gaia publishes the velocities it rejects beside the good ones. They are left out, and counted by reason; `rejected` puts them back, for a star that has no others.
+Two stars in one spectrum can hide each other's movement, so what is found holds only for a companion too faint to show there.
 
 It is a check only where Gaia's orbit did not use the velocities itself, which `rv_used` says and is printed.
 """
@@ -22,6 +25,11 @@ from gaia_curves import GAIA_MJD, address
 from gaia_orbit import EPOCH, ask
 
 BULK = "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/RvsEpochParametersSingle/"
+NUMBERS = ("obs_time_rv", "radial_velocity", "radial_velocity_error")
+WANTED = (*NUMBERS, "rv_validity_flag", "rv_invalid_reason", "rv_assumed_sb2")
+REASONS = {1: "hot star", 3: "emission lines", 6: "error over 1,000 km/s", 8: "a bright neighbour", 9: "likely outlier", 10: "goes with the scan angle", 11: "none given",
+           12: "scatter over 577 km/s", 13: "wrong template", 14: "two methods disagree", 15: "measured twice", 16: "only one good", 17: "no temperature", 62: "double-lined or other"}
+#           bits of rv_invalid_reason, from Gaia's data model for rvs_epoch_parameters_single
 AU_DAY = 1731.45684             # km/s in one astronomical unit a day
 FUNCTION = 1.0361e-7            # Suns in one day (km/s)^3
 DRAWS = 200_000
@@ -32,8 +40,8 @@ ORDER = ("ra", "dec", "parallax", "pmra", "pmdec", "semi_major_axis", "arg_peria
 SETTLED = 0.2                   # the scatter an orbit may leave, as a share of what was there, to be believed
 
 
-def velocities(star):
-    """(MJD, km/s, error) of the star's passages that gave a velocity Gaia calls valid."""
+def passages(star):
+    """{column: values} of the star's passages that gave a velocity, the rejected ones too, with "mjd" added."""
     files = [line.split("\t")[0].removeprefix("./") for line in requests.get(BULK + "_data_file_sizes.txt", timeout=60).text.splitlines()]
     region = {f: f.split("region=")[1].split("/")[0] for f in files if "region=" in f}
     mine = max((r for r in set(region.values()) if address(star).startswith(r)), key=len)
@@ -44,13 +52,30 @@ def velocities(star):
             for g in range(whole.num_row_groups):
                 span = whole.metadata.row_group(g).column(column).statistics
                 if span.min <= star <= span.max:
-                    got = whole.read_row_group(g, ["source_id", "obs_time_rv", "radial_velocity", "radial_velocity_error"])
+                    got = whole.read_row_group(g, ["source_id", *WANTED])
                     got = got.filter(pc.equal(got["source_id"], star))
                     if got.num_rows:
-                        t, v, e = (np.array(got[c].to_pylist(), float) for c in ("obs_time_rv", "radial_velocity", "radial_velocity_error"))
+                        out = {c: np.array(got[c].to_pylist(), float if c in NUMBERS else None) for c in WANTED}
+                        t, v, e = (out[c] for c in NUMBERS)
                         good = np.isfinite(t + v + e) & (e > 0)
-                        return t[good] + GAIA_MJD, v[good], e[good]
+                        return {"mjd": t[good] + GAIA_MJD, **{c: x[good] for c, x in out.items()}}
     raise SystemExit("Gaia publishes no velocities of this star's passages")
+
+
+def refused(got):
+    """{reason: how many} of the passages Gaia rejects. One passage can have more than one reason."""
+    out = {}
+    for reason in got["rv_invalid_reason"][~got["rv_validity_flag"].astype(bool)]:
+        for bit in (b for b in range(64) if int(reason) >> b & 1):
+            out[REASONS.get(bit, f"reason {bit}")] = out.get(REASONS.get(bit, f"reason {bit}"), 0) + 1
+    return out
+
+
+def velocities(star, rejected=False):
+    """(MJD, km/s, error) of the star's passages that gave a velocity Gaia calls valid, or of all of them if `rejected`."""
+    got = passages(star)
+    good = got["rv_validity_flag"].astype(bool) | rejected
+    return got["mjd"][good], got["radial_velocity"][good], got["radial_velocity_error"][good]
 
 
 def velocity(p, mjd):
@@ -134,7 +159,7 @@ def judged(orbit, swing, error, masses=(0.5, 1, 2, 4), draws=DRAWS, seed=2, corr
     return out
 
 
-def main(star):
+def main(star, rejected=False):
     rows = [r for r in ask(f"SELECT * FROM gaiadr4.nss_two_body_orbit WHERE source_id={star}") if r["semi_major_axis"] and r["inclination"]]
     if not rows:
         raise SystemExit("Gaia has no orbit of this star's light on the sky")
@@ -144,7 +169,11 @@ def main(star):
     orbit["parallax"] = (orbit["parallax"][0] - bias, orbit["parallax"][1])
     print(f"parallax {orbit['parallax'][0]:.4f} mas, Gaia's correction of {-bias:+.4f} included")
     print(f"Gaia used the velocities in its orbit: {rows[0].get('rv_used', 'not said')} (0 is no)")
-    mjd, v, each = velocities(star)
+    got = passages(star)
+    print(f"{len(got['mjd'])} velocities, {int((~got['rv_validity_flag'].astype(bool)).sum())} rejected by Gaia{', used here all the same' if rejected else ''}: {refused(got)}; "
+          f"{int(got['rv_assumed_sb2'].astype(bool).sum())} double-lined")
+    good = got["rv_validity_flag"].astype(bool) | rejected
+    mjd, v, each = (got[c][good] for c in ("mjd", "radial_velocity", "radial_velocity_error"))
     if len(v) < 9:
         raise SystemExit(f"only {len(v)} velocities: too few for an orbit")
     print("round orbits of any period at all, (days, chi squared):", [(round(p, 2), round(c, 1)) for p, c in any_period(mjd, v, each)])
@@ -165,4 +194,4 @@ def main(star):
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]))
+    main(int(sys.argv[1]), "rejected" in sys.argv[2:])

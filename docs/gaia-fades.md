@@ -135,37 +135,49 @@ Harvard's photographic plates ([DASCH](https://dasch.cfa.harvard.edu/)) measured
 0.36 and 0.85 mag faint nine days apart, like 2017's, but with the plates shuffled chance does as well 84 times in 100. There was a plate near enough to show such a fade only a fifth of the time,
 so one could have been missed.
 
-**What crossed it was large and light** (`tools/gaia_crossing.py`). The giant is about 18 Suns across its radius and 2.3 Suns in mass, from its light, distance and temperature. An opaque round body crossing it evenly fits all 34 nights and passes of that spring:
+**Something large crossed it. What, is open** (`tools/gaia_crossing.py`). An opaque round body crossing evenly fits all 34 nights and passes of that spring. The giant's size comes from its light, distance and temperature. Where the body shines as well, the light is shared between the two:
 
 | | A dark body | A star as bright for its size as the giant |
 |---|---|---|
-| Its radius, in Suns | at least 11 | 14 to 22 |
-| Speed across | 18 to 22 km/s | 19 to 24 km/s |
+| The giant's radius and mass, in Suns | 17.8 and 2.3 | 12.6 (11 to 14) and 1.1 (0.9 to 1.4) |
+| The body's radius | at least 11 | 11 to 14 |
+| Speed across | 18 to 22 km/s | 14.5 to 15.6 km/s |
 | First touch to last | 24 to 26 days | 26 to 28 days |
+| A round orbit at that speed | by its mass, unknown | 8.2 to 9.5 AU, 15.5 to 19 years |
 
-By the shape of the fade alone a second giant would do, on an orbit of some 9 to 17 years. **The velocities are against it.** A body in front pulls the giant towards us, and one as heavy as the giant on such an orbit would change its velocity by several km/s a year just then. Gaia's 41 velocities,
-from 2014 to 2020, change by 0.62 ± 0.13 km/s a year the other way. With that body's pull and nothing else, they miss by (chi squared; 80 for no pull at all):
+The masses rest on Gaia's gravity for the star and are good to about a factor of two.
 
-| Mass of the body, in Suns | 0.01 | 0.1 | 0.3 | 0.5 | 1 | 2.3 |
-|---|---|---|---|---|---|---|
-| On a round orbit | 83 | 115 | 202 | 293 | 475 | 633 |
-| On the best orbit of any, up to an eccentricity of 0.9 | 73 | 66 | 106 | 120 | 145 | 163 |
+**1. A dark body.** It would swing the giant, and with it all the light there is. Gaia's 41 velocities (all marked valid, none double-lined) and its 88 passes on the sky were fitted together, on every orbit with that speed. How much worse they fit than with no body at all (chi squared; 9 is three errors):
 
-So a body of 0.3 Suns or more is unlikely, and no star so light is 11 Suns in radius. What is left is **something wide, thick and light: a disc or cloud of dust about a small companion, or dust by itself.** Grains large enough, or dust thick enough, dim all colours alike, as seen. The giant
-[VVV-WIT-08](https://arxiv.org/abs/2106.05300) dimmed once, in all colours alike, by 97% in 2012. Its cause is not settled either, but those who found it suggest a class of giants hidden now and then by a disc about a companion.
+| Mass of the body, in Suns | 0.1 | 0.3 | 0.5 | 1 | 2.3 |
+|---|---|---|---|---|---|
+| The giant 2.3 Suns: round orbit | 13 | 51 | 91 | 170 | 234 |
+| the best of any, to an eccentricity of 0.9 | 3 | 10 | 16 | 26 | 34 |
+| The giant 4 Suns: round orbit | 4 | 14 | 25 | 49 | 87 |
+| the best of any | −5 | 4 | 6 | 10 | 16 |
 
-**The infrared is steady.** NEOWISE measured it on 21 half-yearly visits from March 2014 to March 2024. At 3.4 and 4.6 microns every visit is within about 0.015 mag of the usual 8.69 and 8.78. None fell in the fade: the nearest are MJD 57833, 26 days before the first faint night, and 58001.
-W1 − W2 is −0.09, as for a bare giant of its kind. So there is no sign of dust warm enough to glow at these wavelengths, near the giant or in what crossed it. Cold dust would not show.
+If the body is dark, a heavy one is disfavoured. **But this is no upper limit to its mass:** it turns on the giant's own mass, on the orbit, on nothing else pulling, and nearly wholly on the velocities, for the path on the sky adds little. A light one needs to be wide and thick: a disc or cloud of dust about a small companion, or dust by itself.
 
-What this rests on: the body is taken as round, opaque and steady in speed, and its deepest light is known from one night. The velocities' slow change the other way has no cause named, and a third body strong enough to cause it could hide some of the pull; a drift left wholly free
-hides nearly all of it, but would itself need a pull of several km/s a year by chance opposite. The velocities also scatter by more than their errors (55 for 39 even with an even change). **What would settle it:** a spectrum now and then for a few years, for the velocity; and a second
-fade, for which nothing can be dated.
+**2. A second giant.** The velocities say nothing against it. Two stars alike in one spectrum move opposite ways, so the middle of their lines stays still; nor would the middle of their light move on the sky. Two other things were asked:
+
+- **Its own eclipse**, when the first giant hides it, would be as deep. ASAS-SN saw no other fade from 2015 to 2026, but has a gap of some three months in each year. 24% of the round orbits, and 55% of orbits of any shape, would have kept both that eclipse and a repeat out of sight.
+- **The width of its lines** (`tools/gaia_widths.py`), which would shrink as the two velocities close and grow as they part. Gaia's widths, with its instrument's blur taken out, fall by 3.8 km/s a year: from about 20 to 27 km/s in 2015 and 2016 to 8 to 10 in 2018 and 2019. That is 5.2 errors, and none of 626 stars as bright in the same part of the sky has so sure a change
+  (the surest fall is 3.5). The scan angle does not explain it. In the spectra themselves the early lines are broader than the late ones by a blur of 11.5 km/s, but the instrument does that too: 24 giants alike show 4.1 to 9.9. Doubled lines fit no better than blurred ones.
+
+So the lines probably did narrow. Two stars' velocities closing would do that, and no other cause is known here; but no second set of lines is seen, and on a round orbit they should have parted again after 2017, which they did not.
+
+**The infrared is steady.** NEOWISE measured it on 21 half-yearly visits from March 2014 to March 2024. At 3.4 and 4.6 microns every visit is within about 0.015 mag of the usual 8.69 and 8.78, and W1 − W2 is −0.09, as for a bare giant of its kind. **That does not rule dust out:** none of the visits fell in the fade (the nearest are MJD 57833 and 58001),
+and cold dust would not show.
+
+**What would settle it:** one spectrum sharper than Gaia's, at a date when the two velocities differ, shows one set of lines or two. A second fade would give the period, and no date can be given for one.
+
+An earlier version of this page said that a body of 0.3 Suns or more is unlikely. That is withdrawn: it took the velocities as the giant's own whatever the body was, and gave the giant all the light even where the body shone.
 
 The [ASAS-SN search for such stars](https://arxiv.org/abs/2507.19594) took only those between g 13 and 14, and this one is brighter.
 
 ### 1105208987794187392: an eclipsing pair of about six years
 
-Gaia has 93 velocities of it. The two eclipses are 1,554 days apart, but that is not the period: with it the velocities miss by 161 (chi squared). If each star
+Gaia has 92 good velocities of it, and one it rejects, which changes nothing below. The two eclipses are 1,554 days apart, but that is not the period: with it the velocities miss by 161 (chi squared). If each star
 hides the other in turn, they miss by 80, as chance alone would. The orbit is then **2,172 +- 30 days**, with an eccentricity of 0.47. Most periods in that range would put an eclipse on a night seen normal.
 One near 2,195 days does not, and it agrees with one faint night, 12 January 2025. The next eclipse of the kind seen in April 2023 is then due about April 2029.
 
@@ -318,7 +330,7 @@ A red star of G 13.7 in Cygnus, with one short fade in Gaia. ASAS-SN and ZTF sho
 **The period is 1,075.17 ± 0.08 days.** The eclipses are 426 days apart and not 538, so the orbit is not round. Both have a flat floor, as when one star passes wholly in front of or behind the other.
 Gaia found the same orbit from the star's movement on the sky: 1,091 ± 7 days, seen edge-on (91.4 ± 1.3 degrees). That did not go into the fit of the eclipses.
 
-Gaia's orbit alone made this one of the strongest cases for a dark companion. An eclipse of each star by the other means both shine, so it is not one. Its velocities jump by up to 100 km/s and follow no orbit of three years.
+Gaia's orbit alone made this one of the strongest cases for a dark companion. An eclipse of each star by the other means both shine, so it is not one. Its velocities run from 40 to 200 km/s, where their errors are about 6, and follow no orbit of three years. (Two more that Gaia rejects are left out, 20 December 2026.)
 That is not explained; a close pair within the wide one would do it, and so would faulty velocities.
 
 It is not in VSX, nor in Gaia's or ZTF's lists of eclipsing pairs. SIMBAD has nothing within 5 arcseconds of it. ASAS-SN also has single faint nights outside the eclipses, up to 0.25 mag. ZTF measured it within two days of ten of them and saw nothing, so those are ASAS-SN's faults. The seven since December 2025 have no ZTF measurement beside them.
