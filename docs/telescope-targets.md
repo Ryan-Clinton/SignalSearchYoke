@@ -78,7 +78,7 @@ Stars 3, 5 and 6 have their second eclipse well off the half-way point (0.27, 0.
 eclipsing pairs. **ASAS-SN's own list (VizieR II/366, 2021) has two of them**, which an earlier version of this page missed by asking the wrong table: star 4 as an eclipsing pair,
 ASASSN-V J032634.44+420014.3, with twice the period found here (5.3556 days), and star 6 as ASASSN-V J013719.92+673209.6, a rotating star, uncertain, with no period. Gaia DR4 itself classes all but star 6 as eclipsing. Its table of eclipsing pairs has star 2 with the period found here, star 4
 with twice it, star 3 with a wrong one, and not stars 5 and 6. ATLAS's list has stars 4 and 5 as "dubious", star 4 with the right period (2.6785 days). An earlier version
-of this page said ATLAS had no usable period for it, which was wrong. SIMBAD has not been asked: its servers in France, the United States and South Africa were all down.
+of this page said ATLAS had no usable period for it, which was wrong. SIMBAD, asked through Harvard's copy on 20 December 2026, has none of stars 1 to 6.
 Papers have not been searched properly either, so none is called a discovery.
 
 **Where they would be reported:** VSX takes variable stars found in public survey data, without observations of one's own, with a
@@ -131,7 +131,7 @@ nearly 8 magnitudes fainter or more.
 It would be the first good cover of the shallow eclipse's whole shape.
 
 **Not claimed as a discovery.** Gaia's orbit is published in DR4, and DR3 already had its velocity changing as a companion would make it. Its eclipses are marked in neither.
-VizieR's lists of variable and binary stars, Zenodo, arXiv and web searches of its names gave nothing else (19 December 2026). SIMBAD was down. A report on
+VizieR's lists of variable and binary stars, Zenodo, arXiv and web searches of its names gave nothing else (19 December 2026). SIMBAD has it as a plain star with one paper (20 December). A report on
 this star and stars 3, 5 and 6, made by `tools/eclipse_report.py`, is at <https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/> (version 1.0, 19 December 2026, doi:10.5281/zenodo.25430223).
 
 ## The search of the northern sky
