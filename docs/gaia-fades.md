@@ -89,7 +89,7 @@ confirmed fade of 39 of those, and sees 24 of them fade. 28 of the 45 are hotter
 | 2798390034813461760 | 13.2, 5,300 K | Slow fades of 0.08 mag late in 2018, 2019 and 2020, one perhaps late in 2014, and none since |
 | 158579233476358144 | 10.6, giant, 4,700 K | A double fade, July 2017 to January 2018, 0.15 then 0.08 mag, deeper in blue |
 
-None is in VSX. SIMBAD did not answer for them. Around each of the 45, up to 40 stars nearby were measured at the same moments, and no more than 1 in 10 of them dimmed: these are no fault of Gaia's.
+None is in VSX. SIMBAD did not answer for them. Around each of the 45, up to 40 stars nearby were measured at the same moments, and no more than 1 in 10 of them dimmed: these are no fault of Gaia's. The same holds for all 676 confirmed fades of the 532 that had 5 such neighbours or more: in none did a fifth of them dim.
 
 ### 4474736351929729024: something large crossed a giant
 
@@ -119,6 +119,5 @@ One near 2,195 days does not, and it agrees with one faint night, 12 January 202
 
 ## Next
 
-- The stars beside each of the 532 are being asked whether they dimmed at the same moments (`neighbours`), which would be a fault of Gaia's.
-- The short fades are mostly eclipses, by their look: their periods are to be searched for.
+- The 487 stars with short fades are mostly eclipsing pairs, by their look. `tools/gaia_fades_period.py` searches each for a period. Those with none are looked at next.
 - SIMBAD and the papers are to be gone through for the four above, before any is called new.
