@@ -8,7 +8,7 @@ try:
     import numpy as np
     import scipy  # noqa: F401
     from gaia_tess import watch
-    from gaia_tess_images import light, sure
+    from gaia_tess_images import light, plant, sure
 except ImportError:
     np = None
 
@@ -32,6 +32,16 @@ class Images(unittest.TestCase):
         self.assertEqual(len(dips), 1)
         self.assertAlmostEqual(dips[0]["mjd"], 58812.0, delta=0.05)
         self.assertAlmostEqual(dips[0]["depth"], 0.176, delta=0.02)
+
+    def test_a_planted_dip_comes_out_as_deep_as_it_went_in(self):
+        r = np.random.default_rng(2)
+        t = np.arange(58800, 58825, 1 / 48)
+        star = np.zeros((11, 11))
+        star[4:7, 4:7] = [[50, 120, 50], [120, 400, 120], [50, 120, 50]]
+        images = star + 200 + r.normal(0, 1, (len(t), 11, 11))
+        dips = sure(watch(1, light(t, plant(t, images, Where(), {"ra": 0, "dec": 0}, [(58810.0, 0.1, 0.25)]), Where(), {"ra": 0, "dec": 0})))
+        self.assertEqual(len(dips), 1)
+        self.assertAlmostEqual(dips[0]["depth"], 0.1, delta=0.015)
 
 
 if __name__ == "__main__":

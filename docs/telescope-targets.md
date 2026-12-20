@@ -223,8 +223,12 @@ when it is up in the dark. Before that, as much as the star is worth:
 1. TESS, ZTF, ASAS-SN and NEOWISE are asked whether they have already answered the question.
 2. `tools/gaia_known.py all` asks every list, and the papers it leads to are read, with their tables.
 3. The table above says what others had, what was added here, what is open, and what a night would add. If that is nothing, the star is not asked for.
+4. The request in common's `observing/requests` carries what TelescopeYoke needs and nothing it has to find out again: the star's names (Gaia, TIC, others), its kind
+   in the lists and the papers on it, its usual brightness and the light curves that show it, the question and the explanations the night can tell apart, the
+   event foretold with its error, the change expected and so how precise a measurement must be, the measurements before and after that the change is judged
+   against, the filters, the priority and the last useful date, and what earlier nights gave. When and how long it can be seen, exposures and the kit are TelescopeYoke's.
 
-Something that won't wait can be asked for first and looked into after. The view from the site is checked with TelescopeYoke before a date is given here.
+Something that won't wait can be asked for first and looked into after: the January giant's measurements before its eclipse are not held up for the lists. The view from the site is checked with TelescopeYoke before a date is given here.
 Results go under the star, whatever they show.
 
 ## 8 and 9. Two eclipses due in January 2027

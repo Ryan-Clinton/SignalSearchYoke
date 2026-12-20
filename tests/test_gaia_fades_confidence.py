@@ -29,6 +29,15 @@ class Confidence(unittest.TestCase):
         self.assertEqual(said(a=self.survey(1, deep=0), b=self.survey(2, deep=0)), "possible")
         self.assertEqual(fc.level(None, False, True, False), "orbit")
 
+    def test_tess_explains_only_a_fade_in_an_eclipse_of_the_star_itself(self):
+        import gaia_fades_confidence as fc
+        timed = {"s": {"middle": 59000.0, "period": 10.0, "length": 0.4, "covariance": [[1e-8, 0], [0, 1e-10]], "eclipses": [1, 2]}}
+        self.assertEqual(fc.tess_says("s", {"mjd": [58000.05, 58000.1]}, timed, {"s": {"could be it": ["s"]}})[0], "eclipses in TESS")
+        self.assertEqual(fc.tess_says("s", {"mjd": [58003.0]}, timed, {"s": {"could be it": ["s"]}})[1]["why"], "an eclipsing pair, but Gaia's fade is not in one of its eclipses")
+        self.assertEqual(fc.tess_says("s", {"mjd": [58000.0]}, timed, {"s": {"could be it": ["s", "t"]}})[0], "not explained")
+        self.assertEqual(fc.tess_says("s", {"mjd": [58000.0]}, timed, {})[0], "not explained")
+        self.assertIsNone(fc.tess_says("u", {"mjd": [58000.0]}, timed, {}))
+
     def test_a_survey_that_sees_nothing_there_counts_against(self):
         import gaia_fades_confidence as fc
         sees = {"as good at random": 0.0, "errors": 20, "eclipses": [3, 9], "in the middle": 5, "normal there": 0}

@@ -1,6 +1,7 @@
 """How sure is each explanation of a short fade? One test for all of them, whichever search gave the period.
 
     python tools/gaia_fades_confidence.py [WORKERS]              data/analysis/gaia_overlap/fades/confidence.json
+    python tools/gaia_fades_confidence.py tess                   TESS's word and the stars left only, the searches' grades kept
 
 The searches each have a bar of their own, some of them low. Here every period is put to each survey by itself, Gaia, ASAS-SN and ZTF: timed from the fade
 in Gaia, is the survey fainter in the eclipse than it is for nearly all of OTHERS periods taken at random nearby? Gaia's fade itself is left out. The period
@@ -16,6 +17,12 @@ possible        the rest
 
 The good measurements in mid-eclipse of every survey count against it, also of those that do not see it. A survey too noisy to tell is not counted. The
 evidence itself is kept beside the word.
+
+Every star has one record here, whatever explains it or does not, so that one file answers which are left:
+eclipses in TESS            timed in TESS (gaia_tess_times.py), its pixels say the star itself (gaia_tess_pixels.py), and Gaia's fade falls in one of
+                            the eclipses foretold. Found to eclipse is not enough: a fade at another time is something more, and stays open
+not explained               the rest, with why: an eclipsing pair whose eclipses miss Gaia's fade, eclipses whose pixels do not say the star, or nothing,
+                            with what colours in Gaia say of the fade (gaia_fades_bands.py)
 """
 import json
 import os
@@ -163,6 +170,27 @@ def explained(found, dips, every, orbits, repeats, by_hand=None):
     return (way, sum(ways.values(), []) or [o["period"] for o in lined_up], [(o["period"], o["its error"]) for o in orbits], [(o["period"], o["its error"]) for o in lined_up if o["tilt"] is not None], bool(ways["repeats"]))
 
 
+def tess_says(star, fade, timed, pixels):
+    """(level, what it rests on) from TESS, or None where TESS timed no eclipses."""
+    got = timed.get(star)
+    if not got:
+        return None
+    from gaia_tess_times import due
+    whose = (pixels.get(star) or {}).get("could be it")
+    misses = []
+    for at in fade["mjd"]:
+        turn = round((at - got["middle"]) / got["period"])
+        when, error = due(got, turn)
+        misses.append(abs(at - when) - got["length"] / 2 - 3 * error)
+    near = round(float(min(misses)) * 24, 1)
+    rests = {"period": got["period"], "middle": got["middle"], "eclipses timed": len(got["eclipses"]), "pixels say": whose, "hours from the fade to an eclipse": max(near, 0)}
+    if near > 0:
+        return "not explained", {**rests, "why": "an eclipsing pair, but Gaia's fade is not in one of its eclipses"}
+    if whose != [star]:
+        return "not explained", {**rests, "why": "eclipses in TESS, but its pixels do not say they are the star's"}
+    return "eclipses in TESS", rests
+
+
 def main(workers):
     kept = {n: json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("periods", "dips", "events", "orbits", "repeats")}
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
@@ -174,20 +202,37 @@ def main(workers):
             jobs.append((stars[star], x["fade"], periods, *more))
     with ProcessPoolExecutor(workers) as work:
         out = {star: {"by": by[star], **got} for star, got in work.map(one, jobs, chunksize=4)}
-    (HERE / "confidence.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
-    print(f"{len(out)} of {len(kept['periods'])} stars have an explanation")
-    bands = json.loads((HERE / "bands.json").read_text(encoding="utf-8"))
-    timed = HERE / "tess_times.json"
-    tess = [x for x in (json.loads(timed.read_text(encoding="utf-8")) if timed.exists() else {}) if x in kept["periods"] and x not in out]
-    print(f"{len(tess)} more eclipse in TESS (tools/gaia_tess_times.py), and are not graded here")
-    rest = [bands[x]["verdict"] for x in kept["periods"] if x not in out and x not in tess]
-    print(f"{len(rest)} have none: " + ", ".join(f"{w} {rest.count(w)}" for w in dict.fromkeys(rest)))
+    print(f"{len(out)} of {len(kept['periods'])} stars have an explanation from the searches")
     for way in (*dict.fromkeys(by.values()), None):
         some = [v["level"] for v in out.values() if way in (None, v["by"])]
         print(f"  {way or 'all'}: {len(some)}; " + ", ".join(f"{w} {some.count(w)}" for w in ("repeating", "one survey", "orbit", "possible")))
+    whole(out, kept["periods"])
+
+
+def whole(out, periods):
+    """Adds TESS's word and the stars left to the searches' record, writes confidence.json, and counts."""
+    bands = json.loads((HERE / "bands.json").read_text(encoding="utf-8"))
+    timed, pixels = ({} if not (HERE / f"{n}.json").exists() else json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("tess_times", "tess_pixels"))
+    for star, x in periods.items():
+        if star in out:
+            continue
+        said = tess_says(star, x["fade"], timed, pixels)
+        out[star] = {"by": "TESS" if said and said[0] == "eclipses in TESS" else None, "level": said[0] if said else "not explained",
+                     **({"TESS": said[1]} if said else {}), "colours in Gaia": bands.get(star, {}).get("verdict")}
+    (HERE / "confidence.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    tess = [s for s, v in out.items() if v["by"] == "TESS"]
+    rest = [v for v in out.values() if v["level"] == "not explained"]
+    print(f"{len(tess)} more eclipse in TESS, the star itself, with Gaia's fade in an eclipse; {len(rest)} of {len(out)} are not explained: "
+          + ", ".join(f"{w} {[v['colours in Gaia'] for v in rest].count(w)}" for w in dict.fromkeys(v["colours in Gaia"] for v in rest)))
+    for v in rest:
+        if "TESS" in v:
+            print(f"  open after TESS: {v['TESS']['why']}, {v['TESS']['period']:.4f} days, {v['TESS']['hours from the fade to an eclipse']} h")
 
 
 if __name__ == "__main__":
     os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")          # for the workers, one thread each
-    count = next((int(a) for a in sys.argv[1:] if a.isdigit()), WORKERS)
-    main(count)
+    if "tess" in sys.argv[1:]:
+        kept = json.loads((HERE / "confidence.json").read_text(encoding="utf-8"))
+        whole({s: v for s, v in kept.items() if v["by"] not in ("TESS", None)}, json.loads((HERE / "periods.json").read_text(encoding="utf-8")))
+    else:
+        main(next((int(a) for a in sys.argv[1:] if a.isdigit()), WORKERS))

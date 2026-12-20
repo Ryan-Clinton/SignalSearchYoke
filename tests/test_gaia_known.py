@@ -26,6 +26,12 @@ class Known(unittest.TestCase):
         empty = "#RESOURCE=yCat_2\n#Name: Y/2\n#Title: Empty\n#Table\tY_2_b:\n#Name: Y/2/b\nTIC\tPer\n\td\n---\t---\n"
         self.assertEqual(gk.tables(head + "TIC\tPer\n\td\n---\t---\n123\t4.5\n" + empty), {"X/1/a": ["A list", "TIC=123 Per=4.5"]})
 
+    def test_a_failed_query_is_no_answer(self):
+        import gaia_known as gk
+        self.assertTrue(gk.failed('#INFO\tQUERY_STATUS="ERROR"\tTable not found\n'))
+        self.assertFalse(gk.failed("#INFO\tservice_protocol=ASU\n#INFO\tcontact=x\n"))
+        self.assertEqual([gk.result(r) for r in (None, [], ["a"], ["a", "b"])], ["no answer", "not in this list", "listed", "listed, more than one"])
+
 
 if __name__ == "__main__":
     unittest.main()

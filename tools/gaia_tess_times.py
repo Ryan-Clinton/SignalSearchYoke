@@ -4,8 +4,12 @@
 
 gaia_tess_period.py finds a period from hourly medians; this times it. All of a star's eclipses are fitted together on every measurement: one middle, period,
 length and slope, each eclipse with its own depth (the neighbours' light in it differs from sector to sector) and its own straight line of light on either side,
-the shape blurred by the length of an exposure. Each is then timed by itself with that shape, which says whether they keep time. Errors are enlarged where the
-light left over is not random from one measurement to the next. A date's error grows with the turns since: it comes from both errors and how they go together.
+the shape blurred by the length of an exposure. An eclipse is used only where it is seen by itself, SURE errors deep, so that one watched but missing cannot
+be timed; which are watched is asked again with the period found, until it holds. Each is then timed by itself with that shape, which says whether they keep
+time. Errors are enlarged where the light left over is not random from one measurement to the next. A date's error grows with the turns since: it comes from
+both errors and how they go together. Times are put at the Sun's centre of mass for the star itself (TESS gives them for the middle of the chip), in MJD of TDB.
+
+    python tools/gaia_tess_times.py compare [SOURCE_ID ...]     the same eclipses timed from MIT's light curves and from the images, for stars that have both
 """
 import json
 import sys
@@ -13,12 +17,14 @@ import sys
 import numpy as np
 
 from gaia_fades_period import HERE
-from gaia_tess import curves
+from gaia_tess import sectored
 from gaia_tess_period import eclipses
+from gaia_tess_pixels import barycentric
 
 AROUND = 1.1                    # lengths either side of the middle that are fitted
 WHOLE = 0.6                     # of the measurements there should be, or an eclipse is not used for timing
 BLUR = 7                        # points an exposure is taken as
+SURE = 5                        # errors deep, for an eclipse to be timed
 
 
 def shape(x, long, slope):
@@ -30,11 +36,23 @@ def blurred(x, long, slope, exposure):
     return np.mean([shape(x + d * exposure, long, slope) for d in (np.arange(BLUR) + 0.5) / BLUR - 0.5], 0)
 
 
-def line(x, light, model):
-    """(light left over, depth) with the best straight line and depth for one eclipse."""
+def line(x, light, model, error=False):
+    """(light left over, depth) with the best straight line and depth for one eclipse; with `error`, the depth's error too, from the scatter left."""
     a = np.column_stack([np.ones(len(x)), x, -model])
     c = np.linalg.lstsq(a, light, rcond=None)[0]
-    return light - a @ c, c[2] / c[0]
+    if not error:
+        return light - a @ c, c[2] / c[0]
+    left = light - a @ c
+    spread = np.sum(left ** 2) / max(len(x) - 3, 1)
+    return left, c[2] / c[0], float(np.sqrt(np.linalg.pinv(a.T @ a)[2, 2] * spread) / c[0])
+
+
+def seen(piece, start, period, long, slope=0.3):
+    """Whether one eclipse shows by itself: fainter in it by SURE errors, the errors enlarged as the light left over is not random."""
+    n, t, y, step = piece
+    x = t - start - n * period
+    left, depth, error = line(x, y, blurred(x, long, slope, step), True)
+    return depth > SURE * error * noisy(left, step, long)
 
 
 def pieces(curves, start, period, long):
@@ -60,21 +78,29 @@ def noisy(left, step, long):
 
 
 def fit(curves, start, period, long):
-    """{middle, period, errors, how they go together, length, slope, each eclipse} or None."""
+    """{middle, period, errors, how they go together, length, slope, each eclipse} or None where fewer than two eclipses show by themselves."""
     from scipy.optimize import least_squares
-    some = pieces(curves, start, period, long)
-    if len({p[0] for p in some}) < 2:
-        return None
-    scatter = [np.std(line(t - start - n * period, y, blurred(t - start - n * period, long, 0.3, step))[0]) for n, t, y, step in some]
+    first, used, guess = (start, period, long), None, (start, period, long, 0.3)
+    for _ in range(4):
+        some = [q for q in pieces(curves, guess[0], guess[1], guess[2]) if seen(q, *guess)]
+        turns = [q[0] for q in some]
+        if len(set(turns)) < 2:
+            return None
+        if turns == used:
+            break
+        used, start, period, long = turns, *guess[:3]
+        scatter = [np.std(line(t - start - n * period, y, blurred(t - start - n * period, long, guess[3], step))[0]) for n, t, y, step in some]
+        zero = round(np.mean(turns))                           # counted from the middle of them, where the two errors hardly go together
+        moved = [(n - zero, *rest) for n, *rest in some]
 
-    def off(p, only=None):
-        return np.concatenate([line(t - p[0] - n * p[1], y, blurred(t - p[0] - n * p[1], p[2], p[3], step))[0] / s
-                               for (n, t, y, step), s in zip(some, scatter)])
-    zero = round(np.mean([p[0] for p in some]))                # counted from the middle of them, where the two errors hardly go together
-    some = [(n - zero, *rest) for n, *rest in some]
-    got = least_squares(off, [start + zero * period, period, long, 0.3], x_scale=[0.01, 1e-4, 0.01, 0.05], diff_step=1e-9, method="trf",
-                        bounds=([-np.inf, 0.9 * period, 0.3 * long, 0.02], [np.inf, 1.1 * period, 3 * long, 0.5]))
-    p = got.x
+        def off(p, moved=moved, scatter=scatter):
+            return np.concatenate([line(t - p[0] - n * p[1], y, blurred(t - p[0] - n * p[1], p[2], p[3], step))[0] / s
+                                   for (n, t, y, step), s in zip(moved, scatter)])
+        got = least_squares(off, [start + zero * period, period, long, guess[3]], x_scale=[0.01, 1e-4, 0.01, 0.05], diff_step=1e-9, method="trf",
+                            bounds=([-np.inf, 0.9 * first[1], 0.3 * first[2], 0.02], [np.inf, 1.1 * first[1], 3 * first[2], 0.5]))
+        p = got.x
+        guess = (p[0] - zero * p[1], p[1], p[2], p[3])
+    some = moved
     each = []
     for n, t, y, step in some:
         def alone(d):
@@ -103,17 +129,47 @@ def due(got, turn):
     return got["middle"] + turn * got["period"], float(np.sqrt(c[0][0] + 2 * turn * c[0][1] + turn ** 2 * c[1][1]))
 
 
+def lights(s, v, x, images=None):
+    """[(times at the Sun's centre of mass for the star, light)] of a star's light curves."""
+    return [(t + barycentric(s, sector, x)(t), 10 ** (-0.4 * raw)) for sector, t, raw, _ in sectored(s, v, images)]
+
+
+def compare(names):
+    """The same star timed from MIT's light curves and from the images, in the sectors both have: a check on each way of measuring."""
+    from gaia_tess_images import one
+    tess, timed = (json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("tess", "tess_times"))
+    stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
+    for s, got in timed.items():
+        if tess[s].get("from images") or (names and s not in names):
+            continue
+        mit = lights(s, tess[s], stars[s], False)
+        sectors = sorted({int(p.name.split("_s")[1][:4]) for p in (HERE / "tess").glob(f"*{int(tess[s]['TESS number']):016d}*")})
+        one((stars[s], sectors))                               # the image light curves, kept beside MIT's
+        made = lights(s, tess[s], stars[s], True)
+        both = [fit(c, got["middle"], got["period"], got["length"]) for c in (mit, made)]
+        if not all(both):
+            print(f"{s}: not timed both ways ({'MIT' if both[0] else 'no MIT'}, {'images' if both[1] else 'no images'})")
+            continue
+        a, b = both
+        when, its = due(b, round((a["middle"] - b["middle"]) / b["period"]))          # the images' eclipse nearest MIT's middle
+        apart, error = (when - a["middle"]) * 1440, np.hypot(a["covariance"][0][0] ** 0.5, its) * 1440
+        print(f"{s}: middle from the images {apart:+.2f} +- {error:.2f} minutes from MIT's; period {(b['period'] - a['period']) * 86400:+.1f} +- "
+              f"{np.hypot(a['covariance'][1][1] ** 0.5, b['covariance'][1][1] ** 0.5) * 86400:.1f} s; eclipses {len(a['eclipses'])} and {len(b['eclipses'])}", flush=True)
+
+
 def main(names):
+    if "compare" in names:
+        return compare([n for n in names if n != "compare"])
     tess, periods = (json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("tess", "tess_periods"))
+    stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     out = {}
     for s, v in periods.items():
         if not v["settled"] or (names and s not in names):
             continue
-        lights = [(t, 10 ** (-0.4 * raw)) for t, raw, _ in curves(s, tess[s])]
         long = max(float(np.median([d[2] for d in eclipses(tess[s]["watched"])])), 0.1)
-        got = fit(lights, v["settled"]["start"], v["settled"]["period"], long)
+        got = fit(lights(s, tess[s], stars[s]), v["settled"]["start"], v["settled"]["period"], long)
         if not got:
-            print(f"{s}: fewer than two eclipses watched well enough to time")
+            print(f"{s}: fewer than two eclipses that show by themselves, watched well enough to time")
             continue
         out[s] = got
         e = got["eclipses"]

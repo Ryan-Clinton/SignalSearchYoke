@@ -2,8 +2,10 @@
 
     python tools/gaia_known.py [all] SOURCE_ID[:RA:DEC] ...      data/analysis/gaia_overlap/known.json; places by Gaia's own list, or as given
 
-"listed" and "not in this list" are said only where the same server, asked the same way in the same run, found a star known to be in that table. Anything
-else is "no answer": a server that is down, a wrong table name and an empty reply all look like a star that is not there. Not being in a list does not make
+"listed" and "not in this list" are said only where the same server, asked the same way in the same run, found a star known to be in that table, and the
+reply for the star itself says the query went through (VizieR answers a failed query with a page that looks like an empty one). Anything else is "no answer":
+a server that is down, a wrong table name and an empty reply all look like a star that is not there. "listed, more than one" is several rows within WITHIN
+arcseconds: which is the star is not said; the rows are kept, nearest first, with their distance. A reply with ROWS rows may have been cut short, and says so. Not being in a list does not make
 a star, or what it does, new; and a star that is listed may do something nobody has noted. With `all`, every table VizieR has is asked as well, which takes
 minutes a star and finds the lists nobody thought of; a reply cut short says so.
 """
@@ -20,6 +22,7 @@ from gaia_ground import OUT, ask
 SIMBAD = ("https://simbad.cds.unistra.fr", "https://simbad.cfa.harvard.edu")
 VIZIER = ("https://vizier.cds.unistra.fr", "https://vizier.cfa.harvard.edu")
 WITHIN = 5                      # arcseconds
+ROWS = 20                       # asked for at most
 # the table, what it is, and a star in it
 TABLES = {"B/vsx/vsx": ("AAVSO's variable star index", (291.36629, 42.78436)),
           "II/366/catv2021": ("ASAS-SN's variable stars, 2021", (300.08082, 40.05611)),
@@ -31,12 +34,25 @@ TABLES = {"B/vsx/vsx": ("AAVSO's variable star index", (291.36629, 42.78436)),
 ALGOL = (47.04221, 40.95567)
 
 
+def failed(text):
+    """Whether a VizieR reply says the query did not go through, though the page came back."""
+    return bool(re.search(r"QUERY_STATUS\s*=\s*\"?(ERROR|OVERFLOW)", text, re.I) or re.search(r"^#\+\+\+|^#\*\*\*", text, re.M)
+                or re.search(r"^#INFO\s+Error", text, re.M | re.I))
+
+
 def vizier(server, table, place):
-    """The rows there, or None for no answer."""
-    r = requests.get(f"{server}/viz-bin/asu-tsv", params={"-source": table, "-c": f"{place[0]:.6f} {place[1]:+.6f}", "-c.rs": WITHIN, "-out.max": 5}, timeout=120)
-    if not r.ok or "#INFO" not in r.text:
+    """The rows there, nearest first, each with its distance in arcseconds first, or None for no answer."""
+    r = requests.get(f"{server}/viz-bin/asu-tsv", params={"-source": table, "-c": f"{place[0]:.6f} {place[1]:+.6f}", "-c.rs": WITHIN, "-out.max": ROWS,
+                                                          "-out.add": "_r", "-sort": "_r"}, timeout=120)
+    if not r.ok or "#INFO" not in r.text or failed(r.text):
         return None
     return [" ".join(x.split()) for x in r.text.splitlines() if x and x[0] != "#"][3:]
+
+
+def result(rows):
+    if rows is None:
+        return "no answer"
+    return "not in this list" if not rows else "listed" if len(rows) == 1 else "listed, more than one"
 
 
 def simbad(server, _, place):
@@ -64,7 +80,7 @@ def look(call, servers, table, known, places):
                 return None
         with ThreadPoolExecutor(3) as pool:
             got = list(pool.map(one, places.values()))
-        return {s: {"result": "no answer" if g is None else "listed" if g else "not in this list", "rows": g or [], "server": server} for s, g in zip(places, got)}
+        return {s: {"result": result(g), "rows": g or [], "server": server, **({"may be cut short": True} if g and len(g) >= ROWS else {})} for s, g in zip(places, got)}
     return {s: {"result": "no answer", "rows": [], "server": None} for s in places}
 
 

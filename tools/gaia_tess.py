@@ -58,9 +58,14 @@ def curve(url, path):
 
 def curves(star, v):
     """Every light curve kept for a star, as `curve` gives them: MIT's, or those made from the images (tools/gaia_tess_images.py)."""
-    if v.get("from images"):
-        return [tuple(f[n] for n in ("t", "raw", "flat")) for p in sorted((HERE / "tess" / "images").glob(f"{star}-*.npz")) for f in [np.load(p)]]
-    return [curve("", p) for p in sorted((HERE / "tess").glob(f"*{int(v['TESS number']):016d}*"))]
+    return [c[1:] for c in sectored(star, v)]
+
+
+def sectored(star, v, images=None):
+    """[(sector, times, as measured, flat)] of a star: `images` True or False for those from the images or MIT's, whichever tess.json says when None."""
+    if v.get("from images") if images is None else images:
+        return [(int(p.stem.split("-")[1]), *(f[n] for n in ("t", "raw", "flat"))) for p in sorted((HERE / "tess" / "images").glob(f"{star}-*.npz")) for f in [np.load(p)]]
+    return [(int(p.name.split("_s")[1][:4]), *curve("", p)) for p in sorted((HERE / "tess").glob(f"*{int(v['TESS number']):016d}*"))]
 
 
 def dips(t, off, noise=None):

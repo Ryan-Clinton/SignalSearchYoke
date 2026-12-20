@@ -2,6 +2,7 @@
 
     python tools/gaia_tess_images.py [WORKERS] [SOURCE_ID ...]      adds to data/analysis/gaia_overlap/fades/tess.json
     python tools/gaia_tess_images.py check                          the same on stars that do have a light curve: are the dips it shows found, and others not?
+    python tools/gaia_tess_images.py planted                        dips put into the images themselves, in sectors not used to choose LEAST: how many are found
 
 The light of the 3 by 3 pixels round the star (63 arcseconds) less the sky, the sky being the middle of the faintest fifth of the pixels 5 to 11 across. Moments when the sky is
 bright or changing fast are left out: light scattered from the Earth makes false dips. What still goes with the sky is taken out by a straight line. Slow changes are taken out by the middle of two days.
@@ -16,12 +17,14 @@ import numpy as np
 import requests
 
 from gaia_fades_period import HERE
-from gaia_tess import watch
+from gaia_tess import EDGE, watch
 from gaia_tess_pixels import cutout
 
 BRIGHT = 6.0                    # times the sky's usual scatter above its middle: left out
 SLOW = 1.0                      # days either side, for the slow changes
 CHECKED = 12                    # stars with a light curve, half with dips
+LEAST = 0.04                    # magnitudes: shallower dips from the images are not used (gaia_tess_period.IMAGES), chosen on the CHECKED stars
+PLANTED = 60                    # sectors, of stars not among the CHECKED, three dips in each
 
 
 def light(t, images, where, x):
@@ -53,9 +56,9 @@ def light(t, images, where, x):
 
 
 def one(job):
-    """(star, what each sector shows or None if it did not answer)."""
+    """(star, what each sector shows or None where it has nothing to show, the sectors that did not answer)."""
     x, sectors = job
-    out = {}
+    out, failed = {}, []
     for sector in sectors:
         for _ in range(4):
             try:
@@ -71,7 +74,62 @@ def one(job):
                 wrong = e
         else:
             print(f"  {x['source_id']} sector {sector}: {type(wrong).__name__} {wrong}"[:150], flush=True)
-    return x["source_id"], out
+            failed.append(sector)
+    return x["source_id"], out, failed
+
+
+def plant(t, images, where, x, dips):
+    """The images with dips of (middle, magnitudes, days long) put into the star's 3 by 3 pixels, in the shape the star's light has there."""
+    px, py = (int(round(float(v))) for v in where.all_world2pix(x["ra"], x["dec"], 0))
+    sky = np.median(np.sort(images.reshape(len(t), -1), 1)[:, :images[0].size // 5], 1)
+    own = np.clip(np.median(images[:, py - 1:py + 2, px - 1:px + 2] - sky[:, None, None], 0), 0, None)
+    lost = np.zeros(len(t))
+    for middle, depth, long in dips:
+        lost = np.maximum(lost, (1 - 10 ** (-0.4 * depth)) * (np.abs(t - middle) < long / 2))
+    out = images.copy()
+    out[:, py - 1:py + 2, px - 1:px + 2] -= lost[:, None, None] * own
+    return out
+
+
+def planted(stars, checked, seed=3):
+    """Of dips put into the images: how many are found, by depth and length, and how many dips the same sectors show without them."""
+    r = np.random.default_rng(seed)
+    have = sorted((p.stem.split("-")[0], int(p.stem.split("-")[1])) for p in (HERE / "tess" / "pixels").glob("*-*.fits"))
+    have = [h for h in have if h[0] in stars and h[0] not in checked]
+    rows, before, days = [], [], 0.0
+    for i in r.permutation(len(have))[:PLANTED]:
+        s, sector = have[i]
+        try:
+            t, images, where = cutout(s, sector, stars[s])
+            base = light(t, images, where, stars[s])
+        except (OSError, ValueError):
+            continue
+        if not base:
+            continue
+        old = [d for d in sure(watch(sector, base) or {"dips": []}) if d["depth"] >= LEAST]
+        before += old
+        days += float(np.ptp(t))
+        spots = np.linspace(t[0] + 2, t[-1] - 2, 3) + r.uniform(-1, 1, 3)
+        dips = [(m, float(r.choice([0.02, 0.04, 0.06, 0.1, 0.2])), float(r.choice([3, 6, 12, 24])) / 24) for m in spots
+                if not any(abs(m - d["mjd"]) < 1 for d in old)]
+        got = light(t, plant(t, images, where, stars[s], dips), where, stars[s])
+        found = sure(watch(sector, got) or {"dips": []}) if got else []
+        kept = base[0]
+        for m, depth, long in dips:
+            near = [d for d in found if abs(d["mjd"] - m) < max(long / 2, 0.15) and d["depth"] >= LEAST]
+            hours = np.arange(m - long / 2, m + long / 2, 1 / 24) + 1 / 48
+            watched = np.mean([np.any(np.abs(kept - h) < 1 / 48) for h in hours]) >= 0.8 and \
+                np.all([np.any(np.abs(kept - e) < 0.1) for e in np.arange(m - long / 2 - EDGE, m + long / 2 + EDGE, 0.1)])
+            rows.append((depth, long, bool(near), near[0]["depth"] if near else None, bool(watched)))
+    print(f"{len(rows)} dips put into {days:.0f} days of images; without them, {len(before)} dips of {LEAST} or more were seen "
+          f"({len(before) / max(days, 1) * 100:.1f} a hundred days)")
+    print(f"{sum(x[4] for x in rows)} of them were watched whole, with no gap within {EDGE} days (a dip beside a gap is not used); of those:")
+    for depth in sorted({x[0] for x in rows}):
+        some = [x for x in rows if x[0] == depth and x[4]]
+        print(f"  {depth:.2f} mag: found {sum(x[2] for x in some)} of {len(some)}; " + ", ".join(
+            f"{long * 24:.0f} h {sum(x[2] for x in some if x[1] == long)}/{sum(x[1] == long for x in some)}" for long in sorted({x[1] for x in some}))
+            + (f"; depth found {np.median([x[3] for x in some if x[2]]):.3f}" if any(x[2] for x in some) else ""))
+    return rows
 
 
 def sure(w):
@@ -85,15 +143,18 @@ def main(args):
     seen = json.loads(path.read_text(encoding="utf-8"))
     (HERE / "tess" / "images").mkdir(parents=True, exist_ok=True)
     names = [a for a in args if len(a) > 9]
+    have = [s for s, v in sorted(seen.items()) if v["watched"] and not v.get("from images")]
+    some = [s for s in have if any(sure(w) for w in seen[s]["watched"])][:CHECKED // 2] + [s for s in have if not any(sure(w) for w in seen[s]["watched"])][:CHECKED // 2]
+    if "planted" in args:
+        return planted(stars, set(some))
     if "check" in args:
-        have = [s for s, v in sorted(seen.items()) if v["watched"] and not v.get("from images")]
-        some = [s for s in have if any(sure(w) for w in seen[s]["watched"])][:CHECKED // 2] + [s for s in have if not any(sure(w) for w in seen[s]["watched"])][:CHECKED // 2]
         jobs = [(stars[s], sorted(w["sector"] for w in seen[s]["watched"] if w)[:4]) for s in some]
     else:
-        jobs = [(stars[s], v["sectors that covered it"]) for s, v in seen.items() if s in names or not names and v["sectors that covered it"] and not v["watched"]]
+        jobs = [(stars[s], v["sectors that covered it"]) for s, v in seen.items()                 # a sector that did not answer is asked again
+                if s in names or not names and v["sectors that covered it"] and (not v["watched"] or v.get("sectors that did not answer"))]
     found = missed = extra = 0
     with ThreadPoolExecutor(workers) as pool:
-        for s, got in pool.map(one, jobs):
+        for s, got, failed in pool.map(one, jobs):
             shown = [w for w in got.values() if w]
             if "check" in args:
                 for w in shown:
@@ -103,7 +164,7 @@ def main(args):
                     found, missed, extra = found + len(here), missed + len(true) - len(here), extra + len(new)
                     print(f"{s} sector {w['sector']}: {len(here)} of {len(true)} dips; others {[(d['mjd'], d['depth'], d['hours']) for d in new][:5]}; could see {w['least depth seen']}", flush=True)
                 continue
-            seen[s]["watched"], seen[s]["from images"] = sorted(shown, key=lambda w: w["sector"]), True
+            seen[s]["watched"], seen[s]["from images"], seen[s]["sectors that did not answer"] = sorted(shown, key=lambda w: w["sector"]), True, failed
             path.write_text(json.dumps(seen, indent=1), encoding="utf-8")
             days = sum(w["days measured"] for w in shown)
             print(f"{s}: {len(shown)} of {len(seen[s]['sectors that covered it'])} sectors, {days:.0f} days; " + ("; ".join(f"MJD {d['mjd']} {d['depth']:.3f} mag {d['hours']} h" for w in shown for d in sure(w)) or "no dip"), flush=True)

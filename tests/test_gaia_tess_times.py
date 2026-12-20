@@ -30,6 +30,18 @@ class Times(unittest.TestCase):
         self.assertLess(np.sqrt(np.mean(np.square(off))), 1.7)
         self.assertGreater(np.sqrt(np.mean(np.square(off))), 0.4)
 
+    def test_an_eclipse_that_did_not_happen_is_not_timed(self):
+        """Two eclipses 10 days apart are watched, and only the first happens: none is timed, and no period comes of it."""
+        import gaia_tess_times as gt
+        r, curves = np.random.default_rng(7), []
+        for a, deep in ((58995.0, 0.12), (59005.0, 0.0)):
+            t = a + np.arange(0, 10, 1 / 144)
+            x = t - 59000.0 - np.round((t - 59000.0) / 10) * 10
+            curves.append((t, 1 - deep * gt.blurred(x, 0.3, 0.3, 1 / 144) + r.normal(0, 0.002, len(t))))
+        self.assertIsNone(gt.fit(curves, 59000.0, 10.0, 0.3))
+        self.assertFalse(gt.seen((1, curves[1][0], curves[1][1], 1 / 144), 59000.0, 10.0, 0.3))
+        self.assertTrue(gt.seen((0, curves[0][0], curves[0][1], 1 / 144), 59000.0, 10.0, 0.3))
+
 
 if __name__ == "__main__":
     unittest.main()

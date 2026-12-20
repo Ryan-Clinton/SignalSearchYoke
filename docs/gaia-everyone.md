@@ -263,7 +263,7 @@ They fit to within their errors (chi squared 18.7 for 21). Each velocity left ou
 - A close pair of two stars of 1.2 Suns would give about a third of the light. The swings make that unlikely, not impossible. Its lines would also hold back the swing seen, and the companion would then be heavier.
 - Other stars here with sky orbits near 98 days (1635836292952239104 at 97.5, 2254761318192990592 at 99.6) turned out to be no such thing, so that period may be one Gaia makes by itself. The velocities are what sets this star apart.
 
-ZTF has 1,406 measurements, steady to 0.0135 mag, with no swing over 0.002 at that period. No other star as bright as G 20 lies within 7 arcseconds. It is not in Gaia's table of black-hole candidates, and no abstract on arXiv gives its number; the lists inside papers have not been gone through, and SIMBAD did not answer.
+ZTF has 1,406 measurements, steady to 0.0135 mag, with no swing over 0.002 at that period. No other star as bright as G 20 lies within 7 arcseconds. It is not in Gaia's table of black-hole candidates, and no abstract on arXiv gives its number; the lists inside papers have not been gone through, and SIMBAD has no entry for it (asked 20 December 2026).
 **What would settle it:** velocities from the ground at the two ends of the orbit, and a spectrum sharp enough to show a second set of lines.
 
 The 6 of the 33 with a heavy companion were tested the same way, with 13 others high on the list. In four the velocities and the sky give one orbit; in the rest the velocities are too few or too scattered to settle it, but for 2228172687493835392, above, once the bad ones are left out:

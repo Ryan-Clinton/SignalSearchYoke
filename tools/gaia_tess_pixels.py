@@ -46,6 +46,33 @@ def cutout(star, sector, x):
     return t[k] + TESS_MJD, light[k], where
 
 
+def barycentric(star, sector, x):
+    """A function giving, at times in MJD, the days to add to TESS's times from the full images (cutouts, MIT's light curves) to have them at the Sun's
+    centre of mass for this star. TESS times an image for the middle of its chip, not for each star in it; up to minutes apart across a camera. The times
+    as they reach the craft are those less TIMECORR; for the star, the light's time from the Earth's centre is added, the craft being under 1.3 light
+    seconds from it."""
+    from astropy import units
+    from astropy.coordinates import EarthLocation, SkyCoord
+    from astropy.io import fits
+    from astropy.time import Time
+    path = HERE / "tess" / "pixels" / f"{star}-{sector:04d}.fits"
+    if not path.exists():
+        path = HERE / "tess" / "pixels" / "times" / f"{star}-{sector:04d}.fits"
+        if not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            reply = requests.get(CUT, params={"ra": x["ra"], "dec": x["dec"], "x": 1, "y": 1, "units": "px", "sector": sector}, timeout=600)
+            reply.raise_for_status()
+            with zipfile.ZipFile(io.BytesIO(reply.content)) as z:
+                path.write_bytes(z.read(z.namelist()[0]))
+    with fits.open(path) as f:
+        t, given = np.asarray(f[1].data["TIME"], float), np.asarray(f[1].data["TIMECORR"], float)
+    k = np.isfinite(t) & np.isfinite(given)
+    t, given = t[k][np.linspace(0, k.sum() - 1, 30).astype(int)], given[k][np.linspace(0, k.sum() - 1, 30).astype(int)]
+    craft = Time(t - given + TESS_MJD, format="mjd", scale="tdb", location=EarthLocation.from_geocentric(0, 0, 0, units.m))
+    add = craft.light_travel_time(SkyCoord(x["ra"] * units.deg, x["dec"] * units.deg), "barycentric").to_value("day") - given
+    return lambda mjd: np.interp(mjd, t + TESS_MJD, add)
+
+
 def missing(t, light, middles, long):
     """(the light missing in eclipse, its error, the light out of eclipse), each an image, from the eclipses with light on both sides."""
     sky = np.median(np.sort(light.reshape(len(t), -1), 1)[:, :light[0].size // 5], 1)
@@ -130,6 +157,7 @@ def main(names):
             except (requests.RequestException, OSError, zipfile.BadZipFile) as e:
                 print(f"  {s} sector {sector}: {type(e).__name__} {e}"[:160], flush=True)
                 continue
+            t = t + barycentric(s, sector, x)(t)
             lost = missing(t, light, [m for m in middles if t[0] < m < t[-1]], got["length"])
             if not lost:
                 continue
