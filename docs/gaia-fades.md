@@ -125,6 +125,26 @@ Gaia has 93 velocities of it. The two eclipses are 1,554 days apart, but that is
 hides the other in turn, they miss by 80, as chance alone would. The orbit is then **2,172 +- 30 days**, with an eccentricity of 0.47. Most periods in that range would put an eclipse on a night seen normal.
 One near 2,195 days does not, and it agrees with one faint night, 12 January 2025. The next eclipse of the kind seen in April 2023 is then due about April 2029.
 
+## The short fades: most come round
+
+`tools/gaia_fades_period.py` times each of the 485 from the middle of its fade in Gaia, and asks whether the star is faint whenever a period says so, in Gaia, ASAS-SN and ZTF. It tries periods of up to 200 days for eclipses of hours,
+and of 20 to 2,000 days for eclipses of days. 456 are searched (20 December 2026): **254 have a period, so they are most likely eclipsing pairs**, and 202 have none.
+
+30 of the periods are over 200 days. Folded, nearly all show a clean eclipse seen on several passes; 513567110946268544, 3059247549300502784 and 4514458610373185280 are the weakest. The longest are 1983808186729549696 (1,556 days,
+published), 3095633417018320256 (1,469), 2060571037709464064 (1,075, below), 514491868948367872 (817) and 278437064743662976 (679). By the choice of the list, none is in VSX or classed by Gaia.
+
+## Two that fade without a period
+
+329 of the 456 have enough measurements in both ASAS-SN and ZTF to ask whether the two see the same slow changes. In four they do, by more than 0.04 mag. Two are cool and change little (518535803993772288, 3146212188845908864). The others:
+
+**2068318948239115008: clumps of dust round a young star.** G 12.6, 7,800 K, in Cygnus. It wanders by about 0.1 mag, and now and then dips for days to weeks: to 0.56 mag in August 2018, 0.3 in October and November 2018, 0.34 in July 2021 and 0.35 in
+May 2023, in ASAS-SN and ZTF alike. No period fits. In the dips blue falls 1.6 times as far as red in Gaia (0.40 against 0.20 mag at the deepest), as dust makes it. It is far too bright at 12 micrometres (W1 − W3 = 3.8), so there is
+warm dust about it, and a search for young stars (J/A+A/638/A21) gives it 89%. Stars that do this are known as UX Orionis stars. It is not in VSX, so the dips may be unrecorded; SIMBAD has not answered for it.
+Of all the stars here it behaves most like Tabby's, for a reason that is understood.
+
+**2056352761339940608: one slow fade of two to three years.** G 13.6. From autumn 2019 to the middle of 2020 it lost 0.10 to 0.15 mag, and was back by about 2022, in Gaia, ASAS-SN and ZTF. Green and red light fell nearly alike (0.13 and 0.11).
+Gaia makes it a hot star, 12,700 K, so an edge-on disc of gas is the likeliest cause, as for the hot stars above. It also has single short dips of about 0.15 mag, in August 2017 in Gaia and July 2024 in both others, which may be eclipses.
+
 ## 2060571037709464064: an eclipsing pair of three years
 
 A red star of G 13.7 in Cygnus, with one short fade in Gaia. ASAS-SN and ZTF show more, and they fall into two eclipses in each orbit (20 December 2026):
@@ -147,7 +167,6 @@ It is not in VSX, nor in Gaia's or ZTF's lists of eclipsing pairs. SIMBAD has no
 
 ## Next
 
-- `tools/gaia_fades_period.py` searches the 485 stars with short fades for a period of up to 200 days, and for eclipses of days up to 2,000 days apart. A first search of the deepest 118 gave 48 eclipsing pairs with periods of 5 to 62 days.
-  Its steps were too coarse for periods over about four days, so it missed some, and those 118 are being searched again (20 December 2026).
-  The other 367 wait for ASAS-SN, which gives 500 answers a day. Those with no period are looked at next.
+- The 29 short fades not searched yet wait for ASAS-SN, which gives 500 answers a day.
+- The short fades with no period timed from Gaia's fade are being searched for dips at any phase (`tools/gaia_fades_dips.py`). Those left after that are looked at one by one.
 - The papers are to be gone through for the four above before any is called new: lists of long-period eclipsing pairs and of stars with discs, and that of 2021 for the fourth.
