@@ -5,7 +5,8 @@
 Gaia gives the moment of one fade. A period is right if the other measurements, Gaia's, ASAS-SN's and ZTF's, are faint whenever it
 says so, and it is wrong if they are not. Every period from a quarter of a day to 200 days is tried, and the best is
 held against the best that the same nights give with their magnitudes shuffled. Needs requirements.txt, scipy,
-astropy, pyarrow and asassnV3. ASAS-SN is asked for one star at a time.
+astropy, pyarrow and asassnV3. ASAS-SN is asked for one star at a time, and for 500 a day at most:
+once it gives no more, the stars it was not asked for are left for the next run.
 """
 import json
 import os
@@ -16,6 +17,7 @@ from pathlib import Path
 import numpy as np
 
 from gaia_eclipse import measurements
+from gaia_ground import OUT, UsedUp
 from gaia_overlap import GAIA_MJD
 from gaia_rare import ztf
 
@@ -113,9 +115,17 @@ def main(most=None):
     done = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     stars = [x for x in stars if x["source_id"] not in done]
 
+    full = []
+
     def asked(call, star, name):
+        if name == "ASAS-SN" and full and not (OUT / "ground" / f"{star}.csv").exists():
+            return None
         try:
             return call()[:2]
+        except UsedUp as e:
+            full.append(star)
+            print(f"  {e}", flush=True)
+            return None
         except (Exception, SystemExit) as e:                    # a survey that does not have the star; the others are used, and it is said
             print(f"  {star}: {name}: {type(e).__name__} {e}"[:160], flush=True)
             return np.empty(0), np.empty(0)
@@ -126,14 +136,19 @@ def main(most=None):
         def both(x, a, z):
             fade = max((f for f in x["fades"] if f["confirmed"]), key=lambda f: f["depth"])
             series = [gaia(x["source_id"]), a.result(), z.result()]
+            if series[1] is None:
+                return x, None
             got = work.submit(search, series, float(np.mean(fade["mjd"])), fade["depth"]).result()
             return x, {**got, "fade": fade, "had": [len(s[0]) for s in series]}
         with ThreadPoolExecutor(WORKERS) as wait:
             for n, (x, got) in enumerate(wait.map(both, stars, near, far), 1):
-                done[x["source_id"]] = got
+                if got:
+                    done[x["source_id"]] = got
                 if n % 10 == 0 or n == len(stars):
                     path.write_text(json.dumps(done, indent=1), encoding="utf-8")
                     print(f"{n} of {len(stars)} stars, {sum(v.get('found', False) for v in done.values())} with a period", flush=True)
+    if full:
+        raise SystemExit(f"{len(done)} stars are searched; {sum(x['source_id'] not in done for x in stars)} wait for ASAS-SN's next day")
 
 
 if __name__ == "__main__":

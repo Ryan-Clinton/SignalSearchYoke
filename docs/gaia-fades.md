@@ -80,7 +80,9 @@ None is in VSX. None is in the Be lists looked at either, though one Be search (
 ## The 45 that stayed faint for over a day
 
 All 892 are ranked. 532 have a fade that a second Gaia measurement confirms, and in 45 it lasted over a day. ASAS-SN or ZTF has three nights or more inside a
-confirmed fade of 39 of those, and sees 24 of them fade. 28 of the 45 are hotter than 10,000 K, where the disc above is the likeliest cause. These four are not:
+confirmed fade of 39 of those, and sees 24 of them fade. 24 of the 45 are hotter than 10,000 K, where the disc above is the likeliest cause. The infrared agrees: gas
+discs glow there, and of the 15 hot ones that WISE measured cleanly at 12 microns, 6 are brighter than a bare star. So are 1 of 20 cooler ones, and 11 of 588 of the stars whose fades were short or unconfirmed.
+These four are not hot:
 
 | Star | G | What it did |
 |---|---|---|

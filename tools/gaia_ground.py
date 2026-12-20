@@ -53,6 +53,10 @@ def share(star, arcsec):
     return round(light[star["source_id"]] / sum(light.values()), 2)
 
 
+class UsedUp(SystemExit):
+    """ASAS-SN gives no more today. A star not asked for is not a star it lacks."""
+
+
 def nights(source_id, client):
     """(nights, magnitudes from the usual) of one star, or None where ASAS-SN hasn't enough."""
     import pandas as pd
@@ -62,6 +66,8 @@ def nights(source_id, client):
         try:
             got = client.star_lc(f"gaia:{source_id}")
         except Exception as e:
+            if "daily_quota" in str(e):
+                raise UsedUp("ASAS-SN's allowance for today is used up (500 requests without an account); run it again tomorrow") from None
             print(f"  {source_id}: {str(e)[:80]}")
             return None
         got = getattr(got, "data", got)
