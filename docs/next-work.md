@@ -388,7 +388,7 @@ The search for odd stars is wider than eclipsing pairs, and these go on side by 
 - **Odd in more than one way, over the whole northern sky.** `gaia_everyone.py` scores light, motion, spectrum, place and infrared, but only for stars in a recorded radio beam; `gaia_north.py` covers the north but scores light
   alone. `gaia_everyone.py` now takes `north` after any of its commands, for the same five scores over the north to G 14: being fetched since 19 December 2026. Those odd in two ways or more are
   looked at first. The north comes first because its stars can be watched from Britain; the south follows.
-- **The 1,718 pairs not in VSX, ranked by what is strange about them**, from tables already held where they can be. First: eclipses that change in depth or length, a period that changes, fading outside the eclipses, and an orbit or
+- **The 1,694 pairs not in VSX, ranked by what is strange about them**, from tables already held where they can be. First: eclipses that change in depth or length, a period that changes, fading outside the eclipses, and an orbit or
   path that disagrees with the eclipses. Then: very long periods, infrared no star of that colour has, and a heavy or unseen companion. Ordinary steady pairs last, and not worked up one by one. Changes
   in eclipses need ASAS-SN's nights for each star, which it limits, so the tables narrow them first.
 - **The watched stars.** `python tools/gaia_rare.py watch` asks for new measurements of the stars with too few fades to explain. Run it at the start of each spell of work on Gaia.
@@ -407,6 +407,8 @@ In this order, each a step on tools already here:
 1. **The northern scores** as corrected, with how many stars each measure could judge and how many it could not.
    Then the 28,656 northern stars brighter than 13.8 that have a light curve and are not in `gaia_source`, by their light alone. Gaia keeps there only stars whose place and brightness are both sound, and
    gives the rest in its `all_source` tables: of 300 tried, 285 are marked as left out, and all 300 as variable or possibly so. Many will be faults of measurement, but a strange star could be among them.
+   *Done 20 December 2026, against all the northern stars measured as often: 22,681 could be judged. None is among the rarest 1 in 1,000 for fading, one for brightening, 3 for slow drifting, and 66 for
+   restlessness (23 expected), nearly all known pulsating giants. The 41 oddest, the rarest 1 in 2,000, are all in VSX. Nothing new.*
 2. **Gaia's own signs of a false signal** (`gaiadr4.spurious_signal`: brightness or place that follows the angle of the scan) beside every star listed. A sign is shown, and is not a rejection: a real close double gives one too.
 3. **What the search can find.** Made-up dips, long fades, eclipses and slow changes put into real stars' measuring times, and run through the same scores: what share is found, by depth and length, and what is
    missed. Until then nothing is said about how common such stars are.

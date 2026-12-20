@@ -66,3 +66,6 @@ and Google Scholar's `citation_*` tags. The site checks every report before
 it goes up: figures that run or load nothing, PDFs with no active content,
 and no local paths in the text or metadata. How a report is posted to the
 site is kept with the site, not here.
+
+**For the next version of the four-eclipsing-pairs report:** it says 47 stars that looked single were not in VSX. It is 46: one, 4269296555707511936,
+is there under its DR3 number (found 20 December 2026). The four pairs were looked up in VSX itself again that day and are not in it, so no result changes.

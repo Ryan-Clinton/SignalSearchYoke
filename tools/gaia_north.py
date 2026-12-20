@@ -44,13 +44,14 @@ def pixels():
 
 
 def vsx():
-    """VSX's stars of the same sky, an hour of right ascension at a time, kept as (ra, dec, name, type, period)."""
+    """VSX's stars of the same sky, an hour of right ascension at a time, kept as (ra, dec, name, type, period, brightest). All of them, however
+    faint: VSX gives some red stars in blue light, where one of G 13 can be 19 (FASTT 308)."""
     def one(hour):
-        path = HERE / "vsx" / f"{hour:02d}.json"
+        path = HERE / "vsx_whole" / f"{hour:02d}.json"
         if path.exists():
             return
         reply = requests.get(VIZIER, params={"-source": "B/vsx/vsx", "RAJ2000": f"{hour * 15}..{hour * 15 + 15}", "DEJ2000": f">{SOUTHERNMOST - 0.5}",
-                                             "max": "<17", "-out": "RAJ2000,DEJ2000,Name,Type,Period,max", "-out.max": "unlimited"}, timeout=900)
+                                             "-out": "RAJ2000,DEJ2000,Name,Type,Period,max", "-out.max": "unlimited"}, timeout=900)
         reply.raise_for_status()
         rows = [line.split("\t") for line in reply.text.splitlines() if line and line[0] != "#"]
         if not reply.text.endswith("\n\n"):                                              # VizieR ends a whole answer with a blank line
@@ -81,6 +82,35 @@ def rows_of(table, columns, ids):
     return {c: got[c].to_numpy(zero_copy_only=False) for c in got.column_names}
 
 
+def in_vsx(ids, ra, dec, within=SAME):
+    """{Gaia number: (name, type, period, brightest)} of the stars that VSX has within some arcseconds, its nearest. All 24 hours must be there."""
+    files = sorted((HERE / "vsx_whole").glob("*.json"))
+    if len(files) != 24:
+        raise SystemExit(f"{len(files)} of VSX's 24 hours are here: run `vsx`")
+    known = [r for f in files for r in json.loads(f.read_text(encoding="utf-8"))]
+    far, which = cKDTree(unit(*np.array([r[:2] for r in known]).T)).query(unit(np.asarray(ra, float), np.asarray(dec, float)))
+    return {int(i): known[w][2:] for i, d, w in zip(ids, far, which) if d < np.radians(within / 3600)}
+
+
+def relist():
+    """Looks the stars already picked up in the whole of VSX again, and says how many were wrongly called unlisted."""
+    path = HERE / "picked.json"
+    kept = json.loads(path.read_text(encoding="utf-8"))
+    stars = kept["stars"]
+    now = in_vsx([int(x["source_id"]) for x in stars], [x["ra"] for x in stars], [x["dec"] for x in stars])
+    kinds = {"good pairs": lambda x: "eclipse" in x and (x["eclipse"]["derived_primary_ecl_depth"] or 0) >= DEEP and (x["eclipse"]["global_ranking"] or 0) >= GOOD,
+             "odd light, no eclipses": lambda x: bool(x["odd"]) and "eclipse" not in x, "all": lambda x: True}
+    for name, of in kinds.items():
+        some = [x for x in stars if of(x)]
+        before = [x for x in some if not x["vsx"]]
+        print(f"{name}: {len(some)}, called unlisted {len(before)}, of them in VSX {sum(int(x['source_id']) in now for x in before)}, unlisted now {sum(int(x['source_id']) not in now for x in some)}")
+    print("found now:", [(x["source_id"], *now[int(x["source_id"])][:2]) for x in stars if not x["vsx"] and int(x["source_id"]) in now][:40])
+    for x in stars:
+        x["vsx"] = now.get(int(x["source_id"]))
+    kept["vsx"] = "the whole of it"
+    path.write_text(json.dumps(kept), encoding="utf-8")
+
+
 def pick():
     files = sorted((HERE / "light").glob("*.parquet"))
     got = pa.concat_tables([pa.parquet.read_table(f) for f in files], promote_options="permissive")
@@ -99,9 +129,7 @@ def pick():
     print(count, flush=True)
     wanted = s["source_id"][strange | eclipsing]
     star, fit = rows_of("gaia_source", SOURCE, wanted), rows_of("vari_eclipsing_binary", ECLIPSE, s["source_id"][eclipsing])
-    known = [r for f in sorted((HERE / "vsx").glob("*.json")) for r in json.loads(f.read_text(encoding="utf-8"))]
-    far, which = cKDTree(unit(*np.array([r[:2] for r in known]).T)).query(unit(star["ra"], star["dec"]))
-    listed = {int(i): known[w][2:] for i, d, w in zip(star["source_id"], far, which) if d < np.radians(SAME / 3600)}
+    listed = in_vsx(star["source_id"], star["ra"], star["dec"])
     fits = {int(i): k for k, i in enumerate(fit["source_id"])}
     at = {int(i): k for k, i in enumerate(s["source_id"])}
     out = []
@@ -147,4 +175,4 @@ def study():
 
 
 if __name__ == "__main__":
-    {"light": lambda: light(pixels(), HERE / "light", G_LIMIT), "vsx": vsx, "pick": pick, "study": study}[sys.argv[1]]()
+    {"light": lambda: light(pixels(), HERE / "light", G_LIMIT), "vsx": vsx, "pick": pick, "relist": relist, "study": study}[sys.argv[1]]()

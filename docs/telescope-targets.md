@@ -138,11 +138,14 @@ or more: 2,368,401. It does not depend on where a radio telescope pointed.
 |---|---|
 | Possible eclipsing pairs, to Gaia | 37,764 |
 | ...single in Gaia's images, with a good fit and eclipses of 0.1 mag or more | 19,969 |
-| ...and not in VSX | 1,718 |
+| ...and not in VSX | 1,694 |
 | Light that fades, flares, or wanders as 1 in 10,000 like stars do | 816 |
-| ...single, not eclipsing to Gaia, not in VSX | 220 |
+| ...single, not eclipsing to Gaia, not in VSX | 216 |
 
-**No star like Tabby's yet.** Of the 47 that faded most oddly and are not in VSX,
+*Corrected 20 December 2026: these were 1,718 and 220. VSX had been fetched only to magnitude 17, and it gives some red stars in blue light, where they are far fainter. The whole of it is used now
+(`gaia_north.py vsx`, then `relist`). The stars named in this file were looked up in VSX itself and are not in it.*
+
+**No star like Tabby's yet.** Of the 46 that faded most oddly and are not in VSX,
 most look like eclipsing pairs once ASAS-SN's nights are added, star 6 among them. Star 7 was another. Three that Gaia
 does not call eclipsing had no sound period. `tools/gaia_rare.py` adds ZTF's measurements, tries every period on them, and watches them for new fades (19 December 2026):
 
@@ -162,7 +165,7 @@ does not call eclipsing had no sound period. `tools/gaia_rare.py` adds ZTF's mea
 - **4322617750005006976**: two fades of 0.4 mag, at MJD 58031 (Gaia) and 61091 (ASAS-SN). ZTF saw none. Too few to give a period.
 - **1859138579047528576**: ASAS-SN's faint nights have errors of about 0.1 mag each and may be noise. Only Gaia's, 0.10 mag at MJD 57920, is sure.
 
-Not looked at: the 1,718 pairs beyond the odd ones, the 36 slow changers fetched, and the sudden brightenings, nearly all of stars whose
+Not looked at: the 1,694 pairs beyond the odd ones, the 35 slow changers fetched, and the sudden brightenings, nearly all of stars whose
 place Gaia measured badly, which is the mark of a close double.
 
 ## Possible, not worked up
