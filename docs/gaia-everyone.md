@@ -14,7 +14,7 @@ radio data were read.
 [Packages](environments/gaia-windows.txt). The result is
 `data/analysis/gaia_overlap/everyone.json`, which is not in the repository.
 
-**The figures below are from the first scoring, and are being worked out again (19 December 2026).** Six faults were found in it, all now
+**The figures below are from the second scoring (20 December 2026).** Six faults were found in the first, of the day before, all now
 put right in `gaia_everyone.py`:
 
 - A star with no blue or red measurements was scored as steady. It is now *not known*, as are stars whose distance or images are not sound enough to judge a motion.
@@ -36,16 +36,16 @@ put right in `gaia_everyone.py`:
 | with an orbit, or a path that bends, found by Gaia | 572,840 |
 | with clean infrared colours from AllWISE | 1,954,021 |
 | with a recording of fine channels (about 3 Hz) | 6,151,067 |
-| **Odd in light** | 2,209 |
-| **Odd in motion** | 5,121 |
-| **Odd in spectrum** | 972 |
-| **Odd in place**: its brightness and colour are like no other star's | 4,550 |
-| **Odd in infrared** | 1,486 |
-| **Odd in two or more** | 113 |
-| and Gaia's images show a single star | 72 |
-| and on none of the published anomaly lists held here | 71 |
+| **Odd in light** | 2,103 |
+| **Odd in motion** | 3,416 |
+| **Odd in spectrum** | 1,078 |
+| **Odd in place**: its brightness and colour are like no other star's | 4,981 |
+| **Odd in infrared** | 1,181 |
+| **Odd in two or more** | 109 |
+| and Gaia's images show a single star | 66 |
+| and on none of the published anomaly lists held here | 65 |
 | and not in VSX, nor given a variable class by Gaia | **21** |
-| and recorded in fine channels | 21 |
+| and recorded in fine channels | 20 |
 
 The other 577 million are too faint to be scored this way, and have only been
 counted. "The published lists held here" are the dip catalogue's run list and
@@ -54,7 +54,7 @@ the four others of the first census. That is not all of the literature.
 ## How a star is called odd
 
 Each star is compared only with stars of like brightness, colour and crowding
-(216 groups in the first scoring; 256 now, with how often it was measured). *Odd* means among the rarest 1 in 1,000 of its group in one of the
+(256 groups, which also part stars by how often they were measured). *Odd* means among the rarest 1 in 1,000 of its group in one of the
 five, so about that many are odd by design, and the counts above are not discoveries.
 
 - **Light:** fades, brightens, restless or drifting slowly. The blue and red light must
@@ -74,16 +74,16 @@ most* is the largest number the shuffles gave.
 
 | Odd in both | Found | By chance | At most |
 |---|---|---|---|
-| light and infrared | 19 | 0.45 | 2 |
-| light and spectrum | 11 | 0.28 | 1 |
-| place and infrared | 10 | 0.12 | 1 |
-| motion and place | 9 | 2.6 | 6 |
-| spectrum and infrared | 7 | 0.05 | 1 |
-| light and place | 6 | 1.4 | 4 |
-| motion and spectrum | 4 | 0.7 | 3 |
-| light and motion | 3 | 1.5 | 4 |
-| spectrum and place | 3 | 0.2 | 1 |
-| motion and infrared | 2 | 1.2 | 4 |
+| light and infrared | 10 | 0.4 | 2 |
+| place and infrared | 10 | 0.2 | 2 |
+| motion and place | 10 | 2.1 | 5 |
+| spectrum and infrared | 9 | 0.02 | 0 |
+| light and place | 9 | 1.6 | 4 |
+| light and spectrum | 7 | 0.2 | 1 |
+| spectrum and place | 7 | 0.4 | 2 |
+| motion and spectrum | 3 | 0.4 | 2 |
+| light and motion | 2 | 0.8 | 3 |
+| motion and infrared | 1 | 0.5 | 2 |
 
 Light, spectrum and infrared go together because young stars and hot stars with
 discs change, glow in lines and have warm dust or gas. That is known physics.
@@ -113,19 +113,21 @@ that list would do this, and have not been taken out.
 
 ## The 21
 
-Every one was looked up in Gaia's tables, catalogues of spectral types, 2MASS
-and AllWISE, and its light curve was looked at. SIMBAD is down, so **"unlisted" means not in the
-lists named here**. None of them is a sign of anything artificial.
+Every one was looked up in SIMBAD, catalogues of spectral types, 2MASS, AllWISE and Gaia's table of false signals. Only three were in the first scoring's 21. None of them is a sign of anything artificial.
 
 | What it looks like | Stars |
 |---|---|
-| Hot stars throwing off discs of gas (Be stars), known by their spectra to Gaia or to older surveys | 8 |
 | Pairs: a star and a companion that Gaia's orbit shows | 7 |
-| Dim, cool stars nearby, two of them passing at over 250 km/s: old stars poor in metals, which lie off the usual line | 4 |
-| A bent path and slight infrared excess, unexplained: 4296424256324069376 | 1 |
-| Scattered bright readings, unexplained, perhaps a blend: 4062570330838445056 | 1 |
+| Hot stars with discs of gas (Be stars), four of them already listed for their emission lines. One, 5541793213959987968 (SS 188), is a known X-ray binary | 5 |
+| Dim, cool stars nearby, below the usual line, as old stars poor in metals are | 5 |
+| Thick with warm dust, and not explained here: 4204109530603055232, not in SIMBAD, and 4516619051963628800 (IRAS 19149+1946), there as a plain star | 2 |
+| Dusty, and listed as a likely young star: 5235954708871254144 | 1 |
+| Scattered bright readings, most likely a blend, which Gaia's table of false signals bears out: 4062570330838445056 | 1 |
 
-Three stand out.
+Of the pairs, four have velocities that agree with the sky orbit, and their stars are giants or bright enough to hide an ordinary companion: 4061400381769067392 (HD 159254), 5860493050226182016 (HD 107027),
+5860753359622059136 (HD 311104) and 5864832479081358592 (HD 116420). None of the 50 strongest cases for a dark companion is in Gaia's table of black-hole candidates.
+
+The stars below are those that stood out in the first scoring. Of them only 5313528758879725952 and 5317163916129198976 are still among the 21; what was found of the others stands.
 
 ### 5313528758879725952: a heavy companion, and it shines
 
