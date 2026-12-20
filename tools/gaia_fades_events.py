@@ -4,7 +4,7 @@
 
 `gaia_fades_period.py` times a star from one fade, and `gaia_fades_dips.py` looks for dips at any phase up to 40 days. Here every fade of a star
 must fall in one of two eclipses of one orbit of 1.5 to 1,500 days (`gaia_rare.py`), for eclipses of up to a day and of up to 12 days.
-A contradiction is a normal measurement inside an eclipse. As many fades are then put at random on nights when the star was normal, at the same
+A contradiction is a measurement inside an eclipse that rules out half the depth of the star's shallowest fade: a noisy night rules out nothing. As many fades are then put at random on nights when the star was normal, at the same
 times of year, and a period is believed if the real fades leave far fewer contradictions than any of those. One fade may be left out, where
 there are LEAVE or more, since a survey's single faint nights are sometimes its own faults. Only measurements already kept are used.
 """
@@ -51,8 +51,14 @@ def timed(fades, normal, longest, seed=0):
             "found": believed(bad, fewest, len(used))}
 
 
+def telling(fades, deep, t, off, error):
+    """The times of the measurements good enough to say that the star was not faded: by 2 errors, under half its shallowest fade."""
+    return t[off + 2 * error < deep.min() / 2] if len(fades) else t
+
+
 def one(x):
-    fades, deep, normal, _ = seen(x["source_id"], where=(x["ra"], x["dec"]))
+    fades, deep, _, every = seen(x["source_id"], where=(x["ra"], x["dec"]))
+    normal = telling(fades, deep, *every)
     out = {"fades": [[round(float(a), 2), round(float(b), 2)] for a, b in zip(fades, deep)]}
     for longest in LONGEST:
         out[f"up to {longest} days"] = timed(fades, normal, longest) if len(fades) else None

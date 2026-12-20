@@ -33,6 +33,11 @@ class Events(unittest.TestCase):
         self.assertTrue(got["found"], got)                        # left out, or taken as the other eclipse
         self.assertAlmostEqual(got["period"], 120.4, delta=0.1)
 
+    def test_a_noisy_night_rules_out_nothing(self):
+        import gaia_fades_events as fe
+        got = fe.telling(np.array([1.0]), np.array([0.06]), np.array([2.0, 3.0, 4.0]), np.array([0.0, 0.0, 0.03]), np.array([0.004, 0.04, 0.004]))
+        self.assertEqual(list(got), [2.0])
+
     def test_a_period_with_many_contradictions_is_not_believed(self):
         import gaia_fades_events as fe
         self.assertEqual([fe.believed(*x) for x in ((254, None, 19), (1, None, 12), (0, 300, 23), (94, 279, 13), (0, 0, 4), (0, 4, 5), (0, 11, 5))], [False, True, True, False, False, False, True])
