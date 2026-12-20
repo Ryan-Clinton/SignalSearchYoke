@@ -133,17 +133,20 @@ and of 20 to 2,000 days for eclipses of days. 456 are searched (20 December 2026
 30 of the periods are over 200 days. Folded, nearly all show a clean eclipse seen on several passes; 513567110946268544, 3059247549300502784 and 4514458610373185280 are the weakest. The longest are 1983808186729549696 (1,556 days,
 published), 3095633417018320256 (1,469), 2060571037709464064 (1,075, below), 514491868948367872 (817) and 278437064743662976 (679). By the choice of the list, none is in VSX or classed by Gaia.
 
-The other 199 were tried in three more ways, and 114 of the 456 are left with no explanation:
+The other 199 were tried in three more ways, and 117 of the 456 are left with no period or orbit:
 
 | Search | Explained by it, and by none above it |
 |---|---|
 | A period from Gaia's one fade (`tools/gaia_fades_period.py`) | 257 |
 | Dips at any phase up to 40 days, in ASAS-SN and ZTF apart (`tools/gaia_fades_dips.py`); 19 show one period in both. The Moon's month, a false period, is left out | 40 |
-| Every fade of a star at once (`tools/gaia_fades_events.py`), against made-up fades at the same times of year | 18 |
+| Every fade of a star at once (`tools/gaia_fades_events.py`), against made-up fades at the same times of year. Only measurements good enough to rule a fade out count against a period | 14 |
 | The same by hand, leaving out two stray nights: 469659419765261312, below | 1 |
-| Gaia's own orbit puts the stars in line at the fade (`tools/gaia_fades_orbits.py`) | 26 |
+| Gaia's own orbit puts the stars in line at the fade (`tools/gaia_fades_orbits.py`) | 27 |
 
-The third also gives 529 days for the dusty star 2068318948239115008, below. It is not believed: 18 normal measurements contradict it, and the dips are of all lengths.
+**12 of the 117 are Gaia's own faults, and 33 more can't be told.** A real fade falls in blue and red light as well as in G, which Gaia measures with different detectors (`tools/gaia_fades_bands.py`). In the 338 stars explained by the searches
+the colours fall by 1.00 of the fall in G, as they should; in the rest by 0.76. In 12 they hardly move: 4266047150892631552 and 305188625024057344, say, drop in G by one fixed step (0.08 and 0.06 mag) on 10 and 11 measurements, with almost nothing
+between. The line was drawn after looking, below every explained star. 33 fall between, where dust or two stars of different colours would put them too. **72 fades are real and unexplained**: 30 of 0.08 mag or more, and 42 shallower. Short periods were
+also sought in Gaia's light alone (`tools/gaia_fades_alone.py`) for those with five faint points or more. One came out, 3.02 days for 1820912034431143552, and is not believed, since that star's colours do not fade.
 
 Three found from all their fades, with both kinds of eclipse seen several times:
 
@@ -162,8 +165,8 @@ velocities, 0.25 ± 0.08 from the sky. Gaia gives the stars 2.3 and 2.0 Suns; at
 
 The two left out are single faint nights of ASAS-SN's, outside both eclipses.
 
-**Gaia's orbits say why many faded once.** Gaia has fitted orbits to 180 of the 456 from their wobble or their velocities, with no use of their light. In an edge-on orbit the stars line up twice a turn. Among the stars with no period, 38 have an orbit that is
-edge-on to within 8 degrees or of unknown tilt, and in 26 of those the fade is within 2% of an orbit of lining up; chance would give 3, so two or three of the 26 may be accidents. Of 11 tilted orbits, 2 do. So most are pairs on long orbits whose one
+**Gaia's orbits say why many faded once.** Gaia has fitted orbits to 180 of the 456 from their wobble or their velocities, with no use of their light. In an edge-on orbit the stars line up twice a turn. Among the stars with no period, 39 have an orbit that is
+edge-on to within 8 degrees or of unknown tilt, and in 27 of those the fade is within 2% of an orbit of lining up; chance would give 3, so about three of the 27 may be accidents. Of 11 tilted orbits, 2 do. So most are pairs on long orbits whose one
 eclipse Gaia happened to catch. An eclipse has been seen only once or so in each: a second one at the date due would settle it. The best dated, north of +10 degrees, counted on from the fade by Gaia's period:
 
 | Star | G | Fade, mag | Orbit, days | Same eclipse next |
@@ -177,8 +180,10 @@ eclipse Gaia happened to catch. An eclipse has been seen only once or so in each
 | 1680707809157461376 | 12.6 | 0.06 | 192.17 | 5 April ± 4 |
 | 1981386409302525440 | 11.2 | 0.05 | 635.6 | 19 November ± 2 |
 
-The length of these eclipses is not known, and no place in the sky has been checked. Three periods found from every fade at once match Gaia's orbits, which that search did not use: 1762790922017483136 (758 days; Gaia 754 ± 10), 4311822981064844032 (443.4 to 443.7; 442.7 ± 0.6)
-and 1999294601848951424 (447.7; 447.7 ± 0.8).
+All eight fade in blue and red too. The length of these eclipses is not known, and no place in the sky has been checked. (1680707809157461376 has several fades, and the search of every fade gives it the same period.)
+
+Of the 14 periods found from every fade at once, 8 belong to stars with an orbit in Gaia, which that search did not use. Six match it, among them 1762790922017483136 (758 days; Gaia 754 ± 10) and 4311822981064844032 (443.4 to 443.8; 442.7 ± 0.6),
+a seventh, 470222885112526336, is twice it, and 1958267047008277248 (61.1 days) does not match its orbit of 1,907.
 
 **ZTF's own faults.** On five nights (MJD 59302, 59449, 60141, 60156 and 60295) 12 to 17 of the 422 stars "faded" together, by up to 2 mag, in images that were smeared and that ZTF does not flag; on two more the sky was hazy. `gaia_rare.py` now leaves such
 images out: 93 of the 103 false fades go, with 0.14% of all measurements. No dated eclipse or published figure rested on them.
@@ -218,6 +223,6 @@ It is not in VSX, nor in Gaia's or ZTF's lists of eclipsing pairs. SIMBAD has no
 ## Next
 
 - The 29 short fades not searched yet wait for ASAS-SN, which gives 500 answers a day.
-- The 114 short fades with no explanation are looked at one by one, those with several fades first.
+- The 72 real short fades with no explanation are looked at one by one, the 30 of 0.08 mag or more first.
 - SIMBAD and VizieR were down on 20 December 2026, and one mirror gave empty answers for stars it lists. What is said here of stars missing from them is to be checked again, with a listed star asked for first.
 - The papers are to be gone through for the four above before any is called new: lists of long-period eclipsing pairs and of stars with discs, and that of 2021 for the fourth.

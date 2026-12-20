@@ -27,8 +27,9 @@ WORKERS = 10
 
 
 def believed(bad, fewest, fades):
-    """Whether so few contradictions mean a period. Where no made-up fades fit any period at all, they must also be few beside the fades."""
-    return bool(bad * BETTER < fades if fewest is None else (bad + MARGIN) * BETTER < fewest)
+    """Whether so few contradictions mean a period. They must be few beside the fades,
+    and, where any made-up fades fit a period at all, few beside theirs."""
+    return bool(bad * BETTER < fades and (fewest is None or (bad + MARGIN) * BETTER < fewest))
 
 
 def timed(fades, normal, longest, seed=0):
