@@ -17,7 +17,7 @@ import numpy as np
 
 from gaia_fades_confidence import measured
 from gaia_fades_period import HERE
-from gaia_tess import BIN, curve
+from gaia_tess import BIN, curves
 
 LEAST, MOST = 0.5, 2000.0       # days
 ALIKE = 0.5                     # a dip counts if it is this share of the deepest one or more
@@ -27,6 +27,7 @@ HOUR = 2                        # an hour of TESS is several measurements, and c
 FLOOR = 0.05                    # of the depth: no measurement is trusted to better than this
 WRONG = 100                     # made-up times for the fade
 SURE, MORE = 1e-3, 2            # one period of several: so unlikely by chance, and so many more of its eclipses seen than of any other's
+IMAGES = 0.04                   # magnitudes: in the light curves made from the images, dips less deep than this can be false
 SAME = 0.004                    # two periods nearer than this share of each other are one
 
 
@@ -112,9 +113,9 @@ def settled(kept, series):
     return a if a["seen from the ground"] - a["normal"] >= b["seen from the ground"] - b["normal"] + MORE and chance < SURE else None
 
 
-def hourly(path):
+def hourly(light):
     """(middle of each hour, the deeper of the two light curves there, the noise): taking slow changes out can take an eclipse out, so both must be normal to say it did not come."""
-    t, raw, flat = curve("", path)
+    t, raw, flat = light
     hour = np.floor(t / BIN)
     at, start = np.unique(hour, return_index=True)
     a, b = (np.array([np.median(x) for x in np.split(y, start[1:])]) for y in (raw, flat))
@@ -131,15 +132,15 @@ def everything(x, fade, v, deep):
         noise = 1.4826 * float(np.median(np.abs(off))) if len(t) >= 20 else np.inf
         if noise < fade["depth"] / 4:
             series.append((t, off, fade["depth"], noise, True))
-    for path in sorted((HERE / "tess").glob(f"*{int(v['TESS number']):016d}*")):
-        t, off, noise = hourly(path)
+    for light in curves(x["source_id"], v):
+        t, off, noise = hourly(light)
         series.append((t, off, deep, noise, False))
     return series
 
 
 def one(job):
     x, fade, v = job
-    star, dips = x["source_id"], eclipses(v["watched"])
+    star, dips = x["source_id"], [d for d in eclipses(v["watched"]) if d[1] > IMAGES or not v.get("from images")]
     if not dips or v["own light"] < OWN:
         return star, None
     series = everything(x, fade, v, float(np.median([d[1] for d in dips])))

@@ -13,7 +13,7 @@ import sys
 import numpy as np
 
 from gaia_fades_period import HERE
-from gaia_tess import curve
+from gaia_tess import curves
 from gaia_tess_period import eclipses
 
 AROUND = 1.1                    # lengths either side of the middle that are fitted
@@ -109,12 +109,9 @@ def main(names):
     for s, v in periods.items():
         if not v["settled"] or (names and s not in names):
             continue
-        curves = []
-        for path in sorted((HERE / "tess").glob(f"*{int(tess[s]['TESS number']):016d}*")):
-            t, raw, _ = curve("", path)
-            curves.append((t, 10 ** (-0.4 * raw)))
+        lights = [(t, 10 ** (-0.4 * raw)) for t, raw, _ in curves(s, tess[s])]
         long = max(float(np.median([d[2] for d in eclipses(tess[s]["watched"])])), 0.1)
-        got = fit(curves, v["settled"]["start"], v["settled"]["period"], long)
+        got = fit(lights, v["settled"]["start"], v["settled"]["period"], long)
         if not got:
             print(f"{s}: fewer than two eclipses watched well enough to time")
             continue

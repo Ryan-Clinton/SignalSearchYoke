@@ -56,6 +56,13 @@ def curve(url, path):
     return t[k] + TESS_MJD, *(-2.5 * np.log10(x[k] / np.median(x[k])) for x in (raw, flat))
 
 
+def curves(star, v):
+    """Every light curve kept for a star, as `curve` gives them: MIT's, or those made from the images (tools/gaia_tess_images.py)."""
+    if v.get("from images"):
+        return [tuple(f[n] for n in ("t", "raw", "flat")) for p in sorted((HERE / "tess" / "images").glob(f"{star}-*.npz")) for f in [np.load(p)]]
+    return [curve("", p) for p in sorted((HERE / "tess").glob(f"*{int(v['TESS number']):016d}*"))]
+
+
 def dips(t, off, noise=None):
     """[(middle, depth, hours, beside a gap)] of the dips in the hourly medians, the usual scatter of those, and the hours measured."""
     hour = np.floor(t / BIN)
