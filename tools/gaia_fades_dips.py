@@ -20,7 +20,8 @@ from gaia_rare import ztf
 SHORTEST, LONGEST = 0.25, 40.0
 BINS = 60
 WIDE = (2, 4, 7)                # bins a dip takes up
-STEP = 0.015                    # of a turn, over all the years, from one period to the next
+STEP = 0.05                     # of a turn, over all the years, from one period to the next: at the ends a dip is out of place by half of that at most
+FINE = 41                       # periods tried again about the best
 DAY = 0.005                     # turns a day from a whole number that are left out
 ENOUGH = 150                    # visits
 SHUFFLES = 2
@@ -28,15 +29,23 @@ BETTER = 2.5                    # times what the shuffled measurements give
 SAME = 5e-4                     # of the period, for two surveys to agree
 RATIOS = (1, 2, 3, 1 / 2, 1 / 3, 3 / 2, 2 / 3)
 WORKERS = 10
-BLOCK = 400
+BLOCK = 12                      # periods at a time; more do not fit the processor's own memory, and take three times as long
 
 
 def box(t, off):
     """[period, share of the scatter it explains, depth, part of the orbit] of the best dip."""
-    t, off, n = t - t.mean(), off - off.mean(), len(t)
-    spins = np.arange(1 / LONGEST, 1 / SHORTEST, STEP / np.ptp(t))
-    spins = spins[(np.abs(spins - np.round(spins)) > DAY) | (spins < 0.5)]
-    best = (0.0, 0.0, 0.0, 0.0)
+    t, off, step = t - t.mean(), off - off.mean(), STEP / np.ptp(t)
+    spins = np.arange(1 / LONGEST, 1 / SHORTEST, step)
+    best = tried(t, off, spins[(np.abs(spins - np.round(spins)) > DAY) | (spins < 0.5)])
+    if not best[0]:
+        return [0.0, 0.0, 0.0, 0.0]
+    best = max(best, tried(t, off, best[1] + np.linspace(-step, step, FINE)))
+    return [round(1 / best[1], 6), round(best[0] / float(off @ off), 3), round(best[2], 3), round(best[3], 3)]
+
+
+def tried(t, off, spins):
+    """(scatter explained, turns a day, depth, part of the orbit) of the best dip at any of these."""
+    best, n = (0.0, 0.0, 0.0, 0.0), len(t)
     for a in range(0, len(spins), BLOCK):
         some = spins[a:a + BLOCK]
         at = ((np.outer(some, t) % 1 * BINS).astype(np.int64).clip(0, BINS - 1) + BINS * np.arange(len(some))[:, None]).ravel()
@@ -49,7 +58,7 @@ def box(t, off):
             i, j = np.unravel_index(int(won.argmax()), won.shape)
             if won[i, j] > best[0]:
                 best = (float(won[i, j]), float(some[i]), float(s[i, j] * n / (c[i, j] * (n - c[i, j]))), k / BINS)
-    return [round(1 / best[1], 6), round(best[0] / float(off @ off), 3), round(best[2], 3), round(best[3], 3)] if best[0] else [0.0, 0.0, 0.0, 0.0]
+    return best
 
 
 def judged(series, seed=5):
@@ -87,8 +96,8 @@ def main():
     with ProcessPoolExecutor(WORKERS) as work:
         for n, (star, got) in enumerate(work.map(one, left), 1):
             done[star] = got
+            path.write_text(json.dumps(done, indent=1), encoding="utf-8")
             if n % 5 == 0 or n == len(left):
-                path.write_text(json.dumps(done, indent=1), encoding="utf-8")
                 print(f"{n} of {len(left)} stars, {sum(v['found'] for v in done.values())} of {len(done)} with a period, {sum(v['both'] for v in done.values())} in both surveys", flush=True)
 
 
