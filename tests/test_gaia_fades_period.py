@@ -28,6 +28,20 @@ class Period(unittest.TestCase):
         self.assertTrue(got["found"], got)
         self.assertAlmostEqual(got["period"], 7.2345, delta=0.001)
         self.assertFalse(fp.search([nights(None, 2)], 57500.3, 0.2)["found"])
+        got = fp.search([nights(61.2345, 3, n=2500)], 57500.3, 0.2)                # an even step in frequency passes this one by
+        self.assertTrue(got["found"], got)
+        self.assertAlmostEqual(got["period"], 61.2345, delta=0.01)
+
+    def test_a_long_period_with_eclipses_of_days(self):
+        import gaia_fades_period as fp
+        r = np.random.default_rng(5)
+        t = np.sort(r.uniform(0, 3500, 2000)) + 57000             # as many visits as a star of the list has
+        off = r.normal(0, 0.02, 2000)
+        off[np.abs((t - 57500.3 + 410) % 820 - 410) < 3] += 0.2
+        got = fp.search([(t, off)], 57500.3, 0.2, fp.DAYS)
+        self.assertTrue(got["found"], got)
+        self.assertAlmostEqual(got["period"], 820, delta=3)
+        self.assertFalse(fp.search([nights(None, 6)], 57500.3, 0.2, fp.DAYS)["found"])
 
 
 if __name__ == "__main__":

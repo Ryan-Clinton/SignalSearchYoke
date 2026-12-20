@@ -3,7 +3,8 @@
     python tools/gaia_fades_period.py [STARS]     data/analysis/gaia_overlap/fades/periods.json
 
 Gaia gives the moment of one fade. A period is right if the other measurements, Gaia's, ASAS-SN's and ZTF's, are faint whenever it
-says so, and it is wrong if they are not. Every period from a quarter of a day to 200 days is tried, and the best is
+says so, and it is wrong if they are not. Every period from a quarter of a day to 200 days is tried for eclipses of hours,
+and from 20 to 2,000 days for those of days, which the search of hours passes by. The best is
 held against the best that the same nights give with their magnitudes shuffled. Needs requirements.txt, scipy,
 astropy, pyarrow and asassnV3. ASAS-SN is asked for one star at a time, and for 500 a day at most:
 once it gives no more, the stars it was not asked for are left for the next run.
@@ -21,12 +22,13 @@ from gaia_ground import OUT, UsedUp
 from gaia_overlap import GAIA_MJD
 from gaia_rare import ztf
 
-SHORTEST, LONGEST = 0.25, 200.0
-HALVES = (0.04, 0.1)            # days either side of mid-fade that are held to be in it
+HOURS = (0.25, 200.0, (0.04, 0.1))      # shortest and longest period, and the days either side of mid-fade that are held to be in it
+DAYS = (20.0, 2000.0, (0.7, 2.5))
+ROUNDS = 2                      # other eclipses that must have been seen, for a period of the long search
 VISIT = 0.03                    # days: measurements that close are one
 SHUFFLES = 3
 BETTER = 1.5                    # times the best that chance gives
-LEAST, SHARE = 4, 0.7           # nights in the fade besides the one it is timed from, and the share of its visits that must be faint
+LEAST, SHARE = 4, 0.7           # nights seen faint in the fade besides the one it is timed from, and the share of the visits in its middle half that must be
 FAINT = 0.3                     # of the depth
 LASTS = 1.0                     # days, as gaia_fades.py has it
 WORKERS = 8
@@ -41,15 +43,16 @@ def visits(t, off):
     return np.array([t[g].mean() for g in groups]), np.array([np.median(off[g]) for g in groups])
 
 
-def search(series, middle, depth, seed=3):
+def search(series, middle, depth, span=HOURS, seed=3):
     """series: [(times, magnitudes from the usual)], one a survey. The best period with what speaks for it."""
+    shortest, longest, halves = span
     t, off, weight, which = [], [], [], []
     for n, (a, b) in enumerate(series):
         if len(a) < 20:
             continue
         a, b = visits(a, b)
         b = b - np.median(b)
-        keep = np.abs(a - middle) > 0.6 * max(HALVES) + SHORTEST / 2            # the fade it is timed from says nothing of the period
+        keep = np.abs(a - middle) > (0.6 * max(halves) + shortest / 2 if span is HOURS else 3 * max(halves))            # the fade it is timed from says nothing of the period
         a, b = a[keep], np.clip(b[keep], -depth, 1.5 * depth)
         t.append(a)
         off.append(b)
@@ -67,7 +70,9 @@ def search(series, middle, depth, seed=3):
             mixed[k] = mixed[chance.permutation(k)]
         columns.append(mixed)
     down = (np.stack(columns, 1) * weight[:, None]).astype(np.float32)
-    spins = np.arange(1 / LONGEST, 1 / SHORTEST, min(HALVES) / (2 * np.ptp(np.r_[t, middle])))
+    # a period wrong by a share s puts an eclipse s times its distance in days out of place, whatever the period: so the steps are shares
+    step = min(halves) / np.abs(t - middle).max()
+    spins = np.exp(np.arange(np.log(1 / longest), np.log(1 / shortest), step))
     since, w = t - middle, weight.astype(np.float32)
     short = since.astype(np.float32)             # good to 0.002 of a turn, and twice as fast
     best, luck = (0.0, None, None), 0.0
@@ -75,7 +80,7 @@ def search(series, middle, depth, seed=3):
         f = spins[i:i + BLOCK, None].astype(np.float32)
         turn = short * f
         away = np.abs(turn - np.round(turn)) / f
-        for half in HALVES:
+        for half in halves:
             # a period so short that the window is a third of it says nothing
             inside = ((away < half) & (f < 1 / (6 * half))).astype(np.float32)
             got = np.maximum(inside @ down, 0) ** 2 / np.maximum(inside @ w, 1)[:, None]
@@ -87,16 +92,18 @@ def search(series, middle, depth, seed=3):
     if best[1] is None:
         return {**out, "found": False}
     # sharpened, then asked whether the fade is there each time
-    fine = best[1] + np.linspace(-1, 1, 201) * (spins[1] - spins[0])
+    fine = best[1] * (1 + np.linspace(-1, 1, 201) * step)
     turn = since * fine[:, None]
     inside = np.abs(turn - np.round(turn)) / fine[:, None] < best[2]
     score = np.maximum(inside @ (off * weight), 0) ** 2 / np.maximum(inside @ weight, 1)
     f = float(np.median(fine[score >= score.max() * (1 - 1e-6)]))
     turn = since * f
-    core = np.abs(turn - np.round(turn)) / f < best[2] / 2
-    nights, share = len(np.unique(np.floor(t[core]))), float((off[core] > FAINT * depth).mean()) if core.any() else 0.0
-    return {**out, "period": round(1 / f, 6), "half width": best[2], "nights in it": nights, "share of them faint": round(share, 2),
-            "found": bool(best[0] > BETTER * luck and nights >= LEAST and share >= SHARE)}
+    away = np.abs(turn - np.round(turn)) / f
+    core, down = away < best[2] / 2, (away < best[2]) & (off > FAINT * depth)
+    rounds, nights = len(np.unique(np.round(turn[down]))), len(np.unique(np.floor(t[down])))
+    share = float((off[core] > FAINT * depth).mean()) if core.any() else 0.0
+    return {**out, "period": round(1 / f, 6), "half width": best[2], "nights seen faint in it": nights, "other eclipses": rounds, "share of them faint": round(share, 2),
+            "found": bool(best[0] > BETTER * luck and nights >= LEAST and share >= SHARE and (span is HOURS or rounds >= ROUNDS))}
 
 
 def gaia(star):
@@ -113,7 +120,7 @@ def main(most=None):
     stars = [x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"] if x["longest"] <= LASTS and any(f["confirmed"] for f in x["fades"])][:most]
     path = HERE / "periods.json"
     done = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    stars = [x for x in stars if x["source_id"] not in done]
+    stars = [x for x in stars if "days" not in done.get(x["source_id"], {})]
 
     full = []
 
@@ -138,17 +145,19 @@ def main(most=None):
             series = [gaia(x["source_id"]), a.result(), z.result()]
             if series[1] is None:
                 return x, None
-            got = work.submit(search, series, float(np.mean(fade["mjd"])), fade["depth"]).result()
-            return x, {**got, "fade": fade, "had": [len(s[0]) for s in series]}
+            middle, old = float(np.mean(fade["mjd"])), done.get(x["source_id"])
+            got = old or work.submit(search, series, middle, fade["depth"]).result()
+            days = work.submit(search, series, middle, fade["depth"], DAYS).result()
+            return x, {**got, "days": days, "fade": fade, "had": [len(s[0]) for s in series]}
         with ThreadPoolExecutor(WORKERS) as wait:
             for n, (x, got) in enumerate(wait.map(both, stars, near, far), 1):
                 if got:
                     done[x["source_id"]] = got
                 if n % 10 == 0 or n == len(stars):
                     path.write_text(json.dumps(done, indent=1), encoding="utf-8")
-                    print(f"{n} of {len(stars)} stars, {sum(v.get('found', False) for v in done.values())} with a period", flush=True)
+                    print(f"{n} of {len(stars)} stars, {sum(v.get('found', False) for v in done.values())} with a period, {sum(v.get('days', {}).get('found', False) for v in done.values())} with a long one", flush=True)
     if full:
-        raise SystemExit(f"{len(done)} stars are searched; {sum(x['source_id'] not in done for x in stars)} wait for ASAS-SN's next day")
+        raise SystemExit(f"{len(done)} stars are searched; {sum('days' not in done.get(x['source_id'], {}) for x in stars)} wait for ASAS-SN's next day")
 
 
 if __name__ == "__main__":
