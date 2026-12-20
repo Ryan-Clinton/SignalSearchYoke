@@ -20,7 +20,7 @@ class Tess(unittest.TestCase):
         quiet = r.normal(0, 0.002, len(t)) + 0.01 * np.sin(t / 4)
         self.assertEqual(gt.dips(t, quiet)[0], [])
         (dip,), noise, hours = gt.dips(t, quiet + 0.03 * (np.abs(t - 59005.5) < 0.2))
-        self.assertAlmostEqual(dip[0], 59005.5, delta=0.05)
+        self.assertAlmostEqual(dip[0], 59005.5, delta=0.011)
         self.assertAlmostEqual(dip[1], 0.03, delta=0.004)
         self.assertTrue(8 <= dip[2] <= 11 and not dip[3])
         self.assertTrue(gt.dips(t, quiet + 0.03 * (np.abs(t - 59011.8) < 0.1))[0][0][3])

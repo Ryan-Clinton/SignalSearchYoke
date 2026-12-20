@@ -290,7 +290,7 @@ All eight fade in blue and red too. The length of these eclipses is not known, a
 Of the 17 periods found from every fade at once, 10 belong to stars with an orbit in Gaia, which that search did not use. Six match it, among them 1762790922017483136 (758 days; Gaia 754 ± 10) and 4311822981064844032 (443.4 to 443.8; 442.7 ± 0.6).
 470222885112526336 is twice it, 1999294601848951424 half (223.9 days, or 447.8 with two eclipses in each orbit; Gaia 447.7) and 509835437212193024 a third (177.5; Gaia 533.3). 1958267047008277248 (61.1 days) does not match its orbit of 1,907.
 
-**One more repeats at its orbit's period: 2011040856365236736** (G 11.7). With the period given by Gaia, two or three fades are enough to ask. It has three fades of about 0.2 mag, 1,319.1 and 1,319.0 days apart, each 26 turns of 50.73 days
+**One more repeats at its orbit's period: 2011040856365236736** (G 11.7), **and TESS has since seen it do so** ([telescope-targets.md](telescope-targets.md), star 9). With the period given by Gaia, two or three fades are enough to ask. It has three fades of about 0.2 mag, 1,319.1 and 1,319.0 days apart, each 26 turns of 50.73 days
 (Gaia 50.77 ± 0.06 and 50.70 ± 0.03). All three fall in one eclipse at a period within 3 errors of Gaia's, no measurement contradicts it, and none of 1,000 sets of made-up fades did as well.
 
 **Four others were named here and are withdrawn:** 1924613916658248448, 3454163607415385216, 439298708264506240 and 2023476195457529984. Each has two fades only. The made-up sets they were set against were unfair: a made-up fade was contradicted by the star's own normal measurements
@@ -306,26 +306,41 @@ images out: 93 of the 103 false fades go, with 0.14% of all measurements. No dat
 ## What TESS saw of the stars with no explanation
 
 `tools/gaia_tess.py` asked TESS about all 150 (the 114 above and 36 of those seen faint on visits over a day apart), by place and brightness. 149 have an answer (20 December 2026). 146 were covered and 115 have a light curve, watched for 85 days each in the middle case; in 103 a dip as deep as Gaia's would have shown.
-**34 show a dip that is in the light as measured and in the light with slow changes taken out, and not beside a gap.** A dip may be a neighbour's, since a pixel of TESS's is 21 arcseconds wide.
+**34 show a dip that is in the light as measured and in the light with slow changes taken out, and not beside a gap.**
 
-`tools/gaia_tess_period.py` then asks which periods, from half a day to 2,000 days, put the dips and Gaia's fade in one eclipse with no survey seeing the star normal in the middle of one. Six stars have a single one, with two dips of TESS's or more as deep as Gaia's fade:
+Three questions follow, each with its own tool.
 
-| Star | G | Period, days | Depth in TESS, Gaia | Dips in TESS |
-|---|---|---|---|---|
-| **1924613916658248448** | 13.6 | 52.672 | 0.15, 0.15 | 2 |
-| 2179905157832275200 | 13.2 | 46.750 | 0.21, 0.14 | 5 |
-| 2055833345183903616 | 8.9 | 23.715 | 0.09, 0.08 | 7 |
-| 3106148836991583232 | 11.9 | 16.573 | 0.06, 0.06 | 3 |
-| 2164429462967689728 | 9.6 | 14.727 | 0.10, 0.09 | 12 |
-| 3326962760761583360 | 8.8 | 1.9711 | 0.11, 0.06 | 26 |
+**Which period?** `tools/gaia_tess_period.py` asks which periods, from half a day to 2,000 days, put the dips and Gaia's fade in one eclipse. Each eclipse a period foretells is judged by itself: one well measured and absent rules the period out, however many others came. (The first version counted normal measurements over all eclipses
+together, and so could pass a period with a whole eclipse missing. None of the stars below had one.) Where several periods are left, the one whose foretold eclipses the ground surveys saw is taken, if that is far beyond chance.
 
-**1924613916658248448 is one of the four withdrawn above,** and comes back on new evidence. 52.672 days is the period its two fades in Gaia and Gaia's orbit (52.54 ± 0.14) pointed to, and this search was not told of it. Of the other three, 3454163607415385216 was not watched when an eclipse was due, 2023476195457529984 has no light curve,
-and 439298708264506240 was watched through one due date and showed nothing, though only 37% of the light there is its own.
+**Which star?** A pixel of TESS's is 21 arcseconds wide. `tools/gaia_tess_pixels.py` takes the images in eclipse from those just outside it, and puts the missing light on each star Gaia lists nearby. **For all eight below it is the star itself,** within 0.22 pixels (0.1 is the least error allowed) in every sector looked at, and no other star fits.
 
-Two more are down to a few periods: 1854638896424423680 (41.28, 61.92 or 123.84 days) and 4281050197511817472 (5.59 to 5.69). In 15 others TESS caught only one dip, or a very shallow one, and up to 89 periods are left; a star with a single dip is not explained by it. No period is left for eight. 518535803993772288 eclipses every 15.97 days all the same, and Gaia's fade is not
+**When?** `tools/gaia_tess_times.py` fits every eclipse together on the measurements themselves. The hourly search had dated each dip at the start of its hour, half an hour early; that is mended. Gaia's, ASAS-SN's and ZTF's measurements, which this fit does not use, are dimmed when it says.
+
+| Star | G | Period, days | Middle (MJD, TDB) | Hours | Depth, mag | Eclipses timed |
+|---|---|---|---|---|---|---|
+| 1924613916658248448 | 13.6 | 52.67121 ± 0.00003 | 59296.8744 | 4.8 | 0.15 | 2 |
+| 2179905157832275200 | 13.2 | 46.75047 ± 0.00004 | 59771.6619 | 5.9 | 0.14 | 5 |
+| 1854638896424423680 | 13.8 | 41.28087 ± 0.00013 | 60185.5091 | 8.7 | 0.12 | 2 |
+| 2055833345183903616 (HD 192584) | 8.9 | 23.71448 ± 0.00001 | 59793.6947 | 6.6 | 0.08 | 7 |
+| 3106148836991583232 (TYC 4804-1840-1) | 11.9 | 16.57219 ± 0.00001 | 59704.0624 | 5.3 | 0.06 | 3 |
+| 2164429462967689728 (TYC 3593-1280-1) | 9.6 | 14.72684 ± 0.00001 | 59976.6664 | 4.5 | 0.10 | 12 |
+| 4281050197511817472 | 13.3 | 5.6587 ± 0.0003 | 60491.2369 | 4.5 | 0.09 | 3 |
+| 3326962760761583360 (HD 47754) | 8.8 | 1.971084 | 59474.5232 | 3.0 | 0.11 | 28 |
+
+Depths are in TESS's red light, from its light curves, but for 2179905157832275200: there the light curve says 0.21, taking off too much for the neighbours, and the images, like ZTF, say 0.14. The period is the time between eclipses seen; where alternate ones are alike, the stars may take twice as long.
+
+- **1924613916658248448 is one of the four withdrawn above,** and comes back on new evidence. Its two fades in Gaia and Gaia's orbit (52.54 ± 0.14 days) pointed to this period, and the search was not told of it. Of the other three, 3454163607415385216 was not watched when an eclipse was due, 2023476195457529984 has no light curve,
+  and 439298708264506240 was watched through one due date and showed nothing, though only 37% of the light there is its own.
+- **1854638896424423680** was down to 41.28, 61.92 or 123.84 days. ZTF has ten measurements more than 0.06 mag down, and nine fall within 2.5 hours of an eclipse foretold by 41.28.
+- **2179905157832275200 and 1854638896424423680 are coloured opposite ways in ZTF.** The first is deeper in red than in green (about 0.09 against 0.06 at like times), the second deeper in green (0.14 to 0.18 against 0.10 to 0.14).
+
+**Chance.** With Gaia's fade put at 100 made-up times, a settled period is still found 1 to 4 times for six of the stars, so the fade agrees with TESS's dips by more than luck. For 4281050197511817472 it is 89 times and for 3326962760761583360 22: there the fade says little, and the period rests on TESS's own 3 and 28 eclipses.
+
+In 13 others TESS caught only one dip, and up to 75 periods are left; a star with a single dip is not explained by it. 4265299246840911616, with four dips of 0.35 to 0.43 about 3.3 days apart, has two periods left, and half the light there is a neighbour's. For eight no period is left. 518535803993772288 eclipses every 15.97 days all the same, and Gaia's fade is not
 one of those eclipses; 541445365706540288 dipped by 0.49 mag twice, 525 days apart, five times as deep as in Gaia. The search takes eclipses of one kind only, so an uneven orbit escapes it. These have not been looked at one by one.
 
-The counts above do not yet include any of this.
+The counts further up do not yet include any of this.
 
 ## Two that fade without a period
 
@@ -366,7 +381,7 @@ It is not in VSX, nor in Gaia's or ZTF's lists of eclipsing pairs. SIMBAD has no
   How interesting a star is and how easy it is to watch are noted apart.
 - **The 351 stars whose every fade Gaia measured only once** (`tools/gaia_fades_single.py`). 291 of them have two such fades or more. Each is looked for in ZTF and ASAS-SN at the same moment, and what is seen makes the queue. They wait for ASAS-SN's next day too.
 - The 34 inconclusive ones need Gaia's measurements detector by detector, to tell dust from a fault.
-- The French servers of SIMBAD and VizieR were down on 20 December 2026. Harvard's copies (simbad.cfa.harvard.edu, vizier.cfa.harvard.edu) answered that evening, and found the listed stars they were tested with. ASAS-SN's list is `II/366` there: asked for as `II/366/catalog` it gives an empty answer, not an error.
-  Seventeen of the best stars were asked for, the telescope targets found by fading and 2228172687493835392 among them. None is in VSX, ASAS-SN's list or ZTF's list of periodic variables. ZTF has 2068318948239115008 among its suspected variables, and SIMBAD has it as a young star in NGC 6910 with seven papers, not yet read.
-  SIMBAD has 2011040856365236736 as a spectroscopic binary, and no entry for 469659419765261312, 4474736351929729024, 2228172687493835392 or telescope targets 11 to 13. The other stars here have not been asked for again. Absence from these lists is not proof that a star is new.
+- The French servers of SIMBAD and VizieR were down on 20 December 2026. Harvard's copies answered for part of that evening, SIMBAD's for a short time only. `tools/gaia_known.py` asks each list with a star known to be in it, and keeps what was asked, where and when. (An early lookup had used a wrong name for ASAS-SN's table, which gives an empty answer and not an error.)
+  None of the best stars asked for is in VSX, ASAS-SN's list or ZTF's list of periodic variables. ZTF has 2068318948239115008 among its suspected variables, and SIMBAD has it as a young star in NGC 6910 with seven papers, not yet read. SIMBAD has no entry for 469659419765261312, 4474736351929729024 or 2228172687493835392.
+  **Programs had picked out several in TESS before:** 1924613916658248448, 1854638896424423680, 2164429462967689728 and 4281050197511817472 are among 900,000 stars that might eclipse, unchecked and with no periods (Kostov and others, 2025), and 2179905157832275200 is a candidate with wrong periods in IJspeert and others (2024). The other three have not been asked for in IJspeert's list. What is known of each telescope target is in [telescope-targets.md](telescope-targets.md).
 - The papers are to be gone through for the four above before any is called new: lists of long-period eclipsing pairs and of stars with discs, and that of 2021 for the fourth.

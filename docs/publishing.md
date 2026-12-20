@@ -51,7 +51,11 @@ site. When a second comes along, this gets revisited then.
 
 *Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year period*, version 1.0, 19 December 2026:
 <https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/>, doi:10.5281/zenodo.25430223, a Zenodo record of its own. `tools/eclipse_report.py make --doi DOI` makes
-the whole package from a clean commit, and `check FOLDER` works every number in it out again. `LICENCES.txt` in it says whose each file is.
+the whole package from a clean commit, and `check FOLDER` works every number in it out again.
+
+**For version 1.1** (found 20 December 2026; nothing in 1.0's periods is wrong). It says VizieR's lists of variable and double stars were searched at each place, but two searches of TESS by program were missed, and "Known before" should name them: 523649593913651072 and 519576350012736640 are in Kostov and others' list of 900,000 unchecked
+stars (2025), and 2198402757348761344 is a candidate in IJspeert and others (2024) at 15.52 days, twice the period given. TESS's own light curves show every eclipse of the three shorter pairs at the dates foretold, with closer periods, and settle that the shorter eclipse of 519576350012736640 is the deeper one. SIMBAD, down before, has only the giant, with one paper.
+ `LICENCES.txt` in it says whose each file is.
 
 ## On ryanclinton.uk
 

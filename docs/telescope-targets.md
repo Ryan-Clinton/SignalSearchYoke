@@ -5,27 +5,60 @@ what came of it. Observing is done with TelescopeYoke, which measures stars of m
 10.5 to 16 to about 2% a night. TelescopeYoke reads them, with every date and the error on it, from a folder the two projects share (`observing/requests` in
 the private repository `common`), checks each against its own view of the sky, and puts what it measures there. No place or view is kept here. How star 1 was found is in [gaia-everyone.md](gaia-everyone.md), and the others below.
 
-| # | Star (Gaia DR4) | Place (RA, Dec; J2017.5) | G | What to measure | Next good date | Status |
+| # | Star (Gaia DR4) | Place (RA, Dec; J2017.5) | G | What a night here would add | Next good date (UTC) | Status |
 |---|---|---|---|---|---|---|
-| 1 | 1827796970057388416 | 19h 48m 45.8s, +22° 33′ 11″ | 13.5 | Eclipses, 0.58 mag deep | 6 September 2027 | Dates worked out; nothing scheduled |
-| 2 | 2273739850960152832 | 21h 14m 45.6s, +73° 27′ 43″ | 13.4 | One eclipse, 0.64 mag, 7.2 h, every 4.02478 days | none this winter | Possible |
-| 3 | 523649593913651072 | 00h 53m 34.7s, +62° 45′ 40″ | 12.2 | Two eclipses, 0.56 and 0.64 mag, every 12.35407 days | 13 January 2027, in part | Dates worked out; nothing scheduled |
-| 4 | 237913154949424640 | 03h 26m 34.4s, +42° 00′ 14″ | 13.4 | One eclipse, 0.63 mag, 6.8 h, every 2.67844 days | **31 December 2026** | Dates worked out; nothing scheduled |
-| 5 | 2198402757348761344 | 22h 11m 47.1s, +56° 41′ 05″ | 13.8 | Two eclipses, 0.56 and 0.18 mag, every 7.75832 days | 9 September 2027, view not checked | Possible |
-| 6 | 519576350012736640 | 01h 37m 19.9s, +67° 32′ 09″ | 12.3 | Two eclipses, about 0.65 and 0.7 mag, every 20.56435 days | none this winter | Possible |
-| 7 | 1983808186729549696 (TYC 3625-1772-1) | 22h 41m 31.4s, +47° 38′ 02″ | 11.5 | An eclipse of 16 days, 0.10 mag; the deep one, 0.26 mag, is in 2030 | **4 to 20 March 2027** | Dates worked out; nothing scheduled |
-| 8 | 469659419765261312 | 03h 59m 37.6s, +56° 54′ 43″ | 13.5 | An eclipse of 15 days, 0.24 mag, every 904.6 days | **9 to 24 January 2027** | Dates worked out; nothing scheduled |
-| 9 | 2011040856365236736 | 23h 39m 46.3s, +58° 46′ 53″ | 11.7 | Whether an eclipse comes at all: 0.2 mag, about 10 h, every 50.73 days | **17 January 2027, about 04:30 UTC ± 5 hours** | Dates worked out; nothing scheduled |
-| 10 | 458026719880692096 (NGC 957 167) | 02h 33m 01.9s, +57° 36′ 06″ | 12.2 | **Fading now**: 0.13 to 0.17 mag down in December 2026, since about August | One short set a week until it is back | Asked for; nothing scheduled |
-| 11 | 1924613916658248448 | 23h 22m 38.0s, +42° 21′ 39″ | 13.6 | An eclipse of 0.15 mag, about 6 h, every 52.672 days | **29 December 2026, 14:35 to 20:35 UTC** | Asked for; nothing scheduled |
-| 12 | 2179905157832275200 | 20h 35m 45.3s, +49° 15′ 53″ | 13.2 | An eclipse of 0.21 mag, about 7 h, every 46.750 days | **2 January 2027, 18:13 to 01:13 UTC** | Asked for; nothing scheduled |
-| 13 | 1854638896424423680 | 21h 13m 57.6s, +32° 07′ 11″ | 13.8 | Whether an eclipse of 0.12 mag comes on the dates that tell three periods apart | 18 January 2027, 22:29 UTC ± 1 hour | Asked for; nothing scheduled |
+| **8** | 469659419765261312 | 03h 59m 37.6s, +56° 54′ 43″ | 13.5 | **First choice.** The first close cover of a giant's eclipse: 15 days, 0.24 mag, every 904.6 days | **9 to 24 January 2027**; nights of usual brightness from now | Asked for |
+| **10** | 458026719880692096 (NGC 957 167) | 02h 33m 01.9s, +57° 36′ 06″ | 12.2 | **Fading now** by 0.13 to 0.17 mag: when it is lowest, and when it returns | One short set a week | Asked for |
+| **7** | 1983808186729549696 (TYC 3625-1772-1) | 22h 41m 31.4s, +47° 38′ 02″ | 11.5 | The whole shape of an eclipse seen well once: 16 days, 0.10 mag | **4 to 20 March 2027** | Asked for |
+| 1 | 1827796970057388416 | 19h 48m 45.8s, +22° 33′ 11″ | 13.5 | A timing, to test whether its orbit is turning | 6 September 2027 | Asked for |
+| 11 | 1924613916658248448 | 23h 22m 38.0s, +42° 21′ 39″ | 13.6 | A test of a date foretold; its depth in one more colour | 29 December 2026, 14:54 to 19:44 | Asked for, if a night is free |
+| 12 | 2179905157832275200 | 20h 35m 45.3s, +49° 15′ 53″ | 13.2 | Little: a test of a date foretold | 2 January 2027, 19:19 to 01:15 | Asked for, if a night is free |
+| 13 | 1854638896424423680 | 21h 13m 57.6s, +32° 07′ 11″ | 13.8 | Little: the same | 18 January 2027, 18:08 to 02:51 | Asked for, if a night is free |
+| 4 | 237913154949424640 | 03h 26m 34.4s, +42° 00′ 14″ | 13.4 | Nothing for science: a first trial with a known answer, 0.62 mag, 7.2 h | 31 December 2026, 21:44 to 04:54 | Asked for, as a trial |
+| 2 | 2273739850960152832 | 21h 14m 45.6s, +73° 27′ 43″ | 13.4 | Nothing: TESS has 81 of its eclipses | | Dropped |
+| 3 | 523649593913651072 | 00h 53m 34.7s, +62° 45′ 40″ | 12.2 | Nothing: TESS has seven of each kind | | Dropped |
+| 5 | 2198402757348761344 | 22h 11m 47.1s, +56° 41′ 05″ | 13.8 | Nothing: TESS has twenty of each kind | | Dropped |
+| 6 | 519576350012736640 | 01h 37m 19.9s, +67° 32′ 09″ | 12.3 | Nothing: TESS has six and eleven, and which is deeper is settled | | Dropped |
+| 9 | 2011040856365236736 (TYC 4012-1304-1) | 23h 39m 46.3s, +58° 46′ 53″ | 11.7 | Nothing: the question was whether an eclipse comes, and TESS has seen it come | | Dropped |
+
+**Looked at again on 20 December 2026.** TESS had been asked about none of stars 1 to 10 before they were put here. It had watched seven of them in eclipse, so five are dropped and the rest set in order of what a night would add.
 
 **Status** is one of: possible, dates worked out, scheduled, observed, measured, dropped.
 
+## What is known of each, and by whom
+
+Every table VizieR holds was asked for each star (20 December 2026; for stars 4, 8, 10, 11 and 12 the reply was cut short), and then lists of eclipsing and varying stars by name, ExoFOP, recent Zenodo files and papers. **No list searched has everything,** so "nobody found" is as far as it goes.
+Colours, temperatures and distances are Gaia's. `tools/gaia_known.py` keeps each lookup with its table, server, date and control.
+
+Two searches of TESS's images by program had picked out many of these before: **Kostov and others (2025)** give 900,000 stars that might eclipse, unchecked and with no periods, and **IJspeert and others (2024)** 69,057 candidates. Being in either is not a report that a star eclipses, but it is an earlier sign of it.
+
+| # | What it is | What others had | What was added here | Still open |
+|---|---|---|---|---|
+| 8 | Orange giant, about 4,900 K, 20 Suns across, 2,300 parsecs or more | Gaia DR4: two orbits that disagree, 883 ± 5 and 933 ± 13 days, masses near 2.3 and 2.0 Suns. ATLAS: "dubious". Nobody found with the eclipses | Both eclipses, 904.6 days | The eclipse's shape, and so the two sizes; which orbit is right |
+| 10 | Hot star, about 18,000 K, in the cluster NGC 957 (2.2 to 2.6 kiloparsecs) | ATLAS: "dubious", long changes. Not among the cluster's two known Be stars | The fades of 2015 to 2016 and 2026; the infrared rise | What dims it (below) |
+| 7 | Orange giant, 4,400 to 4,900 K, about 29 Suns across, about 4,000 parsecs | Gaia DR4: orbit of 1,578 ± 11 days, masses 1.80 and 1.73 Suns. One fade, unconfirmed (Juenemann). Its one paper in SIMBAD finds it not a member of the cluster ASCC 124 | That it eclipses, the period, the second eclipse | The shallow eclipse's shape; why Gaia's dates differ |
+| 1 | Cool pair, 890 parsecs | Gaia DR4: eclipsing, two eclipses, 39.15 days (twice ours). Kostov's unchecked list | The right period; two unlike eclipses at uneven times | Whether the orbit turns |
+| 11 | Orange star, 5,100 K (LAMOST), 430 parsecs | Gaia DR4: orbit of 52.54 ± 0.14 days. Kostov's unchecked list | That it eclipses; 52.6712 days | What the companion is |
+| 12 | Hot star, about 9,700 K, 2,100 parsecs | IJspeert: candidate, with wrong periods (24.47 and 374 days) | 46.7505 days | Little |
+| 13 | Yellow star, 5,300 K, 1,500 parsecs | Kostov's unchecked list | That it eclipses; 41.2809 days | Little |
+| 4 | Yellow-white star, 6,325 K (LAMOST), 1,300 parsecs | **Known:** ASAS-SN, ASASSN-V J032634.44+420014.3, 5.3556 days; Gaia DR4 5.3569 | Nothing. The half period first given here was wrong | Nothing |
+| 2 | Yellow-white star, 960 parsecs | Gaia DR4: eclipsing, 4.0248 days. Kostov's unchecked list | Nothing but better timing | Nothing |
+| 3 | Hot star, 1,300 parsecs | Gaia DR4: eclipsing, 64.40 days. Kostov's unchecked list | The right period, 12.35408 days; both eclipses | Nothing a night would settle |
+| 5 | Hot star, about 10,000 K, 2,200 parsecs | IJspeert: candidate at 15.52 days, twice ours. Gaia DR4: eclipsing, no period | The right period, 7.758334 days; both eclipses | The same |
+| 6 | Yellow-white star, 6,200 K, 630 parsecs | ASAS-SN: a rotating star, uncertain. One fade, unconfirmed (Juenemann). Kostov's unchecked list | That it eclipses; 20.56433 days; both eclipses | The same |
+| 9 | White star, spectral type A0, 510 parsecs; masses near 1.7 and 0.7 Suns | Gaia DR3 and DR4: orbit of 50.70 ± 0.03 days. IJspeert: candidate, with a wrong period (4.174) | That it eclipses; 50.73298 days; both eclipses | Sizes and masses, from data that exist |
+
+**A mistake worth keeping.** Earlier versions of this page said of several of these stars that TESS's lists did not have them, when neither list above had been asked, and TESS's own light curves had not been looked at.
+
+**Star 9 eclipses.** TESS saw it fall by 0.19 mag for 10.8 hours at MJD 58784.07 and 59900.19, 22 turns of 50.7330 days apart, and by 0.015 mag for 8.9 hours three times, 0.456 of the way round. That is Gaia's period, and the one its three fades gave.
+
+**Star 1 has a second eclipse,** about 0.32 mag deep and 10.3 hours long, 0.628 of the way round. TESS's deeper eclipses come every 19.57351 ± 0.00008 days and the shallower every 19.57313 ± 0.00004. An orbit that turns would make them differ so, but that rests on three and four eclipses, and the errors may be too small.
+
+**Star 4 has two kinds of eclipse.** Of 13 pairs next to each other in TESS, the even ones are 0.0135 ± 0.0019 mag shallower, so the two stars go round in 5.3569 days, and 2.678 is half the period.
+
 ## 1. 1827796970057388416
 
-An eclipsing pair, not in VSX. One eclipse every 19.5732 days, 13.5 hours long with 2.5 at the
+*Written before the second eclipse was found (above).* An eclipsing pair, not in VSX. One eclipse every 19.5732 days, 13.5 hours long with 2.5 at the
 floor. Middles fall at BJD (TDB) 2458719.3611 + 19.57324 n, good to about 6 minutes in early 2027.
 
 **What an observation adds:** a timing of our own, and whether alternate eclipses differ in
@@ -54,7 +87,7 @@ From `tools/gaia_north.py` (next section). Times are UTC as seen from Earth, for
 Each is timed from ASAS-SN's nights since 2014 with `tools/gaia_eclipse.py`, and **every dip Gaia
 saw falls in the predicted eclipses** (for star 5, five of six), though Gaia's measurements were not used in the timing. Errors are 5 to 13 minutes unless given.
 
-**Star 4 is the one to watch first.** The view was checked with TelescopeYoke on 19 December 2026 for this winter's
+*Stars 2, 3, 5 and 6 are dropped, and star 4 is now a trial only (above). What follows is as it was found.* **Star 4 was the one to watch first.** The view was checked with TelescopeYoke on 19 December 2026 for this winter's
 eclipses of all five.
 
 | Star | Middle of eclipse | To watch | Seen |
@@ -74,10 +107,10 @@ the shape, the two depths and a timing to a minute or two are new. Star 6 is the
 most worth having when it can be had: it never sets from Britain, Gaia gave it no class, and which of its two eclipses is the deeper is not settled (0.61 ± 0.02 and 0.66 ± 0.05 mag).
 Stars 3, 5 and 6 have their second eclipse well off the half-way point (0.27, 0.57 and 0.58 of the way round), so their orbits are not circles.
 
-**What others have already.** None is in VSX, looked up live on 19 December 2026 (within 36 arcseconds), nor in ZTF's, WISE's or TESS's lists or Gaia DR3's of
-eclipsing pairs. **ASAS-SN's own list (VizieR II/366, 2021) has two of them**, which an earlier version of this page missed by asking the wrong table: star 4 as an eclipsing pair,
-ASASSN-V J032634.44+420014.3, with twice the period found here (5.3556 days), and star 6 as ASASSN-V J013719.92+673209.6, a rotating star, uncertain, with no period. Gaia DR4 itself classes all but star 6 as eclipsing. Its table of eclipsing pairs has star 2 with the period found here, star 4
-with twice it, star 3 with a wrong one, and not stars 5 and 6. ATLAS's list has stars 4 and 5 as "dubious", star 4 with the right period (2.6785 days). An earlier version
+**What others have already.** None is in VSX, looked up live on 19 December 2026 (within 36 arcseconds), nor in ZTF's or WISE's lists, the first list of TESS's eclipsing pairs or Gaia DR3's of
+eclipsing pairs. (Neither of the two TESS searches named above had been asked.) **ASAS-SN's own list (VizieR II/366, 2021) has two of them**, which an earlier version of this page missed by asking the wrong table: star 4 as an eclipsing pair,
+ASASSN-V J032634.44+420014.3, with twice the period first found here (5.3556 days, and right), and star 6 as ASASSN-V J013719.92+673209.6, a rotating star, uncertain, with no period. Gaia DR4 itself classes all but star 6 as eclipsing. Its table of eclipsing pairs has star 2 with the period found here, star 4
+with twice it, star 3 with a wrong one, and not stars 5 and 6. ATLAS's list has stars 4 and 5 as "dubious", star 4 with half the period (2.6785 days). An earlier version
 of this page said ATLAS had no usable period for it, which was wrong. SIMBAD, asked through Harvard's copy on 20 December 2026, has none of stars 1 to 6.
 Papers have not been searched properly either, so none is called a discovery.
 
@@ -185,10 +218,18 @@ place Gaia measured badly, which is the mark of a close double.
 
 A star goes in the first table when it has a brightness TelescopeYoke can measure, a change of
 5% or more, a reason to measure it that existing surveys don't already meet, and a date or season
-when it is up in the dark. The view from the site is checked with TelescopeYoke before a date is given here.
+when it is up in the dark. Before that, as much as the star is worth:
+
+1. TESS, ZTF, ASAS-SN and NEOWISE are asked whether they have already answered the question.
+2. `tools/gaia_known.py all` asks every list, and the papers it leads to are read, with their tables.
+3. The table above says what others had, what was added here, what is open, and what a night would add. If that is nothing, the star is not asked for.
+
+Something that won't wait can be asked for first and looked into after. The view from the site is checked with TelescopeYoke before a date is given here.
 Results go under the star, whatever they show.
 
 ## 8 and 9. Two eclipses due in January 2027
+
+*Star 9 is dropped: TESS has seen it eclipse (above).*
 
 Both come from [gaia-fades.md](gaia-fades.md), which has the evidence. Neither is in VSX.
 
@@ -207,15 +248,23 @@ The two middles fall at the same hour by accident. For star 8, nights that agree
 
 ## 11 to 13. Three eclipsing stars that TESS settled
 
-Found 20 December 2026 ([gaia-fades.md](gaia-fades.md)). The dates are within about an hour. Whether each star can be seen from here at the time has not been checked; TelescopeYoke does that.
-
-- **11.** Gaia saw one fade and TESS two more. One followed through gives its shape and a timing.
-- **12.** Five seen by TESS and one by Gaia. In Gaia it fell half as much again in red as in blue, so a blue and a red set through one eclipse would say which star is the cooler.
-- **13.** The three seen fit 41.28, 61.92 or 123.84 days. 18 January, 22 May and 23 September 2027 are eclipses whichever is right. 1 March, 11 April, 3 July and 13 August are eclipses only at 41.28 days; 21 March and 23 July only at 61.92. A night with no fade tells as much as one with.
+Found 20 December 2026. How is in [gaia-fades.md](gaia-fades.md): the periods, the proof from TESS's pixels that each star is the one that dims, and the timing. The dates are good to 2 to 7 minutes. The first dates sent to TelescopeYoke that day were wrong by 16 minutes for star 11 and by half an hour for star 12, and star 13's
+were for three periods, of which ZTF has since picked one. Whether each can be seen from here at the time is for TelescopeYoke to work out.
 
 ## 10. 458026719880692096: a hot star in NGC 957, fading now
 
 It was faint for months in 2015 and 2016, and is faint again ([gaia-fades.md](gaia-fades.md)). The likeliest cause is a disc of gas round a fast-spinning hot star, seen edge-on; that is not proved.
+
+**While it was faint in 2015 and 2016 it was brighter in the infrared.** NEOWISE measured it on 21 visits from February 2014 to January 2024, at 3.4 and 4.6 micrometres:
+
+| Visit | 3.4 | 4.6 |
+|---|---|---|
+| Usual, 19 visits | 10.87 to 10.91 | 10.90 to 10.95 |
+| August 2015 | 10.73 | 10.66 |
+| February 2016 | 10.68 | 10.59 |
+
+Something warm or glowing came with the dimming, and more so at the longer wavelength. New gas round the star does that; a star passing in front does not, nor does cold dust. Hot new dust is not ruled out. One spectrum (LAMOST, January 2020, when it was bright) shows plain hydrogen absorption and no sign of a disc.
+There is no infrared measurement of the fade now going on. The cluster's two known stars of this kind are others, Hoag 94 and 188; a paper that chooses stars by just this behaviour (arXiv:2611.02450) has not been read for this one.
 
 **What an observation adds:** when the light is lowest and when it returns, which ASAS-SN's 8 arcsecond pixels measure with the cluster's other stars mixed in. The same filter, exposure, pointing and comparison stars each week matter more than long runs.
 A set in blue and one in red on one night now and then would help to tell gas from dust. There are no nights of usual brightness to be had now, so the fall is set against ASAS-SN's earlier years. A spectrum would settle the cause, and no telescope here takes one.

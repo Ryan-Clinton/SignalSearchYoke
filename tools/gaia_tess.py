@@ -70,7 +70,7 @@ def dips(t, off, noise=None):
         if len(some) >= RUN:
             a, z = some[0], some[-1]
             gap = min(np.min(np.abs(edges - at[k])) for k in (a, z) for edges in [np.r_[at[0], at[-1], at[np.flatnonzero(np.diff(at) * BIN > EDGE)], at[np.flatnonzero(np.diff(at) * BIN > EDGE) + 1]]]) * BIN
-            out.append((round(float(at[some].mean() * BIN), 2), round(float((m - usual)[some].max()), 4), len(some), bool(gap < EDGE)))
+            out.append((round(float((at[some].mean() + 0.5) * BIN), 3), round(float((m - usual)[some].max()), 4), len(some), bool(gap < EDGE)))
     return out, noise, len(at)
 
 
@@ -87,14 +87,20 @@ def one(x):
     for row in sorted(rows, key=lambda r: r["sequence_number"]):
         if not row["dataURL"]:
             continue
-        t, raw, flat = curve(row["dataURL"], HERE / "tess" / row["dataURL"].split("/")[-1])
-        if len(t) < 100:
-            continue
-        (a, noise, hours), (b, *_) = dips(t, raw), dips(t, flat)
-        out["watched"].append({"sector": row["sequence_number"], "mjd": [round(float(t[0]), 1), round(float(t[-1]), 1)], "days measured": round(hours * BIN, 1),
-                               "least depth seen": round(max(ERRORS * noise, LEAST), 4), "dips": [{"mjd": d[0], "depth": d[1], "hours": d[2], "beside a gap": d[3],
-                               "in both": any(abs(d[0] - e[0]) < 0.3 for e in b)} for d in a], "slow change": round(float(np.ptp(np.percentile(raw, [5, 95]))), 4)})
+        got = watch(row["sequence_number"], curve(row["dataURL"], HERE / "tess" / row["dataURL"].split("/")[-1]))
+        if got:
+            out["watched"].append(got)
     return star, out
+
+
+def watch(sector, light):
+    t, raw, flat = light
+    if len(t) < 100:
+        return None
+    (a, noise, hours), (b, *_) = dips(t, raw), dips(t, flat)
+    return {"sector": sector, "mjd": [round(float(t[0]), 1), round(float(t[-1]), 1)], "days measured": round(hours * BIN, 1),
+            "least depth seen": round(max(ERRORS * noise, LEAST), 4), "dips": [{"mjd": d[0], "depth": d[1], "hours": d[2], "beside a gap": d[3],
+            "in both": any(abs(d[0] - e[0]) < 0.3 for e in b)} for d in a], "slow change": round(float(np.ptp(np.percentile(raw, [5, 95]))), 4)}
 
 
 def main(names):
