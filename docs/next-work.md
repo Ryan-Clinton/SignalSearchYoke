@@ -386,7 +386,7 @@ Next, in this order:
 The search for odd stars is wider than eclipsing pairs, and these go on side by side:
 
 - **Odd in more than one way, over the whole northern sky.** `gaia_everyone.py` scores light, motion, spectrum, place and infrared, but only for stars in a recorded radio beam; `gaia_north.py` covers the north but scores light
-  alone. `gaia_everyone.py` now takes `north` after any of its commands, for the same five scores over the north to G 14: being fetched since 19 December 2026. Those odd in two ways or more are
+  alone. `gaia_everyone.py` now takes `north` after any of its commands, for the same five scores over the north to G 14. Done 20 December 2026: 33 stars are odd in two ways and on no list, and most have an ordinary explanation ([gaia-everyone.md](gaia-everyone.md)). Those odd in two ways or more are
   looked at first. The north comes first because its stars can be watched from Britain; the south follows.
 - **The 1,694 pairs not in VSX, ranked by what is strange about them**, from tables already held where they can be. First: eclipses that change in depth or length, a period that changes, fading outside the eclipses, and an orbit or
   path that disagrees with the eclipses. Then: very long periods, infrared no star of that colour has, and a heavy or unseen companion. Ordinary steady pairs last, and not worked up one by one. Changes
@@ -413,7 +413,7 @@ In this order, each a step on tools already here:
 3. **What the search can find.** Made-up dips, long fades, eclipses and slow changes put into real stars' measuring times, and run through the same scores: what share is found, by depth and length, and what is
    missed. Until then nothing is said about how common such stars are.
    *Done for light, 20 December 2026 ([gaia-fades.md](gaia-fades.md)): the ranking finds 4% of the 10-day dips of 0.2 mag that Gaia measured, for eclipsing pairs fill its rarest places. With the known kinds set aside first,
-   74%. That gives 892 northern stars that faded with no known reason, and they are looked at next.*
+   74%. That gives 892 northern stars that faded with no known reason. Of the 485 with short fades, 456 are searched for a period and 254 have one; the rest are being gone through.*
 4. **Gaia's learned picture of each star's variation** (`gaiadr4.vari_unsupervised`, 102 million stars): which lie far from all others. The columns are there; whether it finds what the five scores miss is to be tested.
 5. **The other surveys for every star listed:** ZTF and ASAS-SN as now, then TESS for short dips and NEOWISE for the infrared before and after a fade.
 6. **Faint things beside a star** (`gaiadr4.gaia_source_environment`), for stars that fade or have too much infrared.

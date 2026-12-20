@@ -137,7 +137,7 @@ published), 3095633417018320256 (1,469), 2060571037709464064 (1,075, below), 514
 
 329 of the 456 have enough measurements in both ASAS-SN and ZTF to ask whether the two see the same slow changes. In four they do, by more than 0.04 mag. Two are cool and change little (518535803993772288, 3146212188845908864). The others:
 
-**2068318948239115008: clumps of dust round a young star.** G 12.6, 7,800 K, in Cygnus. It wanders by about 0.1 mag, and now and then dips for days to weeks: to 0.56 mag in August 2018, 0.3 in October and November 2018, 0.34 in July 2021 and 0.35 in
+**2068318948239115008: clumps of dust round a young star.** G 12.6, 7,800 K, in Cygnus. It wanders by about 0.1 mag, and now and then dips for days to weeks: to 0.56 mag in August 2018, 0.3 in October and November 2018, 0.34 in August 2021 and 0.35 in
 May 2023, in ASAS-SN and ZTF alike. No period fits. In the dips blue falls 1.6 times as far as red in Gaia (0.40 against 0.20 mag at the deepest), as dust makes it. It is far too bright at 12 micrometres (W1 − W3 = 3.8), so there is
 warm dust about it, and a search for young stars (J/A+A/638/A21) gives it 89%. Stars that do this are known as UX Orionis stars. It is not in VSX, so the dips may be unrecorded; SIMBAD has not answered for it.
 Of all the stars here it behaves most like Tabby's, for a reason that is understood.
