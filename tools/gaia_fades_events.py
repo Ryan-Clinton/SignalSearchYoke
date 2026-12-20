@@ -22,7 +22,13 @@ LEAST = 4                       # fades, apart from each other
 LEAVE = 6
 MADE_UP = 20
 BETTER = 3                      # times fewer contradictions than the best of the made-up ones
+MARGIN = 3                      # contradictions added first, so that none against a chance of one or two is not enough
 WORKERS = 10
+
+
+def believed(bad, fewest, fades):
+    """Whether so few contradictions mean a period. Where no made-up fades fit any period at all, they must also be few beside the fades."""
+    return bool(bad * BETTER < fades if fewest is None else (bad + MARGIN) * BETTER < fewest)
 
 
 def timed(fades, normal, longest, seed=0):
@@ -42,7 +48,7 @@ def timed(fades, normal, longest, seed=0):
     chance = [x for x in (made_up((used, clear, longest, True, seed + k)) for k in range(MADE_UP)) if x is not None]
     fewest = min(chance, default=None)
     return {"period": round(period, 4), "contradictions": bad, "fewest by chance": fewest, "fades": len(used), "left out": left, "others": [round(p, 2) for b, p, _ in best if b <= bad][1:6],
-            "found": bool(fewest is None or bad * BETTER < fewest)}
+            "found": believed(bad, fewest, len(used))}
 
 
 def one(x):
@@ -58,6 +64,12 @@ def main():
     dips = json.loads((HERE / "dips.json").read_text(encoding="utf-8"))
     path = HERE / "events.json"
     done = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    for v in done.values():                                        # judged again, should the rule have changed
+        tried = [x for x in v.values() if isinstance(x, dict) and "period" in x]
+        for x in tried:
+            x["found"] = believed(x["contradictions"], x["fewest by chance"], x["fades"])
+        v["found"] = any(x["found"] for x in tried)
+    path.write_text(json.dumps(done, indent=1), encoding="utf-8")
     left = [stars[s] for s, v in dips.items() if not v["found"] and s not in done and s in stars and (OUT / "ground" / f"{s}.csv").exists()]
     with ProcessPoolExecutor(WORKERS) as work:
         jobs = [(x["source_id"], work.submit(one, x)) for x in left]

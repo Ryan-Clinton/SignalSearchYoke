@@ -26,13 +26,24 @@ from gaia_overlap import GAIA_MJD
 SHORT, LONG = 1.5, 1500.0
 EDGE = 0.05                     # days an eclipse is taken to last beyond its first and last fade: no pair goes 0.15 mag down and back within the hour
 NIGHT = 0.15                    # mag: the least an ASAS-SN night must be down to count. 20 neighbours of the first star below were, by fault, on 2 of 19,937 nights; by 0.10 on 14
+# ZTF's unflagged faults. On five nights 12 to 17 of 422 unrelated stars were "faint" in smeared images, and on two more 3 to 6 were through haze
+SMEARED = (0.1, 3)              # ZTF's `sharp` above the star's usual by this, with `chi` this many times its usual
+HAZY = 18.7                     # mag: an exposure reaching no fainter than this; 99 in 100 reach 18.9
 ZTF = "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves"
 # stars with too few fades to explain, or a period to test, and the last day looked at (MJD)
 WATCH = {"370895959591587712": 61392, "4322617750005006976": 61357, "1859138579047528576": 61385}
 
 
+def clean(d):
+    """ZTF's measurements without its flagged ones, its smeared images and its hazy exposures."""
+    d = d[d.catflags == 0]
+    d = d[d.groupby("oid").mag.transform("size") >= 15]
+    usual = d.groupby("oid")[["sharp", "chi"]].transform("median")
+    return d[~((d.sharp > usual.sharp + SMEARED[0]) & (d.chi > SMEARED[1] * usual.chi)) & (d.limitmag > HAZY)]
+
+
 def ztf(star, fresh=False, at=None):
-    """(times, magnitudes from the usual, errors) of ZTF's unflagged measurements, each field, filter and detector on its own usual. `at`: its (ra, dec), if known."""
+    """(times, magnitudes from the usual, errors) of ZTF's sound measurements (`clean`), each field, filter and detector on its own usual. `at`: its (ra, dec), if known."""
     import pandas as pd
     import requests
     path = OUT / "ground" / f"ztf-{star}.csv"
@@ -53,8 +64,7 @@ def ztf(star, fresh=False, at=None):
                 raise SystemExit(why)
             print(f"  {star}: {why}; the measurements kept from before are used")
     d = pd.read_csv(io.StringIO(path.read_text(encoding="utf-8")))
-    d = d[d.catflags == 0]
-    d = d[d.groupby("oid").mag.transform("size") >= 15]
+    d = clean(d)
     if not len(d):
         return np.empty(0), np.empty(0), np.empty(0)
     return at_the_sun(d.mjd.to_numpy() + d.exptime.to_numpy() / 2 / 86400, ra, dec), (d.mag - d.groupby("oid").mag.transform("median")).to_numpy(), d.magerr.to_numpy()

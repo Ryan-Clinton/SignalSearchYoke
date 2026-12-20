@@ -68,6 +68,17 @@ class Rare(unittest.TestCase):
         there = rare.at_the_sun(np.array([59125.3]), 16.0, 39.6)[0]
         self.assertAlmostEqual(from_earth(there, 16.0, 39.6)[0], 59125.3, delta=1e-6)
 
+    def test_smeared_and_hazy_ztf_images_are_left_out_and_a_sharp_fade_is_kept(self):
+        import pandas as pd
+
+        from gaia_rare import clean
+        d = pd.DataFrame({"oid": 1, "mag": 14.0, "catflags": 0, "sharp": 0.01, "chi": 0.7, "limitmag": 20.5}, index=range(30))
+        d.loc[3, ["mag", "sharp", "chi"]] = 15.0, 0.6, 8.0        # smeared
+        d.loc[4, ["mag", "limitmag"]] = 14.5, 17.0                # hazy
+        d.loc[5, "mag"] = 14.8                                    # a fade
+        d.loc[6, "catflags"] = 32768
+        self.assertEqual(sorted(set(range(30)) - set(clean(d).index)), [3, 4, 6])
+
 
 if __name__ == "__main__":
     unittest.main()
