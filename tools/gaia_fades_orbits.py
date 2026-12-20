@@ -8,6 +8,7 @@ two, with the error the orbit's own errors give (correlations included where `ga
 orbit of one of the two in 4 x NEAR of stars. Orbits tilted by more than TILT, and stars whose period is known already, are there to compare.
 """
 import json
+import time
 
 import numpy as np
 
@@ -58,9 +59,22 @@ def timed(star, kept):
 
 def main():
     kept = {n: json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("periods", "dips", "events")}
-    stars, rows = list(kept["periods"]), []
-    for k in range(0, len(stars), 150):
-        rows += ask(f"SELECT * FROM gaiadr4.nss_two_body_orbit WHERE source_id IN ({','.join(stars[k:k + 150])})")
+    stars, path = list(kept["periods"]), HERE / "orbit_rows.json"
+    had = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"asked": [], "rows": []}
+    new = [s for s in stars if s not in set(had["asked"])]
+    for k in range(0, len(new), 150):
+        for wait in (20, 60, 180, 600, None):
+            try:
+                had["rows"] += ask(f"SELECT * FROM gaiadr4.nss_two_body_orbit WHERE source_id IN ({','.join(new[k:k + 150])})")
+                break
+            except OSError as e:                                    # the archive is down now and then
+                if wait is None:
+                    raise
+                print(f"Gaia's archive: {e}; asked again in {wait} s"[:200], flush=True)
+                time.sleep(wait)
+        had["asked"] += new[k:k + 150]
+        path.write_text(json.dumps(had), encoding="utf-8")
+    rows = [x for x in had["rows"] if x["source_id"] in kept["periods"]]
     out = {}
     for row in rows:
         star = row["source_id"]
