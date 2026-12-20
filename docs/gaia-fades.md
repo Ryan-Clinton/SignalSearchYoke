@@ -77,7 +77,44 @@ A spectrum of the first star while it is faint would tell.
 
 None is in VSX. None is in the Be lists looked at either, though one Be search (J/A+A/638/A21) gives the second an 11% chance. Not every list was read, so they are not called new.
 
+## The 45 that stayed faint for over a day
+
+All 892 are ranked. 532 have a fade that a second Gaia measurement confirms, and in 45 it lasted over a day. ASAS-SN or ZTF has three nights or more inside a
+confirmed fade of 39 of those, and sees 24 of them fade. 28 of the 45 are hotter than 10,000 K, where the disc above is the likeliest cause. These four are not:
+
+| Star | G | What it did |
+|---|---|---|
+| **4474736351929729024** | 11.3, giant, 4,650 K | One fade in 12 years, of about 25 days in April and May 2017, 40% deep |
+| **1105208987794187392** | 13.3, giant, 5,300 K | Two eclipses of about 5 days, 0.15 to 0.2 mag, in January 2019 and April 2023 |
+| 2798390034813461760 | 13.2, 5,300 K | Slow fades of 0.08 mag late in 2018, 2019 and 2020, one perhaps late in 2014, and none since |
+| 158579233476358144 | 10.6, giant, 4,700 K | A double fade, July 2017 to January 2018, 0.15 then 0.08 mag, deeper in blue |
+
+None is in VSX. SIMBAD did not answer for them. Around each of the 45, up to 40 stars nearby were measured at the same moments, and no more than 1 in 10 of them dimmed: these are no fault of Gaia's.
+
+### 4474736351929729024: something large crossed a giant
+
+| Date | MJD | Light lost | Seen by |
+|---|---|---|---|
+| 12 April 2017 | 57855.5 | 2% | ASAS-SN |
+| 16 April | 57859.5 | 17% | Gaia |
+| 25 April | 57868.6 | **40%** | ASAS-SN, three exposures in a row |
+| 2 May | 57875.5 | 12% | Gaia |
+| 3 May | 57876.4 | 9% | ASAS-SN |
+| 7 May | 57880.6 | none | ASAS-SN |
+
+Blue and red fade alike. An ordinary star would cross in days, so what crossed is likely large: another giant, or a companion with a disc about it. Gaia's velocities drift by 0.6 +- 0.1 km/s
+a year, which hints at a companion on a long orbit. No repeat is seen in 1,127 nights. A repeat in under 2,032 days is ruled out, but for one near 1,382. The deepest light is known from one night.
+
+The [ASAS-SN search for such stars](https://arxiv.org/abs/2507.19594) took only those between g 13 and 14, and this one is brighter.
+
+### 1105208987794187392: an eclipsing pair of about six years
+
+Gaia has 93 velocities of it. The two eclipses are 1,554 days apart, but that is not the period: with it the velocities miss by 161 (chi squared). If each star
+hides the other in turn, they miss by 80, as chance alone would. The orbit is then **2,172 +- 30 days**, with an eccentricity of 0.47. Most periods in that range would put an eclipse on a night seen normal.
+One near 2,195 days does not, and it agrees with one faint night, 12 January 2025. The next eclipse of the kind seen in April 2023 is then due about April 2029.
+
 ## Next
 
-Every Gaia measurement of the 892 is being fetched. `rank` then says for each: how many fades, how long, how deep, how much deeper in blue than in red, and whether a second measurement within a day confirms
-it. Those confirmed are looked up in ASAS-SN and ZTF, and checked against Gaia's signs of a false signal.
+- The stars beside each of the 532 are being asked whether they dimmed at the same moments (`neighbours`), which would be a fault of Gaia's.
+- The short fades are mostly eclipses, by their look: their periods are to be searched for.
+- Older surveys are to be looked at for an earlier fade of 4474736351929729024.
