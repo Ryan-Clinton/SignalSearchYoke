@@ -43,6 +43,17 @@ class Fades(unittest.TestCase):
         self.assertEqual(fades.beside(fade, dimmed)["share half as faint"], 1.0)
         self.assertEqual(fades.beside(fade, [(t + 3, g)])["neighbours measured then"], 0)
 
+    def test_a_double_that_jumps_is_no_eclipse(self):
+        import gaia_fades as fades
+        r = np.random.default_rng(4)
+        usual, down = np.zeros(90), np.arange(90) % 3 == 0
+        told = [{"depth": 0.26}, {"depth": 0.261}, {"depth": 0.262}, {"depth": 0.26}, {"depth": 0.259}]
+        self.assertTrue(fades.two_levels(usual + 0.26 * down + r.normal(0, 0.002, 90), told))
+        sides = usual + 0.26 * down
+        sides[[1, 4, 7]] = 0.1                                  # caught on the way down
+        self.assertFalse(fades.two_levels(sides, told))
+        self.assertFalse(fades.two_levels(usual + 0.26 * (np.arange(90) % 9 == 0), told))
+
     def test_the_rule(self):
         import gaia_fades as fades
         self.assertEqual(fades.fading(np.array([12, 12, 9]), np.array([0.06, 0.04, 0.06])).tolist(), [True, False, False])

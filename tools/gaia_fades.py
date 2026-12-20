@@ -103,6 +103,16 @@ def told(t, g, bp, rp, usual):
     return out
 
 
+def two_levels(g, fades):
+    """Whether the light jumps between two levels with nothing between: Gaia measuring now one star of a close double, now both.
+    An eclipse is caught on its way down or up now and then, and is not there for a quarter of the visits at one depth to a hundredth."""
+    if len(fades) < 5:
+        return False
+    depth = np.array([f["depth"] for f in fades])
+    off = (g - np.nanmedian(g)) / np.median(depth)
+    return bool(depth.std() < 0.02 * depth.mean() and (off > 0.6).mean() > 0.25 and not ((off > 0.2) & (off <= 0.6)).any())
+
+
 def rank():
     kinds, rows = collections.Counter(), []
     for x in stars():
@@ -115,9 +125,12 @@ def rank():
         k = np.isfinite(day + g) & (ccds >= MIN_CCDS) & ~((day >= BAD_DAYS[0]) & (day <= BAD_DAYS[1])) & (g >= low - 1e-4) & (g <= high + 1e-4)
         k = np.flatnonzero(k)[np.argsort(day[k])]
         fades = told(day[k], g[k], bp[k], rp[k], x["typical"])
+        jumps = two_levels(g[k], fades)
+        if jumps:
+            fades = [{**f, "confirmed": False} for f in fades]
         sure = [f for f in fades if f["confirmed"]]
         longest = round(max((f["mjd"][1] - f["mjd"][0] for f in sure), default=0), 2)
-        kind = "a confirmed fade lasting over a day" if longest > LASTS else "several fades, one or more confirmed" if sure and len(fades) > 1 else "one fade, confirmed" if sure else "fades seen once each, unconfirmed" if fades else "none left after the checks"
+        kind = "a close double that Gaia measures now as one star, now as two" if jumps else "a confirmed fade lasting over a day" if longest > LASTS else "several fades, one or more confirmed" if sure and len(fades) > 1 else "one fade, confirmed" if sure else "fades seen once each, unconfirmed" if fades else "none left after the checks"
         kinds[kind] += 1
         rows.append({**{c: v for c, v in x.items() if c != "taken"}, "kind": kind, "measurements": len(k), "longest": longest, "fades": fades})
     rows.sort(key=lambda r: (r["longest"] <= LASTS, -any(f["confirmed"] for f in r["fades"]), -max((f["depth"] for f in r["fades"] if f["confirmed"]), default=0)))

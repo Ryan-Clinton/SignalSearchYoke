@@ -77,11 +77,12 @@ A spectrum of the first star while it is faint would tell.
 
 None is in VSX. None is in the Be lists looked at either, though one Be search (J/A+A/638/A21) gives the second an 11% chance. Not every list was read, so they are not called new.
 
-## The 45 that stayed faint for over a day
+## The 44 that stayed faint for over a day
 
-All 892 are ranked. 532 have a fade that a second Gaia measurement confirms, and in 45 it lasted over a day. ASAS-SN or ZTF has three nights or more inside a
-confirmed fade of 39 of those, and sees 24 of them fade. 24 of the 45 are hotter than 10,000 K, where the disc above is the likeliest cause. The infrared agrees: gas
-discs glow there, and of the 15 hot ones that WISE measured cleanly at 12 microns, 6 are brighter than a bare star. So are 1 of 20 cooler ones, and 11 of 588 of the stars whose fades were short or unconfirmed.
+All 892 are ranked. 529 have a fade that a second Gaia measurement confirms, and in 44 it lasted over a day. ASAS-SN or ZTF has three nights or more inside a
+confirmed fade of 39 of those, and sees 24 of them fade. 24 of the 44 are hotter than 10,000 K, where the disc above is the likeliest cause. The infrared agrees: gas
+discs glow there, and of the 15 hot ones that WISE measured cleanly at 12 microns, 6 are brighter than a bare star. So are 11 of 589 stars whose fades were short or
+unconfirmed, and 1 of 19 cooler long ones, 4268449759931040128, where the glow is a cloud's: in the images it runs on smoothly for an arcminute around.
 These four are not hot:
 
 | Star | G | What it did |
@@ -91,7 +92,11 @@ These four are not hot:
 | 2798390034813461760 | 13.2, 5,300 K | Slow fades of 0.08 mag late in 2018, 2019 and 2020, one perhaps late in 2014, and none since |
 | 158579233476358144 | 10.6, giant, 4,700 K | A double fade, July 2017 to January 2018, 0.15 then 0.08 mag, deeper in blue |
 
-None is in VSX. SIMBAD did not answer for them. Around each of the 45, up to 40 stars nearby were measured at the same moments, and no more than 1 in 10 of them dimmed: these are no fault of Gaia's. The same holds for all 676 confirmed fades of the 532 that had 5 such neighbours or more: in none did a fifth of them dim.
+None is in VSX. SIMBAD did not answer for them.
+
+**Faults of Gaia's.** The stars beside each one were asked whether they dimmed at the same moments. Of 659 confirmed fades with 5 such neighbours or more, in none did a fifth of them dim. But a fault can be
+one star's own. Three (671856859327738240, 846753150300401920, 916056536430585216) jump between two levels, always by the same amount and with nothing between. The first two are known close doubles,
+0.2 to 0.4 arcseconds apart, which Gaia measures now as one star and now as two. `rank` sets such stars aside, and the counts here leave them out.
 
 ### 4474736351929729024: something large crossed a giant
 
@@ -121,5 +126,6 @@ One near 2,195 days does not, and it agrees with one faint night, 12 January 202
 
 ## Next
 
-- The 487 stars with short fades are mostly eclipsing pairs, by their look. `tools/gaia_fades_period.py` searches each for a period. Those with none are looked at next.
+- `tools/gaia_fades_period.py` searches the 485 stars with short fades for a period of up to 200 days. Of the 118 searched so far, the deepest, 48 are eclipsing pairs with periods of 5 to 62 days.
+  The other 367 wait for ASAS-SN, which gives 500 answers a day. Those with no period are looked at next.
 - SIMBAD and the papers are to be gone through for the four above, before any is called new.
