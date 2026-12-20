@@ -181,7 +181,7 @@ Gaia has 92 good velocities of it, and one it rejects, which changes nothing bel
 hides the other in turn, they miss by 80, as chance alone would. The orbit is then **2,172 +- 30 days**, with an eccentricity of 0.47. Most periods in that range would put an eclipse on a night seen normal.
 One near 2,195 days does not, and it agrees with one faint night, 12 January 2025. The next eclipse of the kind seen in April 2023 is then due about April 2029.
 
-## The short fades: 248 of 456 are seen to repeat
+## The short fades: 248 of 456 are seen to repeat, and seven more in TESS
 
 `tools/gaia_fades_period.py` times each of the 485 from the middle of its fade in Gaia, and asks whether the star is faint whenever a period says so, in Gaia, ASAS-SN and ZTF. It tries periods of up to 200 days for eclipses of hours,
 and of 20 to 2,000 days for eclipses of days. 456 are searched (20 December 2026): **257 have a period, so they are most likely eclipsing pairs**, and 199 have none.
@@ -189,7 +189,7 @@ and of 20 to 2,000 days for eclipses of days. 456 are searched (20 December 2026
 30 of the periods are over 200 days. Folded, nearly all show a clean eclipse seen on several passes; 513567110946268544, 3059247549300502784 and 4514458610373185280 are the weakest. The longest are 1983808186729549696 (1,556 days,
 published), 3095633417018320256 (1,469), 2060571037709464064 (1,075, below), 514491868948367872 (817) and 278437064743662976 (679). By the choice of the list, none is in VSX or classed by Gaia.
 
-The other 199 were tried in more ways. 342 of the 456 have an explanation of some kind, and 114 have none:
+The other 199 were tried in more ways. 342 of the 456 have an explanation of some kind from these searches, and 114 have none. **TESS has since shown seven of the 114 to be eclipsing pairs (below), so 349 are explained and 107 are not.** The table and the grades are without those seven:
 
 | Search | Explained by it, and by none above it | Seen to repeat | One survey | Orbit | Possible |
 |---|---|---|---|---|---|
@@ -219,7 +219,7 @@ It shows what shuffled light does, not what a star that truly changes in some ot
 
 **Where Gaia has an orbit, it mostly agrees.** It has the period (or twice, half or a third of it) for 61 of 64 stars timed by the search for eclipses of days, and 61 of 74 by that for eclipses of hours. For the dips it is only 4 of 10, the weakest of the searches.
 
-**Of the 114 with no explanation, 70 fades are supported by all three bands, 9 are likely artefacts, 34 are inconclusive and 1 was seen in one colour alone.** A real fade should fall in blue and red light as well as in G, which Gaia measures with different detectors (`tools/gaia_fades_bands.py`).
+**Of the 114 with no explanation here, 70 fades (63 without TESS's seven) are supported by all three bands, 9 are likely artefacts, 34 are inconclusive and 1 was seen in one colour alone.** A real fade should fall in blue and red light as well as in G, which Gaia measures with different detectors (`tools/gaia_fades_bands.py`).
 In the explained stars the colours fall by 1.00 of the fall in G; in the rest by 0.76. In the 9 they hardly move: 4266047150892631552 and 305188625024057344, say, drop in G by one fixed step (0.08 and 0.06 mag) on 10 and 11 measurements, with almost nothing
 between. The line was drawn after looking, below every explained star, so something else was asked that had no part in it: Gaia's own table of stars whose G goes with the direction of the scan (`spurious_signal`). 3 of the 9 are marked there.
 In the 34, dust or two stars of different colours would give such shares too, and a neighbour's light in the wider blue and red windows could as well. "Supported" does not prove a fade is the star's own: a fault in all three bands would pass.

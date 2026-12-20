@@ -177,7 +177,10 @@ def main(workers):
     (HERE / "confidence.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(f"{len(out)} of {len(kept['periods'])} stars have an explanation")
     bands = json.loads((HERE / "bands.json").read_text(encoding="utf-8"))
-    rest = [bands[x]["verdict"] for x in kept["periods"] if x not in out]
+    timed = HERE / "tess_times.json"
+    tess = [x for x in (json.loads(timed.read_text(encoding="utf-8")) if timed.exists() else {}) if x in kept["periods"] and x not in out]
+    print(f"{len(tess)} more eclipse in TESS (tools/gaia_tess_times.py), and are not graded here")
+    rest = [bands[x]["verdict"] for x in kept["periods"] if x not in out and x not in tess]
     print(f"{len(rest)} have none: " + ", ".join(f"{w} {rest.count(w)}" for w in dict.fromkeys(rest)))
     for way in (*dict.fromkeys(by.values()), None):
         some = [v["level"] for v in out.values() if way in (None, v["by"])]
