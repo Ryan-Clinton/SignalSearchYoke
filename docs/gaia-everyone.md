@@ -212,14 +212,16 @@ and three do not: motion with emission (none), motion with infrared (4; 2.5) and
 
 ### The 33
 
-A provisional reading, from catalogues on VizieR. SIMBAD has not answered for them yet. In Gaia's table of false signals one stands out, 1828006358322340224: its light follows the angle of the scan strongly, so
+A provisional reading, from catalogues on VizieR and SIMBAD, which has answered for 32 of them. In Gaia's table of false signals one stands out, 1828006358322340224: its light follows the angle of the scan strongly, so
 its changes may be Gaia's own.
 
 - **14 are hot or emission-line stars already listed as such** (spectral types Be, B7e, B8, B9 or "em", or a likely Be star by J/A+A/638/A21). Known physics, as above.
 - **6 are odd in motion and place:** stars with an orbit that asks for a heavy companion. One is listed as a subdwarf (432999228188074624, FBS 0300+439). All are tested below.
 - **1923682286712356992 is a known white dwarf, WD 2329+407**, 36 parsecs away and 16,600 K, far too bright at 4.6 and 12 micrometres. That is known too: it was listed as having a
   [disc of dust](https://arxiv.org/abs/1304.7801) in 2013, and its infrared [changes](https://arxiv.org/abs/1901.09468). The search found it unprompted, which is a check on the infrared score.
-- The rest have no explanation here yet.
+- **1826385849976147840 is in SIMBAD as a spectroscopic binary** (UCAC4 553-103463), with two papers, not read yet.
+- **Nine are not in SIMBAD at all:** 524552194182708992, 1828006358322340224, 2164169119225403776, 2034396888562290688, 2124298044443869056, 2203595853840534656, 517937016834895616, 184683323148148224 and 3369987166154163200.
+  The first and sixth are likely Be stars by J/A+A/638/A21. Eight of the nine are there for their infrared, which a cloud or a neighbour can fake, so the images come first.
 
 ### Dark companions
 

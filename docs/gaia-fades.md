@@ -143,7 +143,7 @@ Gaia found the same orbit from the star's movement on the sky: 1,091 ± 7 days, 
 Gaia's orbit alone made this one of the strongest cases for a dark companion. An eclipse of each star by the other means both shine, so it is not one. Its velocities jump by up to 100 km/s and follow no orbit of three years.
 That is not explained; a close pair within the wide one would do it, and so would faulty velocities.
 
-It is not in VSX, nor in Gaia's or ZTF's lists of eclipsing pairs. SIMBAD has not answered for it. ASAS-SN also has single faint nights outside the eclipses, up to 0.25 mag. ZTF measured it within two days of ten of them and saw nothing, so those are ASAS-SN's faults. The seven since December 2025 have no ZTF measurement beside them.
+It is not in VSX, nor in Gaia's or ZTF's lists of eclipsing pairs. SIMBAD has nothing within 5 arcseconds of it. ASAS-SN also has single faint nights outside the eclipses, up to 0.25 mag. ZTF measured it within two days of ten of them and saw nothing, so those are ASAS-SN's faults. The seven since December 2025 have no ZTF measurement beside them.
 
 ## Next
 
