@@ -139,6 +139,10 @@ def main(star):
     if not rows:
         raise SystemExit("Gaia has no orbit of this star's light on the sky")
     orbit = {c: (float(rows[0][c]), float(rows[0][c + "_error"])) for c in DRAWN}
+    bias = ask(f"SELECT tentative_parallax_bias FROM gaiadr4.gaia_source WHERE source_id={star}")
+    bias = float(bias[0]["tentative_parallax_bias"] or 0) if bias else 0.0
+    orbit["parallax"] = (orbit["parallax"][0] - bias, orbit["parallax"][1])
+    print(f"parallax {orbit['parallax'][0]:.4f} mas, Gaia's correction of {-bias:+.4f} included")
     print(f"Gaia used the velocities in its orbit: {rows[0].get('rv_used', 'not said')} (0 is no)")
     mjd, v, each = velocities(star)
     if len(v) < 9:
@@ -149,7 +153,12 @@ def main(star):
           f"{scatter:.1f} km/s of {v.std(ddof=1):.1f}. From the sky: {orbit['period'][0]:.3f} +- {orbit['period'][1]:.3f} days")
     if scatter > SETTLED * v.std(ddof=1) or abs(p[0] / orbit["period"][0] - 1) > 0.99 * NEAR:
         raise SystemExit("  the velocities do not follow an orbit of about that period, so nothing is said of the companion")
-    for how, correlation in (("errors taken as going together, as Gaia gives them", related(rows[0]["correlations"], DRAWN)), ("errors taken one by one", None)):
+    ways = [("errors taken one by one", None)]
+    try:
+        ways.insert(0, ("errors taken as going together, as Gaia gives them", related(rows[0]["correlations"], DRAWN)))
+    except ValueError as e:                                       # an orbit fitted to the sky and the velocities at once has other figures
+        print(f"  {rows[0]['solution_type']}: {e}")
+    for how, correlation in ways:
         print(how)
         for name, value in judged(orbit, p[4], errors[4], correlation=correlation).items():
             print(f"  {name}: {value}")

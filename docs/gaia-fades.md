@@ -125,8 +125,29 @@ Gaia has 93 velocities of it. The two eclipses are 1,554 days apart, but that is
 hides the other in turn, they miss by 80, as chance alone would. The orbit is then **2,172 +- 30 days**, with an eccentricity of 0.47. Most periods in that range would put an eclipse on a night seen normal.
 One near 2,195 days does not, and it agrees with one faint night, 12 January 2025. The next eclipse of the kind seen in April 2023 is then due about April 2029.
 
+## 2060571037709464064: an eclipsing pair of three years
+
+A red star of G 13.7 in Cygnus, with one short fade in Gaia. ASAS-SN and ZTF show more, and they fall into two eclipses in each orbit (20 December 2026):
+
+| | First eclipse | Second eclipse |
+|---|---|---|
+| Middle, MJD | 58764.72 ± 0.10 | 59190.90 ± 0.10 |
+| Depth | 0.18 mag | 0.21 mag |
+| Length | 9.1 days | 10.3 days |
+| Passes measured | 2016, 2019, 2022, 2025 | 2020, 2023, and the start of one in October 2026 |
+| Next | about 7 August 2028 | about 7 October 2029 |
+
+**The period is 1,075.17 ± 0.08 days.** The eclipses are 426 days apart and not 538, so the orbit is not round. Both have a flat floor, as when one star passes wholly in front of or behind the other.
+Gaia found the same orbit from the star's movement on the sky: 1,091 ± 7 days, seen edge-on (91.4 ± 1.3 degrees). That did not go into the fit of the eclipses.
+
+Gaia's orbit alone made this one of the strongest cases for a dark companion. An eclipse of each star by the other means both shine, so it is not one. Its velocities jump by up to 100 km/s and follow no orbit of three years.
+That is not explained; a close pair within the wide one would do it, and so would faulty velocities.
+
+It is not in VSX, nor in Gaia's or ZTF's lists of eclipsing pairs. SIMBAD has not answered for it. ASAS-SN also has single faint nights outside the eclipses, up to 0.25 mag. ZTF measured it within two days of ten of them and saw nothing, so those are ASAS-SN's faults. The seven since December 2025 have no ZTF measurement beside them.
+
 ## Next
 
-- `tools/gaia_fades_period.py` searches the 485 stars with short fades for a period of up to 200 days. Of the 118 searched so far, the deepest, 48 are eclipsing pairs with periods of 5 to 62 days.
+- `tools/gaia_fades_period.py` searches the 485 stars with short fades for a period of up to 200 days, and for eclipses of days up to 2,000 days apart. A first search of the deepest 118 gave 48 eclipsing pairs with periods of 5 to 62 days.
+  Its steps were too coarse for periods over about four days, so it missed some, and those 118 are being searched again (20 December 2026).
   The other 367 wait for ASAS-SN, which gives 500 answers a day. Those with no period are looked at next.
 - The papers are to be gone through for the four above before any is called new: lists of long-period eclipsing pairs and of stars with discs, and that of 2021 for the fourth.
