@@ -5,6 +5,7 @@ its colours (docs/gaia-fades.md).
     python tools/gaia_fades.py list       the stars, from the tables gaia_everyone.py and gaia_north.py keep
     python tools/gaia_fades.py curves     every Gaia measurement of them; keeps every answer
     python tools/gaia_fades.py rank       what each did: how many fades, how long, seen how often, how red
+    python tools/gaia_fades.py neighbours     whether the stars beside each confirmed one dimmed at the same moments
 
 Ranking every star by how rarely its like fades that far does not find these: the
 rarest places are taken by eclipsing pairs (451 of 489). Here the known kinds are
@@ -27,8 +28,11 @@ from gaia_overlap import GAIA_MJD
 
 HERE = every.OUT / "fades"
 SCORE, DEEP = 10.0, 0.05        # the least fading score (gaia_everyone.light_measures), and magnitudes in G
-APART = 30.0                    # days without a faint measurement that part two fades
+APART = 30.0                    # days without a faint measurement that part two fades, as one does in which the star was seen back within BACK of the bar
+BACK = 0.4
+LASTS = 1.0                     # days: longer than most eclipses
 AGAIN = 1.0                     # days within which a second faint measurement confirms a first: Gaia's two telescopes pass 2 hours apart
+NEAR, MOST, MOMENT = 0.5, 40, 0.02      # degrees, neighbours, and days: stars that close cross Gaia's field within minutes of one another
 COLUMNS = ("g_obs_time", "g_mag", "g_n_obs", "g_flux_over_error", "bp_mag", "rp_mag")
 
 
@@ -85,11 +89,12 @@ def told(t, g, bp, rp, usual):
     """What a star did, from its measurements by time: each fade's first and last faint day, faint measurements, whether a second one confirms
     it, its depth, and how much deeper it was in blue than in red (0 for grey)."""
     off = {b: m - np.nanmedian(m) for b, m in (("g", g), ("bp", bp), ("rp", rp))}
+    bar = max(5 * max(usual, every.FLOOR), 0.02)
     with np.errstate(invalid="ignore"):
-        faint = (off["g"] >= max(5 * max(usual, every.FLOOR), 0.02)) & (off["bp"] > 0) & (off["rp"] > 0)
-    days = t[faint]
+        faint = np.flatnonzero((off["g"] >= bar) & (off["bp"] > 0) & (off["rp"] > 0))
+    parted = [k + 1 for k, (a, z) in enumerate(zip(faint[:-1], faint[1:])) if t[z] - t[a] > APART or (off["g"][a:z] < BACK * bar).any()]
     out = []
-    for some in np.split(np.flatnonzero(faint), np.flatnonzero(np.diff(days) > APART) + 1) if len(days) else []:
+    for some in np.split(faint, parted) if len(faint) else []:
         when = t[some]
         deepest = some[np.argmax(off["g"][some])]
         out.append({"mjd": [round(float(when[0] + GAIA_MJD), 3), round(float(when[-1] + GAIA_MJD), 3)], "faint measurements": len(some),
@@ -111,15 +116,62 @@ def rank():
         k = np.flatnonzero(k)[np.argsort(day[k])]
         fades = told(day[k], g[k], bp[k], rp[k], x["typical"])
         sure = [f for f in fades if f["confirmed"]]
-        kind = "several fades, one or more confirmed" if sure and len(fades) > 1 else "one fade, confirmed" if sure else "fades seen once each, unconfirmed" if fades else "none left after the checks"
+        longest = round(max((f["mjd"][1] - f["mjd"][0] for f in sure), default=0), 2)
+        kind = "a confirmed fade lasting over a day" if longest > LASTS else "several fades, one or more confirmed" if sure and len(fades) > 1 else "one fade, confirmed" if sure else "fades seen once each, unconfirmed" if fades else "none left after the checks"
         kinds[kind] += 1
-        rows.append({**{c: v for c, v in x.items() if c != "taken"}, "kind": kind, "measurements": len(k), "longest": round(max((f["mjd"][1] - f["mjd"][0] for f in sure), default=0), 2), "fades": fades})
-    rows.sort(key=lambda r: (-any(f["confirmed"] for f in r["fades"]), -max((f["depth"] for f in r["fades"] if f["confirmed"]), default=0)))
+        rows.append({**{c: v for c, v in x.items() if c != "taken"}, "kind": kind, "measurements": len(k), "longest": longest, "fades": fades})
+    rows.sort(key=lambda r: (r["longest"] <= LASTS, -any(f["confirmed"] for f in r["fades"]), -max((f["depth"] for f in r["fades"] if f["confirmed"]), default=0)))
     (HERE / "ranked.json").write_text(json.dumps({"kinds": dict(kinds), "stars": rows}, indent=1), encoding="utf-8")
     print(dict(kinds))
     for r in rows[:40]:
         print(r["source_id"], f"G {r['phot_g_mean_mag']:.1f}", r["kind"], "longest", r["longest"], [(f["mjd"][0], f["depth"], f["blue less red"], f["faint measurements"]) for f in r["fades"]][:6])
 
 
+def beside(fade, curves_near):
+    """What the neighbours did while a star was faint: [(times, magnitudes), ...]. A fault of Gaia's at that moment dims them too."""
+    first, last = (x - GAIA_MJD for x in fade["mjd"])
+    change = []
+    for t, g in curves_near:
+        then = (t >= first - MOMENT) & (t <= last + MOMENT)
+        if then.any():
+            change.append(np.median(g[then]) - np.median(g))
+    return {"neighbours measured then": len(change), "their middle change": round(float(np.median(change)), 4) if change else None,
+            "share half as faint": round(float(np.mean(np.array(change) >= fade["depth"] / 2)), 3) if change else None}
+
+
+def neighbours():
+    from gaia_overlap import unit
+    every.northern()
+    s = every.table("source")
+    folders, path = bulk_folders(), HERE / "neighbours.json"
+    done = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    listed = {x["source_id"] for x in stars()}
+
+    def one(x):
+        if x["source_id"] in done:
+            return
+        near = np.flatnonzero(np.abs(s["dec"] - x["dec"]) < NEAR)
+        far = np.degrees(np.linalg.norm(unit(s["ra"][near], s["dec"][near]) - unit(np.array([x["ra"]]), np.array([x["dec"]])), axis=1))
+        ids = {int(i) for i in s["source_id"][near[far < NEAR]]}
+        found = []
+        for got in blocks(int(x["source_id"]), folders, COLUMNS):
+            own = got["source_id"].to_numpy()
+            for i in [i for i in np.unique(own).tolist() if i in ids and str(i) not in listed][:MOST]:
+                k = own == i
+                day, g, ccds = (got[c].to_numpy(zero_copy_only=False)[k].astype(float) for c in COLUMNS[:3])
+                ok = np.isfinite(day + g) & (ccds >= MIN_CCDS)
+                if ok.sum() >= every.MEASURED:
+                    found.append((day[ok], g[ok]))
+        done[x["source_id"]] = [{**f, **beside(f, found)} for f in x["fades"]]
+    ranked = [x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"] if any(f["confirmed"] for f in x["fades"])]
+    with ThreadPoolExecutor(6) as pool:
+        for n, _ in enumerate(pool.map(one, ranked), 1):
+            if n % 20 == 0 or n == len(ranked):
+                path.write_text(json.dumps(dict(done)), encoding="utf-8")
+                print(f"{n} of {len(ranked)} stars", flush=True)
+    sure = [(x, f) for x in ranked for f in done[x["source_id"]] if f["confirmed"] and f["neighbours measured then"] >= 5]
+    print(f"confirmed fades with 5 neighbours or more measured then: {len(sure)}; with a fifth of them or more half as faint: {sum(f['share half as faint'] >= 0.2 for _, f in sure)}")
+
+
 if __name__ == "__main__":
-    {"list": choose, "curves": curves, "rank": rank}[sys.argv[1]]()
+    {"list": choose, "curves": curves, "rank": rank, "neighbours": neighbours}[sys.argv[1]]()

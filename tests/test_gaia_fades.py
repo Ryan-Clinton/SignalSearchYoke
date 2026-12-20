@@ -23,6 +23,26 @@ class Fades(unittest.TestCase):
         self.assertEqual([(f["confirmed"], f["depth"], f["blue less red"], f["faint measurements"]) for f in got], [(True, 0.2, 0.1, 2), (False, 0.1, 0.0, 1)])
         self.assertEqual(fades.told(t, np.full(10, 13.0), bp, rp, 0.003), [])
 
+    def test_two_short_fades_are_not_one_long_one(self):
+        import gaia_fades as fades
+        t = np.r_[[10, 10.07, 15, 20, 20.07, 300, 310, 310.07, 320], np.arange(400, 600, 10)]
+        g = np.full(len(t), 13.0)
+        g[[0, 1, 3, 4]] = 13.1                                  # back to normal on day 15
+        g[[5, 6, 7, 8]] = 13.1                                  # faint all through
+        got = fades.told(t, g, g, g, 0.003)
+        self.assertEqual([round(f["mjd"][1] - f["mjd"][0], 2) for f in got], [0.07, 0.07, 20])
+
+    def test_neighbours_that_dimmed_too_are_told(self):
+        import gaia_fades as fades
+        t = np.arange(0, 1000, 10.0)
+        g = np.full(len(t), 13.0)
+        g[50] = 13.1
+        fade = {"mjd": [500 + fades.GAIA_MJD] * 2, "depth": 0.1}
+        steady, dimmed = [(t + 0.001, np.full(len(t), 12.0))] * 10, [(t + 0.001, g - 1)] * 10
+        self.assertEqual(fades.beside(fade, steady), {"neighbours measured then": 10, "their middle change": 0.0, "share half as faint": 0.0})
+        self.assertEqual(fades.beside(fade, dimmed)["share half as faint"], 1.0)
+        self.assertEqual(fades.beside(fade, [(t + 3, g)])["neighbours measured then"], 0)
+
     def test_the_rule(self):
         import gaia_fades as fades
         self.assertEqual(fades.fading(np.array([12, 12, 9]), np.array([0.06, 0.04, 0.06])).tolist(), [True, False, False])
