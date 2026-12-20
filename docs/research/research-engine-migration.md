@@ -1296,6 +1296,6 @@ The owed chain was queued again in the same order without them (live13-*, then t
 **A retry for block reads (20 December).** Twice (x0035 on 17 December, x0021 on 20 December) a worker read a block's
 look file short, though every look file checks whole: a passing read fault on /mnt/c. Common's 98d37c0 starts a
 worker whose loading of the block failed once more after 5 s. The change is to engine.py only, outside every stage key,
-so no stored stage is affected. It is in both engines' worktrees as an uncommitted change on top of their commits (a
-cherry-pick on 454d1e3, the same change by hand on the pin d33376b), so results from 20 December on still record
-d33376b or 454d1e3 as the engine's commit.
+so no stored stage is affected. It is committed in each engine's worktree on a local branch: f0e82df
+(pin-d33376b-retry, the same change by hand on d33376b) and 31fedb9 (main-454d1e3-retry, a cherry-pick on 454d1e3).
+Results from jobs started after that record f0e82df or 31fedb9 as the engine's commit.
