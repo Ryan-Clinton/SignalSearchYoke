@@ -88,6 +88,16 @@ class Everyone(unittest.TestCase):
         rare = every.rarity(got["light"]["fades"], np.zeros(3, int))
         self.assertEqual(every.coverage(got["light"], rare)["not known"], 1)
 
+    def test_a_far_orbit_is_weighed_with_the_corrected_distance(self):
+        """0.2 mas across in a year at 0.142 mas, which Gaia's correction makes 0.2: an orbit of 1 AU, so 1 Sun."""
+        s = collections.defaultdict(lambda: np.full(1, np.nan))
+        s.update({"ipd_frac_multi_peak": np.zeros(1), "ipd_gof_harmonic_amplitude": np.zeros(1), "orbit_solution_type": np.array(["Orbital"]), "phot_g_mean_mag": np.full(1, 13.0), "parallax": np.array([0.2 - every.BIAS]),
+                  "parallax_error": np.array([0.01]), "in_orbit": np.ones(1, bool), "in_bent": np.zeros(1, bool), "orbit_period": np.array([365.25]), "orbit_semi_major_axis": np.array([0.2]),
+                  "orbit_semi_major_axis_error": np.array([0.001]), "orbit_significance": np.array([50.0]), "orbit_period_error": np.array([0.1]), "orbit_gof": np.zeros(1)})
+        for band in ("g_fov", "bp", "rp"):
+            s.update({f"light_{k}_mag_{band}": np.full(1, 13.0) for k in ("median", "min", "max", "mad")})
+        self.assertAlmostEqual(float(every.measures(s, np.zeros(1, int))["motion"]["dark companion"][0]), 1.0, places=3)
+
     def test_a_number_is_followed_from_dr4_to_dr3(self):
         """Star 1 kept its number; 2 had another's, 9; 3 and 4 both claim 7; 5 was not in DR3."""
         names = {"source_id": np.array([1, 2, 3, 4]), "dr3_source_id": np.array([1, 9, 7, 7])}

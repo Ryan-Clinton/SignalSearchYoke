@@ -51,6 +51,7 @@ MEASURED = 20                   # measurements a light curve must have
 FLOOR = 0.002                   # mag, the least scatter assumed
 WISE = ("w1mpro", "w2mpro", "w3mpro", "cc_flags", "ext_flag", "ph_qual")
 WISE_LIMIT = 14                 # W1; a star of G_LIMIT is brighter there unless it is blue
+BIAS = 0.058                    # mas to add to every parallax: the mean of Gaia's own correction (`tentative_parallax_bias`) over 1.1 million stars to G 15, which scatters by 0.005
 LIMIT = 0.001                   # the rarest share of like stars that counts as odd in a channel
 LONGEST = 400                   # stars listed
 EACH = 50                       # stars listed for each measure by itself
@@ -438,14 +439,15 @@ def measures(s, cell):
     """{channel: {measure: value}}, higher for odder: the light curves' measures, and those of Gaia's other findings. NaN is not known: too
     little measured, or a finding that fails its checks. 0 is judged and usual; in motion, that Gaia published no orbit or bend for a star whose
     images are single and whose distance is sound."""
-    years, size = s["orbit_period"] / 365.25, s["orbit_semi_major_axis"] / s["parallax"]
-    sure = swung(s) & (s["parallax"] > 5 * s["parallax_error"])
-    judged = single(s) & (s["parallax"] > 5 * s["parallax_error"])
+    parallax = s["parallax"] + BIAS
+    years, size = s["orbit_period"] / 365.25, s["orbit_semi_major_axis"] / parallax
+    sure = swung(s) & (parallax > 5 * s["parallax_error"])
+    judged = single(s) & (parallax > 5 * s["parallax_error"])
     function = np.where(sure & (size > 0), size ** 3 / years ** 2, np.where(judged & ~s["in_orbit"], 0.0, np.nan))           # Suns: what a dark companion would need at the least
-    bend = np.where(judged & (s["bent_significance"] >= 5), np.hypot(s["bent_acceleration_ra"], s["bent_acceleration_dec"]) / s["parallax"], np.where(judged & ~s["in_bent"], 0.0, np.nan))
-    absolute = s["phot_g_mean_mag"] + 5 * np.log10(np.maximum(s["parallax"], 1e-3) / 100) - np.nan_to_num(s["ag"])
+    bend = np.where(judged & (s["bent_significance"] >= 5), np.hypot(s["bent_acceleration_ra"], s["bent_acceleration_dec"]) / parallax, np.where(judged & ~s["in_bent"], 0.0, np.nan))
+    absolute = s["phot_g_mean_mag"] + 5 * np.log10(np.maximum(parallax, 1e-3) / 100) - np.nan_to_num(s["ag"])
     colour = s["bp_rp"] - np.nan_to_num(s["ebpminrp"])
-    placed = (s["parallax"] > 10 * s["parallax_error"]) & np.isfinite(absolute + colour) & np.isfinite(s["ag"])
+    placed = (parallax > 10 * s["parallax_error"]) & np.isfinite(absolute + colour) & np.isfinite(s["ag"])
     lonely = np.full(len(colour), np.nan)
     lonely[placed] = np.log10(cKDTree(np.stack([colour[placed] / 0.1, absolute[placed] / 0.5], 1)).query(
         np.stack([colour[placed] / 0.1, absolute[placed] / 0.5], 1), k=21)[0][:, -1].clip(1e-6))
