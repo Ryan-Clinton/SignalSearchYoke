@@ -75,7 +75,7 @@ dims the star by up to about 0.2 mag for months or years ([a model](https://arxi
 It is not proved here. Such discs shine in a red line of hydrogen, and Gaia's averaged spectra (DR3) show that line dark in all three, as in an ordinary hot star. The disc may have been absent for most of them.
 A spectrum of the first star while it is faint would tell.
 
-None is in VSX. None is in the Be lists looked at either, though one Be search (J/A+A/638/A21) gives the second an 11% chance. Not every list was read, so they are not called new.
+None is in VSX. SIMBAD has the first and third as plain stars, in papers on clusters and lists of hot stars, and not the second. None is in the Be lists looked at either, though one Be search (J/A+A/638/A21) gives the second an 11% chance. Not every list was read, so they are not called new.
 
 ## The 44 that stayed faint for over a day
 
@@ -92,7 +92,8 @@ These four are not hot:
 | 2798390034813461760 | 13.2, 5,300 K | Slow fades of 0.08 mag late in 2018, 2019 and 2020, one perhaps late in 2014, and none since |
 | 158579233476358144 | 10.6, giant, 4,700 K | A double fade, July 2017 to January 2018, 0.15 then 0.08 mag, deeper in blue |
 
-None is in VSX. SIMBAD did not answer for them.
+None is in VSX. SIMBAD has nothing within 10 arcseconds of the first three. It has the fourth as a plain star with one paper, on
+158,000 oscillating giants in TESS (2021ApJ...919..131H), whose title says nothing of fades.
 
 **Faults of Gaia's.** The stars beside each one were asked whether they dimmed at the same moments. Of 659 confirmed fades with 5 such neighbours or more, in none did a fifth of them dim. But a fault can be
 one star's own. Three (671856859327738240, 846753150300401920, 916056536430585216) jump between two levels, always by the same amount and with nothing between. The first two are known close doubles,
@@ -128,4 +129,4 @@ One near 2,195 days does not, and it agrees with one faint night, 12 January 202
 
 - `tools/gaia_fades_period.py` searches the 485 stars with short fades for a period of up to 200 days. Of the 118 searched so far, the deepest, 48 are eclipsing pairs with periods of 5 to 62 days.
   The other 367 wait for ASAS-SN, which gives 500 answers a day. Those with no period are looked at next.
-- SIMBAD and the papers are to be gone through for the four above, before any is called new.
+- The papers are to be gone through for the four above before any is called new: lists of long-period eclipsing pairs and of stars with discs, and that of 2021 for the fourth.
