@@ -1299,3 +1299,8 @@ worker whose loading of the block failed once more after 5 s. The change is to e
 so no stored stage is affected. It is committed in each engine's worktree on a local branch: f0e82df
 (pin-d33376b-retry, the same change by hand on d33376b) and 31fedb9 (main-454d1e3-retry, a cherry-pick on 454d1e3).
 Results from jobs started after that record f0e82df or 31fedb9 as the engine's commit.
+Common's 992b487 followed the same day: a block whose model code goes over its wall time on under half its CPU
+time (a busy computer, as SungrazerYoke's x0035 met while this project's workers ran) is run once more after 60 s; a
+second time stops the stage as before. Also engine.py only. It is on the same branches as d8986ec (pin, a cherry-pick
+whose test file conflict was settled by appending its one test) and 39d69a8 (454d1e3), which jobs started from then
+on record.
