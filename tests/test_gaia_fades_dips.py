@@ -29,6 +29,15 @@ class Dips(unittest.TestCase):
         got = fd.judged({"ASAS-SN": nights(None, 3)})
         self.assertFalse(got["found"] or got["both"], got)
 
+    def test_two_surveys_that_agree_are_believed_and_the_moon_is_not(self):
+        import gaia_fades_dips as fd
+        def said(a, b, share=0.1):
+            return fd.settled({n: {"period": p, "share": share, "by chance": 0.07} for n, p in (("ASAS-SN", a), ("ZTF", b))})
+        self.assertTrue(said(15.885397, 15.886418)["both"])
+        self.assertFalse(said(15.885, 15.95)["found"])
+        for p in (29.53, 1.9982, 2.9925, 1.4985):
+            self.assertFalse(said(p, p, share=0.5)["found"], p)
+
 
 if __name__ == "__main__":
     unittest.main()

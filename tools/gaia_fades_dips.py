@@ -4,8 +4,8 @@
 
 That search is timed from the middle of one fade in Gaia. A close pair whose eclipses take up a good part of its orbit, or whose fade Gaia caught
 at an edge, fails it. Here ASAS-SN's and ZTF's measurements are each folded at every period from a quarter of a day to 40 days, and the box that
-explains most of the scatter is held against the same measurements shuffled. Periods of a day and its fractions are left out: the nights
-themselves make those. Only measurements already kept are used. Needs what `gaia_fades_period.py` needs.
+explains most of the scatter is held against the same measurements shuffled. Two surveys that find one period between them, to 1 part in 5,000, are believed
+below that bar. Periods of a day, its fractions, two and three days, and the Moon's month are not: the nights and the moonlight make those. Only measurements already kept are used. Needs what `gaia_fades_period.py` needs.
 """
 import json
 import os
@@ -26,7 +26,9 @@ DAY = 0.005                     # turns a day from a whole number that are left 
 ENOUGH = 150                    # visits
 SHUFFLES = 2
 BETTER = 2.5                    # times what the shuffled measurements give
-SAME = 5e-4                     # of the period, for two surveys to agree
+SAME = 2e-4                     # of the period, for two surveys to agree
+NIGHTS = 0.003                  # turns a day from a half or a third of a whole number that are not believed
+MOON = (29.0, 30.1)             # days, not believed
 RATIOS = (1, 2, 3, 1 / 2, 1 / 3, 3 / 2, 2 / 3)
 WORKERS = 10
 BLOCK = 12                      # periods at a time; more do not fit the processor's own memory, and take three times as long
@@ -70,9 +72,20 @@ def judged(series, seed=5):
         off = np.clip(off - np.median(off), -0.4, 0.6)
         period, share, depth, part = box(t, off)
         luck = max(box(t, chance.permutation(off))[1] for _ in range(SHUFFLES))
-        out[name] = {"visits": len(t), "period": period, "share": share, "by chance": luck, "depth": depth, "part of the orbit": part, "found": share > BETTER * luck}
-    good = [x["period"] for x in out.values() if x["found"]]
-    return {**out, "found": bool(good), "both": len(good) == 2 and any(abs(good[0] * r / good[1] - 1) < SAME for r in RATIOS)}
+        out[name] = {"visits": len(t), "period": period, "share": share, "by chance": luck, "depth": depth, "part of the orbit": part}
+    return settled(out)
+
+
+def believable(period):
+    return period > 0 and not MOON[0] <= period <= MOON[1] and all(abs(n / period - round(n / period)) > n * NIGHTS for n in (2, 3))
+
+
+def settled(said):
+    """What the surveys found, with the verdict on each and on the star."""
+    out = {name: {**x, "found": bool(x["share"] > BETTER * x["by chance"] and believable(x["period"]))} for name, x in said.items() if isinstance(x, dict)}
+    each = [x["period"] for x in out.values()]
+    both = len(each) == 2 and all(believable(p) for p in each) and any(abs(each[0] * r / each[1] - 1) < SAME for r in RATIOS)
+    return {**out, "found": both or any(x["found"] for x in out.values()), "both": both}
 
 
 def one(x):
@@ -91,7 +104,8 @@ def main():
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     periods = json.loads((HERE / "periods.json").read_text(encoding="utf-8"))
     path = HERE / "dips.json"
-    done = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    done = {s: settled(v) for s, v in json.loads(path.read_text(encoding="utf-8")).items()} if path.exists() else {}
+    path.write_text(json.dumps(done, indent=1), encoding="utf-8")
     left = [stars[s] for s, v in periods.items() if not v.get("found") and not v.get("days", {}).get("found") and s not in done and s in stars]
     with ProcessPoolExecutor(WORKERS) as work:
         for n, (star, got) in enumerate(work.map(one, left), 1):
