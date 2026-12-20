@@ -1304,3 +1304,32 @@ time (a busy computer, as SungrazerYoke's x0035 met while this project's workers
 second time stops the stage as before. Also engine.py only. It is on the same branches as d8986ec (pin, a cherry-pick
 whose test file conflict was settled by appending its one test) and 39d69a8 (454d1e3), which jobs started from then
 on record.
+
+### live15-cell: x0038 to x0042 (17 to 20 December 2026)
+
+The cell stopped at 10:31 UT on 20 December at the weekly stop (83% of the week used, against the stop at 75%), while
+it was waiting to ask for x0043, which was never written. It began before the settings change of 19 December, so
+these results are under the arrangement split.
+
+| Hypothesis | Outcome | Gap (clean) | Gap (crowded) | Leads | Outside known bands |
+|---|---|---|---|---|---|
+| x0038 jamming-avoidance lattice | gap, leads (exploratory) | 19 | 75, 300 | 196 | 0 |
+| x0039 shared metabolism | gap, leads (exploratory) | 19, 75 | 75, 300 | 200 | 0 |
+| x0040 random-walking line | gap, leads (exploratory) | 19 | 19, 75, 300 | 20 | 2 |
+| x0041 spur forest | failed at the crowded stage: the worker did not answer in 1 h on a busy computer | 19 | | | |
+| x0042 spore rain | failed at the crowded stage: a block read short (before the load retry) | 19 | | | |
+
+x0041 and x0042 have their crowded stages queued again (live19-x0041-test, live19-x0042-test: OP_S 4 h, both
+retries), with no model asked. x0040 gets a block-split re-run at 40 blocks (retest13-x0040) before its leads count.
+
+x0040's two places outside the bands are in clean KIC8462852 blocks, near the two checked before:
+2018.371 MHz in KIC8462852-068 (score 1.70, replicated; x0027's 2020.595 there was gain drift) and 2031.413 MHz in
+KIC8462852-072 (score 1.59, replicated; x0005's 2029.661 there was nothing). Neither carries excess ON power: in a
+2,048-channel window ON is 1.33% and 1.37% brighter than OFF, the same as the block's median window (1.33% and 1.35%;
+z 0.2 and 0.4 raw, 0.0 and 0.4 with a line removed). x0040 looks for a narrow line wandering across spectra, so the
+peaks were also taken with its own 8-channel bins: the mean per-spectrum peak over the window's median is
+1.122, 1.127, 1.118 ON against 1.114, 1.122, 1.124 OFF at the first place (z 0.9, 26th of 127 windows) and
+1.115, 1.119, 1.116 ON against 1.120, 1.113, 1.122 OFF at the second (z -0.8, 103rd of 127). Each look's level at
+the places rises and falls with a band in the middle of the block (correlation 0.5 to 0.9 across the 16 spectra):
+the whole receiver's gain drifting. Nothing follows the cadence, so neither is a lead. The checks are
+tools/research_lead_onoff.py (power, slope, gain drift) and tools/research_lead_peaks.py (narrow peaks by look).
