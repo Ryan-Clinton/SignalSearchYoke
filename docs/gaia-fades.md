@@ -294,7 +294,7 @@ Of the 17 periods found from every fade at once, 10 belong to stars with an orbi
 (Gaia 50.77 ± 0.06 and 50.70 ± 0.03). All three fall in one eclipse at a period within 3 errors of Gaia's, no measurement contradicts it, and none of 1,000 sets of made-up fades did as well.
 
 **Four others were named here and are withdrawn:** 1924613916658248448, 3454163607415385216, 439298708264506240 and 2023476195457529984. Each has two fades only. The made-up sets they were set against were unfair: a made-up fade was contradicted by the star's own normal measurements
-minutes from it, which no real fade is. Compared fairly, 158, 82, 58 and 91 sets in 1,000 do as well as the real ones, so two fades at an orbit's period prove little. All four are again without an explanation, and no date is given for them.
+minutes from it, which no real fade is. Compared fairly, 158, 82, 58 and 91 sets in 1,000 do as well as the real ones, so two fades at an orbit's period prove little. The first has since been seen by TESS to eclipse at just that period (below). The other three are again without an explanation, and no date is given for them.
 
 **2005242100771710080: two eclipses 1,137.3 ± 0.1 days apart, and so only a possible period.** A red star of G 14.0. In October 2019 Gaia, ZTF and ASAS-SN all saw it fall evenly by 0.32 mag and recover within 4.6 days, and ZTF caught a second fall of the same shape in November 2022. One shape fits both.
 Of the 158 shorter periods that would put both in place, every one is contradicted: 568.6 days by three measurements, the rest by eleven or more. So the orbit is 1,137.3 days, or longer if the two eclipses are the two kinds of one orbit. At 1,137.3 the next is about
@@ -302,6 +302,30 @@ Of the 158 shorter periods that would put both in place, every one is contradict
 
 **ZTF's own faults.** On five nights (MJD 59302, 59449, 60141, 60156 and 60295) 12 to 17 of the 422 stars "faded" together, by up to 2 mag, in images that were smeared and that ZTF does not flag; on two more the sky was hazy. `gaia_rare.py` now leaves such
 images out: 93 of the 103 false fades go, with 0.14% of all measurements. No dated eclipse or published figure rested on them.
+
+## What TESS saw of the stars with no explanation
+
+`tools/gaia_tess.py` asked TESS about all 150 (the 114 above and 36 of those seen faint on visits over a day apart), by place and brightness. 149 have an answer (20 December 2026). 146 were covered and 115 have a light curve, watched for 85 days each in the middle case; in 103 a dip as deep as Gaia's would have shown.
+**34 show a dip that is in the light as measured and in the light with slow changes taken out, and not beside a gap.** A dip may be a neighbour's, since a pixel of TESS's is 21 arcseconds wide.
+
+`tools/gaia_tess_period.py` then asks which periods, from half a day to 2,000 days, put the dips and Gaia's fade in one eclipse with no survey seeing the star normal in the middle of one. Six stars have a single one, with two dips of TESS's or more as deep as Gaia's fade:
+
+| Star | G | Period, days | Depth in TESS, Gaia | Dips in TESS |
+|---|---|---|---|---|
+| **1924613916658248448** | 13.6 | 52.672 | 0.15, 0.15 | 2 |
+| 2179905157832275200 | 13.2 | 46.750 | 0.21, 0.14 | 5 |
+| 2055833345183903616 | 8.9 | 23.715 | 0.09, 0.08 | 7 |
+| 3106148836991583232 | 11.9 | 16.573 | 0.06, 0.06 | 3 |
+| 2164429462967689728 | 9.6 | 14.727 | 0.10, 0.09 | 12 |
+| 3326962760761583360 | 8.8 | 1.9711 | 0.11, 0.06 | 26 |
+
+**1924613916658248448 is one of the four withdrawn above,** and comes back on new evidence. 52.672 days is the period its two fades in Gaia and Gaia's orbit (52.54 ± 0.14) pointed to, and this search was not told of it. Of the other three, 3454163607415385216 was not watched when an eclipse was due, 2023476195457529984 has no light curve,
+and 439298708264506240 was watched through one due date and showed nothing, though only 37% of the light there is its own.
+
+Two more are down to a few periods: 1854638896424423680 (41.28, 61.92 or 123.84 days) and 4281050197511817472 (5.59 to 5.69). In 15 others TESS caught only one dip, or a very shallow one, and up to 89 periods are left; a star with a single dip is not explained by it. No period is left for eight. 518535803993772288 eclipses every 15.97 days all the same, and Gaia's fade is not
+one of those eclipses; 541445365706540288 dipped by 0.49 mag twice, 525 days apart, five times as deep as in Gaia. The search takes eclipses of one kind only, so an uneven orbit escapes it. These have not been looked at one by one.
+
+The counts above do not yet include any of this.
 
 ## Two that fade without a period
 

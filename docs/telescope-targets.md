@@ -17,6 +17,9 @@ the private repository `common`), checks each against its own view of the sky, a
 | 8 | 469659419765261312 | 03h 59m 37.6s, +56° 54′ 43″ | 13.5 | An eclipse of 15 days, 0.24 mag, every 904.6 days | **9 to 24 January 2027** | Dates worked out; nothing scheduled |
 | 9 | 2011040856365236736 | 23h 39m 46.3s, +58° 46′ 53″ | 11.7 | Whether an eclipse comes at all: 0.2 mag, about 10 h, every 50.73 days | **17 January 2027, about 04:30 UTC ± 5 hours** | Dates worked out; nothing scheduled |
 | 10 | 458026719880692096 (NGC 957 167) | 02h 33m 01.9s, +57° 36′ 06″ | 12.2 | **Fading now**: 0.13 to 0.17 mag down in December 2026, since about August | One short set a week until it is back | Asked for; nothing scheduled |
+| 11 | 1924613916658248448 | 23h 22m 38.0s, +42° 21′ 39″ | 13.6 | An eclipse of 0.15 mag, about 6 h, every 52.672 days | **29 December 2026, 14:35 to 20:35 UTC** | Asked for; nothing scheduled |
+| 12 | 2179905157832275200 | 20h 35m 45.3s, +49° 15′ 53″ | 13.2 | An eclipse of 0.21 mag, about 7 h, every 46.750 days | **2 January 2027, 18:13 to 01:13 UTC** | Asked for; nothing scheduled |
+| 13 | 1854638896424423680 | 21h 13m 57.6s, +32° 07′ 11″ | 13.8 | Whether an eclipse of 0.12 mag comes on the dates that tell three periods apart | 18 January 2027, 22:29 UTC ± 1 hour | Asked for; nothing scheduled |
 
 **Status** is one of: possible, dates worked out, scheduled, observed, measured, dropped.
 
@@ -201,6 +204,14 @@ Both come from [gaia-fades.md](gaia-fades.md), which has the evidence. Neither i
 The two middles fall at the same hour by accident. For star 8, nights that agree with each other matter more than long runs: the same filter, exposure and pointing throughout.
 
     python tools/gaia_rare.py next 2011040856365236736 50.731
+
+## 11 to 13. Three eclipsing stars that TESS settled
+
+Found 20 December 2026 ([gaia-fades.md](gaia-fades.md)). The dates are within about an hour. Whether each star can be seen from here at the time has not been checked; TelescopeYoke does that.
+
+- **11.** Gaia saw one fade and TESS two more. One followed through gives its shape and a timing.
+- **12.** Five seen by TESS and one by Gaia. In Gaia it fell half as much again in red as in blue, so a blue and a red set through one eclipse would say which star is the cooler.
+- **13.** The three seen fit 41.28, 61.92 or 123.84 days. 18 January, 22 May and 23 September 2027 are eclipses whichever is right. 1 March, 11 April, 3 July and 13 August are eclipses only at 41.28 days; 21 March and 23 July only at 61.92. A night with no fade tells as much as one with.
 
 ## 10. 458026719880692096: a hot star in NGC 957, fading now
 
