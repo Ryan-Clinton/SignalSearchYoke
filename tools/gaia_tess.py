@@ -20,6 +20,7 @@ from gaia_ground import share
 
 MAST = "https://mast.stsci.edu/api/v0"
 NEAR, LIKE = 3.0, 1.0           # arcseconds, and magnitudes, between Gaia's star and TESS's
+PASSES = 6
 BIN = 1 / 24                    # days
 ERRORS, LEAST, RUN = 5, 0.003, 2          # a dip: so many errors and magnitudes down, in so many hours in a row
 EDGE = 0.5                      # days: beside a gap TESS's light is often false
@@ -102,7 +103,6 @@ def main(names):
     some, path = names or [s for s in searched if s not in explained], HERE / "tess.json"
     (HERE / "tess").mkdir(exist_ok=True)
     out = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    some = [s for s in some if s not in out]
 
     def tried(s):
         try:
@@ -110,14 +110,17 @@ def main(names):
         except (requests.RequestException, OSError, ValueError, StopIteration, KeyError) as e:
             print(f"  {s}: {type(e).__name__} {e}"[:200], flush=True)
             return s, None
-    with ThreadPoolExecutor(4) as pool:
-        for n, (star, got) in enumerate(pool.map(tried, some), 1):
-            if got:
-                out[star] = got
-                path.write_text(json.dumps(out, indent=1), encoding="utf-8")
-            if n % 10 == 0 or n == len(some):
-                print(f"{n} of {len(some)} stars asked", flush=True)
+    for _ in range(PASSES):                                    # MAST is often too busy to answer: what failed is asked for again
+        left = [s for s in some if s not in out]
+        with ThreadPoolExecutor(4) as pool:
+            for n, (star, got) in enumerate(pool.map(tried, left), 1):
+                if got:
+                    out[star] = got
+                    path.write_text(json.dumps(out, indent=1), encoding="utf-8")
+                if n % 10 == 0 or n == len(left):
+                    print(f"{n} of {len(left)} stars asked, {len(out)} answered", flush=True)
     seen = {s: [d for w in v["watched"] for d in w["dips"] if d["in both"] and not d["beside a gap"]] for s, v in out.items()}
+    print(f"{sum(s not in out for s in some)} not answered")
     print(f"{len(out)} stars: {sum(bool(v['sectors that covered it']) for v in out.values())} covered, {sum(bool(v['watched']) for v in out.values())} with a light curve, "
           f"{sum(len(d) > 0 for d in seen.values())} with a dip that is in both and not beside a gap")
     for s, d in sorted(seen.items(), key=lambda x: -max((y["depth"] for y in x[1]), default=0)):
