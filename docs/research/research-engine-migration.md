@@ -1304,6 +1304,10 @@ time (a busy computer, as SungrazerYoke's x0035 met while this project's workers
 second time stops the stage as before. Also engine.py only. It is on the same branches as d8986ec (pin, a cherry-pick
 whose test file conflict was settled by appending its one test) and 39d69a8 (454d1e3), which jobs started from then
 on record.
+On 21 December the load retry outlasted a 5 s wait no longer (x0032's independent stage: two blocks read short,
+one of them again 5 s later, with WSL 8 GB into swap), so common's 77e369e tries a block that fails to load again
+after 60, 300 and 900 s before the stage fails. engine.py only. On the branches as c95049f (pin, its engine.py taken
+over the hand port; the pin lacks the test it edits) and 75635a1 (454d1e3).
 
 ### live15-cell: x0038 to x0042 (17 to 20 December 2026)
 
