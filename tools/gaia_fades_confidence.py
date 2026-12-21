@@ -2,6 +2,9 @@
 
     python tools/gaia_fades_confidence.py [WORKERS]              data/analysis/gaia_overlap/fades/confidence.json
     python tools/gaia_fades_confidence.py tess                   TESS's word and the stars left only, the searches' grades kept
+    python tools/gaia_fades_confidence.py single [WORKERS]       confidence_single.json: the periods of fades Gaia measured once that another survey
+                                                                 saw at the same moment (periods_single.json), put to the same test. The other survey's
+                                                                 measurement then is left out with Gaia's, as every measurement within 0.3 days of the fade is
 
 The searches each have a bar of their own, some of them low. Here every period is put to each survey by itself, Gaia, ASAS-SN and ZTF: timed from the fade
 in Gaia, is the survey fainter in the eclipse than it is for nearly all of OTHERS periods taken at random nearby? Gaia's fade itself is left out. The period
@@ -228,6 +231,31 @@ def main(workers):
     whole(out, kept["periods"])
 
 
+def singles(workers):
+    """confidence_single.json: the periods found from one fade another survey saw at the same moment, graded as main grades the rest."""
+    found = json.loads((HERE / "periods_single.json").read_text(encoding="utf-8"))
+    orbits = json.loads((HERE / "orbits.json").read_text(encoding="utf-8"))
+    stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
+    jobs = []
+    for star, x in found.items():
+        way, periods, *more = explained(x, {}, {}, orbits.get(star, {}).get("orbits", []), [])
+        if way:
+            jobs.append((stars[star], x["fade"], periods, *more))
+    with ProcessPoolExecutor(workers) as work:
+        out = dict(work.map(one, jobs, chunksize=2))
+    out.update({star: {"level": "no period"} for star in found if star not in out})
+    # periods_single.json keeps stars timed under an earlier rule for "seen", now faint within a day only: their period is still timed from Gaia's own
+    # fade, so the grade still says whether that is an eclipse, and what another survey saw then is kept beside it
+    standing = json.loads((HERE / "single.json").read_text(encoding="utf-8"))
+    out = {star: {"another survey then": standing.get(star, {}).get("standing"), **v} for star, v in out.items()}
+    (HERE / "confidence_single.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    for then in dict.fromkeys(v["another survey then"] for v in out.values()):
+        print(f"{then}: " + ", ".join(f"{w} {n}" for w, n in Counter(v["level"] for v in out.values() if v["another survey then"] == then).most_common()))
+    for star, v in out.items():
+        if v["level"] in ("repeating", "one survey"):
+            print(f"  {star} ({v['another survey then']}): {v['level']}, {v['period']} days, {v.get('evidence')}")
+
+
 def searches_only(kept):
     """confidence.json as the searches left it, before TESS's word was added."""
     return {s: {k: w for k, w in v.items() if k not in ("TESS", "level from the searches")} | {"level": v.get("level from the searches", v["level"])}
@@ -274,7 +302,9 @@ def whole(out, periods):
 
 if __name__ == "__main__":
     os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")          # for the workers, one thread each
-    if "tess" in sys.argv[1:]:
+    if "single" in sys.argv[1:]:
+        singles(next((int(a) for a in sys.argv[1:] if a.isdigit()), WORKERS))
+    elif "tess" in sys.argv[1:]:
         kept = json.loads((HERE / "confidence.json").read_text(encoding="utf-8"))
         whole(searches_only(kept), json.loads((HERE / "periods.json").read_text(encoding="utf-8")))
     else:
