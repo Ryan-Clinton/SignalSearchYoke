@@ -5,7 +5,7 @@
     python tools/gaia_fades_confidence.py single [WORKERS]       confidence_single.json: the periods of fades Gaia measured once that another survey
                                                                  saw at the same moment (periods_single.json), put to the same test. The other survey's
                                                                  measurement then is left out with Gaia's, as every measurement within 0.3 days of the fade is
-    python tools/gaia_fades_confidence.py alone [WORKERS]        confidence_alone.json: the stars whose fades Gaia measured once, no other survey measured
+    python tools/gaia_fades_confidence.py alone [moved] [WORKERS] confidence_alone.json: the stars whose fades Gaia measured once, no other survey measured
                                                                  then and all bands support, by the periods of dips_alone.json, each timed from its deepest fade
 
 The searches each have a bar of their own, some of them low. Here every period is put to each survey by itself, Gaia, ASAS-SN and ZTF: timed from the fade
@@ -260,9 +260,11 @@ def singles(workers):
             print(f"  {star} ({v['another survey then']}): {v['level']}, {v['period']} days, {v.get('evidence')}")
 
 
-def alone(workers):
+def alone(workers, moved=False):
     """confidence_alone.json: of the stars whose fades no other survey measured at the time, those the dips search found a period for, timed
-    from the deepest of Gaia's fades. Nothing else saw that fade, so a grade says the star eclipses then, not that another survey saw it."""
+    from the deepest of Gaia's fades. Nothing else saw that fade, so a grade says the star eclipses then, not that another survey saw it.
+    `moved`: the control, confidence_alone_moved.json, each fade put 3 to 50 days from where it was, at random: the grades it still earns are luck's."""
+    rng = np.random.default_rng(20261221)
     dips = json.loads((HERE / "dips_alone.json").read_text(encoding="utf-8"))
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     jobs = []
@@ -270,11 +272,14 @@ def alone(workers):
         _, periods, *more = explained({}, d, {}, [], [])
         if periods:
             fade = max(stars[star]["fades"], key=lambda f: f["depth"])
+            if moved:
+                shift = float(rng.uniform(3, 50) * rng.choice([-1, 1]))
+                fade = {**fade, "mjd": [m + shift for m in fade["mjd"]]}
             jobs.append((stars[star], fade, periods, *more))
     with ProcessPoolExecutor(workers) as work:
         out = dict(work.map(one, jobs, chunksize=2))
     out.update({star: {"level": "no period"} for star in dips if star not in out})
-    (HERE / "confidence_alone.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (HERE / f"confidence_alone{'_moved' if moved else ''}.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(f"{len(jobs)} of {len(dips)} have a period: " + ", ".join(f"{w} {n}" for w, n in Counter(v["level"] for v in out.values()).most_common()))
     for star, v in out.items():
         if v["level"] in ("repeating", "one survey"):
@@ -328,7 +333,7 @@ def whole(out, periods):
 if __name__ == "__main__":
     os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")          # for the workers, one thread each
     if "alone" in sys.argv[1:]:
-        alone(next((int(a) for a in sys.argv[1:] if a.isdigit()), WORKERS))
+        alone(next((int(a) for a in sys.argv[1:] if a.isdigit()), WORKERS), "moved" in sys.argv[1:])
     elif "single" in sys.argv[1:]:
         singles(next((int(a) for a in sys.argv[1:] if a.isdigit()), WORKERS))
     elif "tess" in sys.argv[1:]:
