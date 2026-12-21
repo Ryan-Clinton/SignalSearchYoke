@@ -235,14 +235,16 @@ def singles(workers):
     """confidence_single.json: the periods found from one fade another survey saw at the same moment, graded as main grades the rest."""
     found = json.loads((HERE / "periods_single.json").read_text(encoding="utf-8"))
     orbits = json.loads((HERE / "orbits.json").read_text(encoding="utf-8"))
+    dips = json.loads((HERE / "dips_single.json").read_text(encoding="utf-8")) if (HERE / "dips_single.json").exists() else {}   # gaia_fades_dips.py single
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
-    jobs = []
+    jobs, by = [], {}
     for star, x in found.items():
-        way, periods, *more = explained(x, {}, {}, orbits.get(star, {}).get("orbits", []), [])
+        way, periods, *more = explained(x, dips.get(star, {}), {}, orbits.get(star, {}).get("orbits", []), [])
         if way:
+            by[star] = way
             jobs.append((stars[star], x["fade"], periods, *more))
     with ProcessPoolExecutor(workers) as work:
-        out = dict(work.map(one, jobs, chunksize=2))
+        out = {star: {"by": by[star], **got} for star, got in work.map(one, jobs, chunksize=2)}
     out.update({star: {"level": "no period"} for star in found if star not in out})
     # periods_single.json keeps stars timed under an earlier rule for "seen", now faint within a day only: their period is still timed from Gaia's own
     # fade, so the grade still says whether that is an eclipse, and what another survey saw then is kept beside it
