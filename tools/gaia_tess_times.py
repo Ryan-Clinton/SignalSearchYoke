@@ -7,7 +7,7 @@ length and slope, each eclipse with its own depth (the neighbours' light in it d
 the shape blurred by the length of an exposure. An eclipse is used only where it is seen by itself, SURE errors deep, so that one watched but missing cannot
 be timed; which are watched is asked again with the period found, until it holds. Each is then timed by itself with that shape, which says whether they keep
 time. Errors are enlarged where the light left over is not random from one measurement to the next. A date's error grows with the turns since: it comes from
-both errors and how they go together. A star with two kinds of eclipse (OTHER_KIND) has the second timed by itself, as "other kind". Times are at the Sun's centre of mass for the star itself, in MJD of TDB: MIT's light curves come so, and the images, which TESS times for the middle of
+both errors and how they go together. A star with two kinds of eclipse (OTHER_KIND, or the period search's "other kind") has the second timed by itself, as "other kind". Times are at the Sun's centre of mass for the star itself, in MJD of TDB: MIT's light curves come so, and the images, which TESS times for the middle of
 the chip, are put right (from the Earth's centre: the craft is under 1.3 light seconds from it, below any error given here).
 
     python tools/gaia_tess_times.py compare [SOURCE_ID ...]     the same eclipses timed from MIT's light curves and from the images, for stars that have both
@@ -200,8 +200,9 @@ def main(names):
         if not got:
             print(f"{s}: fewer than two eclipses that show by themselves, watched well enough to time")
             continue
-        if s in OTHER_KIND:
-            other = fit(lights(s, tess[s], stars[s]), got["middle"] + OTHER_KIND[s][0] * got["period"], got["period"], OTHER_KIND[s][1])
+        second = OTHER_KIND.get(s) or settled.get("other kind")          # by hand, or found with the period (two_kinds in tools/gaia_tess_period.py)
+        if second:
+            other = fit(lights(s, tess[s], stars[s]), got["middle"] + second[0] * got["period"], got["period"], second[1])
             got["other kind"] = other
             if other:
                 print(f"{s}, the other kind: {other['period']:.6f} +- {other['covariance'][1][1] ** 0.5:.6f} days, "

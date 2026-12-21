@@ -25,6 +25,28 @@ class Period(unittest.TestCase):
         self.assertAlmostEqual(got[0]["period"], true, places=2)
         self.assertEqual(tp.left(dips, fade, [(t, off, 0.1, 0.002, False), (np.array([start + 9 * true, start + 9 * true + 0.01]), np.zeros(2), 0.1, 0.002, True)]), [])
 
+    def test_two_kinds_of_eclipse_unevenly_spaced(self):
+        import gaia_tess_period as tp
+        period, start, second = 20.0, 58700.0, 0.3
+        t = np.concatenate([a + np.arange(0, 26, 1 / 24) for a in (58695, 59400, 60100)])
+        def light(at):
+            turn = (at - start) / period
+            return np.where(np.abs(turn - np.round(turn)) * period < 0.15, 0.2, 0.0) + np.where(np.abs(turn - second - np.round(turn - second)) * period < 0.15, 0.13, 0.0)
+        dips = [(start + (n + k) * period, d, 0.3, False) for n in range(-5, 100) for k, d in ((0, 0.2), (second, 0.13)) if np.min(np.abs(t - start - (n + k) * period)) < 0.03]
+        self.assertEqual([len(k) for k in tp.kinds(dips)], [sum(d[1] == 0.2 for d in dips), sum(d[1] == 0.13 for d in dips)])
+        fade = {"mjd": [start + (-40 + second) * period] * 2, "depth": 0.13}           # Gaia caught the shallower kind
+        series = lambda deep: [(t, light(t), deep, 0.002, False)]
+        self.assertEqual(tp.left(dips, fade, series(0.165)), [])                     # one kind: nothing fits
+        got = tp.two_kinds(dips, fade, series)
+        self.assertTrue(got)
+        self.assertTrue(all(abs(g["period"] - period) < 0.01 and g["fade in"] == "shallower" for g in got))
+        self.assertAlmostEqual(got[0]["other kind"][0], 1 - second, places=2)
+        alone = tp.two_kinds(dips, None, series)
+        self.assertTrue(alone and all(abs(g["period"] - period) < 0.01 for g in alone))
+        # the shallower dips moved off one place round: no period
+        moved = [(d[0] + (0.0 if d[1] == 0.2 else 3.0 * (i % 2)), *d[1:]) for i, d in enumerate(dips)]
+        self.assertEqual(tp.two_kinds(moved, None, lambda deep: [(t, np.zeros(len(t)), deep, 0.002, False)]), [])
+
     def test_one_absent_eclipse_rules_a_period_out(self):
         import gaia_tess_period as tp
         start, period = 58700.0, 10.0
