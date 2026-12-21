@@ -73,14 +73,18 @@ def look(call, servers, table, known, places):
         except requests.RequestException:
             continue
 
-        def one(place, server=server):
-            try:
-                return call(server, table, place)
-            except requests.RequestException:
-                return None
+        def one(place, first=server):
+            for other in (first, *(x for x in servers if x != first)):          # a star the first server gives no answer for is asked of the others
+                try:
+                    got = call(other, table, place)
+                except requests.RequestException:
+                    got = None
+                if got is not None:
+                    return got, other
+            return None, None
         with ThreadPoolExecutor(3) as pool:
             got = list(pool.map(one, places.values()))
-        return {s: {"result": result(g), "rows": g or [], "server": server, **({"may be cut short": True} if g and len(g) >= ROWS else {})} for s, g in zip(places, got)}
+        return {s: {"result": result(g), "rows": g or [], "server": by, **({"may be cut short": True} if g and len(g) >= ROWS else {})} for s, (g, by) in zip(places, got)}
     return {s: {"result": "no answer", "rows": [], "server": None} for s in places}
 
 
@@ -90,12 +94,13 @@ def everywhere(place):
     for _ in range(3):
         text = ""
         try:
-            with requests.get(f"{VIZIER[1]}/viz-bin/asu-tsv", params={"-source": "", "-c": f"{place[0]:.6f} {place[1]:+.6f}", "-c.rs": 2, "-out.max": 1},
-                              timeout=(20, 60), stream=True) as r:
+            with requests.get(f"{VIZIER[1]}/viz-bin/asu-tsv", params={"-source": "", "-c": f"{place[0]:.6f} {place[1]:+.6f}", "-c.rs": 2, "-out.max": 1,
+                                                                      "-out.add": "_r", "-sort": "_r"}, timeout=(20, 60), stream=True) as r:
                 for some in r.iter_content(8192):
                     text += some.decode("utf-8", "replace")
-            best, whole = text, True
-            break
+            best, whole = text, r.ok and not failed(text)       # one row a table, the nearest: it says only which tables have a star within 2 arcseconds
+            if whole:
+                break
         except requests.RequestException:
             best = max(best, text, key=len)
     return tables(best), whole

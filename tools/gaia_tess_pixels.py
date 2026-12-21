@@ -142,43 +142,54 @@ def main(names):
     known = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     path = HERE / "tess_pixels.json"
     out = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    for s, got in kept["tess_times"].items():
+    for s, both in kept["tess_times"].items():
         if names and s not in names:
             continue
-        x, middles = known[s], [got["middle"] + e["turn"] * got["period"] for e in got["eclipses"]]
+        x = known[s]
         near = [r for r in around(x, 1.6 * SIZE * PIXEL / 2 / 3600, "AND phot_g_mean_mag < 19") if r["phot_g_mean_mag"]]
         places = {r["source_id"]: r for r in ask_places([r["source_id"] for r in near])}
         order = sorted(near, key=lambda r: r["source_id"] != s)
-        seen = {}
-        sectors = [w["sector"] for w in kept["tess"][s]["watched"] if any(w["mjd"][0] < m < w["mjd"][1] for m in middles)]
-        for sector in sectors[-SECTORS:]:
-            try:
-                t, light, where = cutout(s, sector, x)
-            except (requests.RequestException, OSError, zipfile.BadZipFile) as e:
-                print(f"  {s} sector {sector}: {type(e).__name__} {e}"[:160], flush=True)
-                continue
-            t = t + barycentric(s, sector, x)(t)
-            lost = missing(t, light, [m for m in middles if t[0] < m < t[-1]], got["length"])
-            if not lost:
-                continue
-            stars = []
-            for r in order:
-                p = places[r["source_id"]]
-                px, py = where.all_world2pix(float(p["ra"]), float(p["dec"]), 0)
-                red = float(p["phot_rp_mean_mag"] or p["phot_g_mean_mag"])
-                stars.append((r["source_id"], float(px), float(py), 10 ** (-0.4 * (red - 10))))
-            seen[sector] = whose(*lost[:3], stars) | {"eclipses": lost[3]}
-        if not seen:
+        kinds = [(both, "")] + ([(both["other kind"], "other kind")] if both.get("other kind") else [])
+        for got, kind in kinds:                 # each kind of eclipse is put to the pixels by itself
+            whose_kind(s, got, kind, x, places, order, kept, out, path)
+
+
+def whose_kind(s, got, kind, x, places, order, kept, out, path):
+    """Puts one kind of a star's eclipses to its pixels, and keeps the answer in out[s] (or out[s]["other kind"])."""
+    middles = [got["middle"] + e["turn"] * got["period"] for e in got["eclipses"]]
+    seen = {}
+    sectors = [w["sector"] for w in kept["tess"][s]["watched"] if any(w["mjd"][0] < m < w["mjd"][1] for m in middles)]
+    for sector in sectors[-SECTORS:]:
+        try:
+            t, light, where = cutout(s, sector, x)
+        except (requests.RequestException, OSError, zipfile.BadZipFile) as e:
+            print(f"  {s} sector {sector}: {type(e).__name__} {e}"[:160], flush=True)
             continue
-        both = [set(possible(v["each"])) for v in seen.values()]
-        left = sorted(set.intersection(*both), key=lambda n: n != s)
-        out[s] = {"sectors": seen, "could be it": left}
-        path.write_text(json.dumps(out, indent=1), encoding="utf-8")
-        print(f"{s}: {'the star itself' if left == [s] else 'the star or others: ' + ', '.join(left) if s in left else 'NOT the star: ' + (', '.join(left) or 'none fits')}")
-        for k, v in seen.items():
-            own = v["each"][s]
-            print(f"   sector {k}, {v['eclipses']} eclipses: missing light {own['pixels from it']} pixels from the star (error {max(v['error'])}), width {v['width']}, shift {v['shift']}, "
-                  f"loses {own['share of its light lost']}; could be {possible(v['each'])}", flush=True)
+        t = t + barycentric(s, sector, x)(t)
+        lost = missing(t, light, [m for m in middles if t[0] < m < t[-1]], got["length"])
+        if not lost:
+            continue
+        stars = []
+        for r in order:
+            p = places[r["source_id"]]
+            px, py = where.all_world2pix(float(p["ra"]), float(p["dec"]), 0)
+            red = float(p["phot_rp_mean_mag"] or p["phot_g_mean_mag"])
+            stars.append((r["source_id"], float(px), float(py), 10 ** (-0.4 * (red - 10))))
+        seen[sector] = whose(*lost[:3], stars) | {"eclipses": lost[3]}
+    if not seen:
+        return
+    both = [set(possible(v["each"])) for v in seen.values()]
+    left = sorted(set.intersection(*both), key=lambda n: n != s)
+    if kind:
+        out.setdefault(s, {})[kind] = {"sectors": seen, "could be it": left}
+    else:
+        out[s] = {"sectors": seen, "could be it": left, **({k: out[s][k]} if s in out and (k := "other kind") in out[s] else {})}
+    path.write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(f"{s}{', ' + kind if kind else ''}: {'the star itself' if left == [s] else 'the star or others: ' + ', '.join(left) if s in left else 'NOT the star: ' + (', '.join(left) or 'none fits')}")
+    for k, v in seen.items():
+        own = v["each"][s]
+        print(f"   sector {k}, {v['eclipses']} eclipses: missing light {own['pixels from it']} pixels from the star (error {max(v['error'])}), width {v['width']}, shift {v['shift']}, "
+              f"loses {own['share of its light lost']}; could be {possible(v['each'])}", flush=True)
 
 
 def ask_places(names):

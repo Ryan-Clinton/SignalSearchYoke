@@ -45,6 +45,7 @@ WORKERS = 8
 BY_HAND = {"469659419765261312": 904.63, "2005242100771710080": 1137.28}       # docs/gaia-fades.md
 SHORT = 0.1                     # days either side of mid-eclipse: an eclipse on an orbit of months lasts longer
 HALVES = (0.04, 0.1, 0.25, 0.7, 2.0)     # days
+WEAKER = ("one survey", "orbit", "possible")    # levels TESS's eclipses, the star's own with the fade in one, may lift
 
 
 def asked(t, off, middle, depth, period, half, seed=1):
@@ -176,14 +177,17 @@ def tess_says(star, fade, timed, pixels):
     if not got:
         return None
     from gaia_tess_times import due
-    whose = (pixels.get(star) or {}).get("could be it")
-    misses = []
-    for kind in (got, got.get("other kind")):
-        for at in fade["mjd"] if kind else ():
-            when, error = due(kind, round((at - kind["middle"]) / kind["period"]))
-            misses.append(abs(at - when) - kind["length"] / 2 - 3 * error)
-    near = round(float(min(misses)) * 24, 1)
-    rests = {"period": got["period"], "middle": got["middle"], "eclipses timed": len(got["eclipses"]), "pixels say": whose, "hours from the fade to an eclipse": max(near, 0)}
+    where, tried = pixels.get(star) or {}, []
+    for kind, its in ((got, where), (got.get("other kind"), where.get("other kind") or {})):     # a second kind of eclipse needs its own pixels
+        if kind:
+            misses = []
+            for at in fade["mjd"]:
+                when, error = due(kind, round((at - kind["middle"]) / kind["period"]))
+                misses.append(abs(at - when) - kind["length"] / 2 - 3 * error)
+            tried.append((round(float(min(misses)) * 24, 1), its.get("could be it"), kind is not got))
+    near, whose, other = min(tried, key=lambda q: q[0])
+    rests = {"period": got["period"], "middle": got["middle"], "eclipses timed": len(got["eclipses"]), "pixels say": whose, "hours from the fade to an eclipse": max(near, 0),
+             **({"in the other kind": True} if other else {})}
     if whose != [star]:
         return "not explained", {**rests, "why": "eclipses in TESS, but its pixels do not say they are the star's"}
     if near > 0:
@@ -209,19 +213,31 @@ def main(workers):
     whole(out, kept["periods"])
 
 
+def searches_only(kept):
+    """confidence.json as the searches left it, before TESS's word was added."""
+    return {s: {k: w for k, w in v.items() if k not in ("TESS", "level from the searches")} | {"level": v.get("level from the searches", v["level"])}
+            for s, v in kept.items() if v["by"] not in ("TESS", None)}
+
+
 def whole(out, periods):
     """Adds TESS's word and the stars left to the searches' record, writes confidence.json, and counts."""
     bands = json.loads((HERE / "bands.json").read_text(encoding="utf-8"))
     timed, pixels = ({} if not (HERE / f"{n}.json").exists() else json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("tess_times", "tess_pixels"))
     for star, x in periods.items():
-        if star in out:
-            continue
         said = tess_says(star, x["fade"], timed, pixels)
+        if star in out:                         # a search explained it: TESS's word is kept beside it, and lifts a weak one it bears out
+            if said:
+                out[star]["TESS"] = said[1]
+                if said[0] == "eclipses in TESS" and out[star]["level"] in WEAKER:
+                    out[star] = {**out[star], "level from the searches": out[star]["level"], "level": "eclipses in TESS"}
+            continue
         out[star] = {"by": "TESS" if said and said[0] == "eclipses in TESS" else None, "level": said[0] if said else "not explained",
                      **({"TESS": said[1]} if said else {}), "colours in Gaia": bands.get(star, {}).get("verdict")}
     (HERE / "confidence.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     tess = [s for s, v in out.items() if v["by"] == "TESS"]
     rest = [v for v in out.values() if v["level"] == "not explained"]
+    lifted, against = (sum(v["by"] not in ("TESS", None) and w(v) for v in out.values()) for w in (lambda v: "level from the searches" in v, lambda v: "why" in v.get("TESS", {})))
+    print(f"Of those a search explained: TESS bears out and lifts {lifted}, and says otherwise of {against}")
     print(f"{len(tess)} more eclipse in TESS, the star itself, with Gaia's fade in an eclipse; {len(rest)} of {len(out)} are not explained: "
           + ", ".join(f"{w} {[v['colours in Gaia'] for v in rest].count(w)}" for w in dict.fromkeys(v["colours in Gaia"] for v in rest)))
     for v in rest:
@@ -233,6 +249,6 @@ if __name__ == "__main__":
     os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")          # for the workers, one thread each
     if "tess" in sys.argv[1:]:
         kept = json.loads((HERE / "confidence.json").read_text(encoding="utf-8"))
-        whole({s: v for s, v in kept.items() if v["by"] not in ("TESS", None)}, json.loads((HERE / "periods.json").read_text(encoding="utf-8")))
+        whole(searches_only(kept), json.loads((HERE / "periods.json").read_text(encoding="utf-8")))
     else:
         main(next((int(a) for a in sys.argv[1:] if a.isdigit()), WORKERS))

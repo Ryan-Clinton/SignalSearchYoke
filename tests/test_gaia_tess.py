@@ -12,6 +12,11 @@ READY = all(importlib.util.find_spec(m) for m in ("astropy", "scipy", "pandas"))
 
 @unittest.skipUnless(READY, "needs the ground-survey environment")
 class Tess(unittest.TestCase):
+    def test_tess_is_asked_about_every_star_still_unexplained(self):
+        import gaia_tess as gt
+        explained = {"a": {"level": "repeating"}, "b": {"level": "not explained"}, "c": {"level": "eclipses in TESS"}}
+        self.assertEqual(gt.waiting({"a": 1, "b": 1, "c": 1, "d": 1}, explained), ["b", "d"])
+
     def test_a_dip_is_found_and_noise_is_not(self):
         import gaia_tess as gt
         r = np.random.default_rng(3)

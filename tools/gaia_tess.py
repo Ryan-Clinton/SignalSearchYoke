@@ -115,10 +115,15 @@ def watch(sector, light):
             "in both": any(abs(d[0] - e[0]) < 0.3 for e in b)} for d in a], "slow change": round(float(np.ptp(np.percentile(raw, [5, 95]))), 4)}
 
 
+def waiting(searched, explained):
+    """The stars searched that nothing explains yet: confidence.json holds every star, with its level."""
+    return [s for s in searched if explained.get(s, {}).get("level", "not explained") == "not explained"]
+
+
 def main(names):
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     explained, searched = (json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("confidence", "periods"))
-    some, path = names or [s for s in searched if s not in explained], HERE / "tess.json"
+    some, path = names or waiting(searched, explained), HERE / "tess.json"
     (HERE / "tess").mkdir(exist_ok=True)
     out = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 

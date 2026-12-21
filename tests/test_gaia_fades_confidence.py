@@ -1,8 +1,11 @@
 """Two surveys that each see a period are told from a period only one sees, and from one at the wrong phase."""
 import importlib.util
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -38,7 +41,25 @@ class Confidence(unittest.TestCase):
         self.assertEqual(fc.tess_says("s", {"mjd": [58000.0]}, timed, {})[0], "not explained")
         self.assertIsNone(fc.tess_says("u", {"mjd": [58000.0]}, timed, {}))
         timed["s"]["other kind"] = {**timed["s"], "middle": 59004.8}
-        self.assertEqual(fc.tess_says("s", {"mjd": [58004.85]}, timed, {"s": {"could be it": ["s"]}})[0], "eclipses in TESS")
+        self.assertEqual(fc.tess_says("s", {"mjd": [58004.85]}, timed, {"s": {"could be it": ["s"], "other kind": {"could be it": ["s"]}}})[0], "eclipses in TESS")
+        self.assertEqual(fc.tess_says("s", {"mjd": [58004.85]}, timed, {"s": {"could be it": ["s"]}})[0], "not explained")      # its own pixels are needed
+
+    def test_tess_lifts_a_weak_explanation_and_is_kept_beside_every_one(self):
+        import gaia_fades_confidence as fc
+        timed = {s: {"middle": 59000.0, "period": 10.0, "length": 0.4, "covariance": [[1e-8, 0], [0, 1e-10]], "eclipses": [1, 2]} for s in "ab"}
+        pixels = {"a": {"could be it": ["a"]}, "b": {"could be it": ["x"]}}
+        periods = {s: {"fade": {"mjd": [58000.05]}} for s in "abc"}
+        out = {"a": {"by": "dips", "level": "possible"}, "b": {"by": "one fade", "level": "repeating"}}
+        with mock.patch.object(fc, "HERE", Path(self.enterContext(tempfile.TemporaryDirectory()))) as here:
+            for n, v in (("bands", {}), ("tess_times", timed), ("tess_pixels", pixels)):
+                (here / f"{n}.json").write_text(json.dumps(v), encoding="utf-8")
+            fc.whole(out, periods)
+            kept = json.loads((here / "confidence.json").read_text(encoding="utf-8"))
+        self.assertEqual((kept["a"]["level"], kept["a"]["level from the searches"]), ("eclipses in TESS", "possible"))
+        self.assertEqual(kept["b"]["level"], "repeating")
+        self.assertIn("why", kept["b"]["TESS"])
+        self.assertEqual(kept["c"]["level"], "not explained")
+        self.assertEqual(fc.searches_only(kept)["a"]["level"], "possible")
 
     def test_a_survey_that_sees_nothing_there_counts_against(self):
         import gaia_fades_confidence as fc
