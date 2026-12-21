@@ -95,6 +95,12 @@ class Forget(unittest.TestCase):
             self.assertEqual(json.loads((here / "periods.json").read_text(encoding="utf-8")), {"2": {}})
             self.assertIn("1", json.loads((here / "confidence.json").read_text(encoding="utf-8")))
             self.assertTrue((out / "ground" / "1.csv").exists())                   # measurements only when asked
+            (here / "dips.json").write_text(json.dumps({"1": {}}), encoding="utf-8")
+            (here / "single.json").write_text(json.dumps({"1": {}}), encoding="utf-8")
+            self.assertEqual(gaia_forget.forget(["1"], here=here, out=out, only=["dips.json"]), [("dips.json", "1")])
+            self.assertIn("1", json.loads((here / "single.json").read_text(encoding="utf-8")))        # the step above keeps its answer
+            with self.assertRaises(SystemExit):
+                gaia_forget.forget(["1"], here=here, out=out, only=["confidence.json"])
             gaia_forget.forget(["1"], True, here=here, out=out)
             self.assertFalse((out / "ground" / "1.csv").exists() or (out / "ground" / "ztf-1.csv").exists())
 

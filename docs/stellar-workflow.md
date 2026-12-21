@@ -73,7 +73,7 @@ Four things look alike and are not. Each needs its own action:
 |---|---|---|
 | **Resume** | a run was cut short (ASAS-SN's daily limit, a crash) | run the same step again: the steps that keep answers pass over the stars done and do the rest |
 | **Refresh what the surveys hold** | new ASAS-SN or ZTF measurements, or TESS sectors, are wanted for some stars | `gaia_forget.py STAR ... --measurements`, then the steps from 4 (or 9 for TESS: `gaia_tess.py again STAR ...`) down to the grades |
-| **Rework after something above changed** | a step above was run again, a star's fade or ranking changed, a correction was made by hand | `gaia_forget.py STAR ...` for the stars it touched (all of them, if unsure), then every step from the one that changed down to the grades |
+| **Rework after something above changed** | a step above was run again, a star's fade or ranking changed, a correction was made by hand | `gaia_forget.py STAR ... --in RECORD ...` for the stars it touched (all of them, if unsure), in the records of the steps below the change only, then every step from the one that changed down to the grades |
 | **Rework after a change of method** | a step's rules changed: the same measurements would give another answer | raise that tool's `RULES`: its kept answers are set aside under their own name (`fades/rules.json` says which rules made each record) and every star is worked out again; then the steps below it |
 
 Which steps keep answers star by star, and pass over a star they have: `gaia_fades.py curves` and `neighbours`,

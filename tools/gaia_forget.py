@@ -2,13 +2,15 @@
 
     python tools/gaia_forget.py STAR ...                   their answers in every record that keeps answers star by star
     python tools/gaia_forget.py STAR ... --measurements    and the ASAS-SN and ZTF measurements kept of them, which are then asked again
+    python tools/gaia_forget.py STAR ... --in RECORD ...   only in those records (e.g. dips_single.json), keeping the steps above them
     python tools/gaia_forget.py STAR ... --dry-run         says what would go, and changes nothing
 
 The steps that ask surveys or search keep each star's answer and pass over a star they have, so that a run cut short resumes where it
 stopped (docs/stellar-workflow.md, "Running steps again"). A kept answer is set aside by itself only when the step's own rules change
 (RULES in the tool) or, for the period search, when the star's fade in ranked.json is no longer the one it was timed from. When anything
 else a step reads has changed for some stars (new measurements, a hand correction, a step above them run again), forget those stars here
-and run the steps from the one that changed down to the grades. Records that are written whole each time (the grades, bands, TESS's) need
+and run the steps from the one that changed down to the grades. Forget them only from the records of the steps below what changed
+(`--in`): an answer above it still stands, and forgetting it costs the surveys' time. Records that are written whole each time (the grades, bands, TESS's) need
 no forgetting: running them again remakes them.
 """
 import argparse
@@ -21,10 +23,13 @@ KEPT = ("single.json", "neighbours.json", "periods.json", "periods_single.json",
         "events.json", "ground.json")                  # each {star: answer}, and its step passes over a star it has
 
 
-def forget(stars, measurements=False, dry=False, here=HERE, out=OUT):
-    """[(what, star)] removed."""
+def forget(stars, measurements=False, dry=False, here=HERE, out=OUT, only=None):
+    """[(what, star)] removed; `only`: the records to forget them in (all of KEPT if None)."""
     stars, gone = [str(s) for s in stars], []
-    for name in KEPT:
+    unknown = set(only or ()) - set(KEPT)
+    if unknown:
+        raise SystemExit(f"not a record that keeps answers star by star: {', '.join(sorted(unknown))} (they are: {', '.join(KEPT)})")
+    for name in (n for n in KEPT if only is None or n in only):
         path = here / name
         if not path.exists():
             continue
@@ -47,9 +52,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("stars", nargs="+")
     ap.add_argument("--measurements", action="store_true", help="the ASAS-SN and ZTF measurements kept of them too")
+    ap.add_argument("--in", dest="only", nargs="+", metavar="RECORD", help="only these records")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
-    gone = forget(a.stars, a.measurements, a.dry_run)
+    gone = forget(a.stars, a.measurements, a.dry_run, only=a.only)
     for what, star in gone:
         print(f"{'would forget' if a.dry_run else 'forgot'} {star} in {what}")
     print(f"{len(gone)} kept answers {'would go' if a.dry_run else 'gone'}; run the steps from the one that changed down to the grades")
