@@ -142,7 +142,8 @@ def one(star, kept, periods, timed, tess, rows):
 def main():
     load = {n: json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("confidence", "periods", "tess_times", "tess", "orbit_rows")}
     rows = {str(r["source_id"]): r for r in load["orbit_rows"]["rows"]}
-    stars = [s for s, v in load["confidence"].items() if v["level"] == "conflicted" or "looked at again" in v]
+    # a star looked at before whose TESS eclipses are no longer timed has nothing left to conflict with
+    stars = [s for s, v in load["confidence"].items() if (v["level"] == "conflicted" or "looked at again" in v) and s in load["tess_times"]]
     out = {s: one(s, load["confidence"], load["periods"], load["tess_times"], load["tess"], rows) for s in stars}
     (HERE / "conflicts.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     for s, x in out.items():
