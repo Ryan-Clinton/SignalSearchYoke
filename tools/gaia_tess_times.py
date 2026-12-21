@@ -25,7 +25,7 @@ AROUND = 1.1                    # lengths either side of the middle that are fit
 WHOLE = 0.6                     # of the measurements there should be, or an eclipse is not used for timing
 BLUR = 7                        # points an exposure is taken as
 SURE = 5                        # errors deep, for an eclipse to be timed
-BY_HAND = {"2001993868526631680": 20.4965}   # periods the search could not settle, found by hand from two kinds of eclipse (docs/gaia-fades.md)
+BY_HAND = {"2001993868526631680": 20.4965, "2163449213987812480": 3.093}   # periods the search could not settle or did not try, found by hand (docs/gaia-fades.md)
 OTHER_KIND = {"2001993868526631680": (0.48, 0.5)}   # the second kind of eclipse: how far round, and its length in days, roughly; timed by itself
 
 
@@ -165,7 +165,7 @@ def main(names):
     tess, periods = (json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("tess", "tess_periods"))
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     out = {}
-    for s, v in periods.items():
+    for s, v in {**{k: {"settled": None} for k in BY_HAND}, **periods}.items():
         deep = eclipses(tess[s]["watched"]) if s in tess else []
         settled = v["settled"] or (s in BY_HAND and deep and {"start": deep[0][0], "period": BY_HAND[s]})
         if not settled or (names and s not in names):
