@@ -371,7 +371,7 @@ Next, in this order:
    two fadings too, and that 5986431283857170688 is a slow variable star. What is
    left: SIMBAD for all when it is back, OGLE's images and ATLAS (needs an
    account) for the second.
-4. 5313528758879725952: whether its heavy, shining companion is already known.
+4. 5313528758879725952: whether its heavy, shining companion is already known. *21 December 2026:* not in the nine OB + black-hole pairs of arXiv:2612.13669 nor the 67 candidates of arXiv:2612.10109 (gaia-everyone.md). Left: whether ALS III has it, when VizieR at Strasbourg is back.
 5. Odd stars that can be checked from here, recorded or not, first those a 150 mm
    telescope in Britain can see (north of about −15 degrees, brighter than G 15):
    22 of the 72 single stars odd in two ways are. The clearest is

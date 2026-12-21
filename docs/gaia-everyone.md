@@ -151,7 +151,7 @@ passed much of its mass to the other. The companion weighs 5 to 9 Suns, dependin
 whether the star is the stripped remnant of one (about 1 Sun) or an ordinary giant (about 4). Which,
 needs a spectrum. Gaia's list of black-hole candidates does not have it, nor do six of
 the seven papers on such pairs of December 2026 that were searched for its number; the
-seventh (arXiv:2612.13669) could not be read. **Gaia rejects all 25 of these velocities, because the star has emission lines,** so all said here of the
+seventh (arXiv:2612.13669) could not be read. *Read 21 December 2026* (its first version; the authors withdrew it on arXiv): it is not among its nine. Nor is it among the 67 candidates of the catalogue those come from (Janssens and others, arXiv:2612.10109), which fitted Gaia's orbits of every star in the Alma Luminous Star catalogue (ALS III) and set aside those whose light's centre moves too little for a dark companion, as this one's does. Whether it is in ALS III, so set aside by that test as here, is not known: VizieR at Strasbourg was down, and Harvard's copy could not be searched for it. **Gaia rejects all 25 of these velocities, because the star has emission lines,** so all said here of the
 companion's light waits on velocities from elsewhere. That they repeat in the sky's own period to 0.8 km/s says they follow the orbit; whether their swing is the star's true one is not known
 (`tools/gaia_velocity.py 5313528758879725952 rejected`).
 
