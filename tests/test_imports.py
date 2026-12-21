@@ -37,6 +37,7 @@ ELSEWHERE = {
     "tools/gaia_sb2_orbit.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_velocity.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_window.py": "the Gaia environment (through gaia_velocity.py)",
+    "tools/gaia_second_lines.py": "the Gaia environment (through gaia_velocity.py)",
     "tools/gaia_widths.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/quick_search.py": "numba (docs/environments/quick-windows.txt)",
     "tools/judge_worker.py": "Linux only (WSL, in its own namespaces: fork, resource)",
