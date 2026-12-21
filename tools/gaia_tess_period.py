@@ -219,10 +219,11 @@ def one(job):
         if both:
             main = [d for d in (kinds(every)[0] if both[0]["fade in"] == "deeper" else kinds(every)[1])]
             ours = everything(x, fade, v, float(np.median([d[1] for d in main])))
-            once = settled([b for b in both if b["fade in"] == both[0]["fade in"]], ours) if len({b["fade in"] for b in both}) == 1 else None
-            without = two_kinds(every, None, lambda deep: held(everything(x, fade, v, deep)))
-            got |= {"two kinds left": both, "settled": once,
-                    "settled without the fade": alone or (settled(without, held(everything(x, fade, v, float(np.median([d[1] for d in kinds(every)[0]]))))) if without else None)}
+            got |= {"two kinds left": both, "settled": settled([b for b in both if b["fade in"] == both[0]["fade in"]], ours) if len({b["fade in"] for b in both}) == 1 else None}
+        # without the fade too, whether or not one was found with it: a period TESS and the ground settle that leaves the fade out is TESS saying otherwise
+        without = None if alone or not kinds(every) else two_kinds(every, None, lambda deep: held(everything(x, fade, v, deep)))
+        if without:
+            got["settled without the fade"] = settled(without, held(everything(x, fade, v, float(np.median([d[1] for d in kinds(every)[0]])))))
     return star, got
 
 

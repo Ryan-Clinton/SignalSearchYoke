@@ -39,6 +39,18 @@ class Conflicts(unittest.TestCase):
         self.assertFalse(gc.deep_enough([0.12, 0.03], [0.146, 0.12]))
         self.assertTrue(gc.deep_enough([0.17, 0.065], [0.182, 0.063]))
 
+    def test_the_fade_place_looked_at_or_not(self):
+        import gaia_tess_conflicts as gc
+        got = {"period": 10.0, "middle": 60000.0, "length": 0.4}
+        fade = np.array([58003.0, 58003.07])                    # 0.3 of the way round
+        t = np.arange(60000, 60025, 1 / 48)
+        flat = np.zeros(len(t))
+        gt, gm = np.array([57000.0]), np.array([0.0])
+        self.assertTrue(gc.place(fade, 0.1, 1.0, got, t, flat, gt, gm)["looked at and normal"])
+        dimmer = np.where(np.abs((t - 58003.03) / 10 - np.round((t - 58003.03) / 10)) * 10 < 0.15, 0.08, 0.0)
+        self.assertFalse(gc.place(fade, 0.1, 1.0, got, t, dimmer, gt, gm)["looked at and normal"])      # a second kind there
+        self.assertFalse(gc.place(fade, 0.1, 1.0, got, t[(t % 10) < 2], flat[(t % 10) < 2], gt, gm)["looked at and normal"])   # nothing looked
+
     def test_the_fade_at_one_line_up_and_tess_eclipses_at_the_other(self):
         import gaia_tess_conflicts as gc
         from gaia_orbit import crossing

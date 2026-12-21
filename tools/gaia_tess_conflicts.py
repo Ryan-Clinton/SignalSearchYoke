@@ -9,8 +9,10 @@
 2. Gaia's orbit, fitted to the star's motion with no use of its light. Where TESS's period rests on the fade, the period may be another whole
    share of the time between TESS's eclipses. If the orbit has such a period, TESS's eclipses at one of its two line-ups and the fade at the
    other, the fade is the second eclipse of an eccentric orbit: an explanation resting on the orbit, as weak as one by the orbit alone.
-Neither: the fade is outside the pair's eclipses, timed by Gaia's own, and is not explained. TESS's light, the eclipses taken away, is searched
-for other dips.
+3. The fade's place round TESS's period. A second, shallower kind of eclipse TESS never caught would fall at the same place every turn. If TESS
+   (hours of its light) or Gaia (its other measurements) looked there on other turns and saw the star normal, it is not one; if nothing looked,
+   it may be, and the fade stays "possible".
+Else: the fade is outside the pair's eclipses and not explained. TESS's light, the eclipses taken away, is searched for other dips.
 """
 import json
 
@@ -26,6 +28,8 @@ NEAR = 0.01                     # days: a Gaia measurement this close to a faint
 LIKE = (0.3, 0.03)              # a fade point is as deep as the eclipse makes it within this share of it, or this many mag
 SIGMAS = 2.0                    # the orbit's line-ups, against the eclipses
 PERIOD_SIGMAS = 3.0
+LOOKED = (3, 2)                 # hours of TESS, or Gaia measurements, at the fade's place on other turns, to say it was looked at
+NORMAL = 0.3                    # of the depth the fade would have there: the median there below this is normal
 
 
 def shape(t, flat, middle, period):
@@ -92,6 +96,25 @@ def extra_dips(star, v, middle, period):
     return {"hours": int(len(at)), "hourly noise": round(noise, 4), "away from the eclipses": [round(float(a + 0.5) / 24, 3) for a in at[(m > 5 * noise) & ~inside]]}
 
 
+def place(fade, depth, own, got, t, flat, gt, gm):
+    """What was seen at the fade's place round TESS's period on other turns (more than a day from it), within half an eclipse's length:
+    TESS's hourly light and Gaia's measurements, and whether either looked and saw the star normal there."""
+    period, half = got["period"], max(got["length"] / 2, 0.05)
+    at = float(np.mean(fade))
+    def there(times):
+        k = np.round((times - at) / period)
+        return (np.abs(times - at - k * period) < half) & (np.abs(times - at) > 1)
+    hour = np.floor(t * 24)
+    hours, first = np.unique(hour, return_index=True)
+    light = np.array([np.median(x) for x in np.split(flat, first[1:])])
+    tk, gk = there((hours + 0.5) / 24), there(gt)
+    tess_ = float(np.median(light[tk])) if tk.any() else None
+    gaia_ = float(np.median(gm[gk])) if gk.any() else None
+    normal = [m < NORMAL * d for m, d, n, least in ((tess_, depth * own, tk.sum(), LOOKED[0]), (gaia_, depth, gk.sum(), LOOKED[1])) if m is not None and n >= least]
+    return {"TESS hours": int(tk.sum()), "TESS there": None if tess_ is None else round(tess_, 4), "Gaia measurements": int(gk.sum()),
+            "Gaia there": None if gaia_ is None else round(gaia_, 3), "looked at and normal": bool(normal) and all(normal)}
+
+
 def one(star, kept, periods, timed, tess, rows):
     got, v = timed[star], tess[star]
     cs = sectored(star, v)
@@ -110,6 +133,9 @@ def one(star, kept, periods, timed, tess, rows):
         out["Gaia's orbit"] = lined
         if lined["both"]:
             return {**out, "level": "orbit"}
+    out["the fade's place"] = place(fade, periods[star]["fade"]["depth"], v.get("own light", 1.0), got, t, flat, gt, gm)
+    if not out["the fade's place"]["looked at and normal"]:
+        return {**out, "level": "possible"}            # a second kind of eclipse, never caught, is not ruled out
     return {**out, "level": "not explained", "TESS without the eclipses": extra_dips(star, v, got["middle"], got["period"])}
 
 

@@ -191,7 +191,8 @@ def main(names):
     out = {}
     for s, v in {**{k: {"settled": None} for k in BY_HAND}, **periods}.items():
         deep = eclipses(tess[s]["watched"]) if s in tess else []
-        settled = v["settled"] or (s in BY_HAND and deep and {"start": deep[0][0], "period": BY_HAND[s]})
+        # the period found with the fade; else one found without it, which tess_says then holds the fade against (a period that leaves it out is a conflict)
+        settled = v["settled"] or v.get("settled without the fade") or (s in BY_HAND and deep and {"start": deep[0][0], "period": BY_HAND[s]})
         if not settled or (names and s not in names):
             continue
         long = max(float(settled.get("length") or np.median([d[2] for d in deep])), 0.1)        # the kind the period was found from, where two
