@@ -85,7 +85,9 @@ def left(dips, fade, series):
     else:
         events, close = np.r_[at, np.mean(fade["mjd"])], np.r_[np.full(len(at), max(0.25 * long, 0.05)), 0.5 * long + 0.05]
     first, span = events[0], max(np.ptp(events), 1)
-    spins = np.arange(1 / MOST, 1 / LEAST, 0.02 * long / max(span, 4000))
+    # no period shorter than twice the dip: an eclipse fills less than half its orbit, and below that every dip fits any period, so a star with long
+    # dips left tens of thousands of arrangements to test (2250767823240757760: 20,190, against 8 with it)
+    spins = np.arange(1 / MOST, min(1 / LEAST, 1 / (2 * long)), 0.02 * long / max(span, 4000))
     good = np.ones(len(spins), bool)
     for e, c in zip(events[1:], close[1:]):
         turn = (e - first) * spins

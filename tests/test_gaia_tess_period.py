@@ -44,6 +44,11 @@ class Period(unittest.TestCase):
         self.assertEqual(tp.verdict(*each[0]), "disputed")
         self.assertIsNone(tp.settled([{"period": 10.0, "disputed": 1, "normal": 0, "seen from the ground": 3, "measured from the ground": 3}], [ground]))
 
+    def test_no_period_shorter_than_twice_the_dip(self):
+        import gaia_tess_period as tp
+        dips = [(58700.0 + k * 3.0, 0.1, 1.0, False) for k in range(4)]          # day-long dips every 3 days
+        self.assertTrue(all(p["period"] >= 2.0 for p in tp.left(dips, None, [])))
+
     def test_tess_alone_needs_two_dips(self):
         import gaia_tess_period as tp
         self.assertEqual(tp.left([(58700.0, 0.1, 0.3, False)], None, []), [])
