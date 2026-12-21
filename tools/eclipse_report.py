@@ -3,6 +3,7 @@
     python tools/eclipse_report.py make            all of it, in publish/drafts/four-eclipsing-pairs/; refused unless tools/ is committed
     python tools/eclipse_report.py make --doi DOI  the same, with the DOI kept for it at Zenodo
     python tools/eclipse_report.py check FOLDER    the checksums, and every number worked out again from the folder's own files
+    python tools/eclipse_report.py against OLD NEW   whether a new version keeps every table of an old one
 
 `make` first writes the measurements used (measurements.csv) and Gaia's rows (gaia.json) into the folder, then reads only those. Needs
 docs/environments/gaia-ground-windows.txt. Nothing is posted from here. The measurements are ASAS-SN's and Gaia's.
@@ -28,8 +29,9 @@ TITLE = "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, on
 VERSION = "1.1"
 BEFORE = [("1.0", "2026-12-19", "First release.", "10.5281/zenodo.25430223")]      # versions out already: number, date, note, DOI
 NOTE = ("Credits two searches of TESS by program that had picked out three of the stars first (Kostov and others 2025; IJspeert and others 2024), "
-        "which 1.0 missed; adds TESS's own light curves, which time both eclipses of the three shorter pairs and settle which of 519576350012736640's is the deeper. "
-        "No period, date or conclusion of 1.0 is changed.")
+        "which 1.0 missed, with the three stars' TESS numbers and the catalogues' own rows; adds TESS's own light curves, which time both eclipses of the three shorter "
+        "pairs and show which of 519576350012736640's is the deeper in TESS's band; corrects the count of stars the four were picked from to 46 (one was in VSX "
+        "under its Gaia DR3 name). No measurement, period, date or conclusion of 1.0 is changed: its tables are the same, file for file.")
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "publish" / "drafts" / "four-eclipsing-pairs"
 QLP = ROOT / "data" / "external" / "qlp"  # MIT's light curves from TESS, as fetched; the package holds a copy of those used
@@ -54,8 +56,14 @@ measurements.csv
     others 2017 (PASP 129, 104502) to be cited. No licence for passing its measurements on was found stated, and none is given here.
 
 hlsp_qlp_tess_ffi_*.fits
-    MIT's Quick-Look Pipeline light curves from TESS (Huang and others 2020; Kunimoto and others 2021), as served by MAST, unchanged. MAST's
-    high-level science products are free to use with credit to their authors and to MAST.
+    MIT's Quick-Look Pipeline light curves from TESS (Huang and others 2020; Kunimoto and others 2021; doi:10.17909/t9-r086-e880), as served by
+    MAST, unchanged, the latest version of each sector. MAST's high-level science products may be passed on under CC BY 4.0
+    (https://archive.stsci.edu/publishing/data-use), with credit to their authors and to MAST, as given here.
+
+earlier_catalogues.tsv
+    The rows of the earlier catalogues that list the three shorter pairs (Kostov and others 2025, VizieR J/ApJS/279/50; IJspeert and others 2024,
+    VizieR J/A+A/691/A242), every column as VizieR gives it, so the credit in the report can be checked against them. Not the author's: cite the
+    papers.
 
 gaia.json
     Rows of Gaia Data Release 4: ESA/Gaia/DPAC, under CC BY-NC 3.0 IGO (https://www.cosmos.esa.int/web/gaia-users/license). "own_light" and
@@ -89,6 +97,7 @@ def freeze(folder):
         row = ask(f"SELECT source_id, ra, dec, pmra, pmdec, ref_epoch, phot_g_mean_mag, parallax, parallax_error FROM gaiadr4.gaia_source WHERE source_id={int(star)}")[0]
         stars[star] |= {"gaia": row, "own_light": share(row, 16)}
     freeze_tess(folder)
+    freeze_earlier(folder)
     rows.sort(key=lambda r: (STARS.index(r[0]), float(r[4])))
     table(folder / "measurements.csv", ["gaia_dr4", "camera", "field", "band", "bjd_tdb", "magnitudes_fainter_than_usual", "error", "usual_magnitude"], rows)
     orbit = ask(f"SELECT * FROM gaiadr4.nss_two_body_orbit WHERE source_id={GIANT}")[0]
@@ -96,16 +105,58 @@ def freeze(folder):
     return raw
 
 
+EARLIER = {"J/ApJS/279/50/table2": "Kostov and others 2025, stars that may eclipse, unchecked", "J/ApJS/279/50/table3": "Kostov and others 2025, checked",
+           "J/A+A/691/A242/obaf-eb1": "IJspeert and others 2024, candidates"}
+EARLY = ROOT / "data" / "external" / "earlier_catalogues.tsv"   # VizieR's rows of them for the three shorter pairs, as read
+
+
+def freeze_earlier(folder):
+    """Copies into the folder the rows of the earlier catalogues that list the three shorter pairs, every column as VizieR gives it, read the first time."""
+    import requests
+    from gaia_known import VIZIER
+    if not EARLY.exists():
+        stars = json.loads((folder / "gaia.json").read_text(encoding="utf-8"))["stars"]
+        parts = []
+        for star in TIC:
+            row = stars[star]["gaia"]
+            for table, what in EARLIER.items():
+                for server in VIZIER:
+                    try:
+                        r = requests.get(f"{server}/viz-bin/asu-tsv", params={"-source": table, "-c": f"{float(row['ra']):.6f} {float(row['dec']):+.6f}", "-c.rs": 5,
+                                                                              "-out.all": "", "-out.add": "_r", "-sort": "_r"}, timeout=120)
+                    except requests.RequestException:
+                        continue
+                    if r.ok and "#INFO\tQUERY_STATUS=\"ERROR" not in r.text:
+                        lines = [x for x in r.text.splitlines() if x and x[0] != "#"]
+                        parts.append(f"# Gaia DR4 {star} (TIC {TIC[star]}), within 5 arcseconds, in {table}: {what}\n" + ("\n".join(lines) if len(lines) > 3 else "(no row)"))
+                        break
+                else:
+                    raise SystemExit(f"VizieR gave no answer for {star} in {table}")
+        EARLY.write_text("\n\n".join(parts) + "\n", encoding="utf-8", newline="\n")
+    shutil.copy2(EARLY, folder / "earlier_catalogues.tsv")
+
+
+def qlp(where, tic):
+    """MIT's light curve files of one star, one a sector: the latest version of each, so no sector is counted twice."""
+    import re
+    best = {}
+    for f in sorted(where.glob(f"hlsp_qlp_tess_ffi_s*-{tic:016d}_tess_v*_llc.fits")):
+        sector, version = (int(x) for x in re.search(r"_s(\d+)-\d+_tess_v(\d+)_", f.name).groups())
+        if version > best.get(sector, (0, None))[0]:
+            best[sector] = (version, f)
+    return [f for _, (_, f) in sorted(best.items())]
+
+
 def freeze_tess(folder):
     """Copies into the folder MIT's light curves from TESS (QLP) of the three shorter pairs, every sector MAST has, fetched the first time."""
     from astroquery.mast import Observations
     for star, tic in TIC.items():
-        if not list(QLP.glob(f"*-{tic:016d}_*llc.fits")):
+        if not qlp(QLP, tic):
             o = Observations.query_criteria(provenance_name="QLP", target_name=str(tic))
             p = Observations.get_product_list(o)
             QLP.mkdir(parents=True, exist_ok=True)
             Observations.download_products(p[[str(f).endswith("llc.fits") for f in p["productFilename"]]], download_dir=str(QLP), flat=True)
-        for f in sorted(QLP.glob(f"*-{tic:016d}_*llc.fits")):
+        for f in qlp(QLP, tic):
             shutil.copy2(f, folder / f.name)
 
 
@@ -115,12 +166,15 @@ def tess(folder, star, both):
     from astropy.io import fits
     from gaia_tess_times import fit
     curves = []
-    for f in sorted(folder.glob(f"hlsp_qlp_tess_ffi_*-{TIC[star]:016d}_tess_v0*_llc.fits")):
+    import re
+    sectors = []
+    for f in qlp(folder, TIC[star]):
         with fits.open(f) as h:
             d = h[1].data
             k = np.isfinite(d["TIME"]) & np.isfinite(d["SAP_FLUX"]) & (d["QUALITY"] == 0) & (d["SAP_FLUX"] > 0)
             if k.sum() > 100:
                 curves.append((np.asarray(d["TIME"][k], float) + 56999.5, np.asarray(d["SAP_FLUX"][k], float) / float(np.median(d["SAP_FLUX"][k]))))
+                sectors.append(int(re.search(r"_s(\d+)-", f.name)[1]))
     out = []
     for e in both:
         got = fit(curves, e["bjd"] - 2400000.5, e["period"], e["whole"])
@@ -130,7 +184,15 @@ def tess(folder, star, both):
         turn = round((got["middle"] - (e["bjd"] - 2400000.5)) / e["period"])
         ours = e["bjd"] - 2400000.5 + turn * e["period"]
         error = float(np.hypot(got["covariance"][0][0] ** 0.5, np.hypot(e["errors"][0], turn * e["period_error"])))
-        out.append({"eclipses": len(got["eclipses"]), "period": float(got["period"]), "period_error": float(got["covariance"][1][1] ** 0.5), "middle": float(got["middle"]),
+        each = []                                       # every eclipse by itself, against ASAS-SN's ephemeris, and the sector it is in
+        for x in got["eclipses"]:
+            n = round((x["at"] - (e["bjd"] - 2400000.5)) / e["period"])
+            off = x["at"] - (e["bjd"] - 2400000.5 + n * e["period"])
+            sector = next(s for s, (t, _) in zip(sectors, curves) if t.min() - 1 <= x["at"] <= t.max() + 1)
+            each.append({"at": x["at"], "minutes": off * 1440, "error_minutes": float(np.hypot(x["error"], np.hypot(e["errors"][0], n * e["period_error"]))) * 1440,
+                         "depth": x["depth"], "sector": sector})
+        depths = np.array([x["depth"] for x in got["eclipses"]])
+        out.append({"each": each, "depth_error": float(1.2533 * depths.std(ddof=1) / np.sqrt(len(depths))) if len(depths) > 1 else None, "eclipses": len(got["eclipses"]), "period": float(got["period"]), "period_error": float(got["covariance"][1][1] ** 0.5), "middle": float(got["middle"]),
                     "from_asassn_minutes": float((got["middle"] - ours) * 1440), "error_minutes": error * 1440,
                     "depth": float(np.median([x["depth"] for x in got["eclipses"]])), "sectors": len(curves)})
     return out
@@ -393,6 +455,18 @@ def check(folder):
     print("checksums right, and every number came out the same")
 
 
+def kept_from(old, new):
+    """Whether a new version keeps every table of an old one: each data file the same byte for byte, and results.json the same but for the commit and
+    what is new (TESS)."""
+    def bare(o):
+        return {k: bare(v) for k, v in o.items() if k not in ("tess", "commit")} if isinstance(o, dict) else [bare(x) for x in o] if isinstance(o, list) else o
+    changed = [f.name for f in sorted(old.iterdir()) if f.suffix in (".csv", ".json") and f.name != "results.json" and f.read_bytes() != (new / f.name).read_bytes()]
+    if bare(json.loads((old / "results.json").read_text(encoding="utf-8"))) != bare(json.loads((new / "results.json").read_text(encoding="utf-8"))):
+        changed.append("results.json")
+    print(f"changed from {old}: {', '.join(changed)}" if changed else f"every table of {old} is the same in {new}")
+    return not changed
+
+
 def make():
     import report_publish
     if subprocess.run(["git", "status", "--porcelain", "--", "tools", "docs/environments"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip() and "--draft" not in sys.argv:
@@ -440,15 +514,24 @@ def text(folder, stars, gaia, commit):
     for s in (six, three, five):
         for name, e, a in zip(("at phase 0", "second"), s["tess"], s["eclipses"]):
             if e:
-                seen_tess.append(f"| {s['star']} | {name} | {e['eclipses']} | {pm(e['period'], e['period_error'], 6)} | {pm(a['period'], a['period_error'], 5)} | "
-                                 f"{pm(e['from_asassn_minutes'], e['error_minutes'], 0)} | {e['depth']:.2f} |")
+                seen_tess.append(f"| {s['star']} | {TIC[s['star']]} | {name} | {e['eclipses']} | {pm(e['period'], e['period_error'], 6)} | {pm(a['period'], a['period_error'], 6)} | "
+                                 f"{a['period_error'] / e['period_error']:.0f} | {pm(e['from_asassn_minutes'], e['error_minutes'], 0)} | {pm(e['depth'], e['depth_error'], 3)} |")
             else:
-                seen_tess.append(f"| {s['star']} | {name} | too few to time | | {pm(a['period'], a['period_error'], 5)} | | |")
+                seen_tess.append(f"| {s['star']} | {TIC[s['star']]} | {name} | too few to time | | {pm(a['period'], a['period_error'], 6)} | | | |")
     pairs = [(e, a) for s in (six, three, five) for e, a in zip(s["tess"], s["eclipses"]) if e]
     apart = max(abs(e["period"] - a["period"]) / np.hypot(e["period_error"], a["period_error"]) for e, a in pairs)
     late = max(abs(e["from_asassn_minutes"]) / e["error_minutes"] for e, a in pairs)
+    single = [x["minutes"] / x["error_minutes"] for e, a in pairs for x in e["each"]]
+    far = max(np.abs(single))
+    within2 = sum(abs(x) < 2 for x in single)
     t6 = six["tess"]
-    deeper = "the one at phase 0" if t6[0] and t6[1] and t6[0]["depth"] > t6[1]["depth"] else "the second"
+    deeper = "the one at phase 0" if t6[0]["depth"] > t6[1]["depth"] else "the second"
+    by_sector = {}
+    for k, e in enumerate(t6):
+        for x in e["each"]:
+            by_sector.setdefault(x["sector"], ([], []))[k].append(x["depth"])
+    both_seen = {s: (np.median(a), np.median(b)) for s, (a, b) in by_sector.items() if a and b}
+    agree = sum((a > b) == (deeper != "the second") for a, b in both_seen.values())
     for s in (six, three, five):
         a, b = s["eclipses"]
         rows.append(f"| {s['star']} | {s['g']:.1f} | {pm(a['period'], a['period_error'], 5)} | {pm(a['hjd'], a['errors'][0], 3).replace(',', '')} | {pm(a['depth'], a['errors'][1], 2)} | "
@@ -491,7 +574,7 @@ This report has not been peer reviewed.
 ## Method
 
 **Choosing the stars.** Gaia DR4 has light curves of 20 measurements or more for 2,368,401 stars north of declination -5 degrees with median G from 10.5 to 14. A star was kept if its greatest fading, in all three of Gaia's bands, was as rare as 1 in 10,000 among stars of like
-brightness, colour and crowding: 202 stars. Of those, 47 looked single in Gaia's images and were not in VSX. These four were picked from the 47 by eye, for sound periods and interest. They are not a complete sample of anything. Gaia's light chose the
+brightness, colour and crowding: 202 stars. Of those, 46 looked single in Gaia's images and were not in VSX. These four were picked from the 46 by eye, for sound periods and interest. They are not a complete sample of anything. Gaia's light chose the
 stars and gave first guesses, but was not used in the timing.
 
 **The measurements.** All are from ASAS-SN. Those with a quality flag, or an error over {100 * ERROR:.0f}%, were left out, as was any camera, field and filter with fewer than {LEAST}. Each camera, field and filter was set on its own median.
@@ -552,11 +635,15 @@ TESS's light of the three shorter pairs, from MIT's Quick-Look Pipeline, was not
 the method of `tools/gaia_tess_times.py`: all of a kind's eclipses fitted together, each used only where it shows by itself, 5 errors deep. The middle is compared with ASAS-SN's at the same eclipse,
 the error being both together. Depths are in TESS's red light, and include any neighbour's light within its 21-arcsecond pixels, so they need not match ASAS-SN's.
 
-| Gaia DR4 | Eclipse | Eclipses in TESS | Period in TESS, days | Period from ASAS-SN, days | TESS minus ASAS-SN, minutes | Depth in TESS, mag |
-|---|---|---|---|---|---|---|
+| Gaia DR4 | TIC | Eclipse | Eclipses in TESS | Period in TESS, days | Period from ASAS-SN, days | ASAS-SN's error over TESS's | TESS minus ASAS-SN at the fitted middle, minutes | Depth in TESS, mag |
+|---|---|---|---|---|---|---|---|---|
 {chr(10).join(seen_tess)}
 
-Every eclipse comes when ASAS-SN's ephemeris says, within {late:.1f} errors, and TESS's periods agree with ASAS-SN's within {apart:.1f} errors and are several times closer. In TESS the deeper eclipse of {SIX} is {deeper}.
+The six fitted middles agree with ASAS-SN's ephemerides within {late:.1f} errors, the errors of both together. Each of the {len(single)} eclipses was also timed by itself and compared with
+ASAS-SN's ephemeris, with its own error and ASAS-SN's together: {within2} are within 2 errors of it, and the furthest is {far:.1f} errors away. TESS's periods agree with ASAS-SN's within
+{apart:.1f} errors, and their errors are {min(a['period_error'] / e['period_error'] for e, a in pairs):.0f} to {max(a['period_error'] / e['period_error'] for e, a in pairs):.0f} times smaller (the table). The depth's error is from the
+scatter of the eclipses timed. In TESS's red light the deeper eclipse of {SIX} is {deeper}: {pm(max(t6, key=lambda e: e['depth'])['depth'], max(t6, key=lambda e: e['depth'])['depth_error'], 3)} mag against {pm(min(t6, key=lambda e: e['depth'])['depth'], min(t6, key=lambda e: e['depth'])['depth_error'], 3)},
+and so in {agree} of the {len(both_seen)} sectors that saw both kinds. That is in TESS's band; ASAS-SN's green light alone did not settle it.
 
 ## Are these the right periods?
 
@@ -594,7 +681,8 @@ The record on Zenodo holds:
 
 - `measurements.csv`: every ASAS-SN measurement used in the fits, as magnitudes from the star's usual. `gaia.json`: the rows of Gaia DR4 used.
 - `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables.
-- `hlsp_qlp_tess_ffi_*.fits`: MIT's light curves from TESS of the three shorter pairs, as MAST serves them.
+- `hlsp_qlp_tess_ffi_*.fits`: MIT's light curves from TESS of the three shorter pairs, as MAST serves them, the latest version of each sector.
+- `earlier_catalogues.tsv`: the rows of Kostov and others' and IJspeert and others' catalogues for those three, as VizieR gives them.
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
 - The source code at the commit below, as a zip.
 
@@ -614,7 +702,7 @@ standards, quality assurance and publication decisions. I am not a professionall
 - Heinze and others 2018, AJ 156, 241 (ATLAS variable stars).
 - Kostov, V. B. and others 2025, ApJS 279, 50 (VizieR J/ApJS/279/50).
 - IJspeert, L. W. and others 2024, A&A 691, A242.
-- TESS: Ricker and others 2015, JATIS 1, 014003. Quick-Look Pipeline: Huang and others 2020, RNAAS 4, 204 and 206; Kunimoto and others 2021, RNAAS 5, 234. This paper includes data collected by the TESS mission, obtained from MAST.
+- TESS: Ricker and others 2015, JATIS 1, 014003. Quick-Look Pipeline: Huang and others 2020, RNAAS 4, 204 and 206; Kunimoto and others 2021, RNAAS 5, 234; light curves doi:10.17909/t9-r086-e880. This paper includes data collected by the TESS mission, obtained from MAST.
 - Watson and others 2006, the International Variable Star Index (VSX).
 """
 
@@ -622,6 +710,8 @@ standards, quality assurance and publication decisions. I am not a professionall
 if __name__ == "__main__":
     if sys.argv[1:2] == ["check"] and len(sys.argv) == 3:
         check(Path(sys.argv[2]))
+    elif sys.argv[1:2] == ["against"] and len(sys.argv) == 4:
+        sys.exit(not kept_from(Path(sys.argv[2]), Path(sys.argv[3])))
     elif sys.argv[1:2] == ["make"]:
         make()
     else:

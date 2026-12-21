@@ -115,7 +115,8 @@ def fit(curves, start, period, long):
         left = alone(one.x)
         error = float(np.std(left) / np.sqrt(max(curve_, 1e-12)) * noisy(left, step, p[2]))
         depth = line(t - p[0] - n * p[1], y, blurred(t - p[0] - n * p[1], p[2], p[3], step))[1]
-        each.append({"turn": int(n), "late": float(one.x[0]), "error": error, "depth": float(-2.5 * np.log10(1 - depth)), "exposure": step})
+        each.append({"turn": int(n), "late": float(one.x[0]), "error": error, "depth": float(-2.5 * np.log10(1 - depth)), "exposure": step,
+                     "at": float(p[0] + n * p[1] + one.x[0])})
     turn, late, error = (np.array([e[k] for e in each]) for k in ("turn", "late", "error"))
     a = np.column_stack([np.ones(len(turn)), turn]) / error[:, None]
     cov = np.linalg.inv(a.T @ a)
@@ -124,6 +125,25 @@ def fit(curves, start, period, long):
     cov = cov * max(1.0, chi / max(len(turn) - 2, 1))
     return {"middle": p[0] + shift[0], "period": p[1] + shift[1], "covariance": cov.tolist(), "length": float(p[2]), "slope": float(p[3]),
             "chi squared": chi, "eclipses": each}
+
+
+def pinned(curves, got):
+    """Whether TESS's light by itself fixes the period: two of the eclipses at turns next to each other, so it is no longer, and TESS watched where a
+    half or a third of it would put more eclipses and saw none half as deep, so it is no shorter."""
+    turns = sorted(e["turn"] for e in got["eclipses"])
+    if not any(b - a == 1 for a, b in zip(turns, turns[1:])):
+        return False
+    deep = 1 - 10 ** (-0.4 * float(np.median([e["depth"] for e in got["eclipses"]])))
+    for k, d in ((1, 2), (1, 3), (2, 3)):
+        drops = []
+        for t, y in curves:
+            at = (t - got["middle"]) / got["period"] - k / d
+            inside = np.abs(at - np.round(at)) * got["period"] < got["length"] / 2
+            if inside.sum() >= 5:
+                drops.append(1 - np.median(y[inside]) / np.median(y))
+        if not drops or max(drops) > deep / 2:
+            return False
+    return True
 
 
 def due(got, turn):
@@ -175,7 +195,8 @@ def main(names):
         if not settled or (names and s not in names):
             continue
         long = max(float(np.median([d[2] for d in deep])), 0.1)
-        got = fit(lights(s, tess[s], stars[s]), settled["start"], settled["period"], long)
+        light = lights(s, tess[s], stars[s])
+        got = fit(light, settled["start"], settled["period"], long)
         if not got:
             print(f"{s}: fewer than two eclipses that show by themselves, watched well enough to time")
             continue
@@ -186,7 +207,10 @@ def main(names):
                 print(f"{s}, the other kind: {other['period']:.6f} +- {other['covariance'][1][1] ** 0.5:.6f} days, "
                       f"{(other['middle'] - got['middle']) / got['period'] % 1:.4f} of the way round, {other['length'] * 24:.2f} h long; chi squared {other['chi squared']:.1f} from {len(other['eclipses'])}")
         alone = v.get("settled without the fade")
-        got["period found without the fade"] = s in BY_HAND or bool(alone and abs(alone["period"] / settled["period"] - 1) < 1e-3)
+        # without Gaia's fade: the search finds it from TESS and the ground with the fade held back, or TESS's light alone fixes it. A period picked
+        # by hand is neither, by itself
+        got["period pinned by TESS alone"] = pinned(light, got)
+        got["period found without the fade"] = bool(alone and abs(alone["period"] / settled["period"] - 1) < 1e-3) or got["period pinned by TESS alone"]
         out[s] = got
         e = got["eclipses"]
         print(f"{s}: {got['period']:.6f} +- {got['covariance'][1][1] ** 0.5:.6f} days, middle MJD {got['middle']:.5f} +- {got['covariance'][0][0] ** 0.5 * 1440:.1f} minutes, "

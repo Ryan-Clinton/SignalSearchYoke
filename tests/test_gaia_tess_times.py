@@ -30,6 +30,21 @@ class Times(unittest.TestCase):
         self.assertLess(np.sqrt(np.mean(np.square(off))), 1.7)
         self.assertGreater(np.sqrt(np.mean(np.square(off))), 0.4)
 
+    def test_a_period_is_pinned_by_tess_only_when_its_light_rules_out_the_others(self):
+        """Two eclipses a turn apart, and TESS watching half way between with nothing there: pinned. A hand-picked period with no such light is not."""
+        import gaia_tess_times as gt
+        middle, period, step = 59000.0, 10.0, 1 / 48
+        got = {"middle": middle, "period": period, "length": 0.3, "eclipses": [{"turn": 0, "depth": 0.1}, {"turn": 1, "depth": 0.1}]}
+        t = middle - 1 + np.arange(0, 22, step)
+        x = t - middle - np.round((t - middle) / period) * period
+        clean = [(t, 1 - 0.09 * (np.abs(x) < 0.15))]
+        self.assertTrue(gt.pinned(clean, got))
+        x2 = t - middle - np.round((t - middle) / (period / 2)) * (period / 2)         # the half period's eclipses are really there
+        self.assertFalse(gt.pinned([(t, 1 - 0.09 * (np.abs(x2) < 0.15))], got))
+        self.assertFalse(gt.pinned(clean, {**got, "eclipses": [{"turn": 0, "depth": 0.1}, {"turn": 3, "depth": 0.1}]}))   # never a turn apart
+        short = t < middle + 4                                                          # nothing watched half way round
+        self.assertFalse(gt.pinned([(t[short], clean[0][1][short])], got))
+
     def test_an_eclipse_that_did_not_happen_is_not_timed(self):
         """Two eclipses 10 days apart are watched, and only the first happens: none is timed, and no period comes of it."""
         import gaia_tess_times as gt
