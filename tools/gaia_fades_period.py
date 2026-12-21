@@ -1,6 +1,8 @@
 """Which of the short unexplained fades (docs/gaia-fades.md) are eclipses that come round: the period, or none found.
 
     python tools/gaia_fades_period.py [STARS]     data/analysis/gaia_overlap/fades/periods.json
+    python tools/gaia_fades_period.py single      periods_single.json, for the fades Gaia measured once that another survey saw at the same moment (single.json),
+                                                  each timed from the deepest fade seen so
 
 Gaia gives the moment of one fade. A period is right if the other measurements, Gaia's, ASAS-SN's and ZTF's, are faint whenever it
 says so, and it is wrong if they are not. Every period from a quarter of a day to 200 days is tried for eclipses of hours,
@@ -50,7 +52,7 @@ def kept_by(path, rules):
 
 def timed_by(x):
     """The fade a star is timed from: its deepest confirmed one. Of a fade on visits days apart, with nothing known between, the deepest stretch that a second measurement confirms."""
-    fade = max((f for f in x["fades"] if f["confirmed"]), key=lambda f: f["depth"])
+    fade = max((f for f in x["fades"] if f["confirmed"] or f.get("seen by another survey")), key=lambda f: f["depth"])
     if x["longest"] <= LASTS:
         return fade
     first, last, _, depth = max((s for s in fade["stretches"] if s[2] > 1), key=lambda s: s[3])
@@ -137,9 +139,24 @@ def gaia(star):
     return day[k] + GAIA_MJD, g[k] - np.median(g[k])
 
 
+def seen_once():
+    """The stars of single.json whose fade another survey saw at the same moment, with that fade marked so (and none confirmed by Gaia)."""
+    single = json.loads((HERE / "single.json").read_text(encoding="utf-8"))
+    out = []
+    for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]:
+        v = single.get(x["source_id"])
+        if v and v["standing"] == "seen by another survey":
+            seen = {round(f["mjd"], 3) for f in v["fades"] if "seen" in (f.get("ASAS-SN"), f.get("ZTF"))}
+            out.append({**x, "fades": [{**f, "seen by another survey": round(float(np.mean(f["mjd"])), 3) in seen} for f in x["fades"]]})
+    return out
+
+
 def main(most=None):
-    stars = [x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"] if any(f["confirmed"] for f in x["fades"])][:most]
-    path = HERE / "periods.json"
+    if most == "single":
+        stars, path = seen_once(), HERE / "periods_single.json"
+    else:
+        stars = [x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"] if any(f["confirmed"] for f in x["fades"])][:most]
+        path = HERE / "periods.json"
     done = kept_by(path, RULES)
     stars = [x for x in stars if "days" not in done.get(x["source_id"], {})]
 
@@ -183,4 +200,4 @@ def main(most=None):
 
 if __name__ == "__main__":
     os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")          # for the workers, one thread each
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else None)
+    main(sys.argv[1] if sys.argv[1:] == ["single"] else int(sys.argv[1]) if len(sys.argv) > 1 else None)
