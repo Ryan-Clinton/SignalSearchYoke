@@ -393,7 +393,7 @@ Next, in this order:
    pass nothing explained, against a limit of 2. Most are weak interference in all the beams, which a
    rule looking at one other beam at a time misses. Next: a check of the other beams added together, its cost in
    real signals, and what the seven left are. No unread day remains, so it can be measured only on unread
-   scans of days already used. No star's recording is searched with it before it passes.
+   scans of days already used. No star's recording is searched with it before it passes. *21 December 2026:* the other beams added and a two-channel drift, re-measured on the failed blocks themselves, leave 13 scans of 21, and lose no real signals (multibeam.md). Next: how often a steady tone shows two channels' drift (5 of the 17 passes left), and why beam 12 has most.
 2. If it passes, the recordings of the ranked stars and of the 21.
 3. The ranked stars. 5888663397135458688's companion was not in front when it
    faded, so its two oddities look unrelated. ASAS-SN shows 5699333095409343488's
