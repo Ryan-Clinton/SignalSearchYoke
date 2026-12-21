@@ -23,6 +23,7 @@ from gaia_tess_period import eclipses
 from gaia_tess_pixels import barycentric
 
 AROUND = 1.1                    # lengths either side of the middle that are fitted
+LONGER = 1.6                    # the eclipse taken this much longer where its dips' length leaves fewer than two to time
 WHOLE = 0.6                     # of the measurements there should be, or an eclipse is not used for timing
 BLUR = 7                        # points an exposure is taken as
 SURE = 5                        # errors deep, for an eclipse to be timed
@@ -81,12 +82,13 @@ def noisy(left, step, long):
     return max(1.0, float(np.std(means) * np.sqrt(size) / np.std(left)))
 
 
-def fit(curves, start, period, long):
-    """{middle, period, errors, how they go together, length, slope, each eclipse} or None where fewer than two eclipses show by themselves."""
+def fit(curves, start, period, long, keep=False):
+    """{middle, period, errors, how they go together, length, slope, each eclipse} or None where fewer than two eclipses show by themselves.
+    With `keep`, the eclipses are chosen by at least the length first given, however short the fit makes it."""
     from scipy.optimize import least_squares
     first, used, guess = (start, period, long), None, (start, period, long, 0.3)
     for _ in range(4):
-        some = [q for q in pieces(curves, guess[0], guess[1], guess[2]) if seen(q, *guess)]
+        some = [q for q in pieces(curves, guess[0], guess[1], max(guess[2], first[2]) if keep else guess[2]) if seen(q, *guess)]
         turns = [q[0] for q in some]
         if len(set(turns)) < 2:
             return None
@@ -224,6 +226,9 @@ def main(names):
         long = max(float(settled.get("length") or np.median([d[2] for d in deep])), 0.1)        # the kind the period was found from, where two
         light = lights(s, tess[s], stars[s])
         got = fit(light, settled["start"], settled["period"], long)
+        if not got:                                    # the hours a dip was 5 errors down undercount a deep eclipse's length, and so the hours it must
+            got = fit(light, settled["start"], settled["period"], LONGER * long, True)   # be watched round it, and a pause just before one
+                                                       # leaves it no light before when the fit makes it shorter (1918111370531708544)
         if not got:
             print(f"{s}: fewer than two eclipses that show by themselves, watched well enough to time")
             continue

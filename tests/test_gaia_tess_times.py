@@ -30,6 +30,23 @@ class Times(unittest.TestCase):
         self.assertLess(np.sqrt(np.mean(np.square(off))), 1.7)
         self.assertGreater(np.sqrt(np.mean(np.square(off))), 0.4)
 
+    def test_a_pause_just_before_an_eclipse_does_not_leave_it_untimed(self):
+        """Two eclipses of 0.4 days, a pause from 0.4 to 0.2 days before the first. Chosen by the fitted length, the first has no light before it; kept
+        at the length first given, both are timed."""
+        import gaia_tess_times as gt
+        middle, period, step, r = 59874.5, 34.1, 1 / 432, np.random.default_rng(2)
+        curves = []
+        for a in (59860, middle + 21 * period - 14):
+            t = a + np.arange(0, 26, step)
+            t = t[~((t > middle - 0.4) & (t < middle - 0.2))]
+            x = t - middle - np.round((t - middle) / period) * period
+            curves.append((t, 1 - 0.4 * gt.blurred(x, 0.4, 0.3, step) + r.normal(0, 0.002, len(t))))
+        self.assertIsNone(gt.fit(curves, middle, period, 0.375))                   # the dips' length, too short to choose by
+        self.assertIsNone(gt.fit(curves, middle, period, 0.6))                     # longer, but shortened by the fit
+        got = gt.fit(curves, middle, period, 0.6, True)
+        self.assertEqual(sorted(e["turn"] for e in got["eclipses"]), [-10, 11])    # counted from the middle of them
+        self.assertAlmostEqual(got["period"], period, delta=1e-4)
+
     def test_a_period_is_pinned_by_tess_only_when_its_light_rules_out_the_others(self):
         """Two eclipses a turn apart, and TESS watching half way between with nothing there: pinned. A hand-picked period with no such light is not."""
         import gaia_tess_times as gt
