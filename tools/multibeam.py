@@ -202,8 +202,42 @@ def shares(beam, place, rng):
 
 
 def drifts(hit, span_s, width_hz):
-    """Whether a hit moved by a channel or more during the recording."""
-    return abs(hit["drift_hz_s"]) * span_s >= width_hz * 0.99
+    """Whether a hit moved by two channels or more during the recording. A steady tone between two channels is said to move by one in about half of
+    tries at any strength (docs/multibeam.md), so one channel is not a drift."""
+    return abs(hit["drift_hz_s"]) * span_s >= width_hz * 1.99
+
+
+def channels_moved(hit, span_s, width_hz):
+    return round(abs(hit["drift_hz_s"]) * span_s / width_hz, 2)
+
+
+def added(looks, beam):
+    """A look whose spectra are those of the other 12 beams added together, as the search flattened them."""
+    key = (id(looks), beam)
+    if added.kept.get("key") != key:
+        total = added.kept["total"] if added.kept.get("of") == id(looks) else sum(look.flat for look in looks.values())
+        one = looks[beam]
+        added.kept = {"key": key, "of": id(looks), "total": total,
+                      "look": onoff.Look([], one.tstart, one.fch1, one.foff, one.tsamp, total - one.flat, 0)}
+    return added.kept["look"]
+
+
+added.kept = {}
+
+
+def in_other_beams_added(hit, beam, looks):
+    """Whether the hit's own line shows in the other 12 beams added together, more than noise and the coma lobes' leakage would give.
+    Interference that reaches every beam at 3 or 4 times the noise passes the one-beam check, which looks at one other beam at a time;
+    added, 12 beams give it 3.5 times the strength over the noise. A source in one beam leaks into each other at most its coma lobe, so the
+    added leakage is the sum of those over the 12, against noise grown by the square root of 12."""
+    look = added(looks, beam)
+    there = look.best_track(look.channel(hit["frequency_mhz"]), hit["drift_hz_s"], NEAR_CHANNELS, 2 + 0.05 * abs(hit["drift_hz_s"]) / look.step)[0]
+    if there is None:
+        return None
+    own = max(hit["snr"], looks[beam].best_track(looks[beam].channel(hit["frequency_mhz"]), hit["drift_hz_s"], NEAR_CHANNELS,
+                                                  2 + 0.05 * abs(hit["drift_hz_s"]) / looks[beam].step)[0] or 0)
+    leak = sum(own * LOBE[o] / EDGE * PARKES_JY[beam] / PARKES_JY[o] for o in BEAMS if o != beam) / np.sqrt(len(BEAMS) - 1)
+    return bool(there > NOISE + leak)
 
 
 def plant(spectra, first_channel, drift_channels, strength, bend=0.0, on=None, steady=False):
@@ -292,6 +326,7 @@ def block(files, number, rng=None, say=print, kinds=False):
     apart = np.diff([x[0] for x in every]) > 2 * NEAR_CHANNELS * width / 1e6
     said = [(b, h, verdict(h, b, looks)) for b, h in strong]
     alone = [{"beam": b, **{k: h[k] for k in ("frequency_mhz", "drift_hz_s", "snr")}, "drifts": drifts(h, span, width),
+              "channels_moved": channels_moved(h, span, width), "in_other_beams_added": in_other_beams_added(h, b, looks),
               "met_by_another_line": met(h, {o: x.hits for o, x in looks.items() if o != b}, width, span)}
              for b, h, v in said if v == "one beam"]
     for x in alone:
@@ -322,16 +357,18 @@ def block(files, number, rng=None, say=print, kinds=False):
             found.append([h for h in looks[p["beam"]].hits if h["snr"] >= searching.SNR_MIN and abs(h["drift_hz_s"] - middle) <= slack
                           and abs(h["frequency_mhz"] - p["freq_mhz"]) * 1e6 <= 20 * width + abs(p["bend"]) * span ** 2 / 2])
         for p, best in zip(planted, credited(planted, found, before, width)):
-            kept.append(None if best is None or verdict(best, p["beam"], looks) != "one beam" else {**best, "drifts": drifts(best, span, width)})
+            kept.append(None if best is None or verdict(best, p["beam"], looks) != "one beam" else
+                        {**best, "drifts": drifts(best, span, width), "in_other_beams_added": in_other_beams_added(best, p["beam"], looks)})
             p["found"] = best is not None
-        count = collections.defaultdict(lambda: [0, 0, 0, 0])
+        count = collections.defaultdict(lambda: [0, 0, 0, 0, 0])
         for k, (p, h) in enumerate(zip(planted, kept)):
             beside = [x for x in alone if x["beam"] == p["beam"]]
             beside += [x for j, x in enumerate(kept) if x is not None and j != k and planted[j]["group"] == p["group"] and p["kind"] == "five in a row"]
-            for m, true in enumerate((True, p["found"], h is not None, h is not None and not family(h, beside))):
+            untied = h is not None and not family(h, beside)
+            for m, true in enumerate((True, p["found"], h is not None, untied, untied and h["in_other_beams_added"] is False)):
                 count[f"{p['kind']}, {p['strength']}"][m] += bool(true)
         out["planted_found_one_beam_untied"] = dict(count)
-        say(f"  planted, found, in one beam, and tied to nothing: {dict(count)}", flush=True)
+        say(f"  planted, found, in one beam, tied to nothing, and not in the other beams added: {dict(count)}", flush=True)
         return out
     planted = []
     for strength in STRENGTHS:
@@ -426,6 +463,26 @@ def validate(path, part, parts):
                                    indent=1) + "\n", encoding="utf-8")
 
 
+def again(path, part, parts):
+    """Reads again, with signals planted, the blocks of a list's scans that had a drifting pass nothing tied, and keeps each answer
+    in multibeam/again/: the rules since added measured where the old ones failed. Development data: what passes here says nothing
+    of scans not read, and only one that fails here is settled."""
+    fixed = json.loads(path.read_text(encoding="utf-8"))
+    jobs = []
+    for n, x in enumerate(fixed["scans"]):
+        result = json.loads((OUT / "multibeam" / path.stem / f"{x['target']}-{x['scan']}-{x['mhz']}.json").read_text(encoding="utf-8"))
+        jobs += [(n, x, b["block"]) for b in result["blocks"]
+                 if any(p["drifts"] and not p["family"] and p["beam"] not in result["troubled_beams"] for p in b.get("passing", []))]
+    for k, (n, x, number) in enumerate(jobs):
+        kept = OUT / "multibeam" / "again" / f"{x['target']}-{x['scan']}-{x['mhz']}-{number}.json"
+        if k % parts != part - 1 or kept.exists():
+            continue
+        print(k + 1, "of", len(jobs), x["target"], x["scan"], x["mhz"], number, flush=True)
+        got = block({int(b): f["url"] for b, f in x["files"].items()}, number, np.random.default_rng([fixed["seed"], n, number, 2]), kinds=True)
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        kept.write_text(json.dumps({**{k: x[k] for k in ("target", "scan", "mjd", "mhz")}, "block": got}, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     ask = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ask.add_argument("target", nargs="?")
@@ -437,6 +494,7 @@ def main():
     ask.add_argument("--seed", type=int, default=20261219)
     ask.add_argument("--draw", type=Path, help="make a list of scans to validate on, and stop")
     ask.add_argument("--sample", type=Path, help="search the scans of such a list")
+    ask.add_argument("--again", type=Path, help="read again the blocks of such a list that had a drifting pass nothing tied")
     ask.add_argument("--quick", action="store_true", help="the same search, compiled (tools/quick_search.py)")
     args = ask.parse_args()
     if args.quick:
@@ -447,6 +505,8 @@ def main():
     part, parts = map(int, args.part.split("/"))
     if args.sample:
         return validate(args.sample, part, parts)
+    if args.again:
+        return again(args.again, part, parts)
     scans = whole_scans(args.mhz)
     for n, choices in enumerate(draw(scans, args.days, args.seed) if args.days else [[(args.target, args.scan)]]):
         if n % parts != part - 1:

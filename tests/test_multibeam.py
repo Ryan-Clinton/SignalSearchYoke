@@ -74,7 +74,20 @@ class OneBeam(unittest.TestCase):
 
     def test_a_level_signal_does_not_drift(self):
         self.assertFalse(multibeam.drifts(hit(250), 290, WIDTH))
-        self.assertTrue(multibeam.drifts(hit(250, drift=-0.0115), 290, WIDTH))
+        self.assertFalse(multibeam.drifts(hit(250, drift=-0.0115), 290, WIDTH))        # one channel: a steady tone between two can show that
+        self.assertTrue(multibeam.drifts(hit(250, drift=-0.0231), 290, WIDTH))
+
+    def test_weak_interference_in_every_other_beam_shows_when_they_are_added(self):
+        everywhere = looks({b: [(2000, 10, 15 if b == 1 else 3.5)] for b in range(1, 14)}, beams=13)       # passes were 10 to 22 strong
+        self.assertEqual(multibeam.verdict(at(2000, 10, 15), 1, everywhere), "one beam")           # no one beam shows it over the noise
+        self.assertTrue(multibeam.in_other_beams_added(at(2000, 10, 15), 1, everywhere))
+
+    def test_a_source_in_one_beam_leaking_its_coma_lobes_is_not_in_the_others_added(self):
+        strong = 1000
+        leak = {b: [(2000, 10, strong * multibeam.LOBE[b] / multibeam.EDGE * multibeam.PARKES_JY[1] / multibeam.PARKES_JY[b] / 2)] for b in range(2, 14)}
+        some = looks({1: [(2000, 10, strong)], **leak}, beams=13)
+        self.assertFalse(multibeam.in_other_beams_added(at(2000, 10, strong), 1, some))
+        self.assertFalse(multibeam.in_other_beams_added(at(2000, 10, 30), 1, looks({1: [(2000, 10, 30)]}, beams=13)))
 
     def test_the_unsteady_receiver_that_was_seen_is_one_family(self):
         seen = [(1474.879397, 0.619), (1472.824387, 0.6554), (1474.468397, 0.619), (1473.961396, 0.619), (1474.280408, 0.5704), (1472.133387, 0.6554)]
