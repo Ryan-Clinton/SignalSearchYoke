@@ -61,7 +61,7 @@ reproducibility testing but has not been formally peer reviewed.
 
 - **A report: [Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year
   period](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/)** (version 1.1 on the site since 21 December
-  2026; version 1.0 on Zenodo, doi:10.5281/zenodo.25430223; where each version stands is in
+  2026, doi:10.5281/zenodo.25485507; version 1.0, doi:10.5281/zenodo.25430223; where each version stands is in
   [docs/publishing.md](docs/publishing.md)). It predicts an eclipse of a giant star from about 3 to 20 March 2027.
 - **Stars that faded with no known reason** ([docs/gaia-fades.md](docs/gaia-fades.md)): 892 northern stars that are
   single in Gaia's images, in no list of variable stars and fainter at least once in all three of Gaia's colours.

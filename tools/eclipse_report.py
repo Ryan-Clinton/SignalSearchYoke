@@ -27,7 +27,8 @@ from gaia_ground import ERROR, LEAST, OUT, ask, nights, share
 
 TITLE = "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year period"
 VERSION = "1.1"
-BEFORE = [("1.0", "2026-12-19", "First release.", "10.5281/zenodo.25430223")]      # versions out already: number, date, note, DOI
+BEFORE = [("1.0", "2026-12-19", "First release.", "10.5281/zenodo.25430223"),
+          ("1.1", "2026-12-21", "Credits two searches of TESS by program that had picked out three of the stars first (Kostov and others 2025; IJspeert and others 2024), which 1.0 missed, with the three stars' TESS numbers and the catalogues' own rows; adds TESS's own light curves, which time both eclipses of the three shorter pairs and show which of 519576350012736640's is the deeper in TESS's band; corrects the count of stars the four were picked from to 46 (one was in VSX under its Gaia DR3 name). No measurement, period, date or conclusion of 1.0 is changed: its tables are the same, file for file.", "10.5281/zenodo.25485507")]
 NOTE = ("Credits two searches of TESS by program that had picked out three of the stars first (Kostov and others 2025; IJspeert and others 2024), "
         "which 1.0 missed, with the three stars' TESS numbers and the catalogues' own rows; adds TESS's own light curves, which time both eclipses of the three shorter "
         "pairs and show which of 519576350012736640's is the deeper in TESS's band; corrects the count of stars the four were picked from to 46 (one was in VSX "
