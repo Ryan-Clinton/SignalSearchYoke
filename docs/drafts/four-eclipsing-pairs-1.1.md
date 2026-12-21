@@ -3,7 +3,7 @@ title = "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, on
 summary = "Periods and both eclipses of four eclipsing binaries from Gaia DR4 and ASAS-SN, one a giant eclipsed every 4.3 years, next in March 2027."
 version = "1.1"
 date = 2026-12-21
-commit = "f19eabd86416"
+commit = "8863a35760a8"
 pdf = "report-v1.1.pdf"
 
 [[revisions]]
@@ -16,7 +16,7 @@ doi = "10.5281/zenodo.25430223"
 [[revisions]]
 version = "1.1"
 date = 2026-12-21
-note = "Credits two searches of TESS by program that had picked out three of the stars first (Kostov and others 2025; IJspeert and others 2024), which 1.0 missed; adds TESS's own light curves, which time both eclipses of the three shorter pairs and settle which of 519576350012736640's is the deeper. No period, date or conclusion of 1.0 is changed."
+note = "Credits two searches of TESS by program that had picked out three of the stars first (Kostov and others 2025; IJspeert and others 2024), which 1.0 missed, with the three stars' TESS numbers and the catalogues' own rows; adds TESS's own light curves, which time both eclipses of the three shorter pairs and show which of 519576350012736640's is the deeper in TESS's band; corrects the count of stars the four were picked from to 46 (one was in VSX under its Gaia DR3 name). No measurement, period, date or conclusion of 1.0 is changed: its tables are the same, file for file."
 pdf = "report-v1.1.pdf"
 +++
 ## Summary
@@ -39,14 +39,14 @@ This report has not been peer reviewed.
 | 1983808186729549696 | Its orbit (Gaia DR4), and a companion showing in its velocities (Gaia DR3). One fade, unconfirmed (Juenemann 2026, first released 17 December 2026) | That it eclipses, and repeats; the eclipses' period; the second eclipse; a comparison with Gaia's orbit; the dates to come |
 | 519576350012736640 | Variable, as a possible rotating star (ASAS-SN). One fade, unconfirmed (Juenemann 2026). Picked out as one that may eclipse by a program searching TESS, unchecked and with no period (Kostov and others 2025) | Its period and both eclipses, which show that it eclipses |
 | 523649593913651072 | Eclipsing, with a period of 64.40 days (Gaia DR4). Picked out by the same program, unchecked (Kostov and others 2025) | A corrected period; both eclipses |
-| 2198402757348761344 | Eclipsing, with no period (Gaia DR4); "dubious" (ATLAS); an eclipsing candidate at 15.52 days, twice the period found here (IJspeert and others 2024) | Its period; both eclipses |
+| 2198402757348761344 | Eclipsing, with no period (Gaia DR4); "dubious" (ATLAS); an eclipsing candidate, with no period in the part of the catalogue VizieR holds (IJspeert and others 2024) | Its period; both eclipses |
 
 "Added" means as far as the searches listed under Limits could tell. The measurements are Gaia's and ASAS-SN's, and TESS's in the section on its light.
 
 ## Method
 
 **Choosing the stars.** Gaia DR4 has light curves of 20 measurements or more for 2,368,401 stars north of declination -5 degrees with median G from 10.5 to 14. A star was kept if its greatest fading, in all three of Gaia's bands, was as rare as 1 in 10,000 among stars of like
-brightness, colour and crowding: 202 stars. Of those, 47 looked single in Gaia's images and were not in VSX. These four were picked from the 47 by eye, for sound periods and interest. They are not a complete sample of anything. Gaia's light chose the
+brightness, colour and crowding: 202 stars. Of those, 46 looked single in Gaia's images and were not in VSX. These four were picked from the 46 by eye, for sound periods and interest. They are not a complete sample of anything. Gaia's light chose the
 stars and gave first guesses, but was not used in the timing.
 
 **The measurements.** All are from ASAS-SN. Those with a quality flag, or an error over 15%, were left out, as was any camera, field and filter with fewer than 60. Each camera, field and filter was set on its own median.
@@ -99,7 +99,7 @@ and the correlations Gaia gives for its own, the nominal probability of the thre
 |---|---|---|---|---|---|---|
 | 519576350012736640 | 12.3 | 20.56435 ± 0.00003 | 2457015.833 ± 0.004 | 0.61 ± 0.02 | 0.66 ± 0.05 at phase 0.577 | ASAS-SN's list, as ASASSN-V J013719.92+673209.6: a rotating star, uncertain, no period. One unconfirmed fade in Juenemann 2026. Kostov and others 2025: may eclipse, unchecked |
 | 523649593913651072 | 12.2 | 12.35408 ± 0.00001 | 2457021.264 ± 0.002 | 0.64 ± 0.01 | 0.56 ± 0.01 at phase 0.727 | Gaia DR4: eclipsing, 64.40 days. Kostov and others 2025: may eclipse, unchecked |
-| 2198402757348761344 | 13.8 | 7.75832 ± 0.00001 | 2457011.165 ± 0.006 | 0.56 ± 0.02 | 0.18 ± 0.02 at phase 0.572 | Gaia DR4: eclipsing, no period. ATLAS: "dubious", 61.5 days. IJspeert and others 2024: candidate, 15.52 days |
+| 2198402757348761344 | 13.8 | 7.75832 ± 0.00001 | 2457011.165 ± 0.006 | 0.56 ± 0.02 | 0.18 ± 0.02 at phase 0.572 | Gaia DR4: eclipsing, no period. ATLAS: "dubious", 61.5 days. IJspeert and others 2024: candidate, no period in VizieR's part of it |
 
 ![Brightness of 519576350012736640 over its whole orbit, and its two eclipses](519576350012736640.png)
 
@@ -116,16 +116,20 @@ TESS's light of the three shorter pairs, from MIT's Quick-Look Pipeline, was not
 the method of `tools/gaia_tess_times.py`: all of a kind's eclipses fitted together, each used only where it shows by itself, 5 errors deep. The middle is compared with ASAS-SN's at the same eclipse,
 the error being both together. Depths are in TESS's red light, and include any neighbour's light within its 21-arcsecond pixels, so they need not match ASAS-SN's.
 
-| Gaia DR4 | Eclipse | Eclipses in TESS | Period in TESS, days | Period from ASAS-SN, days | TESS minus ASAS-SN, minutes | Depth in TESS, mag |
-|---|---|---|---|---|---|---|
-| 519576350012736640 | at phase 0 | 6 | 20.564319 ± 0.000011 | 20.56435 ± 0.00003 | -2 ± 8 | 0.58 |
-| 519576350012736640 | second | 11 | 20.564339 ± 0.000005 | 20.56435 ± 0.00003 | -3 ± 9 | 0.67 |
-| 523649593913651072 | at phase 0 | 7 | 12.354090 ± 0.000005 | 12.35408 ± 0.00001 | -1 ± 3 | 0.60 |
-| 523649593913651072 | second | 7 | 12.354073 ± 0.000006 | 12.35408 ± 0.00001 | -2 ± 3 | 0.54 |
-| 2198402757348761344 | at phase 0 | 21 | 7.758335 ± 0.000002 | 7.75832 ± 0.00001 | -1 ± 11 | 0.72 |
-| 2198402757348761344 | second | 20 | 7.758334 ± 0.000003 | 7.75832 ± 0.00001 | 3 ± 9 | 0.31 |
+| Gaia DR4 | TIC | Eclipse | Eclipses in TESS | Period in TESS, days | Period from ASAS-SN, days | ASAS-SN's error over TESS's | TESS minus ASAS-SN at the fitted middle, minutes | Depth in TESS, mag |
+|---|---|---|---|---|---|---|---|---|
+| 519576350012736640 | 278856234 | at phase 0 | 6 | 20.564319 ± 0.000011 | 20.564346 ± 0.000031 | 3 | -2 ± 8 | 0.579 ± 0.007 |
+| 519576350012736640 | 278856234 | second | 11 | 20.564339 ± 0.000005 | 20.564346 ± 0.000031 | 6 | -3 ± 9 | 0.668 ± 0.012 |
+| 523649593913651072 | 283142658 | at phase 0 | 7 | 12.354090 ± 0.000005 | 12.354078 ± 0.000009 | 2 | -1 ± 3 | 0.600 ± 0.005 |
+| 523649593913651072 | 283142658 | second | 7 | 12.354073 ± 0.000006 | 12.354078 ± 0.000009 | 2 | -2 ± 3 | 0.543 ± 0.004 |
+| 2198402757348761344 | 329760374 | at phase 0 | 21 | 7.758335 ± 0.000002 | 7.758320 ± 0.000013 | 8 | -1 ± 11 | 0.721 ± 0.006 |
+| 2198402757348761344 | 329760374 | second | 20 | 7.758334 ± 0.000003 | 7.758320 ± 0.000013 | 4 | 3 ± 9 | 0.309 ± 0.004 |
 
-Every eclipse comes when ASAS-SN's ephemeris says, within 0.6 errors, and TESS's periods agree with ASAS-SN's within 1.2 errors and are several times closer. In TESS the deeper eclipse of 519576350012736640 is the second.
+The six fitted middles agree with ASAS-SN's ephemerides within 0.6 errors, the errors of both together. Each of the 72 eclipses was also timed by itself and compared with
+ASAS-SN's ephemeris, with its own error and ASAS-SN's together: 72 are within 2 errors of it, and the furthest is 1.9 errors away. TESS's periods agree with ASAS-SN's within
+1.2 errors, and their errors are 2 to 8 times smaller (the table). The depth's error is from the
+scatter of the eclipses timed. In TESS's red light the deeper eclipse of 519576350012736640 is the second: 0.668 ± 0.012 mag against 0.579 ± 0.007,
+and so in 4 of the 4 sectors that saw both kinds. That is in TESS's band; ASAS-SN's green light alone did not settle it.
 
 ## Are these the right periods?
 
@@ -177,11 +181,12 @@ The record on Zenodo holds:
 
 - `measurements.csv`: every ASAS-SN measurement used in the fits, as magnitudes from the star's usual. `gaia.json`: the rows of Gaia DR4 used.
 - `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables.
-- `hlsp_qlp_tess_ffi_*.fits`: MIT's light curves from TESS of the three shorter pairs, as MAST serves them.
+- `hlsp_qlp_tess_ffi_*.fits`: MIT's light curves from TESS of the three shorter pairs, as MAST serves them, the latest version of each sector.
+- `earlier_catalogues.tsv`: the rows of Kostov and others' and IJspeert and others' catalogues for those three, as VizieR gives them.
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
-- The source code at the commit below, as a zip.
+- `SignalSearchYoke-source-COMMIT.zip`: the source code at the commit below, made by `git archive` with the package, so its checksum is listed too.
 
-All of it was made in one run by `tools/eclipse_report.py` at commit f19eabd86416 of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone. The stars were chosen with `tools/gaia_north.py`.
+All of it was made in one run by `tools/eclipse_report.py` at commit 8863a35760a8 of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone. The stars were chosen with `tools/gaia_north.py`.
 
 ## How this was made
 
@@ -197,5 +202,5 @@ standards, quality assurance and publication decisions. I am not a professionall
 - Heinze and others 2018, AJ 156, 241 (ATLAS variable stars).
 - Kostov, V. B. and others 2025, ApJS 279, 50 (VizieR J/ApJS/279/50).
 - IJspeert, L. W. and others 2024, A&A 691, A242.
-- TESS: Ricker and others 2015, JATIS 1, 014003. Quick-Look Pipeline: Huang and others 2020, RNAAS 4, 204 and 206; Kunimoto and others 2021, RNAAS 5, 234. This paper includes data collected by the TESS mission, obtained from MAST.
+- TESS: Ricker and others 2015, JATIS 1, 014003. Quick-Look Pipeline: Huang and others 2020, RNAAS 4, 204 and 206; Kunimoto and others 2021, RNAAS 5, 234; light curves doi:10.17909/t9-r086-e880. This paper includes data collected by the TESS mission, obtained from MAST.
 - Watson and others 2006, the International Variable Star Index (VSX).
