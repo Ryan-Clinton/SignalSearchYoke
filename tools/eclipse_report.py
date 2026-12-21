@@ -492,6 +492,10 @@ def make():
     (FOLDER / "report.md").write_text("\n".join(head) + body, encoding="utf-8", newline="\n")
     report_publish.TITLE, plain = TITLE, re.sub(r"<(https?://[^>]+)>", r"\1", body)           # the PDF carries no links
     report_publish.pdf(f"# {TITLE}\n\nRyan Clinton, independent researcher. Version {VERSION}, {day((date.today() - date(1858, 11, 17)).days, True)}.{f' doi:{doi}.' if doi else ''}\n\n{plain}", sorted(FOLDER.glob("*.png")), FOLDER / pdf)
+    for old in FOLDER.glob("SignalSearchYoke-source-*.zip"):
+        old.unlink()
+    subprocess.run(["git", "archive", "--format=zip", f"--prefix=SignalSearchYoke-source-{commit[:7]}/", "-o", str(FOLDER / f"SignalSearchYoke-source-{commit[:7]}.zip"), commit],
+                   cwd=ROOT, check=True)                         # the code at the commit, so the checksums cover the package as it is deposited
     (FOLDER / "SHA256SUMS.txt").write_text("".join(f"{h}  {n}\n" for n, h in sums(FOLDER).items()), encoding="utf-8", newline="\n")
     print(FOLDER)
 
@@ -684,7 +688,7 @@ The record on Zenodo holds:
 - `hlsp_qlp_tess_ffi_*.fits`: MIT's light curves from TESS of the three shorter pairs, as MAST serves them, the latest version of each sector.
 - `earlier_catalogues.tsv`: the rows of Kostov and others' and IJspeert and others' catalogues for those three, as VizieR gives them.
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
-- The source code at the commit below, as a zip.
+- `SignalSearchYoke-source-COMMIT.zip`: the source code at the commit below, made by `git archive` with the package, so its checksum is listed too.
 
 All of it was made in one run by `tools/eclipse_report.py` at commit {commit} of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone. The stars were chosen with `tools/gaia_north.py`.
 
