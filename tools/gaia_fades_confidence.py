@@ -178,10 +178,10 @@ def tess_says(star, fade, timed, pixels):
     from gaia_tess_times import due
     whose = (pixels.get(star) or {}).get("could be it")
     misses = []
-    for at in fade["mjd"]:
-        turn = round((at - got["middle"]) / got["period"])
-        when, error = due(got, turn)
-        misses.append(abs(at - when) - got["length"] / 2 - 3 * error)
+    for kind in (got, got.get("other kind")):
+        for at in fade["mjd"] if kind else ():
+            when, error = due(kind, round((at - kind["middle"]) / kind["period"]))
+            misses.append(abs(at - when) - kind["length"] / 2 - 3 * error)
     near = round(float(min(misses)) * 24, 1)
     rests = {"period": got["period"], "middle": got["middle"], "eclipses timed": len(got["eclipses"]), "pixels say": whose, "hours from the fade to an eclipse": max(near, 0)}
     if near > 0:

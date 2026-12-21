@@ -1,13 +1,13 @@
 """When the eclipses TESS saw were, to the minute, from the light curves as measured: the period, its error, and when the next ones come.
 
-    python tools/gaia_tess_times.py [SOURCE_ID ...]      data/analysis/gaia_overlap/fades/tess_times.json, for the stars whose period is settled
+    python tools/gaia_tess_times.py [SOURCE_ID ...]      data/analysis/gaia_overlap/fades/tess_times.json, for the stars whose period is settled, or BY_HAND
 
 gaia_tess_period.py finds a period from hourly medians; this times it. All of a star's eclipses are fitted together on every measurement: one middle, period,
 length and slope, each eclipse with its own depth (the neighbours' light in it differs from sector to sector) and its own straight line of light on either side,
 the shape blurred by the length of an exposure. An eclipse is used only where it is seen by itself, SURE errors deep, so that one watched but missing cannot
 be timed; which are watched is asked again with the period found, until it holds. Each is then timed by itself with that shape, which says whether they keep
 time. Errors are enlarged where the light left over is not random from one measurement to the next. A date's error grows with the turns since: it comes from
-both errors and how they go together. Times are put at the Sun's centre of mass for the star itself (TESS gives them for the middle of the chip), in MJD of TDB.
+both errors and how they go together. A star with two kinds of eclipse (OTHER_KIND) has the second timed by itself, as "other kind". Times are put at the Sun's centre of mass for the star itself (TESS gives them for the middle of the chip), in MJD of TDB.
 
     python tools/gaia_tess_times.py compare [SOURCE_ID ...]     the same eclipses timed from MIT's light curves and from the images, for stars that have both
 """
@@ -25,6 +25,8 @@ AROUND = 1.1                    # lengths either side of the middle that are fit
 WHOLE = 0.6                     # of the measurements there should be, or an eclipse is not used for timing
 BLUR = 7                        # points an exposure is taken as
 SURE = 5                        # errors deep, for an eclipse to be timed
+BY_HAND = {"2001993868526631680": 20.4965}   # periods the search could not settle, found by hand from two kinds of eclipse (docs/gaia-fades.md)
+OTHER_KIND = {"2001993868526631680": (0.48, 0.5)}   # the second kind of eclipse: how far round, and its length in days, roughly; timed by itself
 
 
 def shape(x, long, slope):
@@ -164,13 +166,21 @@ def main(names):
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     out = {}
     for s, v in periods.items():
-        if not v["settled"] or (names and s not in names):
+        deep = eclipses(tess[s]["watched"]) if s in tess else []
+        settled = v["settled"] or (s in BY_HAND and deep and {"start": deep[0][0], "period": BY_HAND[s]})
+        if not settled or (names and s not in names):
             continue
-        long = max(float(np.median([d[2] for d in eclipses(tess[s]["watched"])])), 0.1)
-        got = fit(lights(s, tess[s], stars[s]), v["settled"]["start"], v["settled"]["period"], long)
+        long = max(float(np.median([d[2] for d in deep])), 0.1)
+        got = fit(lights(s, tess[s], stars[s]), settled["start"], settled["period"], long)
         if not got:
             print(f"{s}: fewer than two eclipses that show by themselves, watched well enough to time")
             continue
+        if s in OTHER_KIND:
+            other = fit(lights(s, tess[s], stars[s]), got["middle"] + OTHER_KIND[s][0] * got["period"], got["period"], OTHER_KIND[s][1])
+            got["other kind"] = other
+            if other:
+                print(f"{s}, the other kind: {other['period']:.6f} +- {other['covariance'][1][1] ** 0.5:.6f} days, "
+                      f"{(other['middle'] - got['middle']) / got['period'] % 1:.4f} of the way round, {other['length'] * 24:.2f} h long; chi squared {other['chi squared']:.1f} from {len(other['eclipses'])}")
         out[s] = got
         e = got["eclipses"]
         print(f"{s}: {got['period']:.6f} +- {got['covariance'][1][1] ** 0.5:.6f} days, middle MJD {got['middle']:.5f} +- {got['covariance'][0][0] ** 0.5 * 1440:.1f} minutes, "

@@ -37,6 +37,8 @@ class Confidence(unittest.TestCase):
         self.assertEqual(fc.tess_says("s", {"mjd": [58000.0]}, timed, {"s": {"could be it": ["s", "t"]}})[0], "not explained")
         self.assertEqual(fc.tess_says("s", {"mjd": [58000.0]}, timed, {})[0], "not explained")
         self.assertIsNone(fc.tess_says("u", {"mjd": [58000.0]}, timed, {}))
+        timed["s"]["other kind"] = {**timed["s"], "middle": 59004.8}
+        self.assertEqual(fc.tess_says("s", {"mjd": [58004.85]}, timed, {"s": {"could be it": ["s"]}})[0], "eclipses in TESS")
 
     def test_a_survey_that_sees_nothing_there_counts_against(self):
         import gaia_fades_confidence as fc
