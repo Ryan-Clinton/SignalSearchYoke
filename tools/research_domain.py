@@ -15,11 +15,13 @@ shaped like a real search (research_adapter.control_choices), and a hypothesis s
 shown to be over RATE (one search of one block). The comparison with the old engine ran with FALSE_RATE_GATE =
 "record" and the old engine's controls (research-engine-migration.md).
 """
+import errno
 import hashlib
 import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -187,16 +189,28 @@ def block_key(block):
 
 
 _HASHED = {}
+HASH_RETRY_S = (60, 300, 900)   # waits before hashing a file again whose read failed (as common 77e369e's load retry)
 
 
 def _sha_file(f):
+    """A file's content hash. A read on /mnt/c can fail with ENOMEM while WSL is short of memory (live10-x0008-test
+    on 20 December and live13-x0021-search on 21 December 2026, with 8 GB still available); the file is then hashed
+    again from the start after each wait in HASH_RETRY_S. The hash is the same either way, so no stage key moves."""
     st = f.stat()
     memo = (str(f), st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino)
     if memo not in _HASHED:
-        h = hashlib.sha256()
-        with open(f, "rb") as fh:
-            for chunk in iter(lambda: fh.read(1 << 22), b""):
-                h.update(chunk)
+        for wait in (*HASH_RETRY_S, None):
+            try:
+                h = hashlib.sha256()
+                with open(f, "rb") as fh:
+                    for chunk in iter(lambda: fh.read(1 << 20), b""):
+                        h.update(chunk)
+                break
+            except OSError as e:
+                if wait is None or e.errno not in (errno.ENOMEM, errno.EIO, errno.EAGAIN):
+                    raise
+                print(f"  {f}: reading for its fingerprint failed ({e}); trying again in {wait} s", flush=True)
+                time.sleep(wait)
         _HASHED[memo] = h.hexdigest()[:16]
     return _HASHED[memo]
 

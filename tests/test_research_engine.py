@@ -387,6 +387,30 @@ class Domain(unittest.TestCase):
                 self.assertFalse(dom.held_out(b), b)
         self.assertTrue(all(Path(b).name.startswith(dom.CROWDED_TARGET) for b in dom.blocks("crowded")))
 
+    def test_fingerprint_read_failing_in_passing_is_tried_again(self):
+        """A file read that fails with ENOMEM (WSL short of memory) is hashed again after a wait, to the same hash;
+        a failure that lasts through every wait, or another kind of error, still stops it."""
+        import errno, hashlib, tempfile, builtins
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "x.bin"
+            f.write_bytes(b"abc" * 1000)
+            want = hashlib.sha256(f.read_bytes()).hexdigest()[:16]
+            real, fails = builtins.open, [1]
+
+            def flaky(path, *a, **k):
+                if str(path) == str(f) and fails[0]:
+                    fails[0] -= 1
+                    raise OSError(errno.ENOMEM, "Cannot allocate memory")
+                return real(path, *a, **k)
+            dom._HASHED.clear()
+            with mock.patch.object(dom, "HASH_RETRY_S", (0, 0, 0)), mock.patch("builtins.open", flaky):
+                self.assertEqual(dom._sha_file(f), want)
+                dom._HASHED.clear()
+                fails[0] = 4
+                with self.assertRaises(OSError):
+                    dom._sha_file(f)
+            dom._HASHED.clear()
+
     def test_block_key_is_the_old_engines(self):
         self.assertEqual(dom.block_key(dom.BLOCKS / "KIC8462852-017"), "KIC8462852:17")
 
