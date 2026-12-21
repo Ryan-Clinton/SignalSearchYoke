@@ -181,37 +181,37 @@ Gaia has 92 good velocities of it, and one it rejects, which changes nothing bel
 hides the other in turn, they miss by 80, as chance alone would. The orbit is then **2,172 +- 30 days**, with an eccentricity of 0.47. Most periods in that range would put an eclipse on a night seen normal.
 One near 2,195 days does not, and it agrees with one faint night, 12 January 2025. The next eclipse of the kind seen in April 2023 is then due about April 2029.
 
-## The short fades: 248 of 456 are seen to repeat, and ten more in TESS
+## The short fades: 259 of 485 are seen to repeat, and eleven more in TESS
 
 `tools/gaia_fades_period.py` times each of the 485 from the middle of its fade in Gaia, and asks whether the star is faint whenever a period says so, in Gaia, ASAS-SN and ZTF. It tries periods of up to 200 days for eclipses of hours,
-and of 20 to 2,000 days for eclipses of days. 456 are searched (20 December 2026): **257 have a period, so they are most likely eclipsing pairs**, and 199 have none.
+and of 20 to 2,000 days for eclipses of days. All 485 are searched (the last 29 on 21 December 2026, when ASAS-SN would answer again): **266 have a period, so they are most likely eclipsing pairs**, and 219 have none.
 
-30 of the periods are over 200 days. Folded, nearly all show a clean eclipse seen on several passes; 513567110946268544, 3059247549300502784 and 4514458610373185280 are the weakest. The longest are 1983808186729549696 (1,556 days,
+29 of the periods are over 200 days. Folded, nearly all show a clean eclipse seen on several passes; 513567110946268544, 3059247549300502784 and 4514458610373185280 are the weakest. The longest are 1983808186729549696 (1,556 days,
 published), 3095633417018320256 (1,469), 2060571037709464064 (1,075, below), 514491868948367872 (817) and 278437064743662976 (679). By the choice of the list, none is in VSX or classed by Gaia.
 
-The other 199 were tried in more ways. 342 of the 456 have an explanation of some kind from these searches, and 114 have none. **TESS has since shown ten of the 114 to be eclipsing pairs with Gaia's fade in an eclipse (below), so 352 are explained and 104 are not.* (353 and 103 were given before: the eleventh pair, 1854638896424423680, is one of the 44 seen faint on visits over a day apart.) Every star, whatever explains it or not, has one record in `confidence.json`, with what it rests on: `python tools/gaia_fades_confidence.py tess` brings TESS's word into it.* The table and the grades are without those eleven:
+The other 219 were tried in more ways. 359 of the 485 have an explanation of some kind from these searches, and 126 have none. **TESS has since shown eleven of the 126 to be eclipsing pairs with Gaia's fade in an eclipse (below), so 370 are explained and 115 are not.** (Of the 456 searched by 20 December, 352 and 104; the twelfth pair, 1854638896424423680, is one of the 44 seen faint on visits over a day apart.) Every star, whatever explains it or not, has one record in `confidence.json`, with what it rests on: `python tools/gaia_fades_confidence.py tess` brings TESS's word into it.* The table and the grades are without the TESS eleven:
 
 | Search | Explained by it, and by none above it | Seen to repeat | One survey | Orbit | Possible |
 |---|---|---|---|---|---|
-| A period from Gaia's one fade (`tools/gaia_fades_period.py`) | 257 | 223 | 29 | 1 | 4 |
-| Dips at any phase up to 40 days, in ASAS-SN and ZTF apart (`tools/gaia_fades_dips.py`). The Moon's month, a false period, is left out | 40 | 15 | 5 | 4 | 16 |
-| Every fade of a star at once (`tools/gaia_fades_events.py`), against 200 sets of made-up fades at the same times of year | 17 | 6 | 3 | 3 | 5 |
+| A period from Gaia's one fade (`tools/gaia_fades_period.py`) | 266 | 230 | 30 | 1 | 5 |
+| Dips at any phase up to 40 days, in ASAS-SN and ZTF apart (`tools/gaia_fades_dips.py`). The Moon's month, a false period, is left out | 46 | 18 | 5 | 4 | 19 |
+| Every fade of a star at once (`tools/gaia_fades_events.py`), against 200 sets of made-up fades at the same times of year | 18 | 7 | 3 | 3 | 5 |
 | By hand: 469659419765261312 and 2005242100771710080, below | 2 | 1 | 0 | 0 | 1 |
 | Two or three fades repeat at the period of Gaia's orbit (`tools/gaia_fades_repeats.py`) | 1 | 1 | 0 | 0 | 0 |
-| Gaia's own orbit puts the stars in line at the fade (`tools/gaia_fades_orbits.py`) | 25 | 2 | 0 | 19 | 4 |
-| **All** | **342** | **248** | **37** | **27** | **30** |
+| Gaia's own orbit puts the stars in line at the fade (`tools/gaia_fades_orbits.py`) | 26 | 2 | 0 | 20 | 4 |
+| **All** | **359** | **259** | **38** | **28** | **34** |
 
 **How sure each is.** The searches have bars of their own, some of them low, so one test is put to every explanation (`tools/gaia_fades_confidence.py`). Each survey is asked by itself: timed from the fade in Gaia, and with that fade left out,
 is the star fainter in the eclipse than at 199 in 200 other periods taken at random nearby?
 
-- **Seen to repeat (248):** two surveys say yes, each alone and so at one period and one phase, with three eclipses or more between them, Gaia's first fade being one; or one does, and Gaia's orbit, found without the star's light, has the same period.
-- **One survey (37):** only one says yes. This rests on the bar of the search that found the period.
-- **Orbit (27):** Gaia's orbit has the stars in line at the fade, and no survey is able to say more. No second eclipse has been confirmed.
-- **Possible (30):** the rest. Either good measurements in mid-eclipse are too often normal, or too few were made, or the orbit's tilt is not known.
+- **Seen to repeat (259):** two surveys say yes, each alone and so at one period and one phase, with three eclipses or more between them, Gaia's first fade being one; or one does, and Gaia's orbit, found without the star's light, has the same period.
+- **One survey (38):** only one says yes. This rests on the bar of the search that found the period.
+- **Orbit (28):** Gaia's orbit has the stars in line at the fade, and no survey is able to say more. No second eclipse has been confirmed.
+- **Possible (34):** the rest. Either good measurements in mid-eclipse are too often normal, or too few were made, or the orbit's tilt is not known.
 
 **The good measurements of every survey count against an eclipse, whether or not that survey sees it.** Until this was put right only the surveys that saw one were asked, and several stars were called "seen to repeat" though another survey had watched them stay bright.
 What each word rests on is kept beside it (`evidence` in `confidence.json`): how many surveys see it, how many eclipses, how many of those in two surveys, how many good measurements in mid-eclipse and how many of them normal, and whether Gaia's orbit has the period.
-For the 251 seen to repeat, with the three of the next section counted, the usual number of eclipses is 16 besides Gaia's first fade. In 209 two surveys or three see them, and in 151 one same eclipse was seen by two. 42 rest on one survey and Gaia's orbit. **The thinnest are six with only one or two eclipses besides the first.**
+For the 262 seen to repeat, with the three of the next section counted, the usual number of eclipses is 16 besides Gaia's first fade. In 219 two surveys or three see them, and in 159 one same eclipse was seen by two. 43 rest on one survey and Gaia's orbit. **The thinnest are six with only one or two eclipses besides the first.**
 
 **The control is the whole chain** (`tools/gaia_fades_control.py`): the visits of real stars are shuffled whole, and the stars are put through every search above in turn and then the grading, orbits and all. Of 200 such stars, 88 of them with an orbit
 in Gaia, 194 came out with no explanation. **None came out as seen to repeat, so fewer than about 1.5 in 100 would by chance.** 3 earned "one survey", 2 "orbit" and 1 "possible". At that rate about 7 of the 37 called "one survey" and 4 or 5 of the 27 called "orbit" are chance, give or take as many again.
@@ -391,9 +391,9 @@ It is not in VSX, nor in Gaia's or ZTF's lists of eclipsing pairs. SIMBAD has no
 ## Next
 
 - The 29 short fades not searched yet wait for ASAS-SN, which gives 500 answers a day.
-- The 70 short fades with no explanation that all bands support are looked at one by one, the 27 of 0.08 mag or more first. What could settle each is asked in this order: TESS, the images round it (a neighbour's light), NEOWISE, Gaia's velocities and spectra by date, and old plates.
+- The 65 short fades with no explanation that all bands support are looked at one by one, the 23 of 0.08 mag or more first. What could settle each is asked in this order: TESS, the images round it (a neighbour's light), NEOWISE, Gaia's velocities and spectra by date, and old plates.
   How interesting a star is and how easy it is to watch are noted apart.
-- **The 351 stars whose every fade Gaia measured only once** (`tools/gaia_fades_single.py`). 291 of them have two such fades or more. Each is looked for in ZTF and ASAS-SN at the same moment, and what is seen makes the queue. They wait for ASAS-SN's next day too.
+- **The 351 stars whose every fade Gaia measured only once** (`tools/gaia_fades_single.py`). 291 of them have two such fades or more. Each is looked for in ZTF and ASAS-SN at the same moment, and what is seen makes the queue. *Done 21 December 2026:* **30 were seen faint by another survey at the same moment**, the deepest 397774517766512896 (0.25 mag), 2052963585465907968 (0.20) and 2046896544722595712 (0.17); 10 were watched and not seen; 41 are likely faults; for 270 no other survey measured the star then, 229 of those supported by all of Gaia's bands. The 30 are put through the searches for a period next.
 - The 34 inconclusive ones need Gaia's measurements detector by detector, to tell dust from a fault.
 - The French servers of SIMBAD and VizieR were down on 20 December 2026. Harvard's copies answered for part of that evening, SIMBAD's for a short time only. `tools/gaia_known.py` asks each list with a star known to be in it, and keeps what was asked, where and when. (An early lookup had used a wrong name for ASAS-SN's table, which gives an empty answer and not an error.)
   None of the best stars asked for is in VSX, ASAS-SN's list or ZTF's list of periodic variables. ZTF has 2068318948239115008 among its suspected variables, and SIMBAD has it as a young star in NGC 6910 with seven papers, not yet read. SIMBAD has no entry for 469659419765261312, 4474736351929729024 or 2228172687493835392.

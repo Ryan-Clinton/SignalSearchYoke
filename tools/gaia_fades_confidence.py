@@ -184,10 +184,10 @@ def tess_says(star, fade, timed, pixels):
             misses.append(abs(at - when) - kind["length"] / 2 - 3 * error)
     near = round(float(min(misses)) * 24, 1)
     rests = {"period": got["period"], "middle": got["middle"], "eclipses timed": len(got["eclipses"]), "pixels say": whose, "hours from the fade to an eclipse": max(near, 0)}
-    if near > 0:
-        return "not explained", {**rests, "why": "an eclipsing pair, but Gaia's fade is not in one of its eclipses"}
     if whose != [star]:
         return "not explained", {**rests, "why": "eclipses in TESS, but its pixels do not say they are the star's"}
+    if near > 0:
+        return "not explained", {**rests, "why": "an eclipsing pair, but Gaia's fade is not in one of its eclipses"}
     return "eclipses in TESS", rests
 
 
