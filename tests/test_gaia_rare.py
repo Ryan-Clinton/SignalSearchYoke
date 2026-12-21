@@ -80,6 +80,7 @@ class Rare(unittest.TestCase):
         for n, want in ((3, 7.5), (7, 5.0)):
             self.assertAlmostEqual(got[n], want, delta=0.6)
 
+    @unittest.skipUnless(importlib.util.find_spec("pandas"), "needs pandas")
     def test_smeared_and_hazy_ztf_images_are_left_out_and_a_sharp_fade_is_kept(self):
         import pandas as pd
 

@@ -261,7 +261,7 @@ The two middles fall at the same hour by accident. For star 8, nights that agree
 
 ## 11 to 13. Three eclipsing stars that TESS settled
 
-Found 20 December 2026. How is in [gaia-fades.md](gaia-fades.md): the periods, what TESS's pixels say of which star dims (consistent with the star itself in each, by a model of TESS's star image that is approximate), and the timing. The dates are good to 2 to 7 minutes. The first dates sent to TelescopeYoke that day were wrong by 16 minutes for star 11 and by half an hour for star 12, and star 13's
+Found 20 December 2026. How is in [gaia-fades.md](gaia-fades.md): the periods, what TESS's pixels say of which star dims (consistent with the star itself in each; the check's own error rate, measured with TESS's star images, is in [stellar-workflow.md](stellar-workflow.md)), and the timing. The dates are good to 2 to 7 minutes. The first dates sent to TelescopeYoke that day were wrong by 16 minutes for star 11 and by half an hour for star 12, and star 13's
 were for three periods, of which ZTF has since picked one. Whether each can be seen from here at the time is for TelescopeYoke to work out.
 
 ## 10. 458026719880692096: a hot star in NGC 957, fading now

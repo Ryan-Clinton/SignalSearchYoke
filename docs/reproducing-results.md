@@ -278,3 +278,37 @@ BLISS's GPU hits come in a different order on each run and its event
 stage pairs greedily, so its events vary a little run to run; the adapter
 feeds them in a fixed order, and the tables also give three seeded
 shuffles (comparable.md, step 11).
+
+## The stellar work
+
+Everything above is the radio report's. The stellar work has one published report so far, and the rest of it is
+findings in the docs that are not yet in any report.
+
+### The report on four eclipsing pairs
+
+Each version is deposited on Zenodo as one folder: the report, its PDF, the measurements it was made from
+(`measurements.csv`, Gaia's rows in `gaia.json`, TESS's light curves), every table and figure, `results.json`, the
+packages it was made with (`environment.txt`), the source code at its commit (`SignalSearchYoke-source-COMMIT.zip`),
+whose each file is (`LICENCES.txt`) and `SHA256SUMS.txt`. With `pip install -r requirements-stellar.txt`:
+
+```
+python tools/eclipse_report.py check FOLDER        the checksums, and every number worked out again from the folder's own files
+python tools/eclipse_report.py against OLD NEW     whether a new version keeps every table of an old one
+python tools/eclipse_report.py make                a new package from a clean commit, reading ASAS-SN, Gaia and TESS afresh
+```
+
+`check` reads nothing from the internet and takes about 90 seconds. Version 1.1's package passed it on 21 December 2026
+in a new environment of the packages' latest versions, as well as in the one it was made with. `make` reads the
+surveys again, so its measurements differ where the surveys have added nights; `against` then says which tables
+moved. Like the radio package, a pass is this project's own code agreeing with its own records, not an independent
+reproduction. Where each version stands is in [publishing.md](publishing.md).
+
+### The findings not yet in a report
+
+The records behind the Gaia findings ([gaia-fades.md](gaia-fades.md), [gaia-everyone.md](gaia-everyone.md),
+[gaia-census.md](gaia-census.md)) are under `data/analysis/gaia_overlap/`, which git ignores, and are not deposited.
+They are made only from public archives (Gaia DR4, ASAS-SN, ZTF, TESS through MAST, and the lists searched), and can
+be made again by running the tools in the order of [stellar-workflow.md](stellar-workflow.md). A rerun will not match
+to the digit: the surveys keep adding nights, ASAS-SN answers 500 stars a day, and some servers were down on the dates
+the docs give. So the numbers in those docs are reproducible in method, not byte for byte, until a finding goes into a
+report, which freezes its measurements in its package as the four pairs' report does.

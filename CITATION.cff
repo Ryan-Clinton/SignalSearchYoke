@@ -2,9 +2,12 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "SignalSearchYoke"
 abstract: >-
-  A search for narrowband radio signals in Breakthrough Listen's open data,
-  with the ON-OFF cadence test, and a comparison against turboSETI and BLISS
-  at matched false-candidate rates.
+  Two lines of research. A search for narrowband radio signals in
+  Breakthrough Listen's open data, with the ON-OFF cadence test, and a
+  comparison against turboSETI and BLISS at matched false-candidate rates.
+  And a search of Gaia DR4, TESS and the ground surveys (ASAS-SN, ZTF) for
+  stars whose behaviour is hard to explain: fades graded by what explains
+  them, eclipsing pairs no list has, and stars asked of a small telescope.
 type: software
 authors:
   - given-names: Ryan
@@ -39,6 +42,10 @@ keywords:
   - technosignatures
   - radio astronomy
   - Breakthrough Listen
+  - Gaia DR4
+  - TESS
+  - eclipsing binaries
+  - variable stars
 references:
   - type: article
     title: "The Breakthrough Listen search for intelligent life: public data, formats, reduction and archiving"

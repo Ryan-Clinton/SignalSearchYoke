@@ -34,6 +34,7 @@ ELSEWHERE = {
     "tools/gaia_fades.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_inject.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_north.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
+    "tools/gaia_sb2_orbit.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_velocity.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_widths.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/quick_search.py": "numba (docs/environments/quick-windows.txt)",

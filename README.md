@@ -13,15 +13,23 @@
 > - Does it help us accumulate genuine scientific knowledge?
 > - Does it preserve the freedom to discover something unexpected?
 
-A search for narrowband radio signals in Breakthrough Listen's open data,
-with an ON-OFF cadence test that asks whether a signal comes from the target
-or is local interference (its false rate failed in a crowded 2016 session),
-and a measured comparison against two published pipelines, turboSETI and
-BLISS.
+Two lines of research side by side, held to the same rules for evidence:
 
-It is experimental scientific software with measured, documented results
-and stated limits. It uses no telescope of its own: it reads Breakthrough
-Listen's published recordings over the web.
+- **A radio search** for narrowband signals in Breakthrough Listen's open data, with an ON-OFF cadence test that asks
+  whether a signal comes from the target or is local interference (its false rate failed in a crowded 2016
+  session), and a measured comparison against two published pipelines, turboSETI and BLISS, at Green Bank and Parkes.
+- **A search of the stars** in Gaia DR4, TESS and the ground surveys (ASAS-SN, ZTF) for behaviour that is hard to
+  explain: stars that fade with no known reason, odd combinations of light, motion and infrared, and eclipsing pairs no
+  list has. Each fade is graded by what explains it, and the best stars are asked of a small telescope in Britain
+  (TelescopeYoke, a separate project) to watch.
+
+Beside both, models propose ideas and the machine tests them on the radio data (a research engine shared with other
+projects), and each finding worth it becomes a versioned, citable report.
+
+It is experimental scientific software with measured, documented results and stated limits. It owns no telescope:
+it reads published recordings and survey archives over the web, and asks TelescopeYoke for nights.
+[docs/architecture.md](docs/architecture.md) shows how the parts fit together and which document says what;
+[docs/status.md](docs/status.md) is where things stand, written from the records.
 
 ## How this was made
 
@@ -49,9 +57,25 @@ reproducibility testing but has not been formally peer reviewed.
 
 ## What has been found
 
-A second report, [Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year
-period](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/) (doi:10.5281/zenodo.25430223), predicts an eclipse of a giant star for
-3 to 20 March 2027.
+### In the stars
+
+- **A report: [Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year
+  period](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/)** (version 1.1 on the site since 21 December
+  2026; version 1.0 on Zenodo, doi:10.5281/zenodo.25430223; where each version stands is in
+  [docs/publishing.md](docs/publishing.md)). It predicts an eclipse of a giant star from about 3 to 20 March 2027.
+- **Stars that faded with no known reason** ([docs/gaia-fades.md](docs/gaia-fades.md)): 892 northern stars that are
+  single in Gaia's images, in no list of variable stars and fainter at least once in all three of Gaia's colours.
+  Of the 485 with short fades, most are eclipsing pairs found by their repeats or by TESS; the rest are graded and
+  counted in [docs/status.md](docs/status.md). "Not explained" there means the searches so far found no ordinary
+  cause; it is not a claim of anything new.
+- **Odd stars over the northern sky and in the radio beams** ([docs/gaia-everyone.md](docs/gaia-everyone.md),
+  [docs/gaia-census.md](docs/gaia-census.md)): stars odd in two ways and on no list checked. Most are known kinds of
+  star; none suggests anything artificial.
+- **Stars for the telescope** ([docs/telescope-targets.md](docs/telescope-targets.md)): a giant's eclipse in
+  January 2027, the March eclipse above, a star fading now and several timings, each asked of TelescopeYoke as a
+  suggestion. Its first measurements came back on 20 December 2026; none of the eclipses has been observed yet.
+
+### In the radio data
 
 The report, [Comparing radio-signal searches on Breakthrough Listen
 data](docs/report/report.md) (version 1.14; a draft, not yet posted.
@@ -151,8 +175,14 @@ sensitivity in general.
 | A second pass for curved tracks (`curved.py`, `curved_pass.py`) | **experimental**, apart from the search |
 | A third session before any broad claim (step 12 of [docs/comparable.md](docs/comparable.md)) | done: every criterion met at its point estimate, in a quiet band |
 | Parallel runs ([docs/parallel.md](docs/parallel.md)), many people's computers ([docs/multiuser.md](docs/multiuser.md)) | plans, not built |
+| Gaia's strange stars, the fades and their grades (`tools/gaia_*.py`; the pipeline in [docs/stellar-workflow.md](docs/stellar-workflow.md)) | in use since 18 December 2026; every grade has a validation step (made-up fades, shuffled measurements) |
+| TESS: what it watched, the periods, eclipses timed to the minute, which star dims by the pixels (`tools/gaia_tess*.py`) | in use; the pixel check, tested with TESS's measured star images, named a neighbour's eclipse as the star's in 4 of 396 tries, all under a pixel away |
+| Whether a star is already listed (`tools/gaia_known.py`: VizieR, SIMBAD, VSX, each answer checked against a star known to be there) | in use |
+| Requests to the telescope and what came back (`tools/status.py` counts them) | in use since 20 December 2026; requests are suggestions, agreed night by night |
+| The eclipse report, made and checked from one frozen package (`tools/eclipse_report.py`) | in use: versions 1.0 and 1.1 |
+| The research engine: models' ideas tested on radio blocks (`tools/research_*.py`, on a shared engine) | **experimental** ([docs/research/](docs/research/)) |
 
-It does not search for pulsed or broadband signals or drifts beyond ±4 Hz/s.
+The radio search does not look for pulsed or broadband signals or drifts beyond ±4 Hz/s.
 Of other telescopes' data it reads only Breakthrough Listen's Parkes files of
 2016 to 2018, given by their URLs ([docs/parkes-comparison.md](docs/parkes-comparison.md)).
 
@@ -218,36 +248,45 @@ python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests -v
 ```
 
+The Gaia, TESS and ground-survey tools need more packages: `python -m pip install -r requirements-stellar.txt`.
+Without them their tests skip. How the tools run, in order, is in [docs/stellar-workflow.md](docs/stellar-workflow.md).
+
 ## Where to read more
 
 | Document | What it is |
 |---|---|
-| [docs/telescope-targets.md](docs/telescope-targets.md) | stars found here to measure with a small telescope, with dates and results |
-| [docs/gaia-everyone.md](docs/gaia-everyone.md) | Unusual stars in Gaia's data: the other half of the project |
-| [docs/report/report.md](docs/report/report.md) | the report: question, method, results, limits |
-| [docs/reproducing-results.md](docs/reproducing-results.md) | the environments, the evidence package and the commands behind each published number |
-| [docs/seti.md](docs/seti.md) | how the search works, and everything measured on it |
-| [docs/next-work.md](docs/next-work.md) | a plan, not run: reproduction elsewhere, interference, a second telescope |
-| [docs/method.md](docs/method.md) | the method: the detector, the cadence test, the checks and the ranking, with equations and limits |
+| [docs/architecture.md](docs/architecture.md) | start here: the parts, who owns what, and which document says what |
+| [docs/status.md](docs/status.md) | where things stand: the fades' grades and the telescope's progress, written from the records |
+| [docs/next-work.md](docs/next-work.md) | the plan: a register of every line of work and its next step, then the plans in full |
+| [docs/publishing.md](docs/publishing.md) | the reports, their versions, and where each is published |
+| [docs/report/report.md](docs/report/report.md) | the radio report: question, method, results, limits |
+| [docs/reproducing-results.md](docs/reproducing-results.md) | the environments, the evidence packages and the commands behind each published number, radio and stellar |
+| [docs/stellar-workflow.md](docs/stellar-workflow.md) | the Gaia and TESS pipeline in order, and the words for how sure a result is |
+| [docs/gaia-fades.md](docs/gaia-fades.md) | stars that faded with no known reason |
+| [docs/gaia-everyone.md](docs/gaia-everyone.md) | unusual stars in Gaia's data, in the radio beams and over the northern sky |
+| [docs/telescope-targets.md](docs/telescope-targets.md) | stars asked of the telescope, why, and what came of it |
+| [docs/seti.md](docs/seti.md) | how the radio search works, and everything measured on it |
+| [docs/method.md](docs/method.md) | the radio method: the detector, the cadence test, the checks and the ranking, with equations and limits |
 | [docs/method-originality.md](docs/method-originality.md) | what in the method is published, what is a different arrangement, and what has no published equivalent found |
 | [docs/method-turboseti.md](docs/method-turboseti.md) | the method beside turboSETI's: the differences, what they cost or gain, what the evidence supports |
 | [docs/method-bliss.md](docs/method-bliss.md) | the method beside BLISS's: the differences, a fault found in BLISS's flag counts and its effect, what the evidence supports |
-| [docs/method-audits.md](docs/method-audits.md) | a plan under way: what the method is, how it differs from turboSETI and BLISS, what in it is new |
 | [docs/comparable.md](docs/comparable.md) | the plan for standing beside the published searches, steps 1 to 12, with what each found |
-| [docs/results/](docs/results/) | the result pages, written by the code from the records |
-| [docs/research/](docs/research/) | research notes behind the plan, some written with AI assistants; a claim is taken from the cited paper, not the note |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | tests, and what a change must not move |
+| [docs/results/](docs/results/) | the radio result pages, written by the code from the records |
+| [docs/research/](docs/research/) | research notes, some written with AI assistants (a claim is taken from the cited paper, not the note), and the research engine's plans |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | tests, CI, and what a change must not move, radio and stellar |
 | [docs/releasing.md](docs/releasing.md) | what is checked before a release and before the evidence is deposited |
 | [HANDOVER.md](HANDOVER.md) | historical: the project's state on 9 November 2026 |
 
 ## Data and credit
 
-The data are Breakthrough Listen's, read from their archive at
+The radio data are Breakthrough Listen's, read from their archive at
 `bldata.berkeley.edu` a few requests at a time (6 by default, never more
 than 8): Lebofsky et al. 2019, "The Breakthrough Listen search for
 intelligent life: public data, formats, reduction and archiving", PASP
 131, 124505 (arXiv:1906.07391). Breakthrough Listen is managed by the
-Breakthrough Initiatives; nothing here is endorsed by them.
+Breakthrough Initiatives; nothing here is endorsed by them. The stellar work uses ESA's Gaia DR4, TESS through
+MAST (MIT's quick-look light curves, QLP), ASAS-SN Sky Patrol, ZTF through IRSA, NEOWISE, and the lists of VizieR,
+SIMBAD and AAVSO's VSX; each report credits the data it uses.
 
 turboSETI, BLISS, pickles, blimpy and setigen are their authors' and are
 installed separately, not included. Three files are derived from BLISS's

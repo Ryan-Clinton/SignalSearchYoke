@@ -62,3 +62,23 @@ jobs:
       - run: python seti.py --help
       - run: python check.py --help
       - run: python tools/evidence.py --help
+
+  stellar:
+    needs: changed
+    if: needs.changed.outputs.run == 'yes'
+    # The Gaia, TESS and ground-survey tests, with the packages they need (requirements-stellar.txt). In the job
+    # above these skip; here a skipped test fails the job, so none passes by not running. Offline: no archive is read.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-stellar.txt -r requirements-dev.txt
+      - name: stellar tests, none skipped
+        shell: bash
+        run: |
+          python -m unittest discover -s tests -p "test_gaia*.py" -v 2>&1 | tee gaia.log
+          python -m unittest discover -s tests -p "test_eclipse*.py" -v 2>&1 | tee eclipse.log
+          python -m unittest discover -s tests -p "test_status.py" -v 2>&1 | tee status.log
+          if grep -h "skipped" gaia.log eclipse.log status.log; then echo "stellar tests were skipped"; exit 1; fi

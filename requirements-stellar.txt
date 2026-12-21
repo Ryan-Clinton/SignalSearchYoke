@@ -1,0 +1,14 @@
+# The Gaia, TESS and ground-survey tools and their tests (tools/gaia_*.py, tools/eclipse_report.py).
+# The versions the published results were made with: docs/environments/gaia-windows.txt (Gaia's tables)
+# and docs/environments/gaia-ground-windows.txt (ASAS-SN, ZTF, TESS; the eclipse report).
+-r requirements.txt
+astropy
+astropy-healpix
+scipy
+pandas
+pyarrow
+fsspec
+matplotlib
+asassnV3
+astroquery
+TESS_PRF
