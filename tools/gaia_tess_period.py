@@ -18,7 +18,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from gaia_fades_confidence import measured
-from gaia_fades_period import HERE
+from gaia_fades_period import HERE, timed_by
 from gaia_tess import BIN, curves, trusted
 
 LEAST, MOST = 0.5, 2000.0       # days
@@ -304,7 +304,18 @@ def main(names):
     chance = names == ["chance"]
     kept = {n: json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("tess", "periods")}
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
-    jobs = [(stars[s], kept["periods"][s]["fade"], v) for s, v in kept["tess"].items() if s in kept["periods"] and (chance or not names or s in names) and any(trusted(d) for w in v["watched"] for d in w["dips"])]
+    def fade_of(s):
+        """Gaia's fade the star is timed from: step 4's; for a star named here that step 4 does not hold (one measured once, step 14), the fade
+        its own period search times it from, or its deepest where none is confirmed."""
+        if s in kept["periods"]:
+            return kept["periods"][s]["fade"]
+        if names and s in names and s in stars:
+            if any(f["confirmed"] or f.get("seen by another survey") for f in stars[s]["fades"]):
+                return timed_by(stars[s])
+            return max(stars[s]["fades"], key=lambda f: f["depth"])
+        return None
+    jobs = [(stars[s], fade_of(s), v) for s, v in kept["tess"].items() if fade_of(s) is not None and (chance or not names or s in names)
+            and any(trusted(d) for w in v["watched"] for d in w["dips"])]
     if chance:
         found = json.loads((HERE / "tess_periods.json").read_text(encoding="utf-8"))
         with ProcessPoolExecutor(8) as pool:
@@ -318,8 +329,10 @@ def main(names):
             if v:
                 out[s] = v
             print(f"{n} of {len(jobs)} stars", flush=True)
-    if not names:
-        (HERE / "tess_periods.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    path = HERE / "tess_periods.json"
+    if names:                                    # stars named are added to what the record holds, the rest kept as they were
+        out = {**{s: v for s, v in json.loads(path.read_text(encoding="utf-8")).items() if s not in names}, **out}
+    path.write_text(json.dumps(out, indent=1), encoding="utf-8")
     for s, v in sorted(out.items(), key=lambda x: (x[1]["settled"] is None, len(x[1]["periods left"]))):
         show = [v["settled"]] if v["settled"] else v["periods left"][:6]
         print(f"{s}: {len(v['dips'])} dips of {np.median([d[1] for d in v['dips']]):.3f} (Gaia {v['fade']:.3f}); {len(v['periods left'])} left{', settled' if v['settled'] else ''}: "

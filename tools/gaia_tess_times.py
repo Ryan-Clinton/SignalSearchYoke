@@ -251,8 +251,10 @@ def main(names):
               f"{got['length'] * 24:.2f} h long, sides {got['slope'] * got['length'] * 24:.2f} h; chi squared {got['chi squared']:.1f} from {len(e)}; a year on +- "
               f"{due(got, round((61700 - got['middle']) / got['period']))[1] * 1440:.0f} minutes; " + ", ".join(
                   f"{x['turn']}: {x['late'] * 1440:+.1f}+-{x['error'] * 1440:.1f} min {x['depth']:.3f}" for x in e[:14]))
-    if not names:
-        (HERE / "tess_times.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    path = HERE / "tess_times.json"
+    if names:                                    # stars named are added to what the record holds, the rest kept as they were
+        out = {**{s: v for s, v in json.loads(path.read_text(encoding="utf-8")).items() if s not in names}, **out}
+    path.write_text(json.dumps(out, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
