@@ -3,7 +3,7 @@ title = "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, on
 summary = "Periods and both eclipses of four eclipsing binaries from Gaia DR4 and ASAS-SN, one a giant eclipsed every 4.3 years, next in March 2027."
 version = "1.1"
 date = 2026-12-21
-commit = "8863a35760a8"
+commit = "9766c40c61a0"
 pdf = "report-v1.1.pdf"
 
 [[revisions]]
@@ -125,8 +125,8 @@ the error being both together. Depths are in TESS's red light, and include any n
 | 2198402757348761344 | 329760374 | at phase 0 | 21 | 7.758335 ± 0.000002 | 7.758320 ± 0.000013 | 8 | -1 ± 11 | 0.721 ± 0.006 |
 | 2198402757348761344 | 329760374 | second | 20 | 7.758334 ± 0.000003 | 7.758320 ± 0.000013 | 4 | 3 ± 9 | 0.309 ± 0.004 |
 
-The six fitted middles agree with ASAS-SN's ephemerides within 0.6 errors, the errors of both together. Each of the 72 eclipses was also timed by itself and compared with
-ASAS-SN's ephemeris, with its own error and ASAS-SN's together: 72 are within 2 errors of it, and the furthest is 1.9 errors away. TESS's periods agree with ASAS-SN's within
+The six fitted middles agree with ASAS-SN's ephemerides within 0.6 nominal combined errors. Each of the 72 timed eclipses was also compared by itself with
+ASAS-SN's ephemeris: 72 are within 2 nominal combined errors of it, and the furthest is 1.9 away. The errors are combined as if independent, though ASAS-SN's epoch and period errors may be correlated. TESS's periods agree with ASAS-SN's within
 1.2 errors, and their errors are 2 to 8 times smaller (the table). The depth's error is from the
 scatter of the eclipses timed. In TESS's red light the deeper eclipse of 519576350012736640 is the second: 0.668 ± 0.012 mag against 0.579 ± 0.007,
 and so in 4 of the 4 sectors that saw both kinds. That is in TESS's band; ASAS-SN's green light alone did not settle it.
@@ -186,7 +186,7 @@ The record on Zenodo holds:
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
 - `SignalSearchYoke-source-COMMIT.zip`: the source code at the commit below, made by `git archive` with the package, so its checksum is listed too.
 
-All of it was made in one run by `tools/eclipse_report.py` at commit 8863a35760a8 of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone. The stars were chosen with `tools/gaia_north.py`.
+All of it was made in one run by `tools/eclipse_report.py` at commit 9766c40c61a0 of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone. The stars were chosen with `tools/gaia_north.py`.
 
 ## How this was made
 
