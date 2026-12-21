@@ -643,8 +643,8 @@ the error being both together. Depths are in TESS's red light, and include any n
 |---|---|---|---|---|---|---|---|---|
 {chr(10).join(seen_tess)}
 
-The six fitted middles agree with ASAS-SN's ephemerides within {late:.1f} errors, the errors of both together. Each of the {len(single)} eclipses was also timed by itself and compared with
-ASAS-SN's ephemeris, with its own error and ASAS-SN's together: {within2} are within 2 errors of it, and the furthest is {far:.1f} errors away. TESS's periods agree with ASAS-SN's within
+The six fitted middles agree with ASAS-SN's ephemerides within {late:.1f} nominal combined errors. Each of the {len(single)} timed eclipses was also compared by itself with
+ASAS-SN's ephemeris: {within2} are within 2 nominal combined errors of it, and the furthest is {far:.1f} away. The errors are combined as if independent, though ASAS-SN's epoch and period errors may be correlated. TESS's periods agree with ASAS-SN's within
 {apart:.1f} errors, and their errors are {min(a['period_error'] / e['period_error'] for e, a in pairs):.0f} to {max(a['period_error'] / e['period_error'] for e, a in pairs):.0f} times smaller (the table). The depth's error is from the
 scatter of the eclipses timed. In TESS's red light the deeper eclipse of {SIX} is {deeper}: {pm(max(t6, key=lambda e: e['depth'])['depth'], max(t6, key=lambda e: e['depth'])['depth_error'], 3)} mag against {pm(min(t6, key=lambda e: e['depth'])['depth'], min(t6, key=lambda e: e['depth'])['depth_error'], 3)},
 and so in {agree} of the {len(both_seen)} sectors that saw both kinds. That is in TESS's band; ASAS-SN's green light alone did not settle it.
