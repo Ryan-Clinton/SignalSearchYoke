@@ -28,6 +28,7 @@ BLUR = 7                        # points an exposure is taken as
 SURE = 5                        # errors deep, for an eclipse to be timed
 BY_HAND = {"2001993868526631680": 20.4965, "2163449213987812480": 3.093}   # periods the search could not settle or did not try, found by hand (docs/gaia-fades.md)
 OTHER_KIND = {"2001993868526631680": (0.48, 0.5)}   # the second kind of eclipse: how far round, and its length in days, roughly; timed by itself
+SECOND = 5                      # the noise of the folded light, for a second kind of eclipse found there to be timed
 
 
 def shape(x, long, slope):
@@ -146,6 +147,31 @@ def pinned(curves, got):
     return True
 
 
+def second_kind(s, v, got):
+    """(share of the way round, length) of a second kind of eclipse in TESS's light folded on the period, or None: the faintest stretch of an
+    eclipse's length away from the first kind, SECOND times the scatter of such stretches fainter than their usual, and faint on two turns or
+    more. However shallow: the period search takes only dips a quarter as deep as the deepest (3105999475209153408's second, 0.03 against 0.35)."""
+    from gaia_tess import sectored
+    cs = sectored(s, v)
+    t, m = np.concatenate([c[1] for c in cs]), np.concatenate([c[3] for c in cs])
+    period, width = got["period"], max(got["length"] / got["period"], 1e-3)
+    phase = ((t - got["middle"]) / period) % 1
+    centres = np.arange(0, 1, width / 4)
+    near = [np.abs((phase - c + 0.5) % 1 - 0.5) < width / 2 for c in centres]
+    level = np.array([np.median(m[k]) if k.any() else np.nan for k in near])
+    ok = (np.abs((centres + 0.5) % 1 - 0.5) > 1.5 * width) & np.isfinite(level)
+    if ok.sum() < 8:
+        return None
+    usual = float(np.median(level[ok]))
+    scatter = 1.4826 * float(np.median(np.abs(level[ok] - usual)))
+    k = np.flatnonzero(ok)[int(np.argmax(level[ok]))]
+    if level[k] - usual < SECOND * max(scatter, 1e-5):
+        return None
+    turns = np.floor((t - got["middle"]) / period - centres[k] + 0.5)
+    faint = sum(np.median(m[near[k] & (turns == n)]) - usual > 0.5 * (level[k] - usual) for n in np.unique(turns[near[k]]) if (near[k] & (turns == n)).sum() >= 3)
+    return (round(float(centres[k]), 4), float(got["length"])) if faint >= 2 else None
+
+
 def due(got, turn):
     """(when, its error) in days."""
     c = got["covariance"]
@@ -201,7 +227,8 @@ def main(names):
         if not got:
             print(f"{s}: fewer than two eclipses that show by themselves, watched well enough to time")
             continue
-        second = OTHER_KIND.get(s) or settled.get("other kind")          # by hand, or found with the period (two_kinds in tools/gaia_tess_period.py)
+        # by hand, found with the period (two_kinds in tools/gaia_tess_period.py), or seen in the folded light
+        second = OTHER_KIND.get(s) or settled.get("other kind") or second_kind(s, tess[s], got)
         if second:
             other = fit(lights(s, tess[s], stars[s]), got["middle"] + second[0] * got["period"], got["period"], second[1])
             got["other kind"] = other

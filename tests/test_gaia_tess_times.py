@@ -45,6 +45,24 @@ class Times(unittest.TestCase):
         short = t < middle + 4                                                          # nothing watched half way round
         self.assertFalse(gt.pinned([(t[short], clean[0][1][short])], got))
 
+    def test_a_shallow_second_kind_is_found_in_the_folded_light(self):
+        from unittest import mock
+
+        import gaia_tess_times as gt
+        period, middle, length = 10.09, 60000.0, 0.24
+        r = np.random.default_rng(4)
+        t = np.concatenate([a + np.arange(0, 26, 1 / 48) for a in (58460, 59200, 60650)])
+        turn = (t - middle) / period
+        m = 0.35 * (np.abs(turn - np.round(turn)) * period < length / 2) + r.normal(0, 0.003, len(t))
+        got = {"period": period, "middle": middle, "length": length}
+        with mock.patch("gaia_tess.sectored", lambda s, v: [(1, t, m, m)]):
+            self.assertIsNone(gt.second_kind("x", {}, got))
+            shallow = m + 0.03 * (np.abs(turn - 0.63 - np.round(turn - 0.63)) * period < length / 2)
+        with mock.patch("gaia_tess.sectored", lambda s, v: [(1, t, shallow, shallow)]):
+            found = gt.second_kind("x", {}, got)
+        self.assertIsNotNone(found)
+        self.assertAlmostEqual(found[0], 0.63, delta=0.01)
+
     def test_an_eclipse_that_did_not_happen_is_not_timed(self):
         """Two eclipses 10 days apart are watched, and only the first happens: none is timed, and no period comes of it."""
         import gaia_tess_times as gt
