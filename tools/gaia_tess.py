@@ -28,6 +28,11 @@ EDGE = 0.5                      # days: beside a gap TESS's light is often false
 TESS_MJD = 56999.5              # BTJD to BJD - 2400000.5
 AROUND, SIDE = (0.25, 1.5), 12  # days either side of a dip, and hours there at least, where the light as measured must be steady
 STEADY = 0.1                    # of the dip's depth: how far the two sides may differ, and scatter, for a dip in the light as measured only to count
+BREAK, BACK = 4, 0.25           # hours, and share of the depth: such a dip counts only if the light is measured coming back to within BACK of the depth
+                                # on both sides of its deepest hour before any pause this long (2173856572572222080: 0.09 mag for 9 hours, still low when
+                                # TESS paused 9 hours to send its data home, flat either side)
+UNDER_WAY = 0.6                 # of the depth: the light may go on coming back across a pause if it was already this near before it, and nearer after
+                                # (1972169512563266560's second eclipse: 0.111 of 0.205 mag when TESS paused 4 hours, 0.054 after, then normal)
 
 
 def mast(service, **more):
@@ -121,6 +126,14 @@ def steady(t, raw, middle, hours):
         return False
     deep = float(np.max(m[np.abs(h - middle) <= half])) - float(np.median(np.r_[sides[0], sides[1]])) if np.any(np.abs(h - middle) <= half) else 0
     both = np.r_[sides[0], sides[1]]
+    inside = np.flatnonzero(np.abs(h - middle) <= half)
+    j, base = inside[np.argmax(m[inside])], float(np.median(both))
+    for way in (-1, 1):                                 # out from the deepest hour, each way: back before a pause
+        i = j
+        while 0 <= i + way < len(m) and m[i] - base > BACK * deep and (abs(at[i + way] - at[i]) < BREAK or m[i] - base <= UNDER_WAY * deep and m[i + way] < m[i]):
+            i += way
+        if m[i] - base > BACK * deep:
+            return False
     return bool(deep > 0 and abs(np.median(sides[0]) - np.median(sides[1])) < STEADY * deep and 1.4826 * np.median(np.abs(both - np.median(both))) < STEADY * deep)
 
 

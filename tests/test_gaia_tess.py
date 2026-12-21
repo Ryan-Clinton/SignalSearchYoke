@@ -42,6 +42,8 @@ class Tess(unittest.TestCase):
         drift = noise + eclipse + 0.05 * (t - 60550)                               # the light wandering, as a fault's does
         self.assertFalse(gt.steady(t, drift, 60555, 40))
         self.assertFalse(gt.steady(t[t < 60555.5], (noise + eclipse)[t < 60555.5], 60555, 40))   # one side not measured
+        paused = (t < 60555.1) | (t > 60555.5)                                     # a pause of nine hours near its deepest, as TESS's to send its data
+        self.assertFalse(gt.steady(t[paused], (noise + eclipse)[paused], 60555, 40))
         self.assertTrue(gt.trusted({"in both": False, "steady in raw": True}))
         self.assertFalse(gt.trusted({"in both": False}))
 
