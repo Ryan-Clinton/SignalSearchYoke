@@ -62,8 +62,10 @@ other searches), the grades (`gaia_fades_confidence.py`), what TESS's timing and
 `gaia_tess.py`), which measurements are set aside as poor, and how times are put on one scale (BJD in TDB). A change to
 any of these comes with:
 
-- the steps below it in the pipeline run again, ending with the grades, and `python tools/status.py` run, so that
-  [docs/status.md](docs/status.md) and the docs agree with the records;
+- the steps below it in the pipeline run again, ending with the grades, the stars it touched forgotten first where
+  those steps keep answers (`gaia_forget.py`; [stellar-workflow.md](docs/stellar-workflow.md#running-steps-again)), and
+  `python tools/status.py` run, so that [docs/status.md](docs/status.md) and the docs agree with the records
+  (`tests/test_status.py` fails, where the records are, when the page is older than them);
 - a dated note where the finding is (gaia-fades.md, gaia-everyone.md or telescope-targets.md) of what changed, what it
   moved, and which stars changed grade; earlier counts are kept, marked as earlier, not rewritten;
 - the validation the step has (made-up fades, shuffled measurements, eclipses put into neighbours) run again where

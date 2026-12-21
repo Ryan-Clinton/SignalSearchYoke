@@ -7,7 +7,9 @@ paths, no accounts).
 
 1. [docs/architecture.md](docs/architecture.md): the parts, who owns what, and which document is the authority for what.
 2. [docs/status.md](docs/status.md): where things stand, written from the records. Run `python tools/status.py`
-   (with `--observing` or `SSY_OBSERVING` set to the shared observing folder) to bring it up to date before relying on it.
+   (with `--observing` or `SSY_OBSERVING` set to the shared observing folder) to bring it up to date before relying on it;
+   it ends with each record's checksum and date, and `tests/test_status.py` fails where a record has changed since. A
+   star's nights at the telescope are TelescopeYoke's to count; where its verdict is not in the results, the page says "at most".
 3. [docs/next-work.md](docs/next-work.md): the register of work. The next step comes from it; keep it current when
    work starts, stops or ends.
 4. [docs/stellar-workflow.md](docs/stellar-workflow.md) for any Gaia or TESS work: the steps in order, the

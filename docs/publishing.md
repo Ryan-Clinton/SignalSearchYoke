@@ -20,6 +20,21 @@ A correction to a published report is prepared without asking, as a new version 
 changed and whether the conclusions hold, and is reviewed before anything goes on the site or Zenodo. Each deposit
 on Zenodo and each posting needs Ryan's go.
 
+**A stellar report, in order** (the eclipse report's tool is `tools/eclipse_report.py`; a new kind of report gets its own
+tool on the same pattern before it is written up):
+
+1. The steps it rests on run again from the one that changed ([stellar-workflow.md](stellar-workflow.md#running-steps-again)),
+   the stellar tests passing with `requirements-stellar.txt`, and `docs/status.md` written again (`tools/status.py`).
+2. Its words checked against [stellar-workflow.md](stellar-workflow.md#how-sure-the-words): "consistent with", not "proof";
+   a joint fit not called a test; "not in the lists searched", not "new".
+3. The package made (`make`) and passed by `check` (checksums, every number worked out again) and by `against` the version
+   before it; what changed listed in the new version's note.
+4. Reviewed before it goes anywhere.
+5. On Ryan's go, on ryanclinton.uk first; then on Zenodo, uploaded as a draft and published on his go.
+6. A DOI is cited (the site, README, CITATION.cff, this table) only once it resolves: `SSY_ONLINE=1 python -m unittest
+   discover -s tests -p test_docs_consistency.py` asks doi.org for every DOI this table marks published. A reserved DOI
+   is written "reserved, not yet published" wherever it appears, with the page's address as the citation until then.
+
 ## The pieces
 
 - **The report.** "Comparing radio-signal searches on Breakthrough Listen

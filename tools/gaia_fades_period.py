@@ -59,6 +59,18 @@ def timed_by(x):
     return {**fade, "mjd": [first, last], "depth": depth}
 
 
+def current(kept, x):
+    """Whether a kept result still stands for star x: searched for both lengths of eclipse, from the fade ranked.json now gives it. A star
+    whose fade has changed upstream (new measurements, a new ranking) is searched again: a result is kept by its rules and its fade, not by
+    the star's name alone."""
+    return bool(kept) and "days" in kept and same_fade(kept.get("fade"), timed_by(x))
+
+
+def same_fade(a, b):
+    """Whether two fades would be searched alike: the search reads only their times and depth (records keep other keys, some added later)."""
+    return bool(a) and bool(b) and all(json.dumps(a.get(k)) == json.dumps(b.get(k)) for k in ("mjd", "depth"))
+
+
 def visits(t, off):
     k = np.argsort(t)
     t, off = t[k], off[k]
@@ -163,7 +175,7 @@ def main(most=None):
         stars = [x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"] if any(f["confirmed"] for f in x["fades"])][:most]
         path = HERE / "periods.json"
     done = kept_by(path, RULES)
-    stars = [x for x in stars if "days" not in done.get(x["source_id"], {})]
+    stars = [x for x in stars if not current(done.get(x["source_id"]), x)]
 
     full = []
 
@@ -188,7 +200,8 @@ def main(most=None):
             series = [gaia(x["source_id"]), a.result(), z.result()]
             if series[1] is None:
                 return x, None
-            middle, old = float(np.mean(fade["mjd"])), done.get(x["source_id"])
+            old = done.get(x["source_id"])
+            middle, old = float(np.mean(fade["mjd"])), old if old and same_fade(old.get("fade"), fade) else None
             got = old or work.submit(search, series, middle, fade["depth"]).result()
             days = work.submit(search, series, middle, fade["depth"], DAYS).result()
             return x, {**got, "days": days, "fade": fade, "had": [len(s[0]) for s in series]}

@@ -1,8 +1,8 @@
 # Where things stand
 
-Written by `tools/status.py` on 21 December 2026, 19:19 UTC from the records named below; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
+Written by `tools/status.py` on 21 December 2026, 23:04 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
 
-## Gaia stars that faded with no known reason
+## Gaia stars with a confirmed fade and no known reason
 
 From `confidence.json` (529 stars) as `tools/gaia_fades_confidence.py` last graded them. A short fade is one Gaia saw within a day; a long one was faint again on a visit over a day later. These grades say what explains a fade, not whether the star is new: that is asked separately (`tools/gaia_known.py`).
 
@@ -14,29 +14,79 @@ From `confidence.json` (529 stars) as `tools/gaia_fades_confidence.py` last grad
 | provisional: one survey | 17 | 0 |
 | provisional: Gaia's orbit | 25 | 0 |
 | provisional: possible | 23 | 5 |
-| in conflict with TESS | 0 | 0 |
 | not explained | 117 | 35 |
 | **all** | **485** | **44** |
+
+## Gaia stars whose every fade was measured once
+
+From `single.json` (351 stars, none in the group above): one measurement may be a fault, so these are kept apart. What another survey (ASAS-SN, ZTF) saw at the moment of the fade, by `tools/gaia_fades_single.py`:
+
+| Another survey at the moment | Stars |
+|---|---|
+| no other measurement, all bands | 229 |
+| no other measurement | 41 |
+| likely artefact | 41 |
+| faint within a day in another survey | 15 |
+| seen by another survey | 14 |
+| not seen by another survey | 11 |
+
+**Seen, or faint within a day, in another survey** (`confidence_single.json`, 30 stars with a period search): graded as the group above is. Faint within a day says the star varies then, not that the fade was the same.
+
+| Grade | seen by another survey | not seen by another survey | faint within a day in another survey |
+|---|---|---|---|
+| firm: seen to repeat | 8 | 0 | 7 |
+| provisional: one survey | 1 | 0 | 1 |
+| provisional: possible | 2 | 1 | 3 |
+| no period found | 3 | 0 | 4 |
+| **all** | **14** | **1** | **15** |
+
+**No other survey measured them, and all of Gaia's bands support the fade** (`dips_alone.json`, 229 stars; graded in `confidence_alone.json` by the periods of the dips search, each timed from its deepest fade). Nothing else saw the fade, so a grade says the star eclipses then, not that another survey saw it; the control says how many of each grade luck earns.
+
+| Grade | The fades as measured | Control: each fade moved 3 to 50 days |
+|---|---|---|
+| firm: seen to repeat | 88 | 4 |
+| provisional: one survey | 10 | 2 |
+| provisional: possible | 26 | 118 |
+| no period found | 105 | 105 |
+| **all** | **229** | **229** |
 
 ## Stars asked of the telescope
 
 From the shared folder's `requests/` and `results/`. A request is a suggestion: TelescopeYoke weighs it with its own programmes, and Ryan agrees each night's plan at the start of the night. Nothing here schedules anything.
 
-*Nights of usual brightness* counts a measured run only if it was judged good, outside the events, in the filter asked for, and has at least 60% of the minutes asked for as good exposure (frames judged good times their exposure). TelescopeYoke also requires it to match the star's other nights in camera, exposure, gain and comparison stars, which is not checked here. A good measurement that is too short is still a measurement; it is not a night of usual brightness.
+*Nights of usual brightness* are TelescopeYoke's to count: outside the events as the request now stands, judged good, in the filter wanted (L where none is named), at least 60% of the minutes asked for as good exposure, and taken as the star's other nights are (camera, exposure, gain, comparison stars). Where a result carries TelescopeYoke's verdict it is used ("by TelescopeYoke"). Where it does not, every part but the last is applied here ("by here"), and the count is "at most". A good measurement that is too short is still a measurement; it is not a night of usual brightness.
 
 | Star (Gaia DR4) | Request | Next event | Events listed ahead | Nights of usual brightness | Runs measured |
 |---|---|---|---|---|---|
 | 1827796970057388416 | open | 2026-12-26 03:12: deeper eclipse, 0.58 mag | 38 | 0 of 3 | none |
 | 1854638896424423680 | open | 2027-01-18 18:08: eclipse, 0.12 mag | 9 | 0 of 3 | none |
-| 1924613916658248448 | open | 2026-12-29 14:54: eclipse, 0.15 mag | 7 | 1 of 3 | 20 Dec 2026: good, counts (19.5 good minutes of 18 needed) |
-| 1983808186729549696 | open | 2027-03-04 17:00: shallow eclipse, night of 2027-03-04 | 17 | 0 of 6 | 20 Dec 2026: good, does not count (5.9 of the 18 good minutes needed) |
+| 1924613916658248448 | open | 2026-12-29 14:54: eclipse, 0.15 mag | 7 | at most 1 of 3 | 20 Dec 2026: good, counts (19.5 good minutes of 18 needed; comparability not judged here; by here) |
+| 1983808186729549696 | open | 2027-03-04 17:00: shallow eclipse, night of 2027-03-04 | 17 | 0 of 6 | 20 Dec 2026: good, does not count (5.9 of the 18 good minutes needed; by here) |
 | 2179905157832275200 | open | 2027-01-02 19:19: eclipse, 0.14 mag | 8 | 0 of 3 | none |
 | 237913154949424640 | open | 2026-12-23 20:52: deeper eclipse, 0.64 mag | 59 | 0 of 3 | none |
 | 458026719880692096 | open | 2026-12-21 17:00: monitoring, week from 2026-12-21: one short set on any clear night | 17 | 0 of 1 | none |
-| 469659419765261312 | open | 2027-01-08 17:00: eclipse, night of 2027-01-08 | 18 | 0 of 5 | 20 Dec 2026: good, does not count (13.3 of the 18 good minutes needed) |
+| 469659419765261312 | open | 2027-01-08 17:00: eclipse, night of 2027-01-08 | 18 | 0 of 5 | 20 Dec 2026: good, does not count (13.3 of the 18 good minutes needed; by here) |
 | 541445365706540288 | open | 2026-12-24 10:59: eclipse, 0.50 mag, if the period is 105.04 d | 8 | 0 of 2 | none |
 | 2011040856365236736 | withdrawn | - | - | - | none |
 | 2198402757348761344 | withdrawn | - | - | - | none |
 | 2273739850960152832 | withdrawn | - | - | - | none |
 | 519576350012736640 | withdrawn | - | - | - | none |
 | 523649593913651072 | withdrawn | - | - | - | none |
+
+## What this page was made from
+
+This repository's code at 0124712 2026-12-21; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
+
+| Record | Checksum (SHA-256, first 16) | Last changed (UTC) |
+|---|---|---|
+| `fades/confidence.json` | 7929d40c8f8b2a47 | 2026-12-21 17:22 |
+| `fades/ranked.json` | 4171f78f794f13f5 | 2026-12-20 12:27 |
+| `fades/single.json` | 4fac974e0e46a5a2 | 2026-12-21 08:53 |
+| `fades/confidence_single.json` | 5a98aeec44b5691f | 2026-12-21 17:57 |
+| `fades/dips_alone.json` | bd1a1d51b3a51125 | 2026-12-21 19:13 |
+| `fades/confidence_alone.json` | da3094e5af4bffbb | 2026-12-21 19:15 |
+| `fades/confidence_alone_moved.json` | 5b3aa2d1341325ed | 2026-12-21 19:19 |
+| `fades/rules.json` | a2cfbfdad814f53c | 2026-12-21 18:36 |
+| shared `observing/` (17 files, at commit e0d2665 2026-12-21) | e0c9e68e6bcf8f74 | 2026-12-21 21:40 |
+
+<!-- sources: {"confidence.json": "7929d40c8f8b2a47", "confidence_alone.json": "da3094e5af4bffbb", "confidence_alone_moved.json": "5b3aa2d1341325ed", "confidence_single.json": "5a98aeec44b5691f", "dips_alone.json": "bd1a1d51b3a51125", "observing": "e0c9e68e6bcf8f74", "ranked.json": "4171f78f794f13f5", "rules.json": "a2cfbfdad814f53c", "single.json": "4fac974e0e46a5a2"} -->

@@ -31,26 +31,28 @@ images), and VizieR, SIMBAD, VSX and Zenodo for whether a star is already listed
 
 Each step reads the files of the steps above it. A step run again rewrites its own file only; the steps below it are
 not run by themselves, so after changing a step run every step below it that reads its file, ending with the grades.
+Some steps keep each star's answer and pass over a star they have: running one again does not by itself work out
+afresh what has changed above it. [Running steps again](#running-steps-again) says which do, and what to do.
 
 | # | Step | Command | Reads | Writes (in `fades/`) |
 |---|---|---|---|---|
-| 1 | The northern stars, scored (the census side, below) | `gaia_everyone.py ... north`, `gaia_north.py` | Gaia DR4 | their tables |
+| 1 | The northern stars, scored (the census side, below) | `gaia_everyone.py fetch`, `light`, `infrared`, `score`, each with `north`; `gaia_north.py light`, `vsx`, `pick`, `study` | Gaia DR4 | their tables |
 | 2 | The stars that faded, their light curves, what each did | `gaia_fades.py list`, `curves`, `rank`, `neighbours` | step 1's tables | `list.json`, `ranked.json`, `neighbours.json` |
-| 3 | What the ranking can find (made-up fades in real measuring times) | `gaia_inject.py run` | `ranked.json` | `found.json` |
-| 4 | A period for each short fade, in Gaia, ASAS-SN and ZTF | `gaia_fades_period.py` | `ranked.json` | `periods.json` |
+| 3 | What the ranking can find (made-up fades in real measuring times) | `gaia_inject.py sample`, then `check`, then `run` | step 1's tables of the north and Gaia's bulk measurements (`sample` keeps a random sample's in `../inject/curves/`; `check` asks whether Gaia's own summaries come back from them, and is passed before `run` is leaned on) | `../inject/found.json` (not in `fades/`) |
+| 4 | A period for each short fade, in Gaia, ASAS-SN and ZTF | `gaia_fades_period.py` (`single`: step 14) | `ranked.json` | `periods.json` |
 | 5 | Whether Gaia's blue and red support each fade | `gaia_fades_bands.py` | `periods.json` | `bands.json`, `spurious.json` |
-| 6 | Other ways to a period for the rest: dips at any phase, every fade at once, Gaia's orbits, repeats at an orbit's period, Gaia alone | `gaia_fades_dips.py`, `gaia_fades_events.py`, `gaia_fades_orbits.py`, `gaia_fades_repeats.py`, `gaia_fades_alone.py` | `periods.json`, `ranked.json` | `dips.json`, `events.json`, `orbits.json`, `orbit_rows.json`, `repeats.json`, `alone.json` |
+| 6 | Other ways to a period for the rest: dips at any phase, every fade at once, Gaia's orbits, repeats at an orbit's period, Gaia alone | `gaia_fades_dips.py` (`single`, `alone`: step 14), `gaia_fades_events.py`, `gaia_fades_orbits.py`, `gaia_fades_repeats.py`, `gaia_fades_alone.py` | `periods.json`, `ranked.json` | `dips.json`, `events.json`, `orbits.json`, `orbit_rows.json`, `repeats.json`, `alone.json` |
 | 7 | How often the searches explain a fade by chance (shuffled measurements) | `gaia_fades_control.py` | steps 4 and 6 | `control.json` |
-| 8 | One grade for every star, whichever search gave the period | `gaia_fades_confidence.py` | steps 4 to 6 | `confidence.json` |
-| 9 | What TESS watched and saw | `gaia_tess.py`, then `gaia_tess_raw.py`; `gaia_tess_images.py` for stars MIT's light curves leave out | `ranked.json` | `tess.json` |
-| 10 | The periods TESS's dips leave open | `gaia_tess_period.py` | `tess.json` | `tess_periods.json`, `tess_chance.json` |
-| 11 | The eclipses timed to the minute | `gaia_tess_times.py` | `tess_periods.json` | `tess_times.json` |
+| 8 | One grade for every star, whichever search gave the period | `gaia_fades_confidence.py` (`tess`: step 13; `single`, `alone`: step 14) | steps 4 to 6 | `confidence.json` |
+| 9 | What TESS watched and saw | `gaia_tess.py` (`again STAR ...` for sectors since), then `gaia_tess_raw.py`; `gaia_tess_images.py` for stars MIT's light curves leave out (its own checks: `check` on stars that have a light curve, `planted` with dips put into the images) | `ranked.json` | `tess.json` |
+| 10 | The periods TESS's dips leave open | `gaia_tess_period.py`; `chance` for `tess_chance.json` | `tess.json` | `tess_periods.json`, `tess_chance.json` |
+| 11 | The eclipses timed to the minute | `gaia_tess_times.py` (`compare`: validation, below) | `tess_periods.json` | `tess_times.json` |
 | 12 | Which star the dimming comes from, by TESS's pixels | `gaia_tess_pixels.py` | `tess_times.json` | `tess_pixels.json` |
-| 13 | TESS's word into the grades; the stars in conflict looked at again; the grades again | `gaia_tess_after.py` (runs 12 for changed stars, `gaia_fades_confidence.py tess`, `gaia_tess_conflicts.py`, then the grades again) | steps 8, 11, 12 | `confidence.json`, `conflicts.json` |
+| 13 | TESS's word into the grades; the stars in conflict looked at again; the grades again | `gaia_tess_after.py [EARLIER]` (runs 12 for the stars new to the pixels, with a second kind they lack, or whose period differs from the timing the pixels were last asked about, then `gaia_fades_confidence.py tess`, `gaia_tess_conflicts.py`, then the grades again) | steps 8, 11, 12; the earlier timing: EARLIER if given, else `tess_times_pixelled.json`, which it keeps after each full run (without either it says a changed period cannot be seen) | `confidence.json`, `conflicts.json`, `tess_times_pixelled.json` |
 | 14 | Fades Gaia measured only once: seen by another survey at the moment? Then steps 4, 6 and 8 for them (`single`); and the once-measured fades no other survey measured, all of Gaia's bands supporting them, searched for dips and graded (`alone`) | `gaia_fades_single.py`; `gaia_fades_period.py single`; `gaia_fades_dips.py single`; `gaia_fades_confidence.py single`; `gaia_fades_dips.py alone`; `gaia_fades_confidence.py alone` | `ranked.json` | `single.json`, `periods_single.json`, `dips_single.json`, `confidence_single.json`, `dips_alone.json`, `confidence_alone.json` |
 | 15 | Long fades from the ground | `gaia_fades_ground.py` | `ranked.json` | `ground.json` |
 | 16 | Is the star already listed? | `gaia_known.py [all] SOURCE_ID ...` | Gaia's place | `../known.json` |
-| 17 | The page of where things stand | `status.py` | `confidence.json`, `ranked.json`, the shared observing folder | `docs/status.md` |
+| 17 | The page of where things stand | `status.py` (refuses to write over a page made from records this machine lacks, unless `--partial`) | `confidence.json`, `ranked.json`, `single.json`, `confidence_single.json`, `dips_alone.json`, `confidence_alone.json`, `confidence_alone_moved.json`, `rules.json`, the shared observing folder | `docs/status.md`, with each record's checksum |
 
 Tools for one star at a time, run when a star needs them: `gaia_eclipse.py` (when an eclipsing star next fades, from
 ASAS-SN's years), `gaia_rare.py` (a star seen to fade a few times; `watch` asks for new measurements of the watched
@@ -62,6 +64,26 @@ grade is earned by chance), `gaia_tess_inject.py` (needs the `TESS_PRF` package;
 eclipsing: with eclipses drawn with TESS's measured star images, on 21 December 2026, the star was always named when
 it dims, and a neighbour was wrongly named the star in 4 of 396 tries, all under a pixel away), and `gaia_tess_times.py compare` (the same eclipses timed from MIT's light curves and
 from the images), `gaia_window.py` (is a star's Gaia period one its scanning makes? the window of the times its velocities were measured, and the periods noise finds at those times; `everyone/window.json`), and `gaia_tess_others.py` (other teams' TESS light curves, TGLC, CDIPS, QLP, TESS-SPOC and eleanor, of the stars whose eclipses rest on light made here from the images: are the same eclipses there? `tess_others.json`).
+
+## Running steps again
+
+Four things look alike and are not. Each needs its own action:
+
+| What | When | What to do |
+|---|---|---|
+| **Resume** | a run was cut short (ASAS-SN's daily limit, a crash) | run the same step again: the steps that keep answers pass over the stars done and do the rest |
+| **Refresh what the surveys hold** | new ASAS-SN or ZTF measurements, or TESS sectors, are wanted for some stars | `gaia_forget.py STAR ... --measurements`, then the steps from 4 (or 9 for TESS: `gaia_tess.py again STAR ...`) down to the grades |
+| **Rework after something above changed** | a step above was run again, a star's fade or ranking changed, a correction was made by hand | `gaia_forget.py STAR ...` for the stars it touched (all of them, if unsure), then every step from the one that changed down to the grades |
+| **Rework after a change of method** | a step's rules changed: the same measurements would give another answer | raise that tool's `RULES`: its kept answers are set aside under their own name (`fades/rules.json` says which rules made each record) and every star is worked out again; then the steps below it |
+
+Which steps keep answers star by star, and pass over a star they have: `gaia_fades.py curves` and `neighbours`,
+`gaia_fades_period.py`, `gaia_fades_dips.py`, `gaia_fades_events.py`, `gaia_fades_single.py`, `gaia_fades_ground.py`,
+`gaia_inject.py sample` and the survey measurements under `../ground/`. Of these, only `gaia_fades_period.py` also notices
+by itself a star whose fade in `ranked.json` is no longer the one it was timed from, and `gaia_fades_single.py` asks again an
+answer given under other rules; for the rest, forgetting is how a change above reaches them. The grades
+(`gaia_fades_confidence.py`), the bands, the control, TESS's periods and times, and the status page are worked out whole
+each time they run, so running them again is enough. `gaia_tess_after.py` finds by itself the stars whose TESS period
+changed since their pixels were asked (step 13). `tests/test_gaia_rerun.py` holds these behaviours.
 
 ## The census side
 
