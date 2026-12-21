@@ -55,7 +55,7 @@ not run by themselves, so after changing a step run every step below it that rea
 Tools for one star at a time, run when a star needs them: `gaia_eclipse.py` (when an eclipsing star next fades, from
 ASAS-SN's years), `gaia_rare.py` (a star seen to fade a few times; `watch` asks for new measurements of the watched
 stars and is run at the start of each spell of work), `gaia_orbit.py`, `gaia_velocity.py`, `gaia_sb2_orbit.py` and
-`gaia_widths.py` (Gaia's orbits, velocities and line widths), `gaia_crossing.py` (one giant's crossing).
+`gaia_widths.py` (Gaia's orbits, velocities and line widths), `gaia_crossing.py` (one giant's crossing), and `gaia_fades_infrared.py` (AllWISE's colours of the unexplained short fades against the eclipsing pairs among the same fades: dust shining in the infrared; `infrared.json`).
 
 **Validation steps, run before a step's result is leaned on:** step 3 (what the ranking finds), step 7 (how often a
 grade is earned by chance), `gaia_tess_inject.py` (needs the `TESS_PRF` package; how often the pixel check names a star whose neighbour did the
