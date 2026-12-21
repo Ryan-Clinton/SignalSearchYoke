@@ -51,6 +51,37 @@ class Period(unittest.TestCase):
         moved = [(d[0] + (0.0 if d[1] == 0.2 else 3.0 * (i % 2)), *d[1:]) for i, d in enumerate(dips)]
         self.assertEqual(tp.two_kinds(moved, None, lambda deep: [(t, np.zeros(len(t)), deep, 0.002, False)]), [])
 
+    def test_two_kinds_alike_in_depth_parted_by_place(self):
+        import gaia_tess_period as tp
+        period, start, second = 34.1, 60579.25, 0.339           # a third of the way round, near enough: folded on 11.37 days the two kinds look one
+        t = np.concatenate([a + np.arange(0, b, 1 / 24) for a, b in ((58738.7, 20), (59852.9, 28), (60558.9, 51))])
+        def light(at):
+            turn = (at - start) / period
+            return np.where((np.abs(turn - np.round(turn)) * period < 0.15) | (np.abs(turn - second - np.round(turn - second)) * period < 0.15), 0.6, 0.0)
+        dips = [(start + (n + k) * period, 0.6, 0.4, False) for n in range(-60, 10) for k in (0, second) if np.min(np.abs(t - start - (n + k) * period)) < 0.03]
+        self.assertGreaterEqual(len(dips), 3)
+        self.assertIsNone(tp.kinds(dips))                                           # alike in depth
+        fade = {"mjd": [start + (-76 + second) * period] * 2, "depth": 0.43}
+        series = lambda deep: [(t, light(t), deep, 0.002, False)]
+        self.assertEqual([p for p in tp.left(dips, fade, series(0.6)) if abs(p["period"] - period) < 0.1], [])
+        got = tp.two_kinds(dips, fade, series)
+        self.assertTrue(got)
+        self.assertTrue(all(abs(g["period"] - period) < 0.02 and g["fade in"] == "alike" for g in got))
+        self.assertAlmostEqual(min(got[0]["other kind"][0], 1 - got[0]["other kind"][0]), second, places=2)
+        self.assertGreater(len(tp.by_place(dips + [(start + 7.3 + 11 * k, 0.6, 0.4, False) for k in range(30)], fade)), 0)  # many: the ways are counted
+
+    def test_a_long_dip_has_a_middle_less_sure(self):
+        import gaia_tess_period as tp
+        period, start = 3.15, 58700.0
+        t = start + np.arange(-1, 60, 1 / 24)
+        turn = (t - start) / period
+        light = np.where(np.abs(turn - np.round(turn)) * period < 0.06, 0.06, 0.0)
+        dips = [(start + k * period, 0.06, 0.17, False) for k in range(19)]
+        dips[7] = (dips[7][0] + 0.2, 0.06, 0.75, False)                            # two run together: 18 hours, its middle 0.2 days late
+        fade = {"mjd": [start - 400 * period] * 2, "depth": 0.07}
+        near = [p for p in tp.left(dips, fade, [(t, light, 0.06, 0.002, False)]) if abs(p["period"] - period) < 0.01]
+        self.assertEqual(len(near), 1)
+
     def test_one_absent_eclipse_rules_a_period_out(self):
         import gaia_tess_period as tp
         start, period = 58700.0, 10.0

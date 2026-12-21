@@ -33,6 +33,11 @@ IMAGES = 0.04                   # magnitudes: in the light curves made from the 
 SAME = 0.004                    # two periods nearer than this share of each other are one
 APART = 1.3                     # two kinds: the deeper's shallowest dip at least this many times the shallower's deepest
 QUARTER = 0.25                  # of the deepest: shallower dips are left out of the two kinds (the one-kind search already passes over them)
+CHUNK = 200_000                 # periods asked at once when two kinds alike in depth are parted by their place round the orbit
+SHARE = 0.25                    # of the dips and the fade: each of two kinds alike in depth has at least this many. TESS sees both kinds of an eccentric
+                                # pair about as often, and a kind of two among 25 lines up at some period anyway (529655096366538112: 19,134 ways)
+MANY_WAYS = "too many ways to part the dips by place"
+WAYS = 200                      # more ways than this to part the dips by place are too many to tell apart, and are reported so, not searched
 
 
 def eclipses(watched, alike=ALIKE):
@@ -61,15 +66,59 @@ def kinds(dips):
     return (sorted(d[:k + 1]), sorted(d[k + 1:])) if steps[k] >= APART else None
 
 
-def two_kinds(dips, fade, series_for):
-    """[{period, ..., "other kind": [share of the way round, length], "fade in": "deeper" or "shallower"}] of the periods left with two kinds of
-    eclipse: the kind with the fade (or the deeper, without it) searched by `left`, the other kind's dips at one place round it, and none of its
-    eclipses there absent. `series_for(depth)` gives the series judged against that depth."""
-    split = kinds(dips)
-    if not split:
+def by_place(dips, fade):
+    """[(with the fade, the others, (least, most) turns a day it holds for)] of the ways to part dips alike in depth into two kinds by their place round some period: the dips at the fade's
+    place (or the first dip's, without the fade) and two or more others together at one other place. An eccentric pair whose two eclipses are equally
+    deep, or nearly, spaces them unevenly (1918111370531708544: two in a row 11.56 days apart, normal 11.4 days either side; its period is 34.108
+    days, and the 11.369 a survey gave is a third of it). Each kind has SHARE of the dips and the fade, the one with the fade two of them.""" 
+    d = sorted(x for x in dips if x[1] >= QUARTER * max(y[1] for y in dips)) if dips else []
+    if len(d) < 3 - (fade is not None):
         return []
+    at, own = np.array([x[0] for x in d]), np.maximum(0.25 * np.array([x[2] for x in d]), 0.05)
+    long = max(np.median([x[2] for x in d]), 2 * BIN)
+    anchor, near = (np.mean(fade["mjd"]), 0.5 * long + 0.05) if fade is not None else (at[0], own[0])
+    span = max(np.ptp(np.r_[at, anchor]), 1)
+    spins = np.arange(1 / MOST, min(1 / LEAST, 1 / (2 * long)), 0.02 * long / max(span, 4000))
+    found = {}
+    for k in range(0, len(spins), CHUNK):
+        spin = spins[k:k + CHUNK, None]
+        turn = (at - anchor) * spin
+        mine = np.abs(turn - np.round(turn)) / spin < own + near
+        theirs = ~mine
+        least = max(1, int(np.ceil(SHARE * (len(d) + (fade is not None)))))
+        ok = (theirs.sum(1) >= least) & (mine.sum(1) + (fade is not None) >= max(2, least))
+        if not ok.any():
+            continue
+        spin, turn, theirs = spin[ok], turn[ok], theirs[ok]
+        z = np.where(theirs, np.exp(2j * np.pi * turn), 0).sum(1)
+        middle = (np.angle(z) / (2 * np.pi)) % 1
+        off = np.abs((turn - middle[:, None] + 0.5) % 1 - 0.5) / spin
+        ok = np.all(~theirs | (off < 2 * own), 1) & (np.minimum(middle, 1 - middle) / spin[:, 0] >= long)
+        for r, f in zip(map(tuple, theirs[ok]), spin[ok, 0]):
+            lo, hi = found.get(r, (f, f))
+            found[r] = (min(lo, f), max(hi, f))
+    return [([x for x, o in zip(d, r) if not o], [x for x, o in zip(d, r) if o], found[r]) for r in sorted(found)]
+
+
+def two_kinds(dips, fade, series_for):
+    """[{period, ..., "other kind": [share of the way round, length], "fade in": "deeper", "shallower" or "alike", "kind depth"}] of the periods left
+    with two kinds of eclipse: the kind with the fade (or the deeper, without it) searched by `left`, the other kind's dips at one place round it, and
+    none of its eclipses there absent. Kinds are parted by depth (`kinds`), or where that leaves nothing, by place (`by_place`). `series_for(depth)`
+    gives the series judged against that depth."""
+    split = kinds(dips)
+    ways = [("deeper", *split), ("shallower", *split[::-1])] if split else []
+    out = _two(ways, fade, series_for)
+    if not out:
+        alike = by_place(dips, fade)
+        if len(alike) > WAYS:
+            return [{MANY_WAYS: len(alike)}]
+        out = _two([("alike", a, b) for a, b, _ in alike], fade, series_for, [w[2] for w in alike])
+    return out
+
+
+def _two(ways, fade, series_for, bands=None):
     out = []
-    for name, main, other in (("deeper", *split), ("shallower", *split[::-1])):
+    for i, (name, main, other) in enumerate(ways):
         if fade is None and (name == "shallower" or len(main) < 2):
             continue
         series = series_for(float(np.median([d[1] for d in main])))
@@ -77,7 +126,7 @@ def two_kinds(dips, fade, series_for):
         at, long = np.array([d[0] for d in other]), max(np.median([d[2] for d in other]), 2 * BIN)
         each = np.maximum(0.25 * np.array([d[2] for d in other]), 0.05)        # a long dip, two run together, has a middle less sure
         mine = max(np.median([d[2] for d in main]), 2 * BIN)
-        for p in left(main, fade, series):
+        for p in left(main, fade, series, bands[i] if bands else None):
             round_ = ((at - p["start"]) / p["period"]) % 1
             middle = float(np.angle(np.mean(np.exp(2j * np.pi * round_))) / (2 * np.pi) % 1)
             off = np.abs((round_ - middle + 0.5) % 1 - 0.5) * p["period"]
@@ -87,8 +136,8 @@ def two_kinds(dips, fade, series_for):
             if "absent" in word or "disputed" in word:
                 continue
             out.append({**p, "length": round(float(mine), 3), "other kind": [round(middle, 4), round(float(long), 3)], "fade in": name if fade is not None else None,
-                        "other kind seen": word.count("seen"), "other kind foretold": len(word)})
-        if fade is None:
+                        "other kind seen": word.count("seen"), "other kind foretold": len(word), "kind depth": round(float(np.median([d[1] for d in main])), 4)})
+        if fade is None and name != "alike":
             break
     return out
 
@@ -101,9 +150,11 @@ def turns(period, start, long, series):
         turn = (t - start) / period
         n = np.round(turn)
         core = np.abs(turn - n) * period < CORE * long / 2
-        for k in np.unique(n[core]):
-            some = off[core & (n == k)] / deep
-            got.setdefault(int(k), []).append((float(np.mean(some)), np.hypot(noise / deep / np.sqrt(len(some)), FLOOR), len(some) * (1 if ground else HOUR), len(some) * ground))
+        ks, which = np.unique(n[core], return_inverse=True)
+        count = np.bincount(which, minlength=len(ks))
+        mean = np.bincount(which, off[core] / deep, minlength=len(ks)) / np.maximum(count, 1)
+        for k, m, c in zip(ks, mean, count):
+            got.setdefault(int(k), []).append((float(m), float(np.hypot(noise / deep / np.sqrt(c), FLOOR)), int(c) * (1 if ground else HOUR), int(c) * ground))
     out = {}
     for k, v in got.items():
         share, error, many, ground = np.array(v).T
@@ -121,20 +172,25 @@ def verdict(share, error, many, _=0, disagree=0):
     return "seen" if share - 3 * error > 0.25 and share > 0.5 else "absent" if many >= 2 and share + 3 * error < 0.5 else "unsure"
 
 
-def left(dips, fade, series):
+def left(dips, fade, series, band=None):
     """[{period, ...}] of the periods that nothing rules out, the least contradicted of each few that are alike. `series` is
-    [(times, magnitudes from the usual, depth there, noise, whether from the ground or Gaia)]."""
+    [(times, magnitudes from the usual, depth there, noise, whether from the ground or Gaia)]. `band`, (least, most) turns a day, asks only those."""
     at, long = np.array([x[0] for x in dips]), max(np.median([x[2] for x in dips]), 2 * BIN)
+    # each dip by its own length: two run together have a middle less sure (2004179800744477568's four of 0.4 to 1.5 days among 50 of 4 hours ruled out
+    # its 3.153 days)
+    own = np.maximum(0.25 * np.array([x[2] for x in dips]), 0.05)
     if fade is None:                                    # TESS's dips alone
         if len(at) < 2:
             return []
-        events, close = at, np.full(len(at), max(0.25 * long, 0.05))
+        events, close = at, own
     else:
-        events, close = np.r_[at, np.mean(fade["mjd"])], np.r_[np.full(len(at), max(0.25 * long, 0.05)), 0.5 * long + 0.05]
+        events, close = np.r_[at, np.mean(fade["mjd"])], np.r_[own, 0.5 * long + 0.05]
     first, span = events[0], max(np.ptp(events), 1)
     # no period shorter than twice the dip: an eclipse fills less than half its orbit, and below that every dip fits any period, so a star with long
     # dips left tens of thousands of arrangements to test (2250767823240757760: 20,190, against 8 with it)
-    spins = np.arange(1 / MOST, min(1 / LEAST, 1 / (2 * long)), 0.02 * long / max(span, 4000))
+    step = 0.02 * long / max(span, 4000)
+    lo, hi = (1 / MOST, 1 / LEAST) if band is None else (band[0] - step, band[1] + step)
+    spins = np.arange(max(lo, 1 / MOST), min(hi, 1 / LEAST, 1 / (2 * long)), step)
     good = np.ones(len(spins), bool)
     for e, c in zip(events[1:], close[1:]):
         turn = (e - first) * spins
@@ -215,15 +271,18 @@ def one(job):
            "settled": settled(found, series), "settled without the fade": alone}
     if got["settled"] is None:                         # two kinds of eclipse, unevenly spaced or unlike in depth
         every = [d for d in eclipses(v["watched"], 0) if d[1] > IMAGES or not v.get("from images")]
-        both = two_kinds(every, fade, lambda deep: everything(x, fade, v, deep))
-        if both:
-            main = [d for d in (kinds(every)[0] if both[0]["fade in"] == "deeper" else kinds(every)[1])]
-            ours = everything(x, fade, v, float(np.median([d[1] for d in main])))
+        # TESS's light judged against another depth: the ground's is the fade's whatever the kind, so the curves are read once
+        deep_as = lambda deep, some=series: [(t, off, d if ground else deep, noise, ground) for t, off, d, noise, ground in some]
+        both = two_kinds(every, fade, deep_as)
+        if both and MANY_WAYS in both[0]:
+            got[MANY_WAYS] = both[0][MANY_WAYS]
+        elif both:
+            ours = deep_as(both[0]["kind depth"])
             got |= {"two kinds left": both, "settled": settled([b for b in both if b["fade in"] == both[0]["fade in"]], ours) if len({b["fade in"] for b in both}) == 1 else None}
         # without the fade too, whether or not one was found with it: a period TESS and the ground settle that leaves the fade out is TESS saying otherwise
-        without = None if alone or not kinds(every) else two_kinds(every, None, lambda deep: held(everything(x, fade, v, deep)))
-        if without:
-            got["settled without the fade"] = settled(without, held(everything(x, fade, v, float(np.median([d[1] for d in kinds(every)[0]])))))
+        without = None if alone else two_kinds(every, None, lambda deep: deep_as(deep, apart))
+        if without and MANY_WAYS not in without[0]:
+            got["settled without the fade"] = settled(without, deep_as(without[0]["kind depth"], apart))
     return star, got
 
 
