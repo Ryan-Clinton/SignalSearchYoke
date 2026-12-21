@@ -129,6 +129,11 @@ def search(series, middle, depth, span=HOURS, seed=3):
             "found": bool(best[0] > BETTER * luck and nights >= LEAST and share >= SHARE and (span is HOURS or rounds >= ROUNDS))}
 
 
+def tdb(mjd):
+    """Gaia's times are in TCB; TDB, which TESS's and the ground's are in, runs slower by L_B (IAU 2006): about 20 seconds by 2017."""
+    return mjd - 1.550519768e-8 * (np.asarray(mjd) + 2400000.5 - 2443144.5003725)
+
+
 def gaia(star):
     import pyarrow.parquet as pq
 
@@ -136,7 +141,7 @@ def gaia(star):
     got = pq.read_table(HERE / "curves" / f"{star}.parquet")
     day, g, ccds = (got[c].to_numpy(zero_copy_only=False).astype(float) for c in ("g_obs_time", "g_mag", "g_n_obs"))
     k = np.isfinite(day + g) & (ccds >= MIN_CCDS) & ~((day >= BAD_DAYS[0]) & (day <= BAD_DAYS[1]))
-    return day[k] + GAIA_MJD, g[k] - np.median(g[k])
+    return tdb(day[k] + GAIA_MJD), g[k] - np.median(g[k])
 
 
 def seen_once():

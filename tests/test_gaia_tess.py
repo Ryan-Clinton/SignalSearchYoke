@@ -16,6 +16,9 @@ class Tess(unittest.TestCase):
         import gaia_tess as gt
         explained = {"a": {"level": "repeating"}, "b": {"level": "not explained"}, "c": {"level": "eclipses in TESS"}}
         self.assertEqual(gt.waiting({"a": 1, "b": 1, "c": 1, "d": 1}, explained), ["b", "d"])
+        explained |= {"e": {"level": "possible"}, "f": {"level": "conflicted"}}
+        self.assertEqual(gt.waiting({s: 1 for s in "abcdef"}, explained), ["b", "d", "e", "f"])          # the unexplained first, then the provisional
+        self.assertEqual(gt.waiting({s: 1 for s in "abcdef"}, explained, provisional=False), ["b", "d"])
 
     def test_a_dip_is_found_and_noise_is_not(self):
         import gaia_tess as gt

@@ -115,9 +115,14 @@ def watch(sector, light):
             "in both": any(abs(d[0] - e[0]) < 0.3 for e in b)} for d in a], "slow change": round(float(np.ptp(np.percentile(raw, [5, 95]))), 4)}
 
 
-def waiting(searched, explained):
-    """The stars searched that nothing explains yet: confidence.json holds every star, with its level."""
-    return [s for s in searched if explained.get(s, {}).get("level", "not explained") == "not explained"]
+PROVISIONAL = ("one survey", "orbit", "possible", "conflicted")      # explained only weakly, or contradicted: TESS may settle them
+
+
+def waiting(searched, explained, provisional=True):
+    """The stars searched that nothing explains yet, then those explained only provisionally or in conflict: confidence.json holds every star, with
+    its level."""
+    level = {s: explained.get(s, {}).get("level", "not explained") for s in searched}
+    return [s for s in searched if level[s] == "not explained"] + ([s for s in searched if level[s] in PROVISIONAL] if provisional else [])
 
 
 def main(names):

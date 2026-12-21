@@ -185,6 +185,8 @@ def main(names):
             if other:
                 print(f"{s}, the other kind: {other['period']:.6f} +- {other['covariance'][1][1] ** 0.5:.6f} days, "
                       f"{(other['middle'] - got['middle']) / got['period'] % 1:.4f} of the way round, {other['length'] * 24:.2f} h long; chi squared {other['chi squared']:.1f} from {len(other['eclipses'])}")
+        alone = v.get("settled without the fade")
+        got["period found without the fade"] = s in BY_HAND or bool(alone and abs(alone["period"] / settled["period"] - 1) < 1e-3)
         out[s] = got
         e = got["eclipses"]
         print(f"{s}: {got['period']:.6f} +- {got['covariance'][1][1] ** 0.5:.6f} days, middle MJD {got['middle']:.5f} +- {got['covariance'][0][0] ** 0.5 * 1440:.1f} minutes, "

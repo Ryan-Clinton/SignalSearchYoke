@@ -35,6 +35,19 @@ class Period(unittest.TestCase):
         self.assertEqual(len(near), 1)
         self.assertEqual(tp.left(dips, fade, [(t, np.where(middle & (t < start + 35), 0.1, 0.0), 0.1, 0.002, False)]), [])
 
+    def test_surveys_that_disagree_on_an_eclipse_are_not_averaged(self):
+        import gaia_tess_period as tp
+        start, long = 58700.0, 0.3
+        tess = (start + np.arange(-0.04, 0.04, 0.004), np.full(20, 0.2), 0.2, 0.002, False)        # twenty of TESS's, in eclipse
+        ground = (np.array([start - 0.01, start + 0.01]), np.zeros(2), 0.2, 0.005, True)         # two good ones from the ground, normal
+        each = tp.turns(10.0, start, long, [tess, ground])
+        self.assertEqual(tp.verdict(*each[0]), "disputed")
+        self.assertIsNone(tp.settled([{"period": 10.0, "disputed": 1, "normal": 0, "seen from the ground": 3, "measured from the ground": 3}], [ground]))
+
+    def test_tess_alone_needs_two_dips(self):
+        import gaia_tess_period as tp
+        self.assertEqual(tp.left([(58700.0, 0.1, 0.3, False)], None, []), [])
+
     def test_the_ground_chooses_between_periods(self):
         import gaia_tess_period as tp
         start, period, r = 59800.0, 41.28, np.random.default_rng(2)

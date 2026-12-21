@@ -47,7 +47,8 @@ def eclipses(watched):
 
 
 def turns(period, start, long, series):
-    """{turn: [its light in mid-eclipse as a share of the depth, the error of that, measurements, of them from the ground]}"""
+    """{turn: [its light in mid-eclipse as a share of the depth, the error of that, measurements, of them from the ground, whether the surveys disagree]}.
+    Each survey is judged by itself first: one that sees the eclipse and one that saw it absent are not averaged into either."""
     got = {}
     for t, off, deep, noise, ground in series:
         turn = (t - start) / period
@@ -60,12 +61,16 @@ def turns(period, start, long, series):
     for k, v in got.items():
         share, error, many, ground = np.array(v).T
         w = error ** -2
-        out[k] = [float(np.sum(w * share) / w.sum()), float(w.sum() ** -0.5), int(many.sum()), int(ground.sum())]
+        words = {verdict(*x[:3]) for x in v}
+        out[k] = [float(np.sum(w * share) / w.sum()), float(w.sum() ** -0.5), int(many.sum()), int(ground.sum()), int({"seen", "absent"} <= words)]
     return out
 
 
-def verdict(share, error, many, _=0):
-    """Whether one eclipse came: "seen", "absent" (two measurements or more, and surely not half as deep), or "unsure"."""
+def verdict(share, error, many, _=0, disagree=0):
+    """Whether one eclipse came: "seen", "absent" (two measurements or more, and surely not half as deep), "disputed" (one survey saw it and another
+    saw it absent), or "unsure"."""
+    if disagree:
+        return "disputed"
     return "seen" if share - 3 * error > 0.25 and share > 0.5 else "absent" if many >= 2 and share + 3 * error < 0.5 else "unsure"
 
 
@@ -73,7 +78,12 @@ def left(dips, fade, series):
     """[{period, ...}] of the periods that nothing rules out, the least contradicted of each few that are alike. `series` is
     [(times, magnitudes from the usual, depth there, noise, whether from the ground or Gaia)]."""
     at, long = np.array([x[0] for x in dips]), max(np.median([x[2] for x in dips]), 2 * BIN)
-    events, close = np.r_[at, np.mean(fade["mjd"])], np.r_[np.full(len(at), max(0.25 * long, 0.05)), 0.5 * long + 0.05]
+    if fade is None:                                    # TESS's dips alone
+        if len(at) < 2:
+            return []
+        events, close = at, np.full(len(at), max(0.25 * long, 0.05))
+    else:
+        events, close = np.r_[at, np.mean(fade["mjd"])], np.r_[np.full(len(at), max(0.25 * long, 0.05)), 0.5 * long + 0.05]
     first, span = events[0], max(np.ptp(events), 1)
     spins = np.arange(1 / MOST, 1 / LEAST, 0.02 * long / max(span, 4000))
     good = np.ones(len(spins), bool)
@@ -91,7 +101,8 @@ def left(dips, fade, series):
         each = turns(period, start, long, series)
         word = {n: verdict(*v) for n, v in each.items()}
         apart = {n for n, v in each.items() if v[3] and n not in whole[k]}
-        best = {"period": period, "start": start, "absent": sum(w == "absent" for w in word.values()), "normal": sum(v[0] < 0.4 for v in each.values()),
+        best = {"period": period, "start": start, "absent": sum(w == "absent" for w in word.values()), "disputed": sum(w == "disputed" for w in word.values()),
+                "normal": sum(v[0] < 0.4 for v in each.values()),
                 "foretold and measured": len(each), "measured from the ground": len(apart), "seen from the ground": sum(word[n] == "seen" for n in apart)}
         if not best["absent"] and (best["normal"] < 2 or best["normal"] <= AGAINST * best["foretold and measured"]):
             out.append(best)
@@ -105,6 +116,7 @@ def left(dips, fade, series):
 def settled(kept, series):
     """The one period of those left, if there is one: alone, or with far more of its eclipses seen from the ground than chance gives it and than any other has."""
     from scipy.stats import binom
+    kept = [k for k in kept if not k.get("disputed")]           # surveys that disagree on an eclipse are looked into, never settled over
     if len(kept) < 2:
         return kept[0] if kept else None
     rate = max([float(np.mean(off > 0.5 * deep)) for _, off, deep, _, ground in series if ground], default=1)
@@ -145,8 +157,12 @@ def one(job):
         return star, None
     series = everything(x, fade, v, float(np.median([d[1] for d in dips])))
     found = left(dips, fade, series)
+    # the same without Gaia's fade or any measurement within a day of it: a period found so is a test of the fade, not fitted to it
+    lo, hi = min(fade["mjd"]) - 1, max(fade["mjd"]) + 1
+    apart = [(t[(t < lo) | (t > hi)], off[(t < lo) | (t > hi)], *rest) for t, off, *rest in series]
+    alone = settled(left(dips, None, apart), apart)
     return star, {"dips": [[round(float(y), 3) for y in d[:3]] for d in dips], "fade": fade["depth"], "own light": v["own light"], "periods left": found,
-                  "settled": settled(found, series)}
+                  "settled": settled(found, series), "settled without the fade": alone}
 
 
 def made_up(job):

@@ -25,11 +25,17 @@ import gaia_orbit
 from gaia_ground import ERROR, LEAST, OUT, ask, nights, share
 
 TITLE = "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year period"
-VERSION = "1.0"
+VERSION = "1.1"
+BEFORE = [("1.0", "2026-12-19", "First release.", "10.5281/zenodo.25430223")]      # versions out already: number, date, note, DOI
+NOTE = ("Credits two searches of TESS by program that had picked out three of the stars first (Kostov and others 2025; IJspeert and others 2024), "
+        "which 1.0 missed; adds TESS's own light curves, which time both eclipses of the three shorter pairs and settle which of 519576350012736640's is the deeper. "
+        "No period, date or conclusion of 1.0 is changed.")
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "publish" / "drafts" / "four-eclipsing-pairs"
+QLP = ROOT / "data" / "external" / "qlp"  # MIT's light curves from TESS, as fetched; the package holds a copy of those used
 ENVIRONMENT = ROOT / "docs" / "environments" / "gaia-ground-windows.txt"
 GIANT, SIX, THREE, FIVE = STARS = ("1983808186729549696", "519576350012736640", "523649593913651072", "2198402757348761344")
+TIC = {SIX: 278856234, THREE: 283142658, FIVE: 329760374}      # the three shorter pairs in the TESS Input Catalog
 REACH = 15
 GUESS = {SIX: (57015.334, 20.56435, 57027.2), THREE: (57020.7645, 12.35408, 57017.396), FIVE: (57010.665, 7.75832, 57015.098)}
 DEEP, SHALLOW = 58048.3, 58364.1  # MJD, the giant's two eclipses to start from
@@ -46,6 +52,10 @@ measurements.csv
     ASAS-SN's measurements, from Sky Patrol V3, not the author's. Each is given as magnitudes from the usual of its camera, field and filter, with
     that usual beside it, so ASAS-SN's own values can be worked back. ASAS-SN asks for Shappee and others 2014 (ApJ 788, 48) and Kochanek and
     others 2017 (PASP 129, 104502) to be cited. No licence for passing its measurements on was found stated, and none is given here.
+
+hlsp_qlp_tess_ffi_*.fits
+    MIT's Quick-Look Pipeline light curves from TESS (Huang and others 2020; Kunimoto and others 2021), as served by MAST, unchanged. MAST's
+    high-level science products are free to use with credit to their authors and to MAST.
 
 gaia.json
     Rows of Gaia Data Release 4: ESA/Gaia/DPAC, under CC BY-NC 3.0 IGO (https://www.cosmos.esa.int/web/gaia-users/license). "own_light" and
@@ -78,11 +88,52 @@ def freeze(folder):
                     rows.append([star, camera, field, band, f"{t:.6f}", f"{-2.5 * np.log10(flux / usual):.6f}", f"{2.5 / np.log(10) * error / flux:.6f}", f"{-2.5 * np.log10(usual / 3631e3):.4f}"])
         row = ask(f"SELECT source_id, ra, dec, pmra, pmdec, ref_epoch, phot_g_mean_mag, parallax, parallax_error FROM gaiadr4.gaia_source WHERE source_id={int(star)}")[0]
         stars[star] |= {"gaia": row, "own_light": share(row, 16)}
+    freeze_tess(folder)
     rows.sort(key=lambda r: (STARS.index(r[0]), float(r[4])))
     table(folder / "measurements.csv", ["gaia_dr4", "camera", "field", "band", "bjd_tdb", "magnitudes_fainter_than_usual", "error", "usual_magnitude"], rows)
     orbit = ask(f"SELECT * FROM gaiadr4.nss_two_body_orbit WHERE source_id={GIANT}")[0]
     (folder / "gaia.json").write_text(json.dumps({"stars": stars, "orbit": orbit}, indent=1), encoding="utf-8")
     return raw
+
+
+def freeze_tess(folder):
+    """Copies into the folder MIT's light curves from TESS (QLP) of the three shorter pairs, every sector MAST has, fetched the first time."""
+    from astroquery.mast import Observations
+    for star, tic in TIC.items():
+        if not list(QLP.glob(f"*-{tic:016d}_*llc.fits")):
+            o = Observations.query_criteria(provenance_name="QLP", target_name=str(tic))
+            p = Observations.get_product_list(o)
+            QLP.mkdir(parents=True, exist_ok=True)
+            Observations.download_products(p[[str(f).endswith("llc.fits") for f in p["productFilename"]]], download_dir=str(QLP), flat=True)
+        for f in sorted(QLP.glob(f"*-{tic:016d}_*llc.fits")):
+            shutil.copy2(f, folder / f.name)
+
+
+def tess(folder, star, both):
+    """What TESS's own light (MIT's light curves in the folder) says of each kind of eclipse: timed by itself from ASAS-SN's ephemeris, its period, how far
+    its middle is from ASAS-SN's at the same eclipse, and its depth in TESS's red light. QLP's times are at the Sun's centre for the star already."""
+    from astropy.io import fits
+    from gaia_tess_times import fit
+    curves = []
+    for f in sorted(folder.glob(f"hlsp_qlp_tess_ffi_*-{TIC[star]:016d}_tess_v0*_llc.fits")):
+        with fits.open(f) as h:
+            d = h[1].data
+            k = np.isfinite(d["TIME"]) & np.isfinite(d["SAP_FLUX"]) & (d["QUALITY"] == 0) & (d["SAP_FLUX"] > 0)
+            if k.sum() > 100:
+                curves.append((np.asarray(d["TIME"][k], float) + 56999.5, np.asarray(d["SAP_FLUX"][k], float) / float(np.median(d["SAP_FLUX"][k]))))
+    out = []
+    for e in both:
+        got = fit(curves, e["bjd"] - 2400000.5, e["period"], e["whole"])
+        if not got:
+            out.append(None)
+            continue
+        turn = round((got["middle"] - (e["bjd"] - 2400000.5)) / e["period"])
+        ours = e["bjd"] - 2400000.5 + turn * e["period"]
+        error = float(np.hypot(got["covariance"][0][0] ** 0.5, np.hypot(e["errors"][0], turn * e["period_error"])))
+        out.append({"eclipses": len(got["eclipses"]), "period": float(got["period"]), "period_error": float(got["covariance"][1][1] ** 0.5), "middle": float(got["middle"]),
+                    "from_asassn_minutes": float((got["middle"] - ours) * 1440), "error_minutes": error * 1440,
+                    "depth": float(np.median([x["depth"] for x in got["eclipses"]])), "sectors": len(curves)})
+    return out
 
 
 def light(folder, star):
@@ -169,6 +220,8 @@ def one(job):
            "usual": {b: round(float(d["usual"][d["band"] == b].mean()), 2) for b in sorted(set(d["band"]))}, "asassn_measurements": gaia["asassn_measurements"], "measurements": len(t),
            "nights": len(np.unique(np.floor(t))), "from": float(t[0]), "to": float(t[-1]), "eclipses": both, **more}
     out["phase"] = ((both[1]["bjd"] - both[0]["bjd"]) / both[0]["period"]) % 1
+    if star != GIANT:
+        out["tess"] = tess(folder, star, both)
     if star in SEEN:                 # how far from the nearest middle of each eclipse the catalogued fade fell
         at = SEEN[star] + GAIA_DAY
         out["seen"] = [[float((at - b["bjd"] + 2400000.5 + b["period"] / 2) % b["period"] - b["period"] / 2), b["whole"] / 2] for b in both]
@@ -360,7 +413,8 @@ def make():
     line = [f'doi = "{doi}"'] if doi else []
     summary = "Periods and both eclipses of four eclipsing binaries from Gaia DR4 and ASAS-SN, one a giant eclipsed every 4.3 years, next in March 2027."
     head = ["+++", f'title = "{TITLE}"', f'summary = "{summary}"', f'version = "{VERSION}"', f"date = {date.today()}", f'commit = "{commit}"', f'pdf = "{pdf}"', *line, "",
-            "[[revisions]]", f'version = "{VERSION}"', f"date = {date.today()}", 'note = "First release."', f'pdf = "{pdf}"', *line, "+++", ""]
+            *(x for v, when, note, was in BEFORE for x in ("[[revisions]]", f'version = "{v}"', f"date = {when}", f'note = "{note}"', f'pdf = "report-v{v}.pdf"', f'doi = "{was}"', "")),
+            "[[revisions]]", f'version = "{VERSION}"', f"date = {date.today()}", f'note = "{NOTE}"', f'pdf = "{pdf}"', *line, "+++", ""]
     (FOLDER / "report.md").write_text("\n".join(head) + body, encoding="utf-8", newline="\n")
     report_publish.TITLE, plain = TITLE, re.sub(r"<(https?://[^>]+)>", r"\1", body)           # the PDF carries no links
     report_publish.pdf(f"# {TITLE}\n\nRyan Clinton, independent researcher. Version {VERSION}, {day((date.today() - date(1858, 11, 17)).days, True)}.{f' doi:{doi}.' if doi else ''}\n\n{plain}", sorted(FOLDER.glob("*.png")), FOLDER / pdf)
@@ -379,8 +433,22 @@ def text(folder, stars, gaia, commit):
     test = big["test"]
     faded = max(test["nights"], key=lambda n: n[1])
     half = {s["star"]: next(p for p in s["periods"] if p[0] == "Half of it") for s in stars}
-    rows, history = [], {SIX: "ASAS-SN's list, as ASASSN-V J013719.92+673209.6: a rotating star, uncertain, no period. One unconfirmed fade in Juenemann 2026",
-                         THREE: "Gaia DR4: eclipsing, 64.40 days", FIVE: "Gaia DR4: eclipsing, no period. ATLAS: \"dubious\", 61.5 days"}
+    rows, history = [], {SIX: "ASAS-SN's list, as ASASSN-V J013719.92+673209.6: a rotating star, uncertain, no period. One unconfirmed fade in Juenemann 2026. Kostov and others 2025: may eclipse, unchecked",
+                         THREE: "Gaia DR4: eclipsing, 64.40 days. Kostov and others 2025: may eclipse, unchecked",
+                         FIVE: "Gaia DR4: eclipsing, no period. ATLAS: \"dubious\", 61.5 days. IJspeert and others 2024: candidate, 15.52 days"}
+    seen_tess = []
+    for s in (six, three, five):
+        for name, e, a in zip(("at phase 0", "second"), s["tess"], s["eclipses"]):
+            if e:
+                seen_tess.append(f"| {s['star']} | {name} | {e['eclipses']} | {pm(e['period'], e['period_error'], 6)} | {pm(a['period'], a['period_error'], 5)} | "
+                                 f"{pm(e['from_asassn_minutes'], e['error_minutes'], 0)} | {e['depth']:.2f} |")
+            else:
+                seen_tess.append(f"| {s['star']} | {name} | too few to time | | {pm(a['period'], a['period_error'], 5)} | | |")
+    pairs = [(e, a) for s in (six, three, five) for e, a in zip(s["tess"], s["eclipses"]) if e]
+    apart = max(abs(e["period"] - a["period"]) / np.hypot(e["period_error"], a["period_error"]) for e, a in pairs)
+    late = max(abs(e["from_asassn_minutes"]) / e["error_minutes"] for e, a in pairs)
+    t6 = six["tess"]
+    deeper = "the one at phase 0" if t6[0] and t6[1] and t6[0]["depth"] > t6[1]["depth"] else "the second"
     for s in (six, three, five):
         a, b = s["eclipses"]
         rows.append(f"| {s['star']} | {s['g']:.1f} | {pm(a['period'], a['period_error'], 5)} | {pm(a['hjd'], a['errors'][0], 3).replace(',', '')} | {pm(a['depth'], a['errors'][1], 2)} | "
@@ -414,11 +482,11 @@ This report has not been peer reviewed.
 | Gaia DR4 | Known before | Added here |
 |---|---|---|
 | {GIANT} | Its orbit (Gaia DR4), and a companion showing in its velocities (Gaia DR3). One fade, unconfirmed (Juenemann 2026, first released 17 December 2026) | That it eclipses, and repeats; the eclipses' period; the second eclipse; a comparison with Gaia's orbit; the dates to come |
-| {SIX} | Variable, as a possible rotating star (ASAS-SN). One fade, unconfirmed (Juenemann 2026) | That it is an eclipsing pair; its period; both eclipses |
-| {THREE} | Eclipsing, with a period of 64.40 days (Gaia DR4) | A corrected period; both eclipses |
-| {FIVE} | Eclipsing, with no period (Gaia DR4); "dubious" (ATLAS) | Its period; both eclipses |
+| {SIX} | Variable, as a possible rotating star (ASAS-SN). One fade, unconfirmed (Juenemann 2026). Picked out as one that may eclipse by a program searching TESS, unchecked and with no period (Kostov and others 2025) | Its period and both eclipses, which show that it eclipses |
+| {THREE} | Eclipsing, with a period of 64.40 days (Gaia DR4). Picked out by the same program, unchecked (Kostov and others 2025) | A corrected period; both eclipses |
+| {FIVE} | Eclipsing, with no period (Gaia DR4); "dubious" (ATLAS); an eclipsing candidate at 15.52 days, twice the period found here (IJspeert and others 2024) | Its period; both eclipses |
 
-"Added" means as far as the searches listed under Limits could tell. The measurements are Gaia's and ASAS-SN's.
+"Added" means as far as the searches listed under Limits could tell. The measurements are Gaia's and ASAS-SN's, and TESS's in the section on its light.
 
 ## Method
 
@@ -475,8 +543,20 @@ and the correlations Gaia gives for its own, the nominal probability of the thre
 
 ![Brightness of {FIVE} over its whole orbit, and its two eclipses]({FIVE}.png)
 
-None of the second eclipses is half way round: they are {min(shifts):.1f} to {max(shifts):.1f} days from it. In a circular orbit of these periods only the light's travel time would shift them, by minutes, so the orbits are not circles. Which eclipse of {SIX} is the deeper is not settled, and phase 0 is the better covered one. The fade of it in Juenemann's
+None of the second eclipses is half way round: they are {min(shifts):.1f} to {max(shifts):.1f} days from it. In a circular orbit of these periods only the light's travel time would shift them, by minutes, so the orbits are not circles. Which eclipse of {SIX} is the deeper ASAS-SN does not settle; TESS does, below. Phase 0 is the better covered one in ASAS-SN. The fade of it in Juenemann's
 catalogue fell {abs(seen6[0]) * 24:.1f} hours {'before' if seen6[0] < 0 else 'after'} the middle of one of these eclipses, which last {seen6[1] * 24:.1f} hours each way.
+
+## TESS's own light
+
+TESS's light of the three shorter pairs, from MIT's Quick-Look Pipeline, was not used in the fits above. Each kind of eclipse was timed in it by itself, starting from ASAS-SN's period and time, by
+the method of `tools/gaia_tess_times.py`: all of a kind's eclipses fitted together, each used only where it shows by itself, 5 errors deep. The middle is compared with ASAS-SN's at the same eclipse,
+the error being both together. Depths are in TESS's red light, and include any neighbour's light within its 21-arcsecond pixels, so they need not match ASAS-SN's.
+
+| Gaia DR4 | Eclipse | Eclipses in TESS | Period in TESS, days | Period from ASAS-SN, days | TESS minus ASAS-SN, minutes | Depth in TESS, mag |
+|---|---|---|---|---|---|---|
+{chr(10).join(seen_tess)}
+
+Every eclipse comes when ASAS-SN's ephemeris says, within {late:.1f} errors, and TESS's periods agree with ASAS-SN's within {apart:.1f} errors and are several times closer. In TESS the deeper eclipse of {SIX} is {deeper}.
 
 ## Are these the right periods?
 
@@ -493,8 +573,9 @@ The published periods miss most of the fading. Half of each period catches as mu
 
 ## Limits
 
-- **Whether these results are new is not proven.** Checked on 19 December 2026: VSX, VizieR's lists of variable, eclipsing and binary stars at each position, Zenodo, arXiv, and the text of the closest papers found. SIMBAD's servers were
-  down. Juenemann's catalogue found no SIMBAD entry for {SIX} on 16 December, and did not check the giant. A paper that names these stars another way could have been missed.
+- **Whether these results are new is not proven.** Checked on 19 and 20 December 2026: VSX, VizieR's lists of variable, eclipsing and binary stars at each position, Zenodo, arXiv, the text of the closest papers found, and
+  two searches of TESS by program (Kostov and others 2025; IJspeert and others 2024), which version 1.0 missed and which had picked out three of the stars first. SIMBAD, down on 19 December, has an entry for the giant only. A paper
+  that names these stars another way could have been missed.
 - **The errors depend on the simple shape fitted.** Real eclipses have rounded edges, and no physical model of the stars was used.
 - **Depths are not corrected for neighbours.** By Gaia's G magnitudes, other stars within 16 arcseconds give about {100 * blend:.0f}% of the light or less. That is an estimate: ASAS-SN's aperture and filters differ.
 - **ASAS-SN's two filters, V and g, are fitted together.** Depths in the two may differ a little.
@@ -513,6 +594,7 @@ The record on Zenodo holds:
 
 - `measurements.csv`: every ASAS-SN measurement used in the fits, as magnitudes from the star's usual. `gaia.json`: the rows of Gaia DR4 used.
 - `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables.
+- `hlsp_qlp_tess_ffi_*.fits`: MIT's light curves from TESS of the three shorter pairs, as MAST serves them.
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
 - The source code at the commit below, as a zip.
 
@@ -530,6 +612,9 @@ standards, quality assurance and publication decisions. I am not a professionall
 - ASAS-SN: Shappee and others 2014, ApJ 788, 48; Kochanek and others 2017, PASP 129, 104502; Hart and others 2023, arXiv:2304.03791. Variable star list: Jayasinghe and others 2018 to 2021, VizieR II/366.
 - Juenemann, F. 2026, Gaia DR4 dip candidate catalogue, release v1.0.1, doi:10.5281/zenodo.25384688.
 - Heinze and others 2018, AJ 156, 241 (ATLAS variable stars).
+- Kostov, V. B. and others 2025, ApJS 279, 50 (VizieR J/ApJS/279/50).
+- IJspeert, L. W. and others 2024, A&A 691, A242.
+- TESS: Ricker and others 2015, JATIS 1, 014003. Quick-Look Pipeline: Huang and others 2020, RNAAS 4, 204 and 206; Kunimoto and others 2021, RNAAS 5, 234. This paper includes data collected by the TESS mission, obtained from MAST.
 - Watson and others 2006, the International Variable Star Index (VSX).
 """
 

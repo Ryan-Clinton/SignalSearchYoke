@@ -34,22 +34,32 @@ class Confidence(unittest.TestCase):
 
     def test_tess_explains_only_a_fade_in_an_eclipse_of_the_star_itself(self):
         import gaia_fades_confidence as fc
-        timed = {"s": {"middle": 59000.0, "period": 10.0, "length": 0.4, "covariance": [[1e-8, 0], [0, 1e-10]], "eclipses": [1, 2]}}
-        self.assertEqual(fc.tess_says("s", {"mjd": [58000.05, 58000.1]}, timed, {"s": {"could be it": ["s"]}})[0], "eclipses in TESS")
-        self.assertEqual(fc.tess_says("s", {"mjd": [58003.0]}, timed, {"s": {"could be it": ["s"]}})[1]["why"], "an eclipsing pair, but Gaia's fade is not in one of its eclipses")
-        self.assertEqual(fc.tess_says("s", {"mjd": [58000.0]}, timed, {"s": {"could be it": ["s", "t"]}})[0], "not explained")
-        self.assertEqual(fc.tess_says("s", {"mjd": [58000.0]}, timed, {})[0], "not explained")
-        self.assertIsNone(fc.tess_says("u", {"mjd": [58000.0]}, timed, {}))
+        timed = {"s": {"middle": 59000.0, "period": 10.0, "length": 0.4, "covariance": [[1e-8, 0], [0, 1e-10]], "eclipses": [{"depth": 0.1}, {"depth": 0.1}]}}
+        mine = {"s": {"could be it": ["s"]}}
+        fade = lambda *at, depth=0.1: {"mjd": list(at), "depth": depth}
+        self.assertEqual(fc.tess_says("s", fade(58000.05, 58000.1), timed, mine)[0], "eclipses in TESS")
+        self.assertEqual(fc.tess_says("s", fade(58003.0), timed, mine)[1]["why"], "an eclipsing pair, but Gaia's fade is not in one of its eclipses")
+        self.assertEqual(fc.tess_says("s", fade(58000.0), timed, {"s": {"could be it": ["s", "t"]}})[0], "not explained")
+        self.assertEqual(fc.tess_says("s", fade(58000.0), timed, {})[0], "not explained")
+        self.assertIsNone(fc.tess_says("u", fade(58000.0), timed, {}))
+        # an eclipse of 0.005 mag does not explain a fade of 0.6; a shallow one in a blend may explain a deeper fade, by the star's share
+        shallow = {"s": {**timed["s"], "eclipses": [{"depth": 0.005}] * 2}}
+        self.assertEqual(fc.tess_says("s", fade(58000.05, depth=0.6), shallow, mine)[1]["why"], "an eclipsing pair, but Gaia's fade is deeper than its eclipses can make it")
+        self.assertEqual(fc.tess_says("s", fade(58000.05, depth=0.12), {"s": {**timed["s"], "eclipses": [{"depth": 0.03}] * 2}}, mine, own=0.3)[0], "eclipses in TESS")
+        # a second faint time a day after the eclipse is not explained by it
+        self.assertEqual(fc.tess_says("s", fade(58000.05, 58001.05), timed, mine)[0], "not explained")
+        # a period found only with the fade among its eclipses is a joint fit
+        self.assertEqual(fc.tess_says("s", fade(58000.05), {"s": {**timed["s"], "period found without the fade": False}}, mine)[0], "eclipses in TESS, period fitted with the fade")
         timed["s"]["other kind"] = {**timed["s"], "middle": 59004.8}
-        self.assertEqual(fc.tess_says("s", {"mjd": [58004.85]}, timed, {"s": {"could be it": ["s"], "other kind": {"could be it": ["s"]}}})[0], "eclipses in TESS")
-        self.assertEqual(fc.tess_says("s", {"mjd": [58004.85]}, timed, {"s": {"could be it": ["s"]}})[0], "not explained")      # its own pixels are needed
+        self.assertEqual(fc.tess_says("s", fade(58004.85), timed, {"s": {"could be it": ["s"], "other kind": {"could be it": ["s"]}}})[0], "eclipses in TESS")
+        self.assertEqual(fc.tess_says("s", fade(58004.85), timed, mine)[0], "not explained")      # its own pixels are needed
 
     def test_tess_lifts_a_weak_explanation_and_is_kept_beside_every_one(self):
         import gaia_fades_confidence as fc
-        timed = {s: {"middle": 59000.0, "period": 10.0, "length": 0.4, "covariance": [[1e-8, 0], [0, 1e-10]], "eclipses": [1, 2]} for s in "ab"}
-        pixels = {"a": {"could be it": ["a"]}, "b": {"could be it": ["x"]}}
-        periods = {s: {"fade": {"mjd": [58000.05]}} for s in "abc"}
-        out = {"a": {"by": "dips", "level": "possible"}, "b": {"by": "one fade", "level": "repeating"}}
+        timed = {s: {"middle": 59000.0, "period": 10.0, "length": 0.4, "covariance": [[1e-8, 0], [0, 1e-10]], "eclipses": [{"depth": 0.1}] * 2} for s in "abd"}
+        pixels = {"a": {"could be it": ["a"]}, "b": {"could be it": ["x"]}, "d": {"could be it": ["d"]}}
+        periods = {s: {"fade": {"mjd": [58000.05], "depth": 0.1}} for s in "abc"} | {"d": {"fade": {"mjd": [58004.0], "depth": 0.1}}}
+        out = {"a": {"by": "dips", "level": "possible"}, "b": {"by": "one fade", "level": "repeating"}, "d": {"by": "one fade", "level": "repeating"}}
         with mock.patch.object(fc, "HERE", Path(self.enterContext(tempfile.TemporaryDirectory()))) as here:
             for n, v in (("bands", {}), ("tess_times", timed), ("tess_pixels", pixels)):
                 (here / f"{n}.json").write_text(json.dumps(v), encoding="utf-8")
@@ -60,6 +70,9 @@ class Confidence(unittest.TestCase):
         self.assertIn("why", kept["b"]["TESS"])
         self.assertEqual(kept["c"]["level"], "not explained")
         self.assertEqual(fc.searches_only(kept)["a"]["level"], "possible")
+        # the star's own eclipses, securely its, leave the fade out: the search's grade is in conflict, and kept beside
+        self.assertEqual((kept["d"]["level"], kept["d"]["level from the searches"]), ("conflicted", "repeating"))
+        self.assertEqual(fc.searches_only(kept)["d"]["level"], "repeating")
 
     def test_a_survey_that_sees_nothing_there_counts_against(self):
         import gaia_fades_confidence as fc
