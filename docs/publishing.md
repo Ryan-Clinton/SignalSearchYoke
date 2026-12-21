@@ -53,6 +53,8 @@ site. When a second comes along, this gets revisited then.
 <https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/>, doi:10.5281/zenodo.25430223, a Zenodo record of its own. `tools/eclipse_report.py make --doi DOI` makes
 the whole package from a clean commit, and `check FOLDER` works every number in it out again.
 
+**Version 1.1, a draft (21 December 2026), waiting for review before it goes out:** made by `tools/eclipse_report.py make` at commit f19eabd and passed by its `check`; its text is in [drafts/four-eclipsing-pairs-1.1.md](drafts/four-eclipsing-pairs-1.1.md) (figures and data in `publish/drafts/four-eclipsing-pairs/`, not in git). Nothing is on the site or Zenodo yet. What it changes:
+
 **For version 1.1** (found 20 December 2026; nothing in 1.0's periods is wrong). It says VizieR's lists of variable and double stars were searched at each place, but two searches of TESS by program were missed, and "Known before" should name them: 523649593913651072 and 519576350012736640 are in Kostov and others' list of 900,000 unchecked
 stars (2025), and 2198402757348761344 is a candidate in IJspeert and others (2024) at 15.52 days, twice the period given. TESS's own light curves show every eclipse of the three shorter pairs at the dates foretold, with closer periods, and settle that the shorter eclipse of 519576350012736640 is the deeper one. SIMBAD, down before, has only the giant, with one paper. Kostov's unchecked list says only that a program thought a star might eclipse; it gives no period, so the report credits it as the first to pick the two out, and keeps the periods and timings as its own. TESS's times are put at the Sun's centre of mass for each star, not for the middle of TESS's chip.
  `LICENCES.txt` in it says whose each file is.
