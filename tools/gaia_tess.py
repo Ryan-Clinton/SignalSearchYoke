@@ -1,6 +1,7 @@
 """What TESS saw of the short fades with no explanation: how long it watched each, how small a dip it could have seen, and the dips.
 
     python tools/gaia_tess.py [SOURCE_ID ...]      data/analysis/gaia_overlap/fades/tess.json; keeps every light curve
+    python tools/gaia_tess.py again SOURCE_ID ...  the same for stars already asked, for sectors since (a star MAST does not answer keeps what it had)
 
 TESS watches a star for about 27 days at a time. MIT's quick-look light curves (QLP, from MAST) are read both ways: as measured, and with slow changes taken out,
 since that can take out a slow fade as well as a fault. A star is found by its place and brightness in the TESS catalogue and not by its Gaia number, for a number in
@@ -149,11 +150,13 @@ def waiting(searched, explained, provisional=True):
 
 
 def main(names):
+    fresh, names = "again" in names, [n for n in names if n != "again"]
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     explained, searched = (json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("confidence", "periods"))
     some, path = names or waiting(searched, explained), HERE / "tess.json"
     (HERE / "tess").mkdir(exist_ok=True)
     out = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    before = {s: out.pop(s) for s in some if s in out} if fresh else {}
 
     def tried(s):
         try:
@@ -170,6 +173,12 @@ def main(names):
                     path.write_text(json.dumps(out, indent=1), encoding="utf-8")
                 if n % 10 == 0 or n == len(left):
                     print(f"{n} of {len(left)} stars asked, {len(out)} answered", flush=True)
+    for s, v in before.items():
+        if s not in out:
+            out[s] = v
+        elif len(out[s]["watched"]) != len(v["watched"]):
+            print(f"  {s}: {len(v['watched'])} light curves before, {len(out[s]['watched'])} now", flush=True)
+    path.write_text(json.dumps(out, indent=1), encoding="utf-8")
     seen = {s: [d for w in v["watched"] for d in w["dips"] if trusted(d) and not d["beside a gap"]] for s, v in out.items()}
     print(f"{sum(s not in out for s in some)} not answered")
     print(f"{len(out)} stars: {sum(bool(v['sectors that covered it']) for v in out.values())} covered, {sum(bool(v['watched']) for v in out.values())} with a light curve, "
