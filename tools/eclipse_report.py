@@ -509,7 +509,7 @@ def text(folder, stars, gaia, commit):
     half = {s["star"]: next(p for p in s["periods"] if p[0] == "Half of it") for s in stars}
     rows, history = [], {SIX: "ASAS-SN's list, as ASASSN-V J013719.92+673209.6: a rotating star, uncertain, no period. One unconfirmed fade in Juenemann 2026. Kostov and others 2025: may eclipse, unchecked",
                          THREE: "Gaia DR4: eclipsing, 64.40 days. Kostov and others 2025: may eclipse, unchecked",
-                         FIVE: "Gaia DR4: eclipsing, no period. ATLAS: \"dubious\", 61.5 days. IJspeert and others 2024: candidate, 15.52 days"}
+                         FIVE: "Gaia DR4: eclipsing, no period. ATLAS: \"dubious\", 61.5 days. IJspeert and others 2024: candidate, no period in VizieR's part of it"}
     seen_tess = []
     for s in (six, three, five):
         for name, e, a in zip(("at phase 0", "second"), s["tess"], s["eclipses"]):
@@ -567,7 +567,7 @@ This report has not been peer reviewed.
 | {GIANT} | Its orbit (Gaia DR4), and a companion showing in its velocities (Gaia DR3). One fade, unconfirmed (Juenemann 2026, first released 17 December 2026) | That it eclipses, and repeats; the eclipses' period; the second eclipse; a comparison with Gaia's orbit; the dates to come |
 | {SIX} | Variable, as a possible rotating star (ASAS-SN). One fade, unconfirmed (Juenemann 2026). Picked out as one that may eclipse by a program searching TESS, unchecked and with no period (Kostov and others 2025) | Its period and both eclipses, which show that it eclipses |
 | {THREE} | Eclipsing, with a period of 64.40 days (Gaia DR4). Picked out by the same program, unchecked (Kostov and others 2025) | A corrected period; both eclipses |
-| {FIVE} | Eclipsing, with no period (Gaia DR4); "dubious" (ATLAS); an eclipsing candidate at 15.52 days, twice the period found here (IJspeert and others 2024) | Its period; both eclipses |
+| {FIVE} | Eclipsing, with no period (Gaia DR4); "dubious" (ATLAS); an eclipsing candidate, with no period in the part of the catalogue VizieR holds (IJspeert and others 2024) | Its period; both eclipses |
 
 "Added" means as far as the searches listed under Limits could tell. The measurements are Gaia's and ASAS-SN's, and TESS's in the section on its light.
 

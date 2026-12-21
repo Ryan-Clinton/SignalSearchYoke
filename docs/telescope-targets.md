@@ -46,7 +46,7 @@ Two searches of TESS's images by program had picked out many of these before: **
 | 4 | Yellow-white star, 6,325 K (LAMOST), 1,300 parsecs | **Known:** ASAS-SN, ASASSN-V J032634.44+420014.3, 5.3556 days; Gaia DR4 5.3569 | Nothing. The half period first given here was wrong | Nothing |
 | 2 | Yellow-white star, 960 parsecs | Gaia DR4: eclipsing, 4.0248 days. Kostov's unchecked list | Nothing but better timing | Nothing |
 | 3 | Hot star, 1,300 parsecs | Gaia DR4: eclipsing, 64.40 days. Kostov's unchecked list | The right period, 12.35408 days; both eclipses | Nothing a night would settle |
-| 5 | Hot star, about 10,000 K, 2,200 parsecs | IJspeert: candidate at 15.52 days, twice ours. Gaia DR4: eclipsing, no period | The right period, 7.758334 days; both eclipses | The same |
+| 5 | Hot star, about 10,000 K, 2,200 parsecs | IJspeert: candidate (no period in VizieR's part of the catalogue). Gaia DR4: eclipsing, no period | The right period, 7.758334 days; both eclipses | The same |
 | 6 | Yellow-white star, 6,200 K, 630 parsecs | ASAS-SN: a rotating star, uncertain. One fade, unconfirmed (Juenemann). Kostov's unchecked list | That it eclipses; 20.56433 days; both eclipses | The same |
 | 9 | White star, spectral type A0, 510 parsecs; masses near 1.7 and 0.7 Suns | Gaia DR3 and DR4: orbit of 50.70 ± 0.03 days. IJspeert: candidate, with a wrong period (4.174) | That it eclipses; 50.73298 days; both eclipses | Sizes and masses, from data that exist |
 
