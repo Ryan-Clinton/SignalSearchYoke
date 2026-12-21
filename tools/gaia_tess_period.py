@@ -200,6 +200,8 @@ def left(dips, fade, series, band=None):
     edge = np.r_[0, np.flatnonzero((np.diff(whole, axis=0) != 0).any(1)) + 1, len(spins)] if len(spins) else [0]
     out = []
     for k in edge[:-1]:                                        # one arrangement of the dips in turns, at the period that fits it best
+        if len(np.unique(whole[k])) < 2:                      # all in one turn (461846461935073024: two dips 0.03 days apart): no period to fit
+            continue
         period, start = (float(y) for y in np.polyfit(whole[k], events, 1, w=1 / close))
         if np.any(np.abs(events - start - whole[k] * period) > close + close[0]):
             continue
