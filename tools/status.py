@@ -22,7 +22,7 @@ Each part from its own records, each group of stars apart (no star is in two of 
   TelescopeYoke's askedfor.band_of() takes it) and says "at most": comparability needs TelescopeYoke's own records.
 
 The page ends with what it was made from: each record's checksum and when it last changed, the commit of this repository's code and of the
-shared folder, and the search rules in force (fades/rules.json). tests/test_status.py fails when a record on the machine no longer matches
+shared folder, and the search rules in force (fades/rules.json). tests/test_status_current.py fails when a record on the machine no longer matches
 the checksum written, so the page cannot quietly go stale where the records are.
 """
 import argparse

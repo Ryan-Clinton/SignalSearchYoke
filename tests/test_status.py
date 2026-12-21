@@ -1,6 +1,5 @@
 """tools/status.py: a good measurement is not a night of usual brightness unless it is long enough (docs/stellar-workflow.md)."""
 import json
-import os
 import sys
 import tempfile
 import unittest
@@ -124,19 +123,6 @@ class Page(unittest.TestCase):
                 self.assertIn("abc", out.read_text(encoding="utf-8"))
                 status.main(["--partial"])
                 self.assertNotIn("abc", out.read_text(encoding="utf-8"))
-
-    def test_the_page_matches_the_records_on_this_machine(self):
-        """docs/status.md must be written again whenever a record it was made from changes; on a machine without the records
-        (GitHub's) there is nothing to compare, and the test says so by skipping."""
-        written = status.written_from(status.OUT.read_text(encoding="utf-8"))
-        here = {name: status.checksum(status.FADES / name) for name in written if name in status.RECORDS and (status.FADES / name).exists()}
-        folder = os.environ.get("SSY_OBSERVING")
-        if "observing" in written and folder and (Path(folder) / "requests").is_dir():
-            here["observing"] = status.observing_checksum(Path(folder))
-        if not here:
-            self.skipTest("the records are not on this machine")
-        stale = {k: (written[k], v) for k, v in here.items() if written[k] != v}
-        self.assertFalse(stale, f"docs/status.md is out of date for {sorted(stale)}: run python tools/status.py")
 
 
 if __name__ == "__main__":
