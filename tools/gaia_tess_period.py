@@ -75,16 +75,18 @@ def two_kinds(dips, fade, series_for):
         series = series_for(float(np.median([d[1] for d in main])))
         theirs = series_for(float(np.median([d[1] for d in other])))
         at, long = np.array([d[0] for d in other]), max(np.median([d[2] for d in other]), 2 * BIN)
+        each = np.maximum(0.25 * np.array([d[2] for d in other]), 0.05)        # a long dip, two run together, has a middle less sure
+        mine = max(np.median([d[2] for d in main]), 2 * BIN)
         for p in left(main, fade, series):
             round_ = ((at - p["start"]) / p["period"]) % 1
             middle = float(np.angle(np.mean(np.exp(2j * np.pi * round_))) / (2 * np.pi) % 1)
             off = np.abs((round_ - middle + 0.5) % 1 - 0.5) * p["period"]
-            if np.any(off > max(0.25 * long, 0.05) * 2) or min(middle, 1 - middle) * p["period"] < long:
+            if np.any(off > 2 * each) or min(middle, 1 - middle) * p["period"] < long:
                 continue
             word = [verdict(*v) for v in turns(p["period"], p["start"] + middle * p["period"], long, theirs).values()]
             if "absent" in word or "disputed" in word:
                 continue
-            out.append({**p, "other kind": [round(middle, 4), round(float(long), 3)], "fade in": name if fade is not None else None,
+            out.append({**p, "length": round(float(mine), 3), "other kind": [round(middle, 4), round(float(long), 3)], "fade in": name if fade is not None else None,
                         "other kind seen": word.count("seen"), "other kind foretold": len(word)})
         if fade is None:
             break

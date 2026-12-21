@@ -41,6 +41,10 @@ class Period(unittest.TestCase):
         self.assertTrue(got)
         self.assertTrue(all(abs(g["period"] - period) < 0.01 and g["fade in"] == "shallower" for g in got))
         self.assertAlmostEqual(got[0]["other kind"][0], 1 - second, places=2)
+        self.assertEqual(got[0]["length"], 0.3)
+        # one of the other kind's dips two run together, long and its middle 0.25 days off: still at one place round
+        joined = [(d[0] + 0.25, d[1], 1.0, d[3]) if d[1] == 0.13 and k == 0 else d for k, d in enumerate(dips)]
+        self.assertTrue(tp.two_kinds(joined, fade, series))
         alone = tp.two_kinds(dips, None, series)
         self.assertTrue(alone and all(abs(g["period"] - period) < 0.01 for g in alone))
         # the shallower dips moved off one place round: no period

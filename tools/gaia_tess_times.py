@@ -194,7 +194,7 @@ def main(names):
         settled = v["settled"] or (s in BY_HAND and deep and {"start": deep[0][0], "period": BY_HAND[s]})
         if not settled or (names and s not in names):
             continue
-        long = max(float(np.median([d[2] for d in deep])), 0.1)
+        long = max(float(settled.get("length") or np.median([d[2] for d in deep])), 0.1)        # the kind the period was found from, where two
         light = lights(s, tess[s], stars[s])
         got = fit(light, settled["start"], settled["period"], long)
         if not got:
