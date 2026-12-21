@@ -61,7 +61,7 @@ stars and is run at the start of each spell of work), `gaia_orbit.py`, `gaia_vel
 grade is earned by chance), `gaia_tess_inject.py` (needs the `TESS_PRF` package; how often the pixel check names a star whose neighbour did the
 eclipsing: with eclipses drawn with TESS's measured star images, on 21 December 2026, the star was always named when
 it dims, and a neighbour was wrongly named the star in 4 of 396 tries, all under a pixel away), and `gaia_tess_times.py compare` (the same eclipses timed from MIT's light curves and
-from the images).
+from the images), and `gaia_tess_others.py` (other teams' TESS light curves, TGLC, CDIPS, QLP, TESS-SPOC and eleanor, of the stars whose eclipses rest on light made here from the images: are the same eclipses there? `tess_others.json`).
 
 ## The census side
 
