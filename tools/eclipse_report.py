@@ -97,11 +97,11 @@ def freeze(folder):
         row = ask(f"SELECT source_id, ra, dec, pmra, pmdec, ref_epoch, phot_g_mean_mag, parallax, parallax_error FROM gaiadr4.gaia_source WHERE source_id={int(star)}")[0]
         stars[star] |= {"gaia": row, "own_light": share(row, 16)}
     freeze_tess(folder)
-    freeze_earlier(folder)
     rows.sort(key=lambda r: (STARS.index(r[0]), float(r[4])))
     table(folder / "measurements.csv", ["gaia_dr4", "camera", "field", "band", "bjd_tdb", "magnitudes_fainter_than_usual", "error", "usual_magnitude"], rows)
     orbit = ask(f"SELECT * FROM gaiadr4.nss_two_body_orbit WHERE source_id={GIANT}")[0]
     (folder / "gaia.json").write_text(json.dumps({"stars": stars, "orbit": orbit}, indent=1), encoding="utf-8")
+    freeze_earlier(folder)
     return raw
 
 
