@@ -17,7 +17,7 @@ import numpy as np
 import requests
 
 from gaia_fades_period import HERE
-from gaia_tess import EDGE, watch
+from gaia_tess import EDGE, trusted, watch
 from gaia_tess_pixels import cutout
 
 BRIGHT = 6.0                    # times the sky's usual scatter above its middle: left out
@@ -133,7 +133,7 @@ def planted(stars, checked, seed=3):
 
 
 def sure(w):
-    return [d for d in w["dips"] if d["in both"] and not d["beside a gap"]]
+    return [d for d in w["dips"] if trusted(d) and not d["beside a gap"]]
 
 
 def main(args):

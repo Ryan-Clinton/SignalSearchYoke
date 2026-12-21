@@ -19,7 +19,7 @@ import numpy as np
 
 from gaia_fades_confidence import measured
 from gaia_fades_period import HERE
-from gaia_tess import BIN, curves
+from gaia_tess import BIN, curves, trusted
 
 LEAST, MOST = 0.5, 2000.0       # days
 ALIKE = 0.5                     # a dip counts if it is this share of the deepest one or more
@@ -41,8 +41,8 @@ WAYS = 200                      # more ways than this to part the dips by place 
 
 
 def eclipses(watched, alike=ALIKE):
-    """[(middle, depth, length in days)] of the dips that are in both light curves, the pieces of one joined, `alike` the share of the deepest one kept."""
-    some = sorted((d["mjd"], d["depth"], d["hours"] * BIN, d["beside a gap"]) for w in watched for d in w["dips"] if d["in both"])
+    """[(middle, depth, length in days)] of the dips that are in both light curves (or steady around in the light as measured, `gaia_tess.trusted`), the pieces of one joined, `alike` the share of the deepest one kept."""
+    some = sorted((d["mjd"], d["depth"], d["hours"] * BIN, d["beside a gap"]) for w in watched for d in w["dips"] if trusted(d))
     out = []
     for at, depth, long, gap in some:
         if out and at - out[-1][0] < 0.5 * (long + out[-1][2]) + 0.15:
@@ -302,7 +302,7 @@ def main(names):
     chance = names == ["chance"]
     kept = {n: json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("tess", "periods")}
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
-    jobs = [(stars[s], kept["periods"][s]["fade"], v) for s, v in kept["tess"].items() if s in kept["periods"] and (chance or not names or s in names) and any(d["in both"] for w in v["watched"] for d in w["dips"])]
+    jobs = [(stars[s], kept["periods"][s]["fade"], v) for s, v in kept["tess"].items() if s in kept["periods"] and (chance or not names or s in names) and any(trusted(d) for w in v["watched"] for d in w["dips"])]
     if chance:
         found = json.loads((HERE / "tess_periods.json").read_text(encoding="utf-8"))
         with ProcessPoolExecutor(8) as pool:

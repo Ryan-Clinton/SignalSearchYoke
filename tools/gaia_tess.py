@@ -25,6 +25,8 @@ BIN = 1 / 24                    # days
 ERRORS, LEAST, RUN = 5, 0.003, 2          # a dip: so many errors and magnitudes down, in so many hours in a row
 EDGE = 0.5                      # days: beside a gap TESS's light is often false
 TESS_MJD = 56999.5              # BTJD to BJD - 2400000.5
+AROUND, SIDE = (0.25, 1.5), 12  # days either side of a dip, and hours there at least, where the light as measured must be steady
+STEADY = 0.1                    # of the dip's depth: how far the two sides may differ, and scatter, for a dip in the light as measured only to count
 
 
 def mast(service, **more):
@@ -105,6 +107,27 @@ def one(x):
     return star, out
 
 
+def steady(t, raw, middle, hours):
+    """Whether the light as measured is level and quiet either side of a dip (AROUND, SIDE hours or more each side, STEADY of its depth). Taking slow
+    changes out took out eclipses of ten hours and more as well (1972169512563266560: 0.20 mag for 40 hours, twice, gone from the flattened light), so
+    a dip in the light as measured only is kept where nothing around it drifts, as a fault's would."""
+    hour = np.floor(t / BIN)
+    at, first = np.unique(hour, return_index=True)
+    m, h = np.array([np.median(x) for x in np.split(raw, first[1:])]), (at + 0.5) * BIN
+    half = hours * BIN / 2
+    sides = [m[(d > AROUND[0]) & (d < AROUND[1])] for d in (middle - half - h, h - middle - half)]
+    if min(len(x) for x in sides) < SIDE:
+        return False
+    deep = float(np.max(m[np.abs(h - middle) <= half])) - float(np.median(np.r_[sides[0], sides[1]])) if np.any(np.abs(h - middle) <= half) else 0
+    both = np.r_[sides[0], sides[1]]
+    return bool(deep > 0 and abs(np.median(sides[0]) - np.median(sides[1])) < STEADY * deep and 1.4826 * np.median(np.abs(both - np.median(both))) < STEADY * deep)
+
+
+def trusted(d):
+    """A dip in both light curves, or in the light as measured only with it steady around (`steady`)."""
+    return d["in both"] or d.get("steady in raw", False)
+
+
 def watch(sector, light):
     t, raw, flat = light
     if len(t) < 100:
@@ -112,7 +135,7 @@ def watch(sector, light):
     (a, noise, hours), (b, *_) = dips(t, raw), dips(t, flat)
     return {"sector": sector, "mjd": [round(float(t[0]), 1), round(float(t[-1]), 1)], "days measured": round(hours * BIN, 1),
             "least depth seen": round(max(ERRORS * noise, LEAST), 4), "dips": [{"mjd": d[0], "depth": d[1], "hours": d[2], "beside a gap": d[3],
-            "in both": any(abs(d[0] - e[0]) < 0.3 for e in b)} for d in a], "slow change": round(float(np.ptp(np.percentile(raw, [5, 95]))), 4)}
+            "in both": any(abs(d[0] - e[0]) < 0.3 for e in b), "steady in raw": steady(t, raw, d[0], d[2])} for d in a], "slow change": round(float(np.ptp(np.percentile(raw, [5, 95]))), 4)}
 
 
 PROVISIONAL = ("one survey", "orbit", "possible", "conflicted")      # explained only weakly, or contradicted: TESS may settle them
@@ -147,7 +170,7 @@ def main(names):
                     path.write_text(json.dumps(out, indent=1), encoding="utf-8")
                 if n % 10 == 0 or n == len(left):
                     print(f"{n} of {len(left)} stars asked, {len(out)} answered", flush=True)
-    seen = {s: [d for w in v["watched"] for d in w["dips"] if d["in both"] and not d["beside a gap"]] for s, v in out.items()}
+    seen = {s: [d for w in v["watched"] for d in w["dips"] if trusted(d) and not d["beside a gap"]] for s, v in out.items()}
     print(f"{sum(s not in out for s in some)} not answered")
     print(f"{len(out)} stars: {sum(bool(v['sectors that covered it']) for v in out.values())} covered, {sum(bool(v['watched']) for v in out.values())} with a light curve, "
           f"{sum(len(d) > 0 for d in seen.values())} with a dip that is in both and not beside a gap")

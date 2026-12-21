@@ -33,6 +33,18 @@ class Tess(unittest.TestCase):
         self.assertTrue(8 <= dip[2] <= 11 and not dip[3])
         self.assertTrue(gt.dips(t, quiet + 0.03 * (np.abs(t - 59011.8) < 0.1))[0][0][3])
 
+    def test_a_dip_in_the_light_as_measured_only_counts_where_it_is_steady_around(self):
+        import gaia_tess as gt
+        t = 60550 + np.arange(0, 10, 1 / 720)
+        noise = np.random.default_rng(3).normal(0, 0.002, len(t))
+        eclipse = 0.2 * np.clip(1 - np.abs(t - 60555) / 0.8, 0, 1)                 # 40 hours long, 0.2 deep
+        self.assertTrue(gt.steady(t, noise + eclipse, 60555, 40))
+        drift = noise + eclipse + 0.05 * (t - 60550)                               # the light wandering, as a fault's does
+        self.assertFalse(gt.steady(t, drift, 60555, 40))
+        self.assertFalse(gt.steady(t[t < 60555.5], (noise + eclipse)[t < 60555.5], 60555, 40))   # one side not measured
+        self.assertTrue(gt.trusted({"in both": False, "steady in raw": True}))
+        self.assertFalse(gt.trusted({"in both": False}))
+
 
 if __name__ == "__main__":
     unittest.main()
