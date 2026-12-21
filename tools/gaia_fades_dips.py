@@ -2,6 +2,8 @@
 
     python tools/gaia_fades_dips.py        data/analysis/gaia_overlap/fades/dips.json
     python tools/gaia_fades_dips.py single dips_single.json, of the stars in periods_single.json (fades Gaia measured once) it could not time
+    python tools/gaia_fades_dips.py alone  dips_alone.json, of the stars whose every fade Gaia measured once, no other survey measured then, and all
+                                           of Gaia's bands support (single.json)
 
 That search is timed from the middle of one fade in Gaia. A close pair whose eclipses take up a good part of its orbit, or whose fade Gaia caught
 at an edge, fails it. Here ASAS-SN's and ZTF's measurements are each folded at every period from a quarter of a day to 40 days, and the box that
@@ -105,7 +107,11 @@ def one(x):
 
 def main(which=""):
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
-    periods = json.loads((HERE / f"periods{which}.json").read_text(encoding="utf-8"))
+    if which == "_alone":
+        single = json.loads((HERE / "single.json").read_text(encoding="utf-8"))
+        periods = {s: {} for s, v in single.items() if v["standing"] == "no other measurement, all bands"}
+    else:
+        periods = json.loads((HERE / f"periods{which}.json").read_text(encoding="utf-8"))
     path = HERE / f"dips{which}.json"
     done = {s: settled(v) for s, v in kept_by(path, RULES).items()}
     path.write_text(json.dumps(done, indent=1), encoding="utf-8")
@@ -120,4 +126,4 @@ def main(which=""):
 
 if __name__ == "__main__":
     os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")          # for the workers, one thread each
-    main("_single" if "single" in sys.argv[1:] else "")
+    main(next((f"_{a}" for a in sys.argv[1:] if a in ("single", "alone")), ""))
