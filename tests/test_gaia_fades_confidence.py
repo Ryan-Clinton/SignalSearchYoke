@@ -74,6 +74,21 @@ class Confidence(unittest.TestCase):
         self.assertEqual((kept["d"]["level"], kept["d"]["level from the searches"]), ("conflicted", "repeating"))
         self.assertEqual(fc.searches_only(kept)["d"]["level"], "repeating")
 
+    def test_a_conflict_looked_at_again_takes_that_level(self):
+        import gaia_fades_confidence as fc
+        timed = {s: {"middle": 59000.0, "period": 10.0, "length": 0.4, "covariance": [[1e-8, 0], [0, 1e-10]], "eclipses": [{"depth": 0.1}] * 2} for s in "de"}
+        pixels = {s: {"could be it": [s]} for s in "de"}
+        periods = {s: {"fade": {"mjd": [58004.0], "depth": 0.1}} for s in "de"}
+        out = {s: {"by": "one fade", "level": "one survey"} for s in "de"}
+        with mock.patch.object(fc, "HERE", Path(self.enterContext(tempfile.TemporaryDirectory()))) as here:
+            for n, v in (("bands", {"e": {"verdict": "supported by all bands"}}), ("tess_times", timed), ("tess_pixels", pixels), ("conflicts", {"e": {"level": "not explained"}})):
+                (here / f"{n}.json").write_text(json.dumps(v), encoding="utf-8")
+            fc.whole(out, periods)
+            kept = json.loads((here / "confidence.json").read_text(encoding="utf-8"))
+        self.assertEqual(kept["d"]["level"], "conflicted")
+        self.assertEqual((kept["e"]["level"], kept["e"]["looked at again"], kept["e"]["level from the searches"]), ("not explained", "not explained", "one survey"))
+        self.assertEqual(kept["e"]["colours in Gaia"], "supported by all bands")
+
     def test_a_survey_that_sees_nothing_there_counts_against(self):
         import gaia_fades_confidence as fc
         sees = {"as good at random": 0.0, "errors": 20, "eclipses": [3, 9], "in the middle": 5, "normal there": 0}

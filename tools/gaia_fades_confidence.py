@@ -27,6 +27,7 @@ not explained               the rest, with why: an eclipsing pair whose eclipses
 import json
 import os
 import sys
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -236,7 +237,8 @@ def searches_only(kept):
 def whole(out, periods):
     """Adds TESS's word and the stars left to the searches' record, writes confidence.json, and counts."""
     bands = json.loads((HERE / "bands.json").read_text(encoding="utf-8"))
-    timed, pixels, tess = ({} if not (HERE / f"{n}.json").exists() else json.loads((HERE / f"{n}.json").read_text(encoding="utf-8")) for n in ("tess_times", "tess_pixels", "tess"))
+    timed, pixels, tess, again = ({} if not (HERE / f"{n}.json").exists() else json.loads((HERE / f"{n}.json").read_text(encoding="utf-8"))
+                                  for n in ("tess_times", "tess_pixels", "tess", "conflicts"))
     for star, x in periods.items():
         said = tess_says(star, x["fade"], timed, pixels, tess.get(star, {}).get("own light", 1.0))
         if star in out:
@@ -248,7 +250,11 @@ def whole(out, periods):
                 if said[0].startswith("eclipses in TESS") and was in WEAKER:
                     out[star] = {**out[star], "level from the searches": was, "level": said[0]}
                 elif said[0] == "not explained" and said[1]["pixels say"] == [star]:
-                    out[star] = {**out[star], "level from the searches": was, "level": "conflicted"}
+                    # looked at again by tools/gaia_tess_conflicts.py: Gaia's own eclipses, then Gaia's orbit
+                    out[star] = {**out[star], "level from the searches": was, "level": again[star]["level"] if star in again else "conflicted",
+                                 **({"looked at again": again[star]["level"]} if star in again else {})}
+                    if out[star]["level"] == "not explained":
+                        out[star]["colours in Gaia"] = bands.get(star, {}).get("verdict")
             continue
         out[star] = {"by": "TESS" if said and said[0].startswith("eclipses in TESS") else None, "level": said[0] if said else "not explained",
                      **({"TESS": said[1]} if said else {}), "colours in Gaia": bands.get(star, {}).get("verdict")}
@@ -257,9 +263,10 @@ def whole(out, periods):
     rest = [v for v in out.values() if v["level"] == "not explained"]
     lifted, against = (sum(v["by"] not in ("TESS", None) and w(v) for v in out.values()) for w in (lambda v: "level from the searches" in v, lambda v: "why" in v.get("TESS", {})))
     print(f"Of those a search explained: TESS bears out and lifts {lifted}, and says otherwise of {against}, "
-          f"{sum(v['level'] == 'conflicted' for v in out.values())} of them its own eclipses (conflicted)")
+          f"{sum(v['level'] == 'conflicted' or 'looked at again' in v for v in out.values())} of them its own eclipses, of which looked at again (gaia_tess_conflicts.py): "
+          + (", ".join(f"{w} {n}" for w, n in Counter(v["looked at again"] for v in out.values() if "looked at again" in v).items()) or "none"))
     print(f"{len(tess)} more eclipse in TESS, the star itself, with Gaia's fade in an eclipse; {len(rest)} of {len(out)} are not explained: "
-          + ", ".join(f"{w} {[v['colours in Gaia'] for v in rest].count(w)}" for w in dict.fromkeys(v["colours in Gaia"] for v in rest)))
+          + ", ".join(f"{w} {[v.get('colours in Gaia') for v in rest].count(w)}" for w in dict.fromkeys(v.get("colours in Gaia") for v in rest)))
     for v in rest:
         if "TESS" in v:
             print(f"  open after TESS: {v['TESS']['why']}, {v['TESS']['period']:.4f} days, {v['TESS']['hours from the fade to an eclipse']} h")
