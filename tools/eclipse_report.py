@@ -644,6 +644,7 @@ def make():
 
 def text(folder, stars, gaia, commit):
     from scipy.stats import chi2
+    draft = "--draft" in sys.argv
     big, six, three, five = stars
     deep, shallow = big["eclipses"]
     soon, later = shallow["next"][0], deep["next"][0]
@@ -693,7 +694,7 @@ def text(folder, stars, gaia, commit):
     hours, minutes = int(ra / 15), int(ra * 4 % 60)
     degrees, arc = int(dec), int(dec * 60 % 60)
     place = f"RA {hours}h {minutes:02d}m {ra * 240 % 60:.1f}s, Dec +{degrees}° {arc:02d}′ {dec * 3600 % 60:.0f}″ (J2000)"
-    return f"""## Summary
+    return f"""{"**DRAFT of version 1.2, not published or deposited: it awaits review. The published version is 1.1.**" + chr(10) + chr(10) if draft else ""}## Summary
 
 **A giant star eclipsed every {pm(deep['period'], deep['period_error'], 1)} days, about 4.3 years.** Gaia DR4 {GIANT} (TYC 3625-1772-1) fades by {depth(deep)} mag for
 {deep['whole']:.0f} days, and between those eclipses by {depth(shallow)} mag for {shallow['whole']:.0f} days. Three deep eclipses were observed, in October 2017, January 2022 and April 2026. Gaia measured an
@@ -729,7 +730,7 @@ stars and gave first guesses, but was not used in the timing.
 |---|---|---|---|---|
 {chr(10).join(used)}
 
-**The fit.** One shape, straight in and out with a flat floor no longer than the whole, was fitted to all of a star's eclipses. Errors come from fitting again to whole eclipses drawn at random with repeats. Where no measurement falls in an eclipse's bottom, a flat floor and a pointed one fit as well, and a fit can stop anywhere between them; so the floor's share of the eclipse is stepped from 0 to 98 per cent, the rest fitted again at each step, and the depth is given as the range within 1 in chi-square of the best where that is wider than its error.
+**The fit.** One shape, straight in and out with a flat floor no longer than the whole, was fitted to all of a star's eclipses. Errors come from fitting again to whole eclipses drawn at random with repeats. Where no measurement falls in an eclipse's bottom, a flat floor and a pointed one fit as well, and a fit can stop anywhere between them; so the floor's share of the eclipse is stepped from 0 to 98 per cent, the rest fitted again at each step by the same robust misfit, and the depth is given as the range of depths whose misfit is within one unit of the measurements' own scatter of the best (the profile's rule of 1 in chi-square, with the scatter taken from the fit, since ASAS-SN's stated errors are too small), where that is wider than its error. The range is the depths the measurements hardly tell apart, not a confidence interval. Each error comes from the random draws, every one of them fitted the same way as the fit itself.
 
 **The giant is treated apart,** since it has had few eclipses. One counts as seen only if its nights' medians were down by at least half the depth, and by 3 times the usual scatter, on three nights or more. Each is then timed by itself, and the period and its error come from
 those times. Times are BJD (TDB) in the fits and tables, and UTC as seen from Earth in the predictions.
@@ -823,7 +824,7 @@ The dates of all four to the end of 2029, and the giant's in 2030, are in `predi
 
 ## Data and code
 
-The record on Zenodo holds:
+{'This is a draft: nothing of it is deposited, and the record below is what a deposit would hold.' if draft else 'The record on Zenodo holds:'}
 
 - `measurements.csv`: every ASAS-SN measurement used in the fits, as magnitudes from the star's usual. `gaia.json`: the rows of Gaia DR4 used.
 - `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables.
