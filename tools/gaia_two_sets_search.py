@@ -2,6 +2,7 @@
 
     python tools/gaia_two_sets_search.py        data/analysis/gaia_overlap/fades/two_sets_search.json
     python tools/gaia_two_sets_search.py fit    two_sets_fit.json: the one-set periods put to TESS's eclipse fit and to Gaia's fade
+    python tools/gaia_two_sets_search.py pixels two_sets_pixels.json: whose pixels the eclipses of those with a fade come from
 
 The test, fixed before it is run on any star but 1999901841509457536, where the way was found (22 December 2026):
 
@@ -19,6 +20,10 @@ TESS's light by `gaia_tess_times.fit`, started at the set's first dip and period
 faint times, put on TDB as `gaia_tess_times` does) then lies **in an eclipse** if within half the fitted length and 3 errors of a foretold middle, at
 the period or, for an eclipse of the other kind, half a turn on; **outside** otherwise. **Not timed** if the fit holds fewer than 3 eclipses; **no fade to place** where periods.json has none (found when the run reached one). A period
 that times the dips and holds the fade is the star's eclipse only once its pixels say so, which is the step after.
+
+`pixels`, fixed after the fit and before any pixel is read (22 December 2026): each star of two_sets_fit.json with a fade is fitted again as there
+and its eclipses put to TESS's pixels by `gaia_tess_pixels.whose_kind`; the verdict is the pixel tool's: the star itself, the star or others, or not
+the star.
 """
 import json
 
@@ -115,6 +120,37 @@ def fit_all():
     (HERE / "two_sets_fit.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+def pixels():
+    import gaia_tess_pixels as px
+    from gaia_ground import around
+    from gaia_tess_times import fit, lights
+    timed = json.loads((HERE / "two_sets_fit.json").read_text(encoding="utf-8"))
+    searched = json.loads((HERE / "two_sets_search.json").read_text(encoding="utf-8"))
+    periods = json.loads((HERE / "tess_periods.json").read_text(encoding="utf-8"))
+    periods = periods.get("stars", periods)
+    kept = {"tess": json.loads((HERE / "tess.json").read_text(encoding="utf-8"))}
+    stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
+    out = {}
+    for s, g in timed.items():
+        if g["verdict"] not in ("in an eclipse", "outside"):
+            continue
+        period = searched[s]["first"]["period"]
+        dips = sorted(periods[s]["dips"])
+        c = np.angle(np.mean([np.exp(2j * np.pi * d[0] / period) for d in dips])) / (2 * np.pi)
+        inside = [d for d in dips if abs((d[0] / period - c + 0.5) % 1 - 0.5) < NEAR]
+        x = stars[s]
+        got = fit(lights(s, kept["tess"][s], x), inside[0][0], period, float(np.median([d[2] for d in inside])))
+        near = [r for r in around(x, 1.6 * px.SIZE * px.PIXEL / 2 / 3600, "AND phot_g_mean_mag < 19") if r["phot_g_mean_mag"]]
+        places = {r["source_id"]: r for r in px.ask_places([r["source_id"] for r in near])}
+        order = sorted(near, key=lambda r: r["source_id"] != s)
+        whose = {}
+        px.whose_kind(s, got, "", x, places, order, kept, whose, HERE / "two_sets_pixels_work.json")
+        left = whose.get(s, {}).get("could be it")
+        out[s] = {"fade": g["verdict"], "could be it": left,
+                  "verdict": "no sector" if left is None else "the star itself" if left == [s] else "the star or others" if s in left else "not the star"}
+        (HERE / "two_sets_pixels.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     import sys
-    fit_all() if sys.argv[1:2] == ["fit"] else main()
+    {"fit": fit_all, "pixels": pixels}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
