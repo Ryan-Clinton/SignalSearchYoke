@@ -311,6 +311,9 @@ What it says, and does not:
 - **The heavy dark companion** mark found none in either group. Gaia gives a flux ratio for 245,332 of its 2,015,600 mass solutions, and the mark asked for one under 0.1, so it could only find those. It is left as fixed.
 - **Infrared**: as common among the unlisted as the listed. The two are 2062383028561022848 (G 12.7, eclipses every 15.74 days, an SB1 orbit of 14.07 days, W1-W3 rare as 0.0011) and 2075577893959407744 (G 13.5, 2.19 days, 0.0010).
 - **Light that does more**: all 26 are among the stars studied in the hunt for fades (`gaia_north.py study`), so nothing new.
+- **False wobbles, tested as fixed beforehand** (7f0300c). Among all 2,331 pairs whose light-centre orbit is over three times the eclipses' period, the orbit's size in au falls a little with the eclipses' depth (Spearman rho -0.07, p 0.0005); it does not rise, so by the rule the wobbles are not taken as made by the light. The share of pairs with such an orbit falls with depth too (15%, 12%, 9% for depths 0.1 to 0.2, 0.2 to 0.4 and deeper).
+- **But an orbit is common.** DR4 gives a sound light-centre orbit (significance 5 or more, fit under 3) to 1,539,710 of the 7,493,153 northern stars to G 14, 21%. Of the eclipsing pairs, 7.8% have a sound one longer than three times the eclipses' period: 154 of the unlisted (9.1%) and 7.7% of the listed. So these are most likely ordinary triple stars, a pair with a third star round it (`north/outer_orbits.json`). Each says how early and late its eclipses must come as the pair goes round the third, which TESS's eclipse times can test.
+
 - **Long periods** are fourteen times commoner among the unlisted. That is what lists that grew from surveys of short-period stars would leave, so by itself it says nothing about the stars.
 
 ## What this cannot say
