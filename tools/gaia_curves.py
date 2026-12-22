@@ -62,32 +62,32 @@ def address(source_id):
     return format(face, "X") + digits
 
 
-def bulk_folders():
-    """The bulk files of each region."""
+def bulk_folders(base=BULK):
+    """The bulk files of each region (of the epoch photometry, or of another of DR4's bulk tables at `base`)."""
     folders = collections.defaultdict(list)
-    for line in get(BULK + "_data_file_sizes.txt").decode().splitlines():
+    for line in get(base + "_data_file_sizes.txt").decode().splitlines():
         path = line.split("\t")[0].removeprefix("./")
         if "region=" in path:
             folders[path.split("region=")[1].split("/")[0]].append(path)
     return folders
 
 
-def blocks(source_id, folders, columns):
+def blocks(source_id, folders, columns, base=BULK):
     """The blocks of the bulk files that hold a star, its neighbours in them too."""
     import fsspec                       # here, so that judge needs only requirements.txt
     import pyarrow.parquet as pq
     region = max((r for r in folders if address(source_id).startswith(r)), key=len)
     for path in sorted(folders[region]):
-        tail = get(BULK + path, "-8")
+        tail = get(base + path, "-8")
         size = struct.unpack("<i", tail[:4])[0]
-        meta = pq.read_metadata(io.BytesIO(b"PAR1" + get(BULK + path, f"-{size + 8}")[:size] + tail))
+        meta = pq.read_metadata(io.BytesIO(b"PAR1" + get(base + path, f"-{size + 8}")[:size] + tail))
         column = meta.schema.to_arrow_schema().get_field_index("source_id")
         spans = [meta.row_group(g).column(column).statistics for g in range(meta.num_row_groups)]
         if min(s.min for s in spans) > source_id:
             break
         for g, s in enumerate(spans):
             if s.min <= source_id <= s.max:
-                with fsspec.open(BULK + path, block_size=2 ** 22).open() as f:
+                with fsspec.open(base + path, block_size=2 ** 22).open() as f:
                     yield pq.ParquetFile(f).read_row_group(g, columns=["source_id", *columns])
 
 
