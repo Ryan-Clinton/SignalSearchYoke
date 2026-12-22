@@ -115,7 +115,7 @@ def text(got, commit, draft):
     apart = (periods[1][0] - periods[0][0]) / np.hypot(periods[0][1], periods[1][1]) if len(periods) == 2 else None
     return f"""{"**DRAFT, not published: it awaits review.**" + chr(10) + chr(10) if draft else ""}## Summary
 
-Gaia DR4 {STAR} (G {float(s['phot_g_mean_mag']):.1f}, BP−RP {float(s['bp_rp']):.2f}) is a red giant eclipsed every {f['period'][0]:.1f} ± {f['period'][1]:.1f} days. Its main
+Gaia DR4 {STAR} (G {float(s['phot_g_mean_mag']):.1f}, BP−RP {float(s['bp_rp']):.2f}; about {float(s['teff']):,.0f} K and log g {float(s['logg']):.1f} by Gaia DR4, so a red giant) is eclipsed every {f['period'][0]:.1f} ± {f['period'][1]:.1f} days. Its main
 eclipse lasts about {2 * f['half_length'][0]:.0f} days and is {f['depth'][0]:.2f} mag deep. The next is foretold for **{a['utc']} UTC ± {a['error_h']:.0f} hours**: from about
 {a['begins'][:6]} to {a['ends'][:6]} 2027. This note gives the forecast before the eclipse, so that it can be tested.
 
@@ -128,7 +128,7 @@ before it. The errors are the spread of the fits made leaving out each eclipse i
 
 | Eclipse | Middle (BJD TDB − 2400000.5) | Seen |
 |---|---|---|
-{chr(10).join(f"| {'main' if e['which'] == 'main' else 'second'} | {e['bjd']:.2f} | {e['verdict']}, {e['measurements_at_half_depth']} measurements at half its depth or deeper |" for e in got['eclipses'])}
+{chr(10).join(f"| {'main' if e['which'] == 'main' else 'second'} | {e['bjd']:.2f} | {e['verdict']}, {e['measurements_at_half_depth']} measurement{'' if e['measurements_at_half_depth'] == 1 else 's'} at half its depth or deeper |" for e in got['eclipses'])}
 
 With each eclipse left out in turn, the period is {', '.join(f'{x:.2f}' for x in got['period_without_each_eclipse'])} days.
 
