@@ -65,7 +65,7 @@ counts. Five nights of usual brightness, before 8 or after 26 January, are wante
 | Brightness | G 11.5; g 12.5 and V 11.9 in the report |
 | Depth | 0.10 ± 0.01 mag (the shallow eclipse) |
 | Length | 17 days in the report; the request asks for 4 to 20 March |
-| Middle | 12 March 2027, about 06:40 UTC, give or take 22 hours |
+| Middle | 12 March 2027, about 05:50 UTC, give or take 21 hours |
 | Window | begins 3 or 4 March, ends 20 March |
 | Period | 1,556.1 ± 0.3 days |
 | Nights of usual brightness wanted | six |
@@ -75,7 +75,7 @@ counts. Five nights of usual brightness, before 8 or after 26 January, are wante
 The giant of the [published eclipsing-binary report](../four-eclipsing-pairs/): eclipsed every 1,556.1 days, about 4.3
 years, by 0.26 mag for 13 days, and between those eclipses by 0.10 mag. Its shallow eclipse was seen well only in 2018.
 Its return in December 2022 was checked after the fact: on the one night well inside it, 2 December 2022, the star was
-down by 0.058 mag where 0.059 ± 0.013 was predicted. That rests mostly on one night. March 2027 is the full test.
+down by 0.058 mag where 0.058 ± 0.012 was predicted. That rests mostly on one night. March 2027 is the full test.
 
 **What it would settle:** whether the eclipse comes when predicted, and the first good cover of the shallow eclipse's
 whole shape. No complete cover of either of its eclipses was found.
@@ -84,7 +84,7 @@ whole shape. No complete cover of either of its eclipses was found.
 2027. A missed night costs little. At 0.1 mag the nights must agree with each other to 1 or 2 per cent, so several nights
 well before the eclipse, with the same filter, exposure and pointing, are worth more than anything on the night itself.
 The star is bright: keep exposures short enough not to fill the camera's wells. No neighbour within 20 arcseconds matters.
-The next deep eclipse is centred on 3 August 2030, give or take 12 hours.
+The next deep eclipse is centred on 3 August 2030, give or take 14 hours.
 
 [The star's own page](../tyc-3625-1772-1/).
 
@@ -164,7 +164,8 @@ binaries. SignalSearchYoke, ryanclinton.uk. https://ryanclinton.uk/astro/signals
 22 December 2026).
 
 The March 2027 eclipse is from the published report: Four eclipsing binary stars characterised with Gaia DR4 and
-ASAS-SN, version 1.1, doi:10.5281/zenodo.25485507 (version 1.0, doi:10.5281/zenodo.25430223).
+ASAS-SN, version 1.2, doi:10.5281/zenodo.25539040 (version 1.1, doi:10.5281/zenodo.25485507; version 1.0,
+doi:10.5281/zenodo.25430223).
 
 
 Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/observing-2027.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).

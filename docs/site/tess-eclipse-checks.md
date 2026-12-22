@@ -7,7 +7,7 @@ subject = "eclipsing"
 author = "Ryan Clinton, independent researcher"
 based_on = ["https://doi.org/10.17909/t9-r086-e880", "https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/"]
 +++
-**Status:** The method and its tests; the four published stars' TESS timings are from the report version 1.1, [doi:10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507); the rest is ongoing research. Independent research, not peer reviewed.
+**Status:** The method and its tests; the four published stars' TESS timings are from the report version 1.2, [doi:10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040); the rest is ongoing research. Independent research, not peer reviewed.
 
 **Gaia caught a star fading. Was it an eclipse, and if so, whose? TESS, which watches
 each patch of sky it observes for weeks at a time, with gaps between, rather than on a few passes, can often answer both. This page is how SignalSearchYoke uses TESS to test
@@ -15,8 +15,8 @@ eclipsing binaries found from Gaia DR4 fades: finding the period, timing the ecl
 star that dims in TESS's pixels, with the checks that say how far each step can be trusted.**
 
 Part of this is published, in the TESS section of the report
-[Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN](../four-eclipsing-pairs/) (version 1.1,
-[doi:10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507)). The rest is ongoing work, recorded with its
+[Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN](../four-eclipsing-pairs/) (version 1.2,
+[doi:10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040)). The rest is ongoing work, recorded with its
 dates in [gaia-fades.md](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/gaia-fades.md#what-tess-saw-of-the-stars-with-no-explanation)
 and run in the order of [the stellar workflow](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/stellar-workflow.md),
 steps 9 to 13.
@@ -114,8 +114,8 @@ not used in the fits. Each kind of eclipse was timed by itself:
 
 | Gaia DR4 | TIC | Eclipse | Eclipses in TESS | Period in TESS, days | Period from ASAS-SN, days |
 |---|---|---|---|---|---|
-| 519576350012736640 | 278856234 | at phase 0 | 6 | 20.564319 ± 0.000011 | 20.564346 ± 0.000031 |
-| 519576350012736640 | 278856234 | second | 11 | 20.564339 ± 0.000005 | 20.564346 ± 0.000031 |
+| 519576350012736640 | 278856234 | at phase 0 | 6 | 20.564319 ± 0.000011 | 20.564350 ± 0.000031 |
+| 519576350012736640 | 278856234 | second | 11 | 20.564339 ± 0.000005 | 20.564350 ± 0.000031 |
 | 523649593913651072 | 283142658 | at phase 0 | 7 | 12.354090 ± 0.000005 | 12.354078 ± 0.000009 |
 | 523649593913651072 | 283142658 | second | 7 | 12.354073 ± 0.000006 | 12.354078 ± 0.000009 |
 | 2198402757348761344 | 329760374 | at phase 0 | 21 | 7.758335 ± 0.000002 | 7.758320 ± 0.000013 |
@@ -123,7 +123,7 @@ not used in the fits. Each kind of eclipse was timed by itself:
 
 The six fitted middles agree with ASAS-SN's ephemerides within 0.6 nominal combined errors. Each of the 72 timed
 eclipses was also compared by itself: all 72 are within 2 nominal combined errors, the furthest 1.9 away. TESS's
-periods agree with ASAS-SN's within 1.2 errors, with errors 2 to 8 times smaller. TESS also settled which eclipse of
+periods agree with ASAS-SN's within 1.2 errors, with errors 1.5 to 7.6 times smaller. TESS also settled which eclipse of
 519576350012736640 is the deeper, in its red light, in 4 of the 4 sectors that saw both kinds: the second, 0.668 ±
 0.012 mag against 0.579 ± 0.007. The errors are combined as if independent, though ASAS-SN's epoch and period errors
 may be correlated.
@@ -203,12 +203,11 @@ stars are firm by eclipses in TESS and 4 are joint fits. The words are defined i
   curve yet: 56 stars with covered sectors had none from MIT when read again.
 - **A joint fit is not an independent test**, and is never reported as one.
 - **The steps have had blind spots,** four of them found and mended on 21 December 2026; others may remain.
-- **Ongoing work is not reviewed.** Only the report's TESS section is published; a corrected version of that report is
-  being prepared and reviewed, and until then its numbers here are those of version 1.1.
+- **Ongoing work is not reviewed.** Only the report's TESS section is published.
 
 ## Data you can use
 
-The [version 1.1 record on Zenodo](https://zenodo.org/records/25485507) holds the TESS light curves the report timed,
+The [version 1.2 record on Zenodo](https://zenodo.org/records/25539040) holds the TESS light curves the report timed,
 as MAST serves them, the latest version of each sector (`hlsp_qlp_tess_ffi_*.fits`): TIC 278856234 in sectors 18, 24,
 25, 52, 58, 78, 79, 85 and 86; TIC 283142658 in sectors 18, 24, 58 and 78; TIC 329760374 in sectors 16, 17, 56, 57,
 76, 83 and 84. Beside them are `eclipses.csv` (each eclipse's epoch, period, depth and length from ASAS-SN, with
@@ -231,8 +230,8 @@ SignalSearchYoke, ryanclinton.uk. https://ryanclinton.uk/astro/signalsearch/tess
 December 2026).
 
 For the published TESS timings, cite the report: Clinton, R. (2026). *Four eclipsing binary stars characterised with
-Gaia DR4 and ASAS-SN, one with a 4.3-year period*, version 1.1. Zenodo.
-[https://doi.org/10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507)
+Gaia DR4 and ASAS-SN, one with a 4.3-year period*, version 1.2. Zenodo.
+[https://doi.org/10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040)
 
 
 Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/tess-eclipse-checks.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
@@ -250,5 +249,5 @@ Every version of this page's source, with its date: [its history on GitHub](http
   arXiv:2304.03791.
 - Kostov, V. B. and others 2025, ApJS 279, 50 (VizieR J/ApJS/279/50).
 - IJspeert, L. W. and others 2024, A&A 691, A242.
-- Clinton, R. 2026, Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, version 1.1,
-  [doi:10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507).
+- Clinton, R. 2026, Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, version 1.2,
+  [doi:10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040).

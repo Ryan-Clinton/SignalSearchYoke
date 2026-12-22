@@ -188,9 +188,8 @@ predicted.
 ![Brightness of 523649593913651072 over its whole orbit, and its two eclipses](four-eclipsing-pairs/523649593913651072-1280.png)
 
 What it does not claim: each star was partly known before, among them from two searches of TESS by program (Kostov
-and others 2025; IJspeert and others 2024), which the report credits. And one of its numbers is being corrected: one
-eclipse's depth, which the measurements leave open over a range, was given as a single value. A version that gives
-the range, and comes out the same on any computer, is being prepared and reviewed.
+and others 2025; IJspeert and others 2024), which the report credits. One eclipse's depth, which the measurements leave open over a
+range, is given as that range since version 1.2, which also comes out the same on another computer within limits it names.
 [The report](four-eclipsing-pairs/), [the tool that makes it](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/tools/eclipse_report.py),
 [working it out again from its deposit](https://github.com/Ryan-Clinton/SignalSearchYoke#quick-start-the-eclipsing-binary-report-worked-out-again).
 
@@ -219,7 +218,7 @@ not a schedule. Two eclipses are coming:
   days, its middle on 17 January 2027 at 04:30 UTC, give or take 18 hours. Watching it would give the first close cover
   of the eclipse's shape. [Its page](gaia-469659419765261312/).
 - **March 2027: the giant of the eclipsing-binary report** (1983808186729549696), its shallow eclipse from about 3 to
-  20 March, its middle on 12 March 2027, give or take 22 hours. No complete cover of either of its eclipses exists.
+  20 March, its middle on 12 March 2027, give or take 21 hours. No complete cover of either of its eclipses exists.
   [Its page](tyc-3625-1772-1/).
 
 Measurements by other observers of either eclipse would be welcome: the dates, positions and what each observation

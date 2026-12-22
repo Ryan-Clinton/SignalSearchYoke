@@ -261,8 +261,8 @@ Clinton, R. (2026). Finding fading stars in Gaia DR4 epoch photometry: method, t
 ryanclinton.uk. https://ryanclinton.uk/astro/signalsearch/gaia-dr4-fading-stars/ (first published 22 December 2026).
 
 This page describes ongoing work and is not a deposited report. The published report it links to: *Four eclipsing
-binary stars characterised with Gaia DR4 and ASAS-SN*, version 1.1,
-[doi:10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507).
+binary stars characterised with Gaia DR4 and ASAS-SN*, version 1.2,
+[doi:10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040).
 
 
 Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/gaia-dr4-fading-stars.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).

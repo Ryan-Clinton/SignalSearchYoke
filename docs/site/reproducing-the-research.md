@@ -20,11 +20,12 @@ Two reports are published so far:
 | report | versions | on this site | DOI of the latest |
 |---|---|---|---|
 | Comparing radio-signal searches on Breakthrough Listen data | 1.12, 1.13 | [comparing-searches](../comparing-searches/) | [10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150) (1.13) |
-| Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN | 1.0, 1.1 | [four-eclipsing-pairs](../four-eclipsing-pairs/) | [10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507) (1.1) |
+| Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN | 1.0, 1.1, 1.2 | [four-eclipsing-pairs](../four-eclipsing-pairs/) | [10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040) (1.2) |
 
 The radio report's 1.12 is doi:[10.5281/zenodo.24577702](https://doi.org/10.5281/zenodo.24577702); the eclipse report's
-1.0 is doi:[10.5281/zenodo.25430223](https://doi.org/10.5281/zenodo.25430223). A 1.14 of the radio report and a 1.2 of
-the eclipse report are drafts, not published: nothing on this page rests on them. Where each version stands is kept in
+1.0 is doi:[10.5281/zenodo.25430223](https://doi.org/10.5281/zenodo.25430223) and its 1.1
+doi:[10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507). A 1.14 of the radio report is a draft, not
+published: nothing on this page rests on it. Where each version stands is kept in
 [publishing.md](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/publishing.md). The full guide is
 [reproducing-results.md](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/reproducing-results.md).
 
@@ -48,6 +49,7 @@ added on 22 December 2026. A version is tagged when it is published, never as a 
 | radio 1.13 (1 December 2026) | f988bf9 | [`radio-v1.13`](https://github.com/Ryan-Clinton/SignalSearchYoke/tree/radio-v1.13) | 10.5281/zenodo.24709150 |
 | eclipse 1.0 (19 December 2026) | 0965197 | [`eclipse-v1.0`](https://github.com/Ryan-Clinton/SignalSearchYoke/tree/eclipse-v1.0) | 10.5281/zenodo.25430223 |
 | eclipse 1.1 (21 December 2026) | 79a13a0 | [`eclipse-v1.1`](https://github.com/Ryan-Clinton/SignalSearchYoke/tree/eclipse-v1.1) | 10.5281/zenodo.25485507 |
+| eclipse 1.2 (22 December 2026) | 5e52912 | [`eclipse-v1.2`](https://github.com/Ryan-Clinton/SignalSearchYoke/tree/eclipse-v1.2) | 10.5281/zenodo.25539040 |
 
 To work from exactly the code a report was made from:
 
@@ -123,7 +125,7 @@ downloads report 1.13's package, checks its SHA-256 and runs `evidence.py check`
 ## The eclipse report, worked out again
 
 Each version of the eclipse report is deposited as one folder, its measurements frozen in it. Its quick start downloads
-the Zenodo record of version 1.1 (38 files, about 20 MB), unpacks the source at the report's commit, and runs that
+the Zenodo record of version 1.2 (38 files, about 20 MB), unpacks the source at the report's commit, and runs that
 source's `tools/eclipse_report.py check` on the files: their checksums first, then every number worked out again and
 compared with `results.json`.
 
@@ -134,8 +136,8 @@ python tests/integration_eclipse_reproduce.py
 
 It needs the package versions the report was made with (the deposit's `environment.txt`): newer ones differ, among them
 `astropy-iers-data`, whose Earth-rotation tables move the times a little and fail the check. It ends "checksums right,
-and every number came out the same", then exit 0: 85 seconds of checking (22 December 2026), after the download.
-`--version 1.0` does the same for the first version; both versions passed on 22 December 2026.
+and every number came out the same", then exit 0: 308 seconds of checking (22 December 2026), after the download.
+`--version 1.1` and `--version 1.0` check the earlier versions with their own code.
 
 `check` reads nothing from the internet. `make`, which builds a new package, reads ASAS-SN, Gaia and TESS afresh, so
 its measurements differ where the surveys have added nights; `against` then says which tables moved.
@@ -157,7 +159,14 @@ inside its 0.54-day error. So the check fails there, and the script lists each n
 some fits have a stretch of answers that fit exactly as well, and rounding picks which. The giant's numbers all move by
 under half their errors. One eclipse's depth, which the measurements leave open over a range, was given as a single
 value (0.61 ± 0.02 in both versions). A correction that settles every fit the same way on any computer, and gives that
-depth as a range, is being prepared and reviewed. It is not published.
+depth as a range, is version 1.2.
+
+**The eclipse report 1.2** (22 December 2026) settles each such fit by fixed steps, and gives that depth as 0.58 to
+0.65 mag. Its `check --elsewhere` holds each number to what another computer can move it by, limits fixed before: counts
+exactly, a number given with an error to a twentieth of that error, and a fifth for the two fits that rest on least
+(the giant's shallow eclipse, from one eclipse, and 519576350012736640, with no measurement in either eclipse's bottom).
+It passed on GitHub's Windows and Linux machines (run 51133864835), and on the PC that made it every number comes out
+the same.
 
 **Neither is an independent reproduction.** Every pass so far is this project's own code agreeing with its own records.
 Someone else's code reaching the same numbers from the same data would be a stronger test, and has not been done.
@@ -211,7 +220,7 @@ Each Zenodo record can be downloaded whole, and each file's checksum is in its `
 - the same kinds of file for the earlier version: the report, the evidence package built at commit 5a3de68 and its
   manifest, the source at that commit, the guide and checksums. Superseded by 1.13, kept as published.
 
-**Four eclipsing binary stars, version 1.1** — doi:[10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507)
+**Four eclipsing binary stars, version 1.2** — doi:[10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040)
 
 - `measurements.csv`: every ASAS-SN measurement used in the fits; `gaia.json`: the rows of Gaia DR4 used;
 - `results.json`: every number in the report; `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the
@@ -219,7 +228,13 @@ Each Zenodo record can be downloaded whole, and each file's checksum is in its `
 - MIT's TESS light curves (QLP) of the three shorter pairs, as MAST serves them;
 - `earlier_catalogues.tsv`: the rows of Kostov and others' and IJspeert and others' catalogues for three of the stars;
 - every table and figure, `environment.txt`, `SHA256SUMS.txt`, `LICENCES.txt` (whose each file is), and the source at
-  commit 79a13a0.
+  commit 5e52912.
+
+**Four eclipsing binary stars, version 1.1** — doi:[10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507)
+
+- the same kinds of file, with the source at commit 79a13a0. Its tables are 1.0's, file for file; 1.2 gives one depth
+  as a range, and moves dates, periods and predictions by under a fifth of their errors and the other depths and floors
+  by less than theirs. Superseded by 1.2, kept as published.
 
 **Four eclipsing binary stars, version 1.0** — doi:[10.5281/zenodo.25430223](https://doi.org/10.5281/zenodo.25430223)
 
@@ -253,7 +268,8 @@ Cite a result by the report it comes from:
   doi:[10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150); version 1.12,
   doi:[10.5281/zenodo.24577702](https://doi.org/10.5281/zenodo.24577702)
 - Clinton, R. (2026). Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year period
-  (Version 1.1). Zenodo. doi:[10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507); version 1.0,
+  (Version 1.2). Zenodo. doi:[10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040); version 1.1,
+  doi:[10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507); version 1.0,
   doi:[10.5281/zenodo.25430223](https://doi.org/10.5281/zenodo.25430223)
 
 For the software itself, [CITATION.cff](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/CITATION.cff).

@@ -7,7 +7,7 @@ subject = "eclipsing"
 author = "Ryan Clinton, independent researcher"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://doi.org/10.17909/t9-r086-e880"]
 +++
-**Status:** Four stars are published research (report version 1.1, [doi:10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507)); the pairs settled since are ongoing research, marked as such. Independent research, not peer reviewed.
+**Status:** Four stars are published research (report version 1.2, [doi:10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040)); the pairs settled since are ongoing research, marked as such. Independent research, not peer reviewed.
 
 **Most stars that fade in Gaia's fourth data release fade because a companion star passes in front of them. This page
 is about those: the eclipsing binaries the SignalSearchYoke search has found from Gaia DR4 fades, how each was
@@ -21,8 +21,8 @@ nobody had published, second eclipses, and periods others had wrong.
 
 ## The four of the published report
 
-[Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN](../four-eclipsing-pairs/), version 1.1
-([doi:10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507)), published 21 December 2026.
+[Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN](../four-eclipsing-pairs/), version 1.2
+([doi:10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040)), published 22 December 2026 (first published 19 December 2026).
 
 **How they were chosen.** Gaia DR4 has light curves of 20 measurements or more for 2,368,401 stars north of
 declination -5 degrees with median G from 10.5 to 14. A star was kept if its greatest fading, in all three of Gaia's
@@ -34,7 +34,7 @@ so they are not a complete sample of anything. Gaia's light chose them; the timi
 | Gaia DR4 | TIC | G | Period, days | Depth, mag | Second eclipse, mag |
 |---|---|---|---|---|---|
 | [1983808186729549696](../tyc-3625-1772-1/) (TYC 3625-1772-1) | | 11.5 | 1,556.1 ± 0.3 | 0.26 ± 0.01 | 0.10 ± 0.01 |
-| 519576350012736640 | 278856234 | 12.3 | 20.56435 ± 0.00003 | 0.61 ± 0.02 | 0.66 ± 0.05 at phase 0.577 |
+| 519576350012736640 | 278856234 | 12.3 | 20.56435 ± 0.00003 | 0.58 to 0.65 | 0.70 ± 0.06 at phase 0.577 |
 | 523649593913651072 | 283142658 | 12.2 | 12.35408 ± 0.00001 | 0.64 ± 0.01 | 0.56 ± 0.01 at phase 0.727 |
 | 2198402757348761344 | 329760374 | 13.8 | 7.75832 ± 0.00001 | 0.56 ± 0.02 | 0.18 ± 0.02 at phase 0.572 |
 
@@ -55,9 +55,9 @@ with errors from fitting again to whole eclipses drawn at random with repeats.
 given no first guess, returned 20.565, 12.354 and 7.758 days, the same periods.
 
 **Other periods do worse.** Folded at half each period, the light catches as many faded measurements but has the star
-at its usual brightness in many places where it should be in eclipse (95, 213 and 76 times, against 20, 33 and 18 at
+at its usual brightness in many places where it should be in eclipse (95, 216 and 76 times, against 18, 35 and 18 at
 the report's periods). Twice each period misses 29 to 46% of the fading. The periods others had published miss most
-of it: Gaia DR4's 64.40 days for 523649593913651072 catches 26 of 205 faded measurements, and ATLAS's 61.53 days for
+of it: Gaia DR4's 64.40 days for 523649593913651072 catches 25 of 204 faded measurements, and ATLAS's 61.53 days for
 2198402757348761344 catches 7 of 99.
 
 **TESS's own light, not used in the fits.** MIT's Quick-Look Pipeline light curves were timed afterwards, each kind of
@@ -65,7 +65,7 @@ eclipse by itself, and compared with ASAS-SN's prediction:
 
 | Gaia DR4 | Eclipse | Eclipses in TESS | Period in TESS, days | TESS minus ASAS-SN, minutes | Depth in TESS, mag |
 |---|---|---|---|---|---|
-| 519576350012736640 | at phase 0 | 6 | 20.564319 ± 0.000011 | -2 ± 8 | 0.579 ± 0.007 |
+| 519576350012736640 | at phase 0 | 6 | 20.564319 ± 0.000011 | -1 ± 8 | 0.579 ± 0.007 |
 | 519576350012736640 | second | 11 | 20.564339 ± 0.000005 | -3 ± 9 | 0.668 ± 0.012 |
 | 523649593913651072 | at phase 0 | 7 | 12.354090 ± 0.000005 | -1 ± 3 | 0.600 ± 0.005 |
 | 523649593913651072 | second | 7 | 12.354073 ± 0.000006 | -2 ± 3 | 0.543 ± 0.004 |
@@ -73,7 +73,7 @@ eclipse by itself, and compared with ASAS-SN's prediction:
 | 2198402757348761344 | second | 20 | 7.758334 ± 0.000003 | 3 ± 9 | 0.309 ± 0.004 |
 
 The six fitted middles agree with ASAS-SN's within 0.6 nominal combined errors, and each of the 72 timed eclipses lies
-within 2 of them, the furthest 1.9 away. TESS's periods agree with ASAS-SN's within 1.2 errors, and are 2 to 8 times
+within 2 of them, the furthest 1.9 away. TESS's periods agree with ASAS-SN's within 1.2 errors, and are 1.5 to 7.6 times
 more precise. TESS also settles what ASAS-SN could not: **the deeper eclipse of 519576350012736640 is the second**,
 0.668 ± 0.012 mag against 0.579 ± 0.007 in TESS's red light, and so in 4 of the 4 sectors that saw both kinds. TESS's
 depths include any neighbour's light within its 21-arcsecond pixels, so they need not match ASAS-SN's. How this TESS
@@ -207,24 +207,25 @@ Cygnus eclipsed in two kinds every 1,075.17 ± 0.08 days, whose orbit Gaia also 
 - **No masses or sizes** are given for the report's four: that needs the companions' velocities.
 - **The pixel check can be wrong** where a neighbour under a pixel away could give the light: about 1% of such cases
   in the project's own tests.
-- **Ongoing work is not reviewed.** Only the four of the report are published, and a corrected version of that report
-  is being prepared and reviewed; until it is out, the report's numbers here are those of version 1.1.
+- **One depth is a range.** None of 519576350012736640's measurements falls in the bottom of its first eclipse, so a
+  flat floor and a pointed one fit as well: version 1.2 gives that depth as 0.58 to 0.65 mag, where 1.1 gave 0.61 ± 0.02.
+- **Ongoing work is not reviewed.** Only the four of the report are published.
 
 ## Data you can use
 
-The [version 1.1 record on Zenodo](https://zenodo.org/records/25485507) holds, for the report's four stars:
+The [version 1.2 record on Zenodo](https://zenodo.org/records/25539040) holds, for the report's four stars:
 
 | File | What it holds |
 |---|---|
-| [`measurements.csv`](https://zenodo.org/records/25485507/files/measurements.csv?download=1) | every ASAS-SN measurement used in the fits, as magnitudes from the star's usual |
-| [`eclipses.csv`](https://zenodo.org/records/25485507/files/eclipses.csv?download=1) | each eclipse's epoch (BJD TDB and HJD UTC), period, depth, length and flat floor, with errors |
-| [`giant_eclipses_timed_alone.csv`](https://zenodo.org/records/25485507/files/giant_eclipses_timed_alone.csv?download=1) | the giant's eclipses timed one by one |
-| [`predicted.csv`](https://zenodo.org/records/25485507/files/predicted.csv?download=1) | the predicted eclipses of all four to the end of 2029, and the giant's in 2030 |
-| [`results.json`](https://zenodo.org/records/25485507/files/results.json?download=1) | every number in the report |
-| [`gaia.json`](https://zenodo.org/records/25485507/files/gaia.json?download=1) | the rows of Gaia DR4 used |
+| [`measurements.csv`](https://zenodo.org/records/25539040/files/measurements.csv?download=1) | every ASAS-SN measurement used in the fits, as magnitudes from the star's usual |
+| [`eclipses.csv`](https://zenodo.org/records/25539040/files/eclipses.csv?download=1) | each eclipse's epoch (BJD TDB and HJD UTC), period, depth, length and flat floor, with errors |
+| [`giant_eclipses_timed_alone.csv`](https://zenodo.org/records/25539040/files/giant_eclipses_timed_alone.csv?download=1) | the giant's eclipses timed one by one |
+| [`predicted.csv`](https://zenodo.org/records/25539040/files/predicted.csv?download=1) | the predicted eclipses of all four to the end of 2029, and the giant's in 2030 |
+| [`results.json`](https://zenodo.org/records/25539040/files/results.json?download=1) | every number in the report |
+| [`gaia.json`](https://zenodo.org/records/25539040/files/gaia.json?download=1) | the rows of Gaia DR4 used |
 | `hlsp_qlp_tess_ffi_*.fits` | MIT's TESS light curves of the three shorter pairs, the latest version of each sector |
-| [`earlier_catalogues.tsv`](https://zenodo.org/records/25485507/files/earlier_catalogues.tsv?download=1) | Kostov and others' and IJspeert and others' rows for those three |
-| [`SignalSearchYoke-source-79a13a0.zip`](https://zenodo.org/records/25485507/files/SignalSearchYoke-source-79a13a0.zip?download=1) | the code at the commit the report was made from, with checksums and licences |
+| [`earlier_catalogues.tsv`](https://zenodo.org/records/25539040/files/earlier_catalogues.tsv?download=1) | Kostov and others' and IJspeert and others' rows for those three |
+| [`SignalSearchYoke-source-5e52912.zip`](https://zenodo.org/records/25539040/files/SignalSearchYoke-source-5e52912.zip?download=1) | the code at the commit the report was made from, with checksums and licences |
 
 [`tools/eclipse_report.py`](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/tools/eclipse_report.py) made
 it, and its `check` works every number out again from the files. The ongoing work's tools, from
@@ -246,8 +247,8 @@ ryanclinton.uk. https://ryanclinton.uk/astro/signalsearch/eclipsing-binaries-gai
 2026).
 
 For the four published stars, cite the report: Clinton, R. (2026). *Four eclipsing binary stars characterised with
-Gaia DR4 and ASAS-SN, one with a 4.3-year period*, version 1.1. Zenodo.
-[https://doi.org/10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507)
+Gaia DR4 and ASAS-SN, one with a 4.3-year period*, version 1.2. Zenodo.
+[https://doi.org/10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040)
 
 
 Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/eclipsing-binaries-gaia-dr4.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
@@ -268,5 +269,5 @@ Every version of this page's source, with its date: [its history on GitHub](http
 - Juenemann, F. 2026, Gaia DR4 dip candidate catalogue, release v1.0.1,
   [doi:10.5281/zenodo.25384688](https://doi.org/10.5281/zenodo.25384688).
 - Watson and others 2006, the International Variable Star Index (VSX).
-- Clinton, R. 2026, Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, version 1.1,
-  [doi:10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507).
+- Clinton, R. 2026, Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, version 1.2,
+  [doi:10.5281/zenodo.25539040](https://doi.org/10.5281/zenodo.25539040).
