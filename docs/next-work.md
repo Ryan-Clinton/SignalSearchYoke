@@ -409,7 +409,7 @@ Next, in this order:
    account) for the second.
 4. 5313528758879725952: whether its heavy, shining companion is already known. *21 December 2026:* not in the nine OB + black-hole pairs of arXiv:2612.13669 nor the 67 candidates of arXiv:2612.10109 (gaia-everyone.md). *22 December 2026, through VizieR's Harvard copy:* typed "Be:" by Skiff in Monsalves and others (2025), not in ALS II; ALS III is not in VizieR to read. Next: allow for a Be disc's light in its fit.
 5. Odd stars that can be checked from here, recorded or not, first those a 150 mm
-   telescope in Britain can see (north of about −15 degrees, brighter than G 15):
+   telescope in Northern Ireland can see (north of about −15 degrees, brighter than G 15):
    22 of the 72 single stars odd in two ways are. The clearest is
    1827796970057388416 ([gaia-everyone.md](gaia-everyone.md)), whose eclipses are timed
    to 6 minutes; the best of 2027 from Britain are on the evenings of 6 September and 15 October. TelescopeYoke

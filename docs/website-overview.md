@@ -1,18 +1,16 @@
-# The SignalSearch section of ryanclinton.uk: proposed overview
+# The SignalSearch section of ryanclinton.uk: its overview
 
-A draft, for review. **Nothing here is on the site.** Until 22 December 2026 the section's front page
-(<https://ryanclinton.uk/astro/signalsearch/>) described only the radio search, though since 21 December it also holds
-the eclipsing-binary report; it now carries a neutral line naming no one half, links to the repository, and folds older
-versions ([publishing.md](publishing.md)). Below is the fuller wording proposed for it. The site's code is
-the ryanclinton.uk project's to change, and the wording goes live only on Ryan's go. Every number is read from
-[status.md](status.md) as `tools/status.py` wrote it on 22 December 2026, 08:55 UTC, and would be refreshed from it
-whenever the page is rebuilt, never typed in.
+The wording of the section's front page (<https://ryanclinton.uk/astro/signalsearch/>), live since 22 December 2026 on
+Ryan's go (the site's commit 92ebdea). Until then the page described only the radio search, though since 21 December it
+also held the eclipsing-binary report. The site's code is the ryanclinton.uk project's; the wording is this project's,
+and a change to it is sent to that project. Every number is read from [status.md](status.md) as `tools/status.py` wrote
+it on 22 December 2026, 08:55 UTC, dated on the page, and changed only by sending new wording, never typed anew there.
 
 ## Page title and search description
 
 - Title: **SignalSearchYoke: stellar anomalies, eclipsing binaries and radio SETI · Astronomy**
-- Description: *Open-source research on Gaia DR4, TESS and ground-survey light curves (stars that fade, eclipsing
-  binaries) and in radio astronomy a SETI search of Breakthrough Listen's open data, with versioned, citable reports.*
+- Description (the site takes 160 characters at most): *Open-source research on Gaia DR4, TESS and ground-survey light
+  curves (fading stars, eclipsing binaries) and a radio SETI search of Breakthrough Listen data.*
 
 ## Introduction
 
@@ -55,17 +53,10 @@ are in [the status page](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/m
 ## Follow-up with a telescope
 
 Some of these stars are suggested to [TelescopeYoke](https://github.com/Ryan-Clinton/telescopeyoke), a small telescope
-in Britain run as a separate project, which weighs them with its own programmes. Two eclipses are coming:
+in Northern Ireland run as a separate project, which weighs them with its own programmes. Two eclipses are coming:
 
 - **January 2027**: a very red giant eclipsed every 904.6 days (Gaia DR4 469659419765261312).
 - **March 2027**: the giant eclipsed every 4.3 years from the eclipsing-binary report (Gaia DR4 1983808186729549696).
 
 Measurements by other observers of either eclipse would be welcome. What the observations show will be reported here
 as they come.
-
-## Questions for review
-
-- Whether the section should carry the star-search counts at all, or only link to the status page: they change as
-  the search goes on, which is why they would be generated, dated and never typed.
-- Whether the follow-up section should name dates more closely than the month, and link TelescopeYoke's diary nights
-  once they are observed.

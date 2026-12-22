@@ -13,7 +13,7 @@ gaia-fades.md, the result pages, the reports) say what was found when, and are n
 
 Every version, where it stands and the commit it was made from: [publishing.md](publishing.md). Working any of them out
 again: [reproducing-results.md](reproducing-results.md), and the README's quick starts.
-The section of ryanclinton.uk that holds them, and the overview proposed for its front page (a draft, not live):
+The section of ryanclinton.uk that holds them, and the wording of its front page:
 [website-overview.md](website-overview.md).
 
 ## Stellar anomalies: Gaia DR4, TESS and the ground surveys
@@ -60,7 +60,7 @@ step 3 (made-up fades planted in real stars' measurements).
 ## Follow-up observations
 
 [telescope-targets.md](telescope-targets.md): the stars suggested to [TelescopeYoke](https://github.com/Ryan-Clinton/telescopeyoke),
-a small telescope in Britain run as a separate project, why, and what came back. Its nights are counted in [status.md](status.md).
+a small telescope in Northern Ireland run as a separate project, why, and what came back. Its nights are counted in [status.md](status.md).
 
 ## The plan and the research engine
 

@@ -90,7 +90,7 @@ changed since their pixels were asked (step 13). `tests/test_gaia_rerun.py` hold
 `gaia_overlap.py` (stars reported strange that lie in a radio beam), `gaia_census.py` (the census of them),
 `gaia_curves.py` (was a star dim when it was recorded), `gaia_rank.py` (a first ranked list), `gaia_everyone.py` (every
 Gaia star in a recorded beam, scored by light, motion, spectrum, place and infrared; `north` for the northern sky),
-`gaia_north.py` (stars a small telescope in Britain can measure, searched for eclipses and odd light) and
+`gaia_north.py` (stars a small telescope in Northern Ireland can measure, searched for eclipses and odd light) and
 `gaia_ground.py` (the ranked stars in ASAS-SN). Their findings are in [gaia-census.md](gaia-census.md) and
 [gaia-everyone.md](gaia-everyone.md).
 

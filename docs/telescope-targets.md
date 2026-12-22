@@ -1,6 +1,6 @@
 # Telescope targets: eclipsing binaries and fading stars for follow-up photometry
 
-Stars found here that a 150 mm telescope in Britain can measure: what to look for, when, and
+Stars found here that a 150 mm telescope in Northern Ireland can measure: what to look for, when, and
 what came of it. Observing is done with TelescopeYoke. TelescopeYoke reads the requests, with every date and the error on it, from a folder the two projects share (`observing/requests` in
 the private repository `common`), checks each against its own view of the sky, and puts what it measures in `observing/results`. No place or view is kept here. How star 1 was found is in [gaia-everyone.md](gaia-everyone.md), and the others below.
 

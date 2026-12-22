@@ -11,7 +11,7 @@ eclipse report's 1.0 and 1.1 exactly only on the computer that made them: see th
 | Eclipsing binaries | Periods, eclipse timings and predictions, one a giant eclipsed every 4.3 years | [the published report](docs/reports/four-eclipsing-pairs-1.1.md) |
 | Radio SETI and technosignatures | Narrowband detection with Doppler drift to ±4 Hz/s, an ON-OFF cadence test against radio frequency interference (RFI), and a measured comparison with turboSETI and BLISS at Green Bank and Parkes | [method.md](docs/method.md), [the radio report](docs/report/report.md) |
 | Validation | Synthetic signal injection and recovery, protocols fixed before the data are read, shuffled-measurement controls, evidence packages from which each published table is worked out again | [reproducing-results.md](docs/reproducing-results.md) |
-| Follow-up photometry | Stars suggested to a small telescope in Britain ([TelescopeYoke](https://github.com/Ryan-Clinton/telescopeyoke), a separate project) | [telescope-targets.md](docs/telescope-targets.md) |
+| Follow-up photometry | Stars suggested to a small telescope in Northern Ireland ([TelescopeYoke](https://github.com/Ryan-Clinton/telescopeyoke), a separate project) | [telescope-targets.md](docs/telescope-targets.md) |
 
 **Published:** [Comparing radio-signal searches on Breakthrough Listen data](https://ryanclinton.uk/astro/signalsearch/comparing-searches/)
 (1.13, doi:10.5281/zenodo.24709150) and [Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/)
@@ -39,7 +39,7 @@ Two lines of research side by side, held to the same rules for evidence:
 - **A search of the stars** in Gaia DR4, TESS and the ground surveys (ASAS-SN, ZTF) for behaviour that is hard to
   explain: stars that fade with no known reason (photometric dimming events), odd combinations of light, motion and
   infrared, and eclipsing pairs no list has. Each fade is graded by what explains it, and the best stars are asked of
-  a small telescope in Britain (TelescopeYoke, a separate project) to watch.
+  a small telescope in Northern Ireland (TelescopeYoke, a separate project) to watch.
 
 Beside both, models propose ideas and the machine tests them on the radio data (a research engine shared with other
 projects), and each finding worth it becomes a versioned, citable report.
