@@ -26,7 +26,7 @@ jobs:
       - run: python tests/integration_quickstart.py
 
   eclipse:
-    # Windows, where the report was made: on Linux its numbers come out differently (docs/next-work.md, S16)
+    # Fails until S16 of docs/next-work.md is settled: off the PC that made it, some numbers come out differently
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
