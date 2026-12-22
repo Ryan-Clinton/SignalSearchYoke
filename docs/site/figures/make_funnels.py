@@ -7,7 +7,7 @@ INK, INK2, BLUE, GRID = "#191919", "#666666", "#257de0", "#e5e5e5"
 FIGURES = {
     "gaia-funnel.svg": ("Gaia DR4 stars north of −5°, brighter than G 14: the funnel (22 December 2026)", [
         ("With enough measurements to judge", 2479160), ("of them single in Gaia's images", 1598684),
-        ("that faded so", 13720), ("and not in VSX", 3834), ("and of no kind Gaia names", 892),
+        ("that faded by the fixed rules", 13720), ("and not in VSX", 3834), ("and of no kind Gaia names", 892),
         ("with a fade a second measurement confirms", 529)]),
     "interference-funnel.svg": ("KIC 8462852, Green Bank, 25 May 2017: 308 blocks from 1818 to 2721 MHz", [
         ("hits at S/N 10 or more", 72555), ("events (hits joined across the looks)", 27823),
