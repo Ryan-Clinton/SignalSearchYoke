@@ -155,6 +155,8 @@ seventh (arXiv:2612.13669) could not be read. *Read 21 December 2026* (its first
 companion's light waits on velocities from elsewhere. That they repeat in the sky's own period to 0.8 km/s says they follow the orbit; whether their swing is the star's true one is not known
 (`tools/gaia_velocity.py 5313528758879725952 rejected`).
 
+**Its type is known: an uncertain Be star** (read 22 December 2026, through VizieR's Harvard copy, every table within 3 arcseconds). Monsalves and others (2025, J/A+A/704/A155, table `candms`) list it among their candidate massive stars, with Skiff's compiled type "Be:" and a chance of 0.74 that it is B2 or hotter; it has no type from ALS II (Pantaleoni González and others 2021, J/MNRAS/504/2968), and no ALS table in VizieR holds it, so whether ALS III has it is still unread. A Be star's disc adds light and can dim it, both of which a companion's light was so far read from here: the "shining" companion may be the disc's, and this is the first thing a fit of its light must allow for.
+
 ### 5849475698846179968: a long eclipsing pair
 
 A red giant, G 12.2, about 110 times the Sun's width. It faded twice, by 0.20 mag at
