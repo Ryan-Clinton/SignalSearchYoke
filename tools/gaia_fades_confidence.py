@@ -49,6 +49,9 @@ AGAINST = 0.3                   # of the good measurements in the middle of the 
 ECLIPSES = 3
 WORKERS = 8
 BY_HAND = {"469659419765261312": 904.63, "2005242100771710080": 1137.28}       # docs/gaia-fades.md
+# Every pass of every fade with a near-equal companion at the edge of Gaia's window along the scan (gaia_fades_scan.py, scan.json), which the
+# test fixed before it ran (gaia_scan_companions.py deep, 22 December 2026) found makes deep faint passes: put down to the companion
+COMPANION = {"2135687885400255872", "2581313351062249344"}
 SHORT = 0.1                     # days either side of mid-eclipse: an eclipse on an orbit of months lasts longer
 HALVES = (0.04, 0.1, 0.25, 0.7, 2.0)     # days
 WEAKER = ("one survey", "orbit", "possible")    # levels TESS's eclipses, the star's own with the fade in one, may lift
@@ -289,7 +292,7 @@ def alone(workers, moved=False):
 def searches_only(kept):
     """confidence.json as the searches left it, before TESS's word was added."""
     return {s: {k: w for k, w in v.items() if k not in ("TESS", "level from the searches")} | {"level": v.get("level from the searches", v["level"])}
-            for s, v in kept.items() if v["by"] not in ("TESS", None)}
+            for s, v in kept.items() if v["by"] not in ("TESS", None, "the scan")}
 
 
 def whole(out, periods):
@@ -316,6 +319,9 @@ def whole(out, periods):
             continue
         out[star] = {"by": "TESS" if said and said[0].startswith("eclipses in TESS") else None, "level": said[0] if said else "not explained",
                      **({"TESS": said[1]} if said else {}), "colours in Gaia": bands.get(star, {}).get("verdict")}
+    for star in COMPANION:
+        if star in out and out[star]["level"] == "not explained":
+            out[star] = {**out[star], "by": "the scan", "level": "a companion in Gaia's window"}
     (HERE / "confidence.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     tess = [s for s, v in out.items() if v["by"] == "TESS"]
     rest = [v for v in out.values() if v["level"] == "not explained"]

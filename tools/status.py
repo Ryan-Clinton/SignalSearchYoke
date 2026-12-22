@@ -55,6 +55,7 @@ GROUPS = [
     ("provisional: Gaia's orbit", ("orbit",)),
     ("provisional: possible", ("possible",)),
     ("in conflict with TESS", ("conflicted",)),
+    ("a companion in Gaia's window", ("a companion in Gaia's window",)),
     ("not explained", ("not explained",)),
     ("no period found", ("no period",)),
 ]

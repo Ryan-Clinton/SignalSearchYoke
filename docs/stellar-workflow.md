@@ -118,6 +118,7 @@ These words are used in the records, the docs and the reports, each in this sens
 | **joint fit** (`period fitted with the fade`) | TESS's eclipses fit a period only with Gaia's fade among them | an independent test of the fade: the fade helped choose the period |
 | **provisional** (`one survey`, `orbit`, `possible`) | one survey alone, or Gaia's orbit lined up, or only a possible period | an explanation to report as found |
 | **in conflict** (`conflicted`) | the star's own eclipses in TESS leave Gaia's fade out | that the fade is wrong: it is looked at again (`gaia_tess_conflicts.py`) |
+| **a companion in Gaia's window** | every pass of the fade had a near-equal companion at the edge of Gaia's window along the scan, which a test fixed beforehand found makes deep faint passes (`gaia_scan_companions.py`) | that the star did not fade: it is the likelier cause, not shown to be the only one |
 | **not explained** | nothing tried so far explains it; why is kept with it | inexplicable, or new: unexplained is the end of the searches, not a discovery |
 | **consistent with** | the measurements allow it, and say what else they allow | shown or proved |
 | **not in the lists** | the lists asked (named, with the date and server) do not have it | undiscovered: no list searched has everything (`gaia_known.py`) |
