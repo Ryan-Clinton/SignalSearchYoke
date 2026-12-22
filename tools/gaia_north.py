@@ -7,10 +7,14 @@ have eclipses that can be predicted, or a light that changes with no known cause
     python tools/gaia_north.py pick     the stars, with what Gaia has on each
     python tools/gaia_north.py study    every Gaia measurement of those that faded, or change slowly, with no known cause
 
+With SSY_SKY=south the same is done for the sky south of SOUTHERNMOST, kept in south/ (the plan's southern sky, section 6, item 7):
+not a telescope's sky from Britain, but the same search where the north's has been made.
+
 Needs the packages of docs/environments/gaia-windows.txt. Nothing here depends on
 where a radio telescope has pointed.
 """
 import json
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -25,8 +29,9 @@ from gaia_everyone import LIGHT, MEASURED, PIXEL, PEAKS, LOPSIDED, SOURCE, ask, 
 from gaia_overlap import OUT, unit
 from gaia_rank import VIZIER
 
-HERE = OUT / "north"
-SOUTHERNMOST = -5.0             # degrees: 30 up at its highest from 55 north
+SOUTH = os.environ.get("SSY_SKY") == "south"
+HERE = OUT / ("south" if SOUTH else "north")
+SOUTHERNMOST = -5.0             # degrees: 30 up at its highest from 55 north; the south is all below it
 G_LIMIT = 14.0                  # TelescopeYoke measures 10.5 to 16, to about 2% where a star is bright
 BRIGHTEST = 10.5
 RARE = 1e-4                     # the rarest share of like stars that counts as odd here
@@ -40,7 +45,7 @@ HELD = 1000                     # stars a query
 def pixels():
     """The level 8 pixels whose middles are far enough north, in order."""
     _, dec = HEALPix(nside=2 ** 8, order="nested").healpix_to_lonlat(np.arange(12 * 4 ** 8))
-    return np.flatnonzero(dec.deg > SOUTHERNMOST)
+    return np.flatnonzero(dec.deg <= SOUTHERNMOST if SOUTH else dec.deg > SOUTHERNMOST)
 
 
 def vsx():
@@ -50,7 +55,7 @@ def vsx():
         path = HERE / "vsx_whole" / f"{hour:02d}.json"
         if path.exists():
             return
-        reply = requests.get(VIZIER, params={"-source": "B/vsx/vsx", "RAJ2000": f"{hour * 15}..{hour * 15 + 15}", "DEJ2000": f">{SOUTHERNMOST - 0.5}",
+        reply = requests.get(VIZIER, params={"-source": "B/vsx/vsx", "RAJ2000": f"{hour * 15}..{hour * 15 + 15}", "DEJ2000": f"<{SOUTHERNMOST + 0.5}" if SOUTH else f">{SOUTHERNMOST - 0.5}",
                                              "-out": "RAJ2000,DEJ2000,Name,Type,Period,max", "-out.max": "unlimited"}, timeout=900)
         reply.raise_for_status()
         rows = [line.split("\t") for line in reply.text.splitlines() if line and line[0] != "#"]
