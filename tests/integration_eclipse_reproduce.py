@@ -48,7 +48,42 @@ def main():
     r = subprocess.run([sys.executable, "tools/eclipse_report.py", "check", str(package)], cwd=code, capture_output=True, text=True)
     print((r.stdout + r.stderr).strip())
     print(f"check with the code of {source.stem}: exit {r.returncode}, {time.time() - start:.0f} s")
+    if r.returncode:
+        differences(code, package)
     sys.exit(r.returncode)
+
+
+DIFFER = """
+import json, sys
+from pathlib import Path
+sys.path.insert(0, "tools")
+import eclipse_report as e
+folder = Path(sys.argv[1])
+got = json.loads(json.dumps(e.numbers(folder)))
+kept = json.loads((folder / "results.json").read_text(encoding="utf-8"))
+def walk(a, b, at):
+    if isinstance(a, dict):
+        for k in a:
+            walk(a[k], b.get(k) if isinstance(b, dict) else None, f"{at}.{k}")
+    elif isinstance(a, list):
+        if not isinstance(b, list) or len(a) != len(b):
+            print(f"{at}: length {len(a)} against {None if not isinstance(b, list) else len(b)}")
+        else:
+            for i, (x, y) in enumerate(zip(a, b)):
+                walk(x, y, f"{at}[{i}]")
+    elif not e.same(a, b):
+        print(f"{at}: published {a!r}, worked out {b!r}")
+for k in got:
+    walk(kept[k], got[k], k)
+"""
+
+
+def differences(code, package):
+    """Which numbers came out differently, each with the published value beside it."""
+    r = subprocess.run([sys.executable, "-c", DIFFER, str(package)], cwd=code, capture_output=True, text=True)
+    lines = [x for x in r.stdout.splitlines() if x.strip()]
+    print(f"{len(lines)} numbers differ:")
+    print("\n".join(lines[:60]))
 
 
 if __name__ == "__main__":
