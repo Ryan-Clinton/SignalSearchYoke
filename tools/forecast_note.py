@@ -38,7 +38,7 @@ def frozen(folder):
     rows(folder / "measurements.csv", ["bjd_tdb_minus_2400000.5", "mag_below_usual", "error_mag"], zip(t[keep_t], off[keep_t], error[keep_t]))
     rows(folder / "fades.csv", ["bjd_tdb_minus_2400000.5", "mag_below_usual"], zip(fades[keep], deep[keep]))
     source = ask(f"SELECT source_id, ra, dec, phot_g_mean_mag, bp_rp, parallax, parallax_error, teff, logg FROM gaiadr4.gaia_source WHERE source_id={STAR}")[0]
-    orbits = ask(f"SELECT source_id, nss_solution_type, period, period_error, eccentricity, eccentricity_error, inclination, inclination_error "
+    orbits = ask(f"SELECT source_id, solution_type, period, period_error, eccentricity, eccentricity_error, inclination, inclination_error "
                  f"FROM gaiadr4.nss_two_body_orbit WHERE source_id={STAR}")
     (folder / "gaia.json").write_text(json.dumps({"source": source, "orbits": orbits}, indent=1), encoding="utf-8", newline="\n")
 
@@ -107,7 +107,7 @@ def figure(folder, got):
 def text(got, commit, draft):
     f, a = got["fit"], got["ahead"][0]
     orbits = got["gaia"]["orbits"]
-    said = "; ".join(f"from {'its wobble on the sky' if 'Astro' in o['nss_solution_type'] else 'its velocities'} ({o['nss_solution_type']}), "
+    said = "; ".join(f"from {'its velocities' if 'SB' in o['solution_type'] else 'its wobble on the sky'} ({o['solution_type']}), "
                      f"{float(o['period']):.0f} ± {float(o['period_error']):.0f} days" for o in orbits)
     s = got["gaia"]["source"]
     periods = sorted((float(o["period"]), float(o["period_error"])) for o in orbits)
