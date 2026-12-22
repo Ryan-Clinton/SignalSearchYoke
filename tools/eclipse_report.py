@@ -36,9 +36,9 @@ BEFORE = [("1.0", "2026-12-19", "First release.", "10.5281/zenodo.25430223"),
           ("1.1", "2026-12-21", "Credits two searches of TESS by program that had picked out three of the stars first (Kostov and others 2025; IJspeert and others 2024), which 1.0 missed, with the three stars' TESS numbers and the catalogues' own rows; adds TESS's own light curves, which time both eclipses of the three shorter pairs and show which of 519576350012736640's is the deeper in TESS's band; corrects the count of stars the four were picked from to 46 (one was in VSX under its Gaia DR3 name). No measurement, period, date or conclusion of 1.0 is changed: its tables are the same, file for file.", "10.5281/zenodo.25485507")]
 NOTE = ("Gives the depth of 519576350012736640's first eclipse as the range its measurements allow, 0.59 to 0.65 mag, where 1.1 gave 0.61 "
         "± 0.02: none falls in the eclipse's bottom, so a flat floor and a pointed one fit as well, and the fit stopped between them where rounding "
-        "left it. Each fit is now settled the same way on any computer, which moves that star's second depth within its error and the giant's dates "
-        "and period by a small part of theirs; says what the check holds to on another computer. No period, prediction or conclusion moves by "
-        "more than its error. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the "
+        "left it. Each fit is now settled the same way on any computer, which moves that star's second depth and both its floors by under "
+        "nine tenths of their errors, and every other date, period, depth and prediction by under a fifth of its error; says what the check holds "
+        "to on another computer. No conclusion changes. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the "
         "stars: the author's telescope has measured the giant once since, a measurement not used.")
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "publish" / "drafts" / "four-eclipsing-pairs"
