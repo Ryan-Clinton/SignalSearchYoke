@@ -1,6 +1,8 @@
 """The short fades explained only weakly (one survey, Gaia's orbit, possible): is the period they were given borne out by the ground's eclipses? (S10)
 
-    python tools/gaia_s10_timing.py [WORKERS]      data/analysis/gaia_overlap/fades/s10_timing.json
+    python tools/gaia_s10_timing.py [WORKERS]           data/analysis/gaia_overlap/fades/s10_timing.json
+    python tools/gaia_s10_timing.py scaled [WORKERS]    s10_timing_scaled.json: the period's range from chi-squared within the least's reduced
+                                                        chi-squared (least over measurements less 3) of the least, not 1
 
 `gaia_fades_confidence.py` asked whether each survey is fainter at the foretold eclipses than at periods taken at random. This times them: it fits the
 period and the eclipses' phase to every measurement of Gaia, ASAS-SN and ZTF together, the fade itself left out (`measured`), and asks whether the
@@ -15,6 +17,10 @@ period it was given survives. The test, fixed before it is run on any star (22 D
   *Not sound*: the best shift or period at the edge of its grid. *Agrees*: the range holds the period given. *Period differs*: it does not, the best
   period then given. Agreement is a fit, not a new survey: the period was chosen with these surveys in it, so "agrees" lifts nothing by itself, and
   "differs" or "not seen" is the news.
+
+*Scaled, fixed 22 December 2026 after the first run, before the second:* the first run's range took chi-squared within 1 of its least, which is right
+only where the scatter is the measurements' error; it is not (the least is many times the measurements' count), so 31 of 70 came out "period differs"
+by a grid step or two. `scaled` widens the range by the reduced chi-squared, as a fit whose errors are scaled to its scatter does; all else the same.
 """
 import json
 import sys
@@ -36,7 +42,7 @@ def v(t, middle, period, half):
 
 
 def one(job):
-    x, fade_middle, period, half = job
+    x, fade_middle, period, half, scaled = job
     series = measured(x, fade_middle)
     if not series:
         return x["source_id"], {"verdict": "too few", "why": "no survey"}
@@ -60,7 +66,7 @@ def one(job):
     i = int(np.argmin(chi))
     _, shift, depth, error = best[i]
     inner = int(np.sum(v(t, fade_middle + shift, periods[i], half) > 0.5))
-    inside = periods[chi <= chi[i] + 1]
+    inside = periods[chi <= chi[i] + (chi[i] / max(len(t) - 3, 1) if scaled else 1)]
     out = {"period given": period, "half width": half, "surveys": {n: len(s[0]) for n, s in series.items()}, "best period": float(periods[i]),
            "range": [float(inside.min()), float(inside.max())], "shift, days": float(shift), "depth": round(float(depth), 3), "its error": round(float(error), 3),
            "in the inner half": inner}
@@ -77,13 +83,13 @@ def one(job):
     return x["source_id"], {**out, "verdict": verdict}
 
 
-def main(workers):
+def main(workers, scaled=False):
     confidence = json.loads((HERE / "confidence.json").read_text(encoding="utf-8"))
     confidence = confidence.get("stars", confidence)
     periods = json.loads((HERE / "periods.json").read_text(encoding="utf-8"))
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     asked = {s: c for s, c in confidence.items() if isinstance(c, dict) and c.get("level") in WEAKER and c.get("period") and s in periods and s in stars}
-    jobs = [(stars[s], float(np.mean(periods[s]["fade"]["mjd"])), float(c["period"]), float(c["half width"])) for s, c in asked.items() if c.get("half width")]
+    jobs = [(stars[s], float(np.mean(periods[s]["fade"]["mjd"])), float(c["period"]), float(c["half width"]), scaled) for s, c in asked.items() if c.get("half width")]
     out = {s: {"level": c["level"], "verdict": "not testable", "why": "no half width in confidence.json"} for s, c in asked.items() if not c.get("half width")}
     print(len(jobs), "stars,", len(out), "without a half width", flush=True)
     with ProcessPoolExecutor(workers) as work:
@@ -94,9 +100,11 @@ def main(workers):
     for g in out.values():
         tally.setdefault(g["level"], {}).setdefault(g["verdict"], 0)
         tally[g["level"]][g["verdict"]] += 1
-    (HERE / "s10_timing.json").write_text(json.dumps({"tally": tally, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    (HERE / ("s10_timing_scaled.json" if scaled else "s10_timing.json")).write_text(json.dumps({"tally": tally, "stars": out}, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(tally))
 
 
 if __name__ == "__main__":
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 4)
+    scaled = sys.argv[1:2] == ["scaled"]
+    rest = sys.argv[1 + scaled:]
+    main(int(rest[0]) if rest else 4, scaled)
