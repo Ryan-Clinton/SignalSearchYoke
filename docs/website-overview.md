@@ -62,6 +62,7 @@ doi:10.5281/zenodo.24709150; each with every earlier version folded beneath it.)
 | A software developer | [reproducing the research](reproducing-the-research/); on GitHub, [how the parts fit together](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/architecture.md) and [the quick start](https://github.com/Ryan-Clinton/SignalSearchYoke#quick-start) |
 | An amateur observer | [the eclipses to observe in 2027](observing-2027/); on GitHub, [the telescope targets](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/telescope-targets.md) |
 | A reviewer | [the limits in each report](comparing-searches/#limitations), [reproducing the research](reproducing-the-research/); on GitHub, [the review records](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/audits.md) |
+| A journalist or writer | [press and pictures](/press/): the story, the checked facts, what is not claimed, and pictures to use with credit |
 
 ### Radio SETI: a search for narrowband signals
 
