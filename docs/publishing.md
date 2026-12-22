@@ -38,7 +38,10 @@ reports a contents list; a report's data source (schema.org `isBasedOn`) comes f
 where every report had been given Breakthrough Listen's archive; each report's header now carries its own (the radio
 report's Breakthrough Listen's archive; the eclipse report's Gaia's archive, ASAS-SN and TESS's QLP light curves, its
 1.1 header posted again for it on 22 December 2026, text and version unchanged, and checked live). Search Console has the three pages indexed. The
-front-page wording in [website-overview.md](website-overview.md) is live too, on Ryan's go (the site's commit 92ebdea).
+front-page wording in [website-overview.md](website-overview.md) is live too, on Ryan's go (the site's commit 92ebdea). The
+section's fourteen research pages ([website-plan.md](website-plan.md); sources in `docs/site/`, as of 270f15a) went live
+on 22 December 2026 at ryanclinton.uk/astro/signalsearch/SLUG/, on Ryan's go for the section: each answers 200, is in
+the sitemap with its own canonical address and Article metadata, and its figures and links to the section's pages load.
 
 A correction to a published report is prepared without asking, as a new version beside the old with a note of what
 changed and whether the conclusions hold, and is reviewed before anything goes on the site or Zenodo. Each deposit
