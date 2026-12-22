@@ -336,8 +336,23 @@ The search of the northern sky (`tools/gaia_north.py`), run unchanged on the sky
 | Odd light (the rarest 1 in 10,000 of like stars, each of four kinds) | 816 | 819 |
 | Odd light, not eclipsing to Gaia, not in VSX | 220 | 174 |
 
-The south is not a telescope's sky from Britain; it is searched so that the north's findings can be set against a sky not chosen for them. The
-odd lights' every measurement (`study`) is being read; the marks given to the north's unlisted pairs, and the north's later steps, come after.
+Every Gaia measurement of the 71 southern stars of odd light that fade or change slowly (`gaia_north.py study`, `south/studied.json`): 44 have an event, as 57 of the north's 86 do. Most are one visit down and back. Those held over more than one visit:
+
+| Gaia DR4 | G | Way | Mag | Visits | MJD | Normal again |
+|---|---|---|---|---|---|---|
+| 3049453585056688896 | 13.75 | brightening | 0.14 | 9 | 58526 to 58815 | none in Gaia |
+| 4146153658536872320 | 13.41 | dimming | 0.70 | 2 | 58069 to 58157 | 58158 |
+| 4167210543143519744 | 13.42 | dimming | 0.65 | 2 | 58577 to 58711 | 58738 |
+| 5312208829545280256 | 13.03 | brightening | 0.19 | 16 | 58361 to 58856 | none in Gaia |
+| 5334458306358315520 | 13.86 | brightening | 0.25 | 21 | 58215 to 58855 | none in Gaia |
+| 5884212196116008448 | 13.22 | dimming | 0.19 | 10 | 58333 to 58772 | none in Gaia |
+| 6108480750996101248 | 13.05 | dimming | 0.69 | 2 | 58330 to 58367 | 58367 |
+| 6109325588241559296 | 13.99 | dimming | 0.17 | 5 | 58653 to 58856 | none in Gaia |
+| 6831512038272661632 | 13.97 | dimming | 0.46 | 2 | 57330 to 57363 | 57363 |
+
+The two slow fades of under 0.2 mag that Gaia never saw end, and the deep dips held over two visits weeks apart, are the south's first to put to the ground surveys and TESS, as the north's were; nothing is said of them yet.
+
+The south is not a telescope's sky from Britain; it is searched so that the north's findings can be set against a sky not chosen for them. odd lights' measurements are read (above); the marks given to the north's unlisted pairs, and the north's later steps, come after.
 
 ## What this cannot say
 
