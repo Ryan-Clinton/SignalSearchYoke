@@ -2,86 +2,93 @@
  {
   "place": "orbit.apart[0][0]",
   "was": 21.741089451586276,
-  "now": 21.781957961502712,
+  "now": 21.781373954177525,
   "error": 10.73083148421086,
-  "moved": 0.0038085128796001514
+  "moved": 0.003754089573629241
  },
  {
   "place": "orbit.apart[0][1]",
   "was": 10.73083148421086,
-  "now": 10.731816179618065,
+  "now": 10.731846590989123,
   "error": null,
   "moved": null
  },
  {
   "place": "orbit.apart[1][0]",
   "was": 11.604748857556842,
-  "now": 11.533395845792256,
+  "now": 11.534439647453837,
   "error": 3.19313378580228,
-  "moved": 0.02234576330056851
+  "moved": 0.022018873877324832
  },
  {
   "place": "orbit.apart[1][1]",
   "was": 3.19313378580228,
-  "now": 3.1965768247726145,
+  "now": 3.1969034494580666,
   "error": null,
   "moved": null
  },
  {
   "place": "orbit.apart[2][0]",
   "was": -15.016598091817286,
-  "now": -15.061557057670143,
+  "now": -15.064924051876005,
   "error": 4.648778197931372,
-  "moved": 0.009671135928331152
+  "moved": 0.01039541100933212
  },
  {
   "place": "orbit.apart[2][1]",
   "was": 4.648778197931372,
-  "now": 4.638135925875294,
+  "now": 4.638080934946829,
   "error": null,
   "moved": null
  },
  {
   "place": "orbit.together",
   "was": 22.373582142631413,
-  "now": 22.40380165613896,
+  "now": 22.40883096344438,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].cov[0][0]",
   "was": 0.24529286117857332,
-  "now": 0.26729288381994093,
+  "now": 0.26938115230345394,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].cov[0][1]",
   "was": -0.12874439358055945,
-  "now": -0.148126622841335,
+  "now": -0.14925707308959563,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].cov[1][0]",
   "was": -0.12874439358055945,
-  "now": -0.148126622841335,
+  "now": -0.1492570730895956,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].cov[1][1]",
   "was": 0.08705299639082116,
-  "now": 0.10818716697186576,
+  "now": 0.10883990638464079,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].eclipses[0].bjd",
   "was": 2458048.6986635984,
-  "now": 2458048.77001661,
+  "now": 2458048.7689728085,
   "error": 0.49527049294155745,
-  "moved": 0.14406877207806063
+  "moved": 0.14196123351790665
+ },
+ {
+  "place": "stars[0].eclipses[0].depth",
+  "was": 0.2581932200706689,
+  "now": 0.25823454375608873,
+  "error": 0.011719979966883934,
+  "moved": 0.003525917752127439
  },
  {
   "place": "stars[0].eclipses[0].depths[0]",
@@ -98,79 +105,93 @@
  {
   "place": "stars[0].eclipses[0].errors[0]",
   "was": 0.49527049294155745,
-  "now": 0.5170037560984841,
+  "now": 0.5190194141874213,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].eclipses[0].errors[1]",
   "was": 0.011719979966883934,
-  "now": 0.014256963934339924,
+  "now": 0.014255007015505234,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].eclipses[0].errors[2]",
   "was": 0.6555458138991109,
-  "now": 0.9845862817144942,
+  "now": 0.9835354440357604,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].eclipses[0].errors[3]",
   "was": 0.9110967205317116,
-  "now": 1.0772390689856577,
+  "now": 1.0759549217483242,
   "error": null,
   "moved": null
  },
  {
+  "place": "stars[0].eclipses[0].flat",
+  "was": 6.841187382428751,
+  "now": 6.835009119632266,
+  "error": 0.9110967205317116,
+  "moved": 0.00678112724725731
+ },
+ {
   "place": "stars[0].eclipses[0].hjd",
   "was": 2458048.6978525287,
-  "now": 2458048.7692055413,
+  "now": 2458048.768161739,
   "error": 0.49527049294155745,
-  "moved": 0.1440687739584928
+  "moved": 0.14196123445812273
  },
  {
   "place": "stars[0].eclipses[0].next[0][0]",
   "was": 62716.6178,
-  "now": 62716.5666,
+  "now": 62716.5673,
   "error": 0.507,
-  "moved": 0.100986193297238
+  "moved": 0.09960552267762382
  },
  {
   "place": "stars[0].eclipses[0].next[0][1]",
   "was": 0.507,
-  "now": 0.5946,
+  "now": 0.5956,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].eclipses[0].period",
   "was": 1556.1406728174506,
-  "now": 1556.0998043075342,
+  "now": 1556.1003883148594,
   "error": 0.2950474476941313,
-  "moved": 0.13851504304081722
+  "moved": 0.13653567555348037
  },
  {
   "place": "stars[0].eclipses[0].period_error",
   "was": 0.2950474476941313,
-  "now": 0.32891817671248536,
+  "now": 0.329908936503152,
   "error": null,
   "moved": null
  },
  {
+  "place": "stars[0].eclipses[0].whole",
+  "was": 13.140372207993222,
+  "now": 13.144248306985126,
+  "error": 0.6555458138991109,
+  "moved": 0.005912781242320582
+ },
+ {
   "place": "stars[0].eclipses[1].bjd",
   "was": 2458364.4915956496,
-  "now": 2458364.5365546155,
+  "now": 2458364.5399216097,
   "error": 0.6720203171533422,
-  "moved": 0.06690120031385578
+  "moved": 0.07191145687890245
  },
  {
   "place": "stars[0].eclipses[1].depth",
   "was": 0.10145951905379244,
-  "now": 0.10129646439554152,
+  "now": 0.10125787115487632,
   "error": 0.012738920443938108,
-  "moved": 0.012799723412081779
+  "moved": 0.01582927688445348
  },
  {
   "place": "stars[0].eclipses[1].depths[0]",
@@ -187,175 +208,189 @@
  {
   "place": "stars[0].eclipses[1].errors[0]",
   "was": 0.6720203171533422,
-  "now": 0.5939507050251707,
+  "now": 0.593521130392238,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].eclipses[1].errors[1]",
   "was": 0.012738920443938108,
-  "now": 0.013309932755660012,
+  "now": 0.013036104056637021,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].eclipses[1].errors[2]",
   "was": 1.1448722886147489,
-  "now": 1.315131987775503,
+  "now": 1.214498328811396,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].eclipses[1].errors[3]",
   "was": 2.0300299981831267,
-  "now": 2.3151718225194777,
+  "now": 2.305000793777166,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].eclipses[1].flat",
   "was": 4.840629293069731,
-  "now": 4.871686303548922,
+  "now": 4.8760993518583815,
   "error": 2.0300299981831267,
-  "moved": 0.015298793863631263
+  "moved": 0.017472677162601608
  },
  {
   "place": "stars[0].eclipses[1].hjd",
   "was": 2458364.4907911345,
-  "now": 2458364.5357501013,
+  "now": 2458364.539117096,
   "error": 0.6720203171533422,
-  "moved": 0.06690120169971056
+  "moved": 0.07191145895768464
  },
  {
   "place": "stars[0].eclipses[1].next[0][0]",
   "was": 61476.2757,
-  "now": 61476.2389,
+  "now": 61476.2434,
   "error": 0.8972,
-  "moved": 0.04101649576646944
+  "moved": 0.036000891661770645
  },
  {
   "place": "stars[0].eclipses[1].next[0][1]",
   "was": 0.8972,
-  "now": 0.8878,
+  "now": 0.8889,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].eclipses[1].period",
   "was": 1556.1406728174506,
-  "now": 1556.0998043075342,
+  "now": 1556.1003883148594,
   "error": 0.2950474476941313,
-  "moved": 0.13851504304081722
+  "moved": 0.13653567555348037
  },
  {
   "place": "stars[0].eclipses[1].period_error",
   "was": 0.2950474476941313,
-  "now": 0.32891817671248536,
+  "now": 0.329908936503152,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].eclipses[1].whole",
   "was": 16.838879833340894,
-  "now": 16.811713682336748,
+  "now": 16.814135696063385,
   "error": 1.1448722886147489,
-  "moved": 0.02372854271546342
+  "moved": 0.021613010921460958
  },
  {
   "place": "stars[0].events[0][2]",
   "was": 58048.21948646679,
-  "now": 58048.3194864665,
+  "now": 58048.31867034499,
   "error": 0.5367969106965245,
-  "moved": 0.18629019227728197
+  "moved": 0.1847698379458981
  },
  {
   "place": "stars[0].events[0][3]",
   "was": 0.5367969106965245,
-  "now": 0.5959323451534952,
+  "now": 0.5987086761430302,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].events[1][2]",
   "was": 59604.282710585074,
-  "now": 59604.3027105849,
+  "now": 59604.30233733607,
   "error": 0.6259390243642381,
-  "moved": 0.031951993806050696
+  "moved": 0.03135569158086812
  },
  {
   "place": "stars[0].events[1][3]",
   "was": 0.6259390243642381,
-  "now": 0.4908020091871573,
+  "now": 0.4916404467584654,
   "error": null,
   "moved": null
  },
  {
+  "place": "stars[0].events[2][2]",
+  "was": 61160.485934703356,
+  "now": 61160.48600432715,
+  "error": 0.2863526012143967,
+  "moved": 0.00024314006895681268
+ },
+ {
   "place": "stars[0].events[2][3]",
   "was": 0.2863526012143967,
-  "now": 0.34217373105207566,
+  "now": 0.34240502170496717,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].events[3][2]",
   "was": 58363.99159564981,
-  "now": 58364.03655461529,
+  "now": 58364.03992160985,
   "error": 0.6720203171533422,
-  "moved": 0.06690119976167926
+  "moved": 0.07191145685724848
  },
  {
   "place": "stars[0].events[3][3]",
   "was": 0.6720203171533422,
-  "now": 0.5939507050251707,
+  "now": 0.593521130392238,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[0].periods[0][1]",
   "was": 1556.1406728174506,
-  "now": 1556.0998043075342,
+  "now": 1556.1003883148594,
   "error": 0.2950474476941313,
-  "moved": 0.13851504304081722
+  "moved": 0.13653567555348037
  },
  {
   "place": "stars[0].periods[2][1]",
   "was": 778.0703364087253,
-  "now": 778.0499021537671,
+  "now": 778.0501941574297,
   "error": 0.14752372384706566,
-  "moved": 0.13851504304081722
+  "moved": 0.13653567555348037
  },
  {
   "place": "stars[0].periods[3][1]",
   "was": 3112.2813456349013,
-  "now": 3112.1996086150684,
+  "now": 3112.200776629719,
   "error": 0.5900948953882627,
-  "moved": 0.13851504304081722
+  "moved": 0.13653567555348037
  },
  {
   "place": "stars[0].phase",
   "was": 0.2029334092781465,
-  "now": 0.20292177733795078,
+  "now": 0.20292453569987604,
   "error": 0.0005364604096621563,
-  "moved": 0.02168275605470382
+  "moved": 0.01654097508526331
  },
  {
   "place": "stars[0].seen[0][0]",
   "was": -3.0248635984025896,
-  "now": -3.0962166101671755,
+  "now": -3.0951728085055947,
   "error": 0.49527049294155745,
-  "moved": 0.14406877207806063
+  "moved": 0.14196123351790665
+ },
+ {
+  "place": "stars[0].seen[0][1]",
+  "was": 6.570186103996611,
+  "now": 6.572124153492563,
+  "error": null,
+  "moved": null
  },
  {
   "place": "stars[0].seen[1][0]",
   "was": -318.81779564963654,
-  "now": -318.8627546154894,
+  "now": -318.86612160969526,
   "error": 0.6720203171533422,
-  "moved": 0.06690120031385578
+  "moved": 0.07191145687890245
  },
  {
   "place": "stars[0].seen[1][1]",
   "was": 8.419439916670447,
-  "now": 8.405856841168374,
+  "now": 8.407067848031692,
   "error": null,
   "moved": null
  },
@@ -488,121 +523,93 @@
  {
   "place": "stars[0].test.as_predicted",
   "was": 4.0856932516716755,
-  "now": 4.083668677864183,
+  "now": 4.106152928396989,
   "error": null,
   "moved": null
  },
  {
-  "place": "stars[0].test.nights[0][3]",
-  "was": 0.0,
-  "now": 2.995542304773914e-07,
-  "error": 0.01057056735,
-  "moved": 2.833851964222066e-05
- },
- {
-  "place": "stars[0].test.nights[0][4]",
-  "was": 0.0,
-  "now": 1.8943104688796157e-05,
-  "error": 111736894.10088603,
-  "moved": 1.6953312369406503e-13
- },
- {
-  "place": "stars[0].test.nights[1][3]",
-  "was": 0.0,
-  "now": 1.3678515156252766e-05,
-  "error": 0.01057056735,
-  "moved": 0.0012940190155689955
- },
- {
-  "place": "stars[0].test.nights[1][4]",
-  "was": 0.0,
-  "now": 0.0002877367131611107,
-  "error": 111736894.10088603,
-  "moved": 2.575127181370518e-12
- },
- {
   "place": "stars[0].test.nights[2][3]",
   "was": 0.00013552870278244915,
-  "now": 0.00020946440495702,
+  "now": 0.00012000870032730485,
   "error": 0.010627224647642106,
-  "moved": 0.006957197634000821
+  "moved": 0.0014604003368450262
  },
  {
   "place": "stars[0].test.nights[2][4]",
   "was": 0.0010959058401915009,
-  "now": 0.001636068477514448,
+  "now": 0.0009710346840138295,
   "error": 0.1030543862159881,
-  "moved": 0.005241529809229459
+  "moved": 0.0012117015176429104
  },
  {
   "place": "stars[0].test.nights[3][3]",
   "was": 0.0028083038955251513,
-  "now": 0.002747854161016021,
+  "now": 0.002612369425659175,
   "error": 0.01213171319348298,
-  "moved": 0.004982786317566695
+  "moved": 0.016150601876347544
  },
  {
   "place": "stars[0].test.nights[3][4]",
   "was": 0.005953282364212451,
-  "now": 0.006054793295181394,
+  "now": 0.0056982012920374706,
   "error": 0.024722238255265254,
-  "moved": 0.004106057466189331
+  "moved": 0.010317879374075445
  },
  {
   "place": "stars[0].test.nights[4][3]",
   "was": 0.025564951708166,
-  "now": 0.02530349215021601,
+  "now": 0.025163341699511208,
   "error": 0.016553037591236455,
-  "moved": 0.01579526153486251
+  "moved": 0.02426201272371988
  },
  {
   "place": "stars[0].test.nights[4][4]",
   "was": 0.012738373498842036,
-  "now": 0.012064211684043896,
+  "now": 0.011944011556977089,
   "error": 0.021510050205530165,
-  "moved": 0.031341712750852395
+  "moved": 0.036929804174084147
  },
  {
   "place": "stars[0].test.nights[5][3]",
   "was": 0.058913506714502226,
-  "now": 0.05822074471378643,
+  "now": 0.058199511877567056,
   "error": 0.01679515465108052,
-  "moved": 0.04124772978325782
+  "moved": 0.04251195370143463
  },
  {
   "place": "stars[0].test.nights[5][4]",
   "was": 0.013051449178264672,
-  "now": 0.012436849803151063,
+  "now": 0.012454978889500472,
   "error": 0.021612712573211488,
-  "moved": 0.02843693835429951
+  "moved": 0.027598122482020728
  },
  {
   "place": "stars[0].test.nights[6][3]",
   "was": 0.023806403331447665,
-  "now": 0.023689040313564332,
+  "now": 0.023642245958550044,
   "error": 0.016424582390752212,
-  "moved": 0.007145570894357304
+  "moved": 0.009994614717878532
  },
  {
   "place": "stars[0].test.nights[6][4]",
   "was": 0.012570998870802652,
-  "now": 0.012092889688236436,
+  "now": 0.012027929541380107,
   "error": 0.021459464715820397,
-  "moved": 0.022279641589277095
+  "moved": 0.025306750965795627
  },
  {
   "place": "stars[0].test.nights[7][3]",
   "was": 9.043778575242889e-05,
-  "now": 0.00017639331108691616,
+  "now": 0.00010109176709493531,
   "error": 0.0106078240519108,
-  "moved": 0.008103030830248735
+  "moved": 0.0010043512496408073
  },
  {
   "place": "stars[0].test.nights[7][4]",
   "was": 0.0008882775553909063,
-  "now": 0.00135934079933777,
+  "now": 0.0008706037646371839,
   "error": 0.1266787958711596,
-  "moved": 0.0037185642688454743
+  "moved": 0.00013951656733221317
  },
  {
   "place": "stars[1].eclipses[0].bjd",
@@ -633,28 +640,21 @@
  {
   "place": "stars[1].eclipses[0].errors[0]",
   "was": 0.0035651369324785796,
-  "now": 0.003532726378774732,
+  "now": 0.003525243695236155,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[1].eclipses[0].errors[1]",
   "was": 0.023328554959882453,
-  "now": 0.024729536896830745,
-  "error": null,
-  "moved": null
- },
- {
-  "place": "stars[1].eclipses[0].errors[2]",
-  "was": 0.008839672902036105,
-  "now": 0.00883341421181331,
+  "now": 0.02476242604918271,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[1].eclipses[0].errors[3]",
   "was": 0.01659383313914831,
-  "now": 0.01540597690649695,
+  "now": 0.015520733080695685,
   "error": null,
   "moved": null
  },
@@ -720,13 +720,6 @@
   "now": 61683.4377,
   "error": 0.0043,
   "moved": 0.06976744179007445
- },
- {
-  "place": "stars[1].eclipses[0].next[13][1]",
-  "was": 0.0043,
-  "now": 0.0042,
-  "error": null,
-  "moved": null
  },
  {
   "place": "stars[1].eclipses[0].next[14][0]",
@@ -1100,13 +1093,6 @@
   "moved": 0.07843137342099318
  },
  {
-  "place": "stars[1].eclipses[0].next[41][1]",
-  "was": 0.0051,
-  "now": 0.005,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[1].eclipses[0].next[42][0]",
   "was": 62279.8096,
   "now": 62279.81,
@@ -1189,13 +1175,6 @@
   "now": 62403.1904,
   "error": 0.0053,
   "moved": 0.056603773527796254
- },
- {
-  "place": "stars[1].eclipses[0].next[48][1]",
-  "was": 0.0053,
-  "now": 0.0052,
-  "error": null,
-  "moved": null
  },
  {
   "place": "stars[1].eclipses[0].next[49][0]",
@@ -1333,7 +1312,7 @@
  {
   "place": "stars[1].eclipses[0].period_error",
   "was": 3.1289259111130004e-05,
-  "now": 3.074605419717711e-05,
+  "now": 3.0740268639043675e-05,
   "error": null,
   "moved": null
  },
@@ -1373,28 +1352,28 @@
  {
   "place": "stars[1].eclipses[1].errors[0]",
   "was": 0.00481480740862661,
-  "now": 0.005420814827758674,
+  "now": 0.005225047076698666,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[1].eclipses[1].errors[1]",
   "was": 0.052728180591295075,
-  "now": 0.061306555324478915,
+  "now": 0.06104670134895193,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[1].eclipses[1].errors[2]",
   "was": 0.014623035538775262,
-  "now": 0.014395034627424294,
+  "now": 0.014374553771901421,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[1].eclipses[1].errors[3]",
   "was": 0.020805516617179665,
-  "now": 0.025920357362258027,
+  "now": 0.025536446283173624,
   "error": null,
   "moved": null
  },
@@ -1422,7 +1401,7 @@
  {
   "place": "stars[1].eclipses[1].next[0][1]",
   "was": 0.0086,
-  "now": 0.0088,
+  "now": 0.0087,
   "error": null,
   "moved": null
  },
@@ -1436,7 +1415,7 @@
  {
   "place": "stars[1].eclipses[1].next[10][1]",
   "was": 0.0089,
-  "now": 0.0091,
+  "now": 0.009,
   "error": null,
   "moved": null
  },
@@ -1450,7 +1429,7 @@
  {
   "place": "stars[1].eclipses[1].next[11][1]",
   "was": 0.0089,
-  "now": 0.0091,
+  "now": 0.009,
   "error": null,
   "moved": null
  },
@@ -1464,7 +1443,7 @@
  {
   "place": "stars[1].eclipses[1].next[12][1]",
   "was": 0.0089,
-  "now": 0.0091,
+  "now": 0.009,
   "error": null,
   "moved": null
  },
@@ -1478,7 +1457,7 @@
  {
   "place": "stars[1].eclipses[1].next[13][1]",
   "was": 0.0089,
-  "now": 0.0092,
+  "now": 0.009,
   "error": null,
   "moved": null
  },
@@ -1492,7 +1471,7 @@
  {
   "place": "stars[1].eclipses[1].next[14][1]",
   "was": 0.009,
-  "now": 0.0092,
+  "now": 0.0091,
   "error": null,
   "moved": null
  },
@@ -1506,7 +1485,7 @@
  {
   "place": "stars[1].eclipses[1].next[15][1]",
   "was": 0.009,
-  "now": 0.0092,
+  "now": 0.0091,
   "error": null,
   "moved": null
  },
@@ -1520,7 +1499,7 @@
  {
   "place": "stars[1].eclipses[1].next[16][1]",
   "was": 0.009,
-  "now": 0.0092,
+  "now": 0.0091,
   "error": null,
   "moved": null
  },
@@ -1532,13 +1511,6 @@
   "moved": 0.03296703293377144
  },
  {
-  "place": "stars[1].eclipses[1].next[17][1]",
-  "was": 0.0091,
-  "now": 0.0093,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[1].eclipses[1].next[18][0]",
   "was": 61777.5629,
   "now": 61777.5632,
@@ -1548,7 +1520,7 @@
  {
   "place": "stars[1].eclipses[1].next[18][1]",
   "was": 0.0091,
-  "now": 0.0093,
+  "now": 0.0092,
   "error": null,
   "moved": null
  },
@@ -1562,7 +1534,7 @@
  {
   "place": "stars[1].eclipses[1].next[19][1]",
   "was": 0.0091,
-  "now": 0.0093,
+  "now": 0.0092,
   "error": null,
   "moved": null
  },
@@ -1576,7 +1548,7 @@
  {
   "place": "stars[1].eclipses[1].next[1][1]",
   "was": 0.0086,
-  "now": 0.0089,
+  "now": 0.0087,
   "error": null,
   "moved": null
  },
@@ -1590,7 +1562,7 @@
  {
   "place": "stars[1].eclipses[1].next[20][1]",
   "was": 0.0091,
-  "now": 0.0093,
+  "now": 0.0092,
   "error": null,
   "moved": null
  },
@@ -1602,13 +1574,6 @@
   "moved": 0.043478260562076924
  },
  {
-  "place": "stars[1].eclipses[1].next[21][1]",
-  "was": 0.0092,
-  "now": 0.0094,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[1].eclipses[1].next[22][0]",
   "was": 61859.825,
   "now": 61859.8253,
@@ -1618,7 +1583,7 @@
  {
   "place": "stars[1].eclipses[1].next[22][1]",
   "was": 0.0092,
-  "now": 0.0094,
+  "now": 0.0093,
   "error": null,
   "moved": null
  },
@@ -1632,7 +1597,7 @@
  {
   "place": "stars[1].eclipses[1].next[23][1]",
   "was": 0.0092,
-  "now": 0.0094,
+  "now": 0.0093,
   "error": null,
   "moved": null
  },
@@ -1646,7 +1611,7 @@
  {
   "place": "stars[1].eclipses[1].next[24][1]",
   "was": 0.0092,
-  "now": 0.0094,
+  "now": 0.0093,
   "error": null,
   "moved": null
  },
@@ -1658,13 +1623,6 @@
   "moved": 0.032258064483582816
  },
  {
-  "place": "stars[1].eclipses[1].next[25][1]",
-  "was": 0.0093,
-  "now": 0.0095,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[1].eclipses[1].next[26][0]",
   "was": 61942.0829,
   "now": 61942.0833,
@@ -1674,7 +1632,7 @@
  {
   "place": "stars[1].eclipses[1].next[26][1]",
   "was": 0.0093,
-  "now": 0.0095,
+  "now": 0.0094,
   "error": null,
   "moved": null
  },
@@ -1688,7 +1646,7 @@
  {
   "place": "stars[1].eclipses[1].next[27][1]",
   "was": 0.0093,
-  "now": 0.0095,
+  "now": 0.0094,
   "error": null,
   "moved": null
  },
@@ -1702,7 +1660,7 @@
  {
   "place": "stars[1].eclipses[1].next[28][1]",
   "was": 0.0093,
-  "now": 0.0095,
+  "now": 0.0094,
   "error": null,
   "moved": null
  },
@@ -1714,13 +1672,6 @@
   "moved": 0.031914893584821295
  },
  {
-  "place": "stars[1].eclipses[1].next[29][1]",
-  "was": 0.0094,
-  "now": 0.0096,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[1].eclipses[1].next[2][0]",
   "was": 61448.5354,
   "now": 61448.5357,
@@ -1730,7 +1681,7 @@
  {
   "place": "stars[1].eclipses[1].next[2][1]",
   "was": 0.0087,
-  "now": 0.0089,
+  "now": 0.0088,
   "error": null,
   "moved": null
  },
@@ -1744,7 +1695,7 @@
  {
   "place": "stars[1].eclipses[1].next[30][1]",
   "was": 0.0094,
-  "now": 0.0096,
+  "now": 0.0095,
   "error": null,
   "moved": null
  },
@@ -1758,7 +1709,7 @@
  {
   "place": "stars[1].eclipses[1].next[31][1]",
   "was": 0.0094,
-  "now": 0.0096,
+  "now": 0.0095,
   "error": null,
   "moved": null
  },
@@ -1770,25 +1721,11 @@
   "moved": 0.0421052628601166
  },
  {
-  "place": "stars[1].eclipses[1].next[32][1]",
-  "was": 0.0095,
-  "now": 0.0096,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[1].eclipses[1].next[33][0]",
   "was": 62086.0268,
   "now": 62086.0272,
   "error": 0.0095,
   "moved": 0.0421052628601166
- },
- {
-  "place": "stars[1].eclipses[1].next[33][1]",
-  "was": 0.0095,
-  "now": 0.0097,
-  "error": null,
-  "moved": null
  },
  {
   "place": "stars[1].eclipses[1].next[34][0]",
@@ -1800,7 +1737,7 @@
  {
   "place": "stars[1].eclipses[1].next[34][1]",
   "was": 0.0095,
-  "now": 0.0097,
+  "now": 0.0096,
   "error": null,
   "moved": null
  },
@@ -1814,7 +1751,7 @@
  {
   "place": "stars[1].eclipses[1].next[35][1]",
   "was": 0.0095,
-  "now": 0.0097,
+  "now": 0.0096,
   "error": null,
   "moved": null
  },
@@ -1826,25 +1763,11 @@
   "moved": 0.031249999968470853
  },
  {
-  "place": "stars[1].eclipses[1].next[36][1]",
-  "was": 0.0096,
-  "now": 0.0097,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[1].eclipses[1].next[37][0]",
   "was": 62168.2869,
   "now": 62168.2872,
   "error": 0.0096,
   "moved": 0.031249999968470853
- },
- {
-  "place": "stars[1].eclipses[1].next[37][1]",
-  "was": 0.0096,
-  "now": 0.0098,
-  "error": null,
-  "moved": null
  },
  {
   "place": "stars[1].eclipses[1].next[38][0]",
@@ -1856,7 +1779,7 @@
  {
   "place": "stars[1].eclipses[1].next[38][1]",
   "was": 0.0096,
-  "now": 0.0098,
+  "now": 0.0097,
   "error": null,
   "moved": null
  },
@@ -1870,7 +1793,7 @@
  {
   "place": "stars[1].eclipses[1].next[39][1]",
   "was": 0.0096,
-  "now": 0.0098,
+  "now": 0.0097,
   "error": null,
   "moved": null
  },
@@ -1884,7 +1807,7 @@
  {
   "place": "stars[1].eclipses[1].next[3][1]",
   "was": 0.0087,
-  "now": 0.0089,
+  "now": 0.0088,
   "error": null,
   "moved": null
  },
@@ -1896,13 +1819,6 @@
   "moved": 0.041237113860522194
  },
  {
-  "place": "stars[1].eclipses[1].next[40][1]",
-  "was": 0.0097,
-  "now": 0.0098,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[1].eclipses[1].next[41][0]",
   "was": 62250.5484,
   "now": 62250.5488,
@@ -1912,7 +1828,7 @@
  {
   "place": "stars[1].eclipses[1].next[41][1]",
   "was": 0.0097,
-  "now": 0.0099,
+  "now": 0.0098,
   "error": null,
   "moved": null
  },
@@ -1926,7 +1842,7 @@
  {
   "place": "stars[1].eclipses[1].next[42][1]",
   "was": 0.0097,
-  "now": 0.0099,
+  "now": 0.0098,
   "error": null,
   "moved": null
  },
@@ -1938,25 +1854,11 @@
   "moved": 0.04081632698439442
  },
  {
-  "place": "stars[1].eclipses[1].next[43][1]",
-  "was": 0.0098,
-  "now": 0.0099,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[1].eclipses[1].next[44][0]",
   "was": 62312.241,
   "now": 62312.2414,
   "error": 0.0098,
   "moved": 0.040816326241949766
- },
- {
-  "place": "stars[1].eclipses[1].next[44][1]",
-  "was": 0.0098,
-  "now": 0.0099,
-  "error": null,
-  "moved": null
  },
  {
   "place": "stars[1].eclipses[1].next[45][0]",
@@ -1968,7 +1870,7 @@
  {
   "place": "stars[1].eclipses[1].next[45][1]",
   "was": 0.0098,
-  "now": 0.01,
+  "now": 0.0099,
   "error": null,
   "moved": null
  },
@@ -1982,7 +1884,7 @@
  {
   "place": "stars[1].eclipses[1].next[46][1]",
   "was": 0.0098,
-  "now": 0.01,
+  "now": 0.0099,
   "error": null,
   "moved": null
  },
@@ -1994,25 +1896,11 @@
   "moved": 0.04040404085323891
  },
  {
-  "place": "stars[1].eclipses[1].next[47][1]",
-  "was": 0.0099,
-  "now": 0.01,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[1].eclipses[1].next[48][0]",
   "was": 62394.4939,
   "now": 62394.4943,
   "error": 0.0099,
   "moved": 0.0404040401182937
- },
- {
-  "place": "stars[1].eclipses[1].next[48][1]",
-  "was": 0.0099,
-  "now": 0.01,
-  "error": null,
-  "moved": null
  },
  {
   "place": "stars[1].eclipses[1].next[49][0]",
@@ -2024,7 +1912,7 @@
  {
   "place": "stars[1].eclipses[1].next[49][1]",
   "was": 0.0099,
-  "now": 0.0101,
+  "now": 0.01,
   "error": null,
   "moved": null
  },
@@ -2038,7 +1926,7 @@
  {
   "place": "stars[1].eclipses[1].next[4][1]",
   "was": 0.0087,
-  "now": 0.0089,
+  "now": 0.0088,
   "error": null,
   "moved": null
  },
@@ -2052,7 +1940,7 @@
  {
   "place": "stars[1].eclipses[1].next[50][1]",
   "was": 0.0099,
-  "now": 0.0101,
+  "now": 0.01,
   "error": null,
   "moved": null
  },
@@ -2064,25 +1952,11 @@
   "moved": 0.04000000044470653
  },
  {
-  "place": "stars[1].eclipses[1].next[51][1]",
-  "was": 0.01,
-  "now": 0.0101,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[1].eclipses[1].next[52][0]",
   "was": 62476.7496,
   "now": 62476.75,
   "error": 0.01,
   "moved": 0.03999999971711077
- },
- {
-  "place": "stars[1].eclipses[1].next[52][1]",
-  "was": 0.01,
-  "now": 0.0101,
-  "error": null,
-  "moved": null
  },
  {
   "place": "stars[1].eclipses[1].next[53][0]",
@@ -2094,7 +1968,7 @@
  {
   "place": "stars[1].eclipses[1].next[53][1]",
   "was": 0.01,
-  "now": 0.0102,
+  "now": 0.0101,
   "error": null,
   "moved": null
  },
@@ -2108,7 +1982,7 @@
  {
   "place": "stars[1].eclipses[1].next[5][1]",
   "was": 0.0087,
-  "now": 0.009,
+  "now": 0.0088,
   "error": null,
   "moved": null
  },
@@ -2122,7 +1996,7 @@
  {
   "place": "stars[1].eclipses[1].next[6][1]",
   "was": 0.0088,
-  "now": 0.009,
+  "now": 0.0089,
   "error": null,
   "moved": null
  },
@@ -2136,7 +2010,7 @@
  {
   "place": "stars[1].eclipses[1].next[7][1]",
   "was": 0.0088,
-  "now": 0.009,
+  "now": 0.0089,
   "error": null,
   "moved": null
  },
@@ -2150,7 +2024,7 @@
  {
   "place": "stars[1].eclipses[1].next[8][1]",
   "was": 0.0088,
-  "now": 0.009,
+  "now": 0.0089,
   "error": null,
   "moved": null
  },
@@ -2164,7 +2038,7 @@
  {
   "place": "stars[1].eclipses[1].next[9][1]",
   "was": 0.0088,
-  "now": 0.0091,
+  "now": 0.0089,
   "error": null,
   "moved": null
  },
@@ -2178,7 +2052,7 @@
  {
   "place": "stars[1].eclipses[1].period_error",
   "was": 3.1289259111130004e-05,
-  "now": 3.074605419717711e-05,
+  "now": 3.0740268639043675e-05,
   "error": null,
   "moved": null
  },
@@ -2318,7 +2192,7 @@
  {
   "place": "stars[1].tess[0].each[0].error_minutes",
   "was": 6.58717261622087,
-  "now": 6.510374222916575,
+  "now": 6.501528831954959,
   "error": null,
   "moved": null
  },
@@ -2339,7 +2213,7 @@
  {
   "place": "stars[1].tess[0].each[1].error_minutes",
   "was": 6.8315665392305505,
-  "now": 6.749050724991171,
+  "now": 6.7404284295360775,
   "error": null,
   "moved": null
  },
@@ -2367,7 +2241,7 @@
  {
   "place": "stars[1].tess[0].each[2].error_minutes",
   "was": 8.164628201184962,
-  "now": 8.046208490559916,
+  "now": 8.038501170555115,
   "error": null,
   "moved": null
  },
@@ -2395,7 +2269,7 @@
  {
   "place": "stars[1].tess[0].each[3].error_minutes",
   "was": 9.180826795221828,
-  "now": 9.043779549395245,
+  "now": 9.036571089913346,
   "error": null,
   "moved": null
  },
@@ -2416,7 +2290,7 @@
  {
   "place": "stars[1].tess[0].each[4].error_minutes",
   "was": 9.4375229272708,
-  "now": 9.297798424205142,
+  "now": 9.290691738021568,
   "error": null,
   "moved": null
  },
@@ -2437,7 +2311,7 @@
  {
   "place": "stars[1].tess[0].each[5].error_minutes",
   "was": 9.473956958051211,
-  "now": 9.333458925204557,
+  "now": 9.326365531548882,
   "error": null,
   "moved": null
  },
@@ -2451,7 +2325,7 @@
  {
   "place": "stars[1].tess[0].error_minutes",
   "was": 8.148174750622228,
-  "now": 8.033399977499968,
+  "now": 8.025680357075903,
   "error": null,
   "moved": null
  },
@@ -2493,7 +2367,7 @@
  {
   "place": "stars[1].tess[1].each[0].error_minutes",
   "was": 7.986225171634053,
-  "now": 8.724977317621176,
+  "now": 8.473378883124076,
   "error": null,
   "moved": null
  },
@@ -2514,7 +2388,7 @@
  {
   "place": "stars[1].tess[1].each[10].error_minutes",
   "was": 10.553682364177128,
-  "now": 11.048898443706998,
+  "now": 10.850515361013576,
   "error": null,
   "moved": null
  },
@@ -2535,7 +2409,7 @@
  {
   "place": "stars[1].tess[1].each[1].error_minutes",
   "was": 8.170349473274193,
-  "now": 8.888162249400084,
+  "now": 8.641254912539827,
   "error": null,
   "moved": null
  },
@@ -2556,7 +2430,7 @@
  {
   "place": "stars[1].tess[1].each[2].error_minutes",
   "was": 8.19516889516209,
-  "now": 8.910240869133595,
+  "now": 8.66395471031957,
   "error": null,
   "moved": null
  },
@@ -2577,7 +2451,7 @@
  {
   "place": "stars[1].tess[1].each[3].error_minutes",
   "was": 8.25163240686295,
-  "now": 8.961449630631973,
+  "now": 8.716602403930473,
   "error": null,
   "moved": null
  },
@@ -2598,7 +2472,7 @@
  {
   "place": "stars[1].tess[1].each[4].error_minutes",
   "was": 9.121808726477141,
-  "now": 9.740149183753882,
+  "now": 9.515052469624253,
   "error": null,
   "moved": null
  },
@@ -2619,7 +2493,7 @@
  {
   "place": "stars[1].tess[1].each[5].error_minutes",
   "was": 9.178112350306584,
-  "now": 9.791960649014877,
+  "now": 9.568072780269427,
   "error": null,
   "moved": null
  },
@@ -2640,7 +2514,7 @@
  {
   "place": "stars[1].tess[1].each[6].error_minutes",
   "was": 9.360852700365763,
-  "now": 9.956802204473394,
+  "now": 9.736633617360946,
   "error": null,
   "moved": null
  },
@@ -2661,7 +2535,7 @@
  {
   "place": "stars[1].tess[1].each[7].error_minutes",
   "was": 9.39054870269219,
-  "now": 9.983749043929677,
+  "now": 9.764177550018353,
   "error": null,
   "moved": null
  },
@@ -2682,7 +2556,7 @@
  {
   "place": "stars[1].tess[1].each[8].error_minutes",
   "was": 10.217259843363696,
-  "now": 10.739148326100377,
+  "now": 10.535053692509038,
   "error": null,
   "moved": null
  },
@@ -2710,7 +2584,7 @@
  {
   "place": "stars[1].tess[1].each[9].error_minutes",
   "was": 10.247772385100728,
-  "now": 10.767142181581155,
+  "now": 10.563576792729418,
   "error": null,
   "moved": null
  },
@@ -2724,7 +2598,7 @@
  {
   "place": "stars[1].tess[1].error_minutes",
   "was": 9.049903632731462,
-  "now": 9.674720668420866,
+  "now": 9.448085571505782,
   "error": null,
   "moved": null
  },
@@ -2736,11 +2610,18 @@
   "moved": 0.010587894338928268
  },
  {
+  "place": "stars[2].eclipses[0].bjd",
+  "was": 2457021.2645456353,
+  "now": 2457021.264557332,
+  "error": 0.0017084297793665151,
+  "moved": 0.006846333607538053
+ },
+ {
   "place": "stars[2].eclipses[0].depth",
   "was": 0.6407499888024185,
-  "now": 0.6407481502074308,
+  "now": 0.6386776164289376,
   "error": 0.009092020169450914,
-  "moved": 0.00020222073350427235
+  "moved": 0.2279331034090806
  },
  {
   "place": "stars[2].eclipses[0].depths[0]",
@@ -2755,32 +2636,53 @@
   "within": false
  },
  {
+  "place": "stars[2].eclipses[0].errors[0]",
+  "was": 0.0017084297793665151,
+  "now": 0.0017071371251659267,
+  "error": null,
+  "moved": null
+ },
+ {
   "place": "stars[2].eclipses[0].errors[1]",
   "was": 0.009092020169450914,
-  "now": 0.009342121824705516,
+  "now": 0.009383546539757807,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].eclipses[0].errors[2]",
   "was": 0.003955755297272275,
-  "now": 0.003990191097547827,
+  "now": 0.003978610615261652,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].eclipses[0].errors[3]",
   "was": 0.007188682164027554,
-  "now": 0.007490533882315626,
+  "now": 0.0075209945207856625,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].eclipses[0].flat",
   "was": 0.017189510353752706,
-  "now": 0.017191171417263663,
+  "now": 0.019010465248240134,
   "error": 0.007188682164027554,
-  "moved": 0.00023106648382216152
+  "moved": 0.25330858326155486
+ },
+ {
+  "place": "stars[2].eclipses[0].hjd",
+  "was": 2457021.263763631,
+  "now": 2457021.2637753277,
+  "error": 0.0017084297793665151,
+  "moved": 0.006846333607538053
+ },
+ {
+  "place": "stars[2].eclipses[0].next[14][0]",
+  "was": 61579.4211,
+  "now": 61579.421,
+  "error": 0.0019,
+  "moved": 0.0526315776177829
  },
  {
   "place": "stars[2].eclipses[0].next[17][1]",
@@ -2797,11 +2699,39 @@
   "moved": null
  },
  {
+  "place": "stars[2].eclipses[0].next[20][0]",
+  "was": 61653.5413,
+  "now": 61653.5412,
+  "error": 0.002,
+  "moved": 0.04999999873689376
+ },
+ {
+  "place": "stars[2].eclipses[0].next[27][0]",
+  "was": 61740.0182,
+  "now": 61740.0181,
+  "error": 0.002,
+  "moved": 0.04999999873689376
+ },
+ {
   "place": "stars[2].eclipses[0].next[30][1]",
   "was": 0.002,
   "now": 0.0021,
   "error": null,
   "moved": null
+ },
+ {
+  "place": "stars[2].eclipses[0].next[33][0]",
+  "was": 61814.1465,
+  "now": 61814.1464,
+  "error": 0.0021,
+  "moved": 0.047619049880831016
+ },
+ {
+  "place": "stars[2].eclipses[0].next[39][0]",
+  "was": 61888.2741,
+  "now": 61888.274,
+  "error": 0.0021,
+  "moved": 0.047619049880831016
  },
  {
   "place": "stars[2].eclipses[0].next[42][1]",
@@ -2818,11 +2748,46 @@
   "moved": null
  },
  {
+  "place": "stars[2].eclipses[0].next[47][0]",
+  "was": 61987.1033,
+  "now": 61987.1032,
+  "error": 0.0022,
+  "moved": 0.04545454761352051
+ },
+ {
+  "place": "stars[2].eclipses[0].next[4][1]",
+  "was": 0.0018,
+  "now": 0.0019,
+  "error": null,
+  "moved": null
+ },
+ {
   "place": "stars[2].eclipses[0].next[55][1]",
   "was": 0.0022,
   "now": 0.0023,
   "error": null,
   "moved": null
+ },
+ {
+  "place": "stars[2].eclipses[0].next[56][0]",
+  "was": 62098.2863,
+  "now": 62098.2862,
+  "error": 0.0023,
+  "moved": 0.04347825977121197
+ },
+ {
+  "place": "stars[2].eclipses[0].next[58][0]",
+  "was": 62122.9952,
+  "now": 62122.9951,
+  "error": 0.0023,
+  "moved": 0.04347825977121197
+ },
+ {
+  "place": "stars[2].eclipses[0].next[5][0]",
+  "was": 61468.2335,
+  "now": 61468.2334,
+  "error": 0.0018,
+  "moved": 0.05555555819430285
  },
  {
   "place": "stars[2].eclipses[0].next[5][1]",
@@ -2839,11 +2804,32 @@
   "moved": null
  },
  {
+  "place": "stars[2].eclipses[0].next[71][0]",
+  "was": 62283.6044,
+  "now": 62283.6043,
+  "error": 0.0024,
+  "moved": 0.041666665614078134
+ },
+ {
+  "place": "stars[2].eclipses[0].next[77][0]",
+  "was": 62357.7253,
+  "now": 62357.7252,
+  "error": 0.0024,
+  "moved": 0.041666665614078134
+ },
+ {
   "place": "stars[2].eclipses[0].next[79][1]",
   "was": 0.0024,
   "now": 0.0025,
   "error": null,
   "moved": null
+ },
+ {
+  "place": "stars[2].eclipses[0].next[80][0]",
+  "was": 62394.7854,
+  "now": 62394.7853,
+  "error": 0.0024,
+  "moved": 0.041666665614078134
  },
  {
   "place": "stars[2].eclipses[0].next[80][1]",
@@ -2855,77 +2841,98 @@
  {
   "place": "stars[2].eclipses[0].period_error",
   "was": 8.723951021150657e-06,
-  "now": 8.745285459822847e-06,
+  "now": 8.745961638356105e-06,
   "error": null,
   "moved": null
  },
  {
+  "place": "stars[2].eclipses[0].whole",
+  "was": 0.3805154063813861,
+  "now": 0.38020930496480265,
+  "error": 0.003955755297272275,
+  "moved": 0.07738128210167912
+ },
+ {
   "place": "stars[2].eclipses[1].bjd",
   "was": 2457017.895449884,
-  "now": 2457017.8954572286,
+  "now": 2457017.895468316,
   "error": 0.0007820105654298613,
-  "moved": 0.009392296996227392
+  "moved": 0.02357036023595187
  },
  {
   "place": "stars[2].eclipses[1].depth",
   "was": 0.556806466126159,
-  "now": 0.5568514700511434,
+  "now": 0.5569577361411174,
   "error": 0.0055966410713100415,
-  "moved": 0.008041238380483805
+  "moved": 0.02702871472924309
  },
  {
   "place": "stars[2].eclipses[1].depths[0]",
   "was": null,
-  "now": 0.5568514700511434,
+  "now": 0.5569577361411174,
   "within": false
  },
  {
   "place": "stars[2].eclipses[1].depths[1]",
   "was": null,
-  "now": 0.5569577558758685,
+  "now": 0.5569577361411174,
   "within": false
  },
  {
   "place": "stars[2].eclipses[1].errors[0]",
   "was": 0.0007820105654298613,
-  "now": 0.0007806489176842963,
+  "now": 0.0007871645536523096,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].eclipses[1].errors[1]",
   "was": 0.0055966410713100415,
-  "now": 0.005306950625182331,
+  "now": 0.005599590624979318,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].eclipses[1].errors[2]",
   "was": 0.004052025040874802,
-  "now": 0.00404879900639013,
+  "now": 0.004025852217890628,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].eclipses[1].errors[3]",
   "was": 0.0061349324863293996,
-  "now": 0.006005491809486149,
+  "now": 0.006196188746994871,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].eclipses[1].flat",
   "was": 0.04123279692647993,
-  "now": 0.04121759037463596,
+  "now": 0.04107113103016018,
   "error": 0.0061349324863293996,
-  "moved": 0.0024786828343841038
+  "moved": 0.026351699334914675
  },
  {
   "place": "stars[2].eclipses[1].hjd",
   "was": 2457017.8946679593,
-  "now": 2457017.8946753046,
+  "now": 2457017.894686392,
   "error": 0.0007820105654298613,
-  "moved": 0.009392892462974126
+  "moved": 0.023570955702698605
+ },
+ {
+  "place": "stars[2].eclipses[1].next[17][1]",
+  "was": 0.0034,
+  "now": 0.0035,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].eclipses[1].next[19][0]",
+  "was": 61650.1724,
+  "now": 61650.1723,
+  "error": 0.0035,
+  "moved": 0.028571429928498607
  },
  {
   "place": "stars[2].eclipses[1].next[29][1]",
@@ -2935,11 +2942,32 @@
   "moved": null
  },
  {
-  "place": "stars[2].eclipses[1].next[32][0]",
-  "was": 61810.7771,
-  "now": 61810.7772,
-  "error": 0.0036,
-  "moved": 0.027777777076052088
+  "place": "stars[2].eclipses[1].next[52][1]",
+  "was": 0.0037,
+  "now": 0.0038,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].eclipses[1].next[58][0]",
+  "was": 62131.9806,
+  "now": 62131.9805,
+  "error": 0.0038,
+  "moved": 0.02631579072361714
+ },
+ {
+  "place": "stars[2].eclipses[1].next[61][0]",
+  "was": 62169.045,
+  "now": 62169.0449,
+  "error": 0.0038,
+  "moved": 0.02631578880889145
+ },
+ {
+  "place": "stars[2].eclipses[1].next[63][0]",
+  "was": 62193.7547,
+  "now": 62193.7546,
+  "error": 0.0038,
+  "moved": 0.02631578880889145
  },
  {
   "place": "stars[2].eclipses[1].next[64][1]",
@@ -2949,25 +2977,11 @@
   "moved": null
  },
  {
-  "place": "stars[2].eclipses[1].next[66][0]",
-  "was": 62230.8186,
-  "now": 62230.8187,
-  "error": 0.0039,
-  "moved": 0.02564102685890901
- },
- {
-  "place": "stars[2].eclipses[1].next[72][0]",
-  "was": 62304.9427,
-  "now": 62304.9428,
+  "place": "stars[2].eclipses[1].next[67][0]",
+  "was": 62243.1731,
+  "now": 62243.173,
   "error": 0.0039,
   "moved": 0.02564102499327885
- },
- {
-  "place": "stars[2].eclipses[1].next[75][0]",
-  "was": 62342.003,
-  "now": 62342.0031,
-  "error": 0.0039,
-  "moved": 0.02564102685890901
  },
  {
   "place": "stars[2].eclipses[1].next[87][1]",
@@ -2979,233 +2993,324 @@
  {
   "place": "stars[2].eclipses[1].period_error",
   "was": 8.723951021150657e-06,
-  "now": 8.745285459822847e-06,
+  "now": 8.745961638356105e-06,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].eclipses[1].whole",
   "was": 0.45631754327328594,
-  "now": 0.4563092644482056,
+  "now": 0.4563459003351131,
   "error": 0.004052025040874802,
-  "moved": 0.0020431327538336873
+  "moved": 0.0069982444681564214
+ },
+ {
+  "place": "stars[2].periods[0][2]",
+  "was": 204,
+  "now": 203,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].periods[0][3]",
+  "was": 205,
+  "now": 204,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].periods[0][4]",
+  "was": 33,
+  "now": 35,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].periods[1][2]",
+  "was": 26,
+  "now": 25,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].periods[1][3]",
+  "was": 205,
+  "now": 204,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].periods[1][4]",
+  "was": 48,
+  "now": 53,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].periods[2][2]",
+  "was": 204,
+  "now": 203,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].periods[2][3]",
+  "was": 205,
+  "now": 204,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].periods[2][4]",
+  "was": 213,
+  "now": 216,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].periods[3][2]",
+  "was": 146,
+  "now": 145,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].periods[3][3]",
+  "was": 205,
+  "now": 204,
+  "error": null,
+  "moved": null
+ },
+ {
+  "place": "stars[2].periods[3][4]",
+  "was": 16,
+  "now": 17,
+  "error": null,
+  "moved": null
  },
  {
   "place": "stars[2].tess[0].each[0].error_minutes",
   "was": 3.2124425382337587,
-  "now": 3.214940943160668,
+  "now": 3.213590751287784,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[0].each[0].minutes",
   "was": -1.0934954497497529,
-  "now": -1.0934988758526742,
+  "now": -1.0982942569535226,
   "error": 3.2124425382337587,
-  "moved": 1.0665102583439223e-06
+  "moved": 0.0014938188455218653
  },
  {
   "place": "stars[2].tess[0].each[1].error_minutes",
   "was": 3.32657008790157,
-  "now": 3.3290163842858362,
+  "now": 3.3277127860499363,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[0].each[1].minutes",
   "was": -1.4046058582607657,
-  "now": -1.4046091900672764,
+  "now": -1.4093210455030203,
   "error": 3.32657008790157,
-  "moved": 1.0015741206849509e-06
+  "moved": 0.0014174321050391568
  },
  {
   "place": "stars[2].tess[0].each[2].error_minutes",
   "was": 3.312550108570551,
-  "now": 3.315429155541013,
+  "now": 3.314134409913333,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[0].each[2].minutes",
   "was": -1.6677476931363344,
-  "now": -1.667750155320391,
+  "now": -1.6714587598107755,
   "error": 3.312550108570551,
-  "moved": 7.432896034596638e-07
+  "moved": 0.0011203050679413021
  },
  {
   "place": "stars[2].tess[0].each[3].error_minutes",
   "was": 3.3290092438636516,
-  "now": 3.331910600505795,
+  "now": 3.3306234667337744,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[0].each[3].minutes",
   "was": -1.4426901354454458,
-  "now": -1.4426925138104707,
+  "now": -1.4463175821583718,
   "error": 3.3290092438636516,
-  "moved": 7.144362934132154e-07
+  "moved": 0.0010896475339059173
  },
  {
   "place": "stars[2].tess[0].each[4].error_minutes",
   "was": 3.8995526078281775,
-  "now": 3.9048866717852304,
+  "now": 3.903878763754736,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[0].each[4].minutes",
   "was": 0.4232107673306018,
-  "now": 0.4232138895895332,
+  "now": 0.42577252839691937,
   "error": 3.8995526078281775,
-  "moved": 8.006710629138831e-07
+  "moved": 0.0006569371730426043
  },
  {
   "place": "stars[2].tess[0].each[5].error_minutes",
   "was": 3.9350466630245933,
-  "now": 3.940378278497234,
+  "now": 3.939380975757068,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[0].each[5].minutes",
   "was": 0.07969845668412745,
-  "now": 0.0797016208525747,
+  "now": 0.08234383771196008,
   "error": 3.9350466630245933,
-  "moved": 8.04099345755665e-07
+  "moved": 0.0006722616665997321
  },
  {
   "place": "stars[2].tess[0].each[6].error_minutes",
   "was": 4.396807593073314,
-  "now": 4.403549465671304,
+  "now": 4.4027195153949625,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[0].each[6].minutes",
   "was": 0.7012718974146992,
-  "now": 0.7012783200480044,
+  "now": 0.7075975311454386,
   "error": 4.396807593073314,
-  "moved": 1.4607492298071322e-06
+  "moved": 0.0014386878654196046
  },
  {
   "place": "stars[2].tess[0].error_minutes",
   "was": 3.466218856542343,
-  "now": 3.470330742213113,
+  "now": 3.469136947038057,
   "error": null,
   "moved": null
  },
  {
+  "place": "stars[2].tess[0].from_asassn_minutes",
+  "was": -0.6069181964267045,
+  "now": -0.6077018624637276,
+  "error": 3.466218856542343,
+  "moved": 0.0002260867156567251
+ },
+ {
   "place": "stars[2].tess[1].each[0].error_minutes",
   "was": 2.342937578396718,
-  "now": 2.3454145456253315,
+  "now": 2.350034206544957,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[1].each[0].minutes",
   "was": -0.8467755548190325,
-  "now": -0.8573415095452219,
+  "now": -0.8612737851217389,
   "error": 2.342937578396718,
-  "moved": 0.004509703896345246
+  "moved": 0.006188056581783779
  },
  {
   "place": "stars[2].tess[1].each[1].error_minutes",
   "was": 2.350014415234106,
-  "now": 2.3525314455598174,
+  "now": 2.357138579911881,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[1].each[1].minutes",
   "was": -2.9523790336679667,
-  "now": -2.9629449045751244,
+  "now": -2.966793612577021,
   "error": 2.350014415234106,
-  "moved": 0.004496087700000384
+  "moved": 0.006133825739795912
  },
  {
   "place": "stars[2].tess[1].each[2].error_minutes",
   "was": 2.5184995821661476,
-  "now": 2.521403335385577,
+  "now": 2.5257212147744803,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[1].each[2].minutes",
   "was": -1.0556534409988672,
-  "now": -1.066218368941918,
+  "now": -1.069064475595951,
   "error": 2.5184995821661476,
-  "moved": 0.0041949294007680655
+  "moved": 0.00532500965735685
  },
  {
   "place": "stars[2].tess[1].each[3].error_minutes",
   "was": 2.4632340491204125,
-  "now": 2.466252819873341,
+  "now": 2.470667267912662,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[1].each[3].minutes",
   "was": -0.6318398367147893,
-  "now": -0.6424046179745346,
+  "now": -0.6451672723051161,
   "error": 2.4632340491204125,
-  "moved": 0.004288987992642396
+  "moved": 0.0054105437504348534
  },
  {
   "place": "stars[2].tess[1].each[4].error_minutes",
   "was": 3.3270278905480026,
-  "now": 3.3326111406506547,
+  "now": 3.3359861159964943,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[1].each[4].minutes",
   "was": -1.8153695412911475,
-  "now": -1.825928989565,
+  "now": -1.8225074338261038,
   "error": 3.3270278905480026,
-  "moved": 0.003173838218745198
+  "moved": 0.0021454261189799155
  },
  {
   "place": "stars[2].tess[1].each[5].error_minutes",
   "was": 3.3489685435741237,
-  "now": 3.3546224934506808,
+  "now": 3.357979088347375,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[1].each[5].minutes",
   "was": -1.578345758607611,
-  "now": -1.588905049720779,
+  "now": -1.5853162435814738,
   "error": 3.3489685435741237,
-  "moved": 0.0031529979979742647
+  "moved": 0.0020813826356289537
  },
  {
   "place": "stars[2].tess[1].each[6].error_minutes",
   "was": 3.832288197629922,
-  "now": 3.839442491742626,
+  "now": 3.842444842159518,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[1].each[6].minutes",
   "was": -2.8372025268618017,
-  "now": -2.8477586118970066,
+  "now": -2.8405764733906835,
   "error": 3.832288197629922,
-  "moved": 0.0027545123150532615
+  "moved": 0.0008803999999186921
  },
  {
   "place": "stars[2].tess[1].error_minutes",
   "was": 2.6915373496856274,
-  "now": 2.6960063722056207,
+  "now": 2.700099467687638,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[2].tess[1].from_asassn_minutes",
   "was": -1.673613558523357,
-  "now": -1.6841757309157401,
+  "now": -1.6840973391663283,
   "error": 2.6915373496856274,
-  "moved": 0.003924215427891752
+  "moved": 0.00389509015886252
  },
  {
   "place": "stars[3].eclipses[0].bjd",
@@ -3236,28 +3341,28 @@
  {
   "place": "stars[3].eclipses[0].errors[0]",
   "was": 0.005829506533432718,
-  "now": 0.00582211545756187,
+  "now": 0.00582081752089321,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[3].eclipses[0].errors[1]",
   "was": 0.02092348881941753,
-  "now": 0.021603966354989197,
+  "now": 0.021617477774847293,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[3].eclipses[0].errors[2]",
   "was": 0.010663327098996441,
-  "now": 0.010854319532278044,
+  "now": 0.010860449780517966,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[3].eclipses[0].errors[3]",
   "was": 0.016347808487503366,
-  "now": 0.017089583742217734,
+  "now": 0.017194381418960545,
   "error": null,
   "moved": null
  },
@@ -3316,13 +3421,6 @@
   "now": 62208.7419,
   "error": 0.0047,
   "moved": 0.08510638237683142
- },
- {
-  "place": "stars[3].eclipses[0].next[103][1]",
-  "was": 0.0047,
-  "now": 0.0046,
-  "error": null,
-  "moved": null
  },
  {
   "place": "stars[3].eclipses[0].next[104][0]",
@@ -4130,13 +4228,6 @@
   "moved": 0.09090909026616083
  },
  {
-  "place": "stars[3].eclipses[0].next[72][1]",
-  "was": 0.0044,
-  "now": 0.0043,
-  "error": null,
-  "moved": null
- },
- {
   "place": "stars[3].eclipses[0].next[73][0]",
   "was": 61975.989,
   "now": 61975.9886,
@@ -4363,7 +4454,7 @@
  {
   "place": "stars[3].eclipses[0].period_error",
   "was": 1.2912525643734681e-05,
-  "now": 1.2856856560068551e-05,
+  "now": 1.2859365068388636e-05,
   "error": null,
   "moved": null
  },
@@ -4403,37 +4494,37 @@
  {
   "place": "stars[3].eclipses[1].errors[0]",
   "was": 0.003834112786736834,
-  "now": 0.003839485770644075,
+  "now": 0.0038354575417223692,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[3].eclipses[1].errors[1]",
   "was": 0.017359312346943274,
-  "now": 0.017759696287721474,
+  "now": 0.0177536663280626,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[3].eclipses[1].errors[2]",
   "was": 0.014942547398605448,
-  "now": 0.016050044974391848,
+  "now": 0.0158380849095113,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[3].eclipses[1].errors[3]",
   "was": 0.02774808127588484,
-  "now": 0.029182043730557432,
+  "now": 0.029024529152629,
   "error": null,
   "moved": null
  },
  {
   "place": "stars[3].eclipses[1].flat",
   "was": 1.4525945874436063e-05,
-  "now": 2.511279913914016e-10,
+  "now": 0.0,
   "error": 0.02774808127588484,
-  "moved": 0.0005234846547414646
+  "moved": 0.0005234937050245775
  },
  {
   "place": "stars[3].eclipses[1].hjd",
@@ -4576,6 +4667,13 @@
   "moved": 0.010416666403519534
  },
  {
+  "place": "stars[3].eclipses[1].next[115][1]",
+  "was": 0.0096,
+  "now": 0.0095,
+  "error": null,
+  "moved": null
+ },
+ {
   "place": "stars[3].eclipses[1].next[116][0]",
   "was": 62306.2788,
   "now": 62306.2786,
@@ -4695,6 +4793,13 @@
   "moved": 0.011904761604022323
  },
  {
+  "place": "stars[3].eclipses[1].next[12][1]",
+  "was": 0.0084,
+  "now": 0.0083,
+  "error": null,
+  "moved": null
+ },
+ {
   "place": "stars[3].eclipses[1].next[130][0]",
   "was": 62414.8917,
   "now": 62414.8915,
@@ -4721,6 +4826,13 @@
   "now": 62430.4083,
   "error": 0.0098,
   "moved": 0.010204081374876278
+ },
+ {
+  "place": "stars[3].eclipses[1].next[132][1]",
+  "was": 0.0098,
+  "now": 0.0097,
+  "error": null,
+  "moved": null
  },
  {
   "place": "stars[3].eclipses[1].next[133][0]",
@@ -4863,6 +4975,13 @@
   "moved": 0.011764705585151471
  },
  {
+  "place": "stars[3].eclipses[1].next[21][1]",
+  "was": 0.0085,
+  "now": 0.0084,
+  "error": null,
+  "moved": null
+ },
+ {
   "place": "stars[3].eclipses[1].next[22][0]",
   "was": 61576.9966,
   "now": 61576.9965,
@@ -4996,6 +5115,13 @@
   "moved": 0.011494253419510936
  },
  {
+  "place": "stars[3].eclipses[1].next[38][1]",
+  "was": 0.0087,
+  "now": 0.0086,
+  "error": null,
+  "moved": null
+ },
+ {
   "place": "stars[3].eclipses[1].next[39][0]",
   "was": 61708.8848,
   "now": 61708.8847,
@@ -5071,6 +5197,13 @@
   "now": 61770.9537,
   "error": 0.0088,
   "moved": 0.011363636903380128
+ },
+ {
+  "place": "stars[3].eclipses[1].next[47][1]",
+  "was": 0.0088,
+  "now": 0.0087,
+  "error": null,
+  "moved": null
  },
  {
   "place": "stars[3].eclipses[1].next[48][0]",
@@ -5213,6 +5346,13 @@
   "moved": 0.011111110830420837
  },
  {
+  "place": "stars[3].eclipses[1].next[64][1]",
+  "was": 0.009,
+  "now": 0.0089,
+  "error": null,
+  "moved": null
+ },
+ {
   "place": "stars[3].eclipses[1].next[65][0]",
   "was": 61910.6057,
   "now": 61910.6056,
@@ -5353,6 +5493,13 @@
   "moved": 0.010869564942802992
  },
  {
+  "place": "stars[3].eclipses[1].next[81][1]",
+  "was": 0.0092,
+  "now": 0.0091,
+  "error": null,
+  "moved": null
+ },
+ {
   "place": "stars[3].eclipses[1].next[82][0]",
   "was": 62042.4923,
   "now": 62042.4922,
@@ -5486,6 +5633,13 @@
   "moved": 0.02127659520718883
  },
  {
+  "place": "stars[3].eclipses[1].next[98][1]",
+  "was": 0.0094,
+  "now": 0.0093,
+  "error": null,
+  "moved": null
+ },
+ {
   "place": "stars[3].eclipses[1].next[99][0]",
   "was": 62174.3883,
   "now": 62174.3882,
@@ -5502,7 +5656,7 @@
  {
   "place": "stars[3].eclipses[1].period_error",
   "was": 1.2912525643734681e-05,
-  "now": 1.2856856560068551e-05,
+  "now": 1.2859365068388636e-05,
   "error": null,
   "moved": null
  },
@@ -5537,7 +5691,7 @@
  {
   "place": "stars[3].tess[0].each[0].error_minutes",
   "was": 9.402659697886717,
-  "now": 9.385286767025171,
+  "now": 9.383971652321087,
   "error": null,
   "moved": null
  },
@@ -5565,7 +5719,7 @@
  {
   "place": "stars[3].tess[0].each[10].error_minutes",
   "was": 10.91635824505473,
-  "now": 10.879403524874625,
+  "now": 10.87880044141497,
   "error": null,
   "moved": null
  },
@@ -5579,7 +5733,7 @@
  {
   "place": "stars[3].tess[0].each[11].error_minutes",
   "was": 10.885018419675895,
-  "now": 10.858114360225137,
+  "now": 10.85751464656259,
   "error": null,
   "moved": null
  },
@@ -5600,7 +5754,7 @@
  {
   "place": "stars[3].tess[0].each[12].error_minutes",
   "was": 11.656396538109796,
-  "now": 11.624772315380438,
+  "now": 11.6245032299698,
   "error": null,
   "moved": null
  },
@@ -5628,7 +5782,7 @@
  {
   "place": "stars[3].tess[0].each[13].error_minutes",
   "was": 11.678365345258094,
-  "now": 11.637451563969279,
+  "now": 11.63718775471619,
   "error": null,
   "moved": null
  },
@@ -5649,7 +5803,7 @@
  {
   "place": "stars[3].tess[0].each[14].error_minutes",
   "was": 11.718907696493506,
-  "now": 11.687314569072571,
+  "now": 11.687056858525896,
   "error": null,
   "moved": null
  },
@@ -5663,7 +5817,7 @@
  {
   "place": "stars[3].tess[0].each[15].error_minutes",
   "was": 11.72850348046842,
-  "now": 11.696725209408331,
+  "now": 11.696472686800863,
   "error": null,
   "moved": null
  },
@@ -5684,7 +5838,7 @@
  {
   "place": "stars[3].tess[0].each[16].error_minutes",
   "was": 12.001903914259257,
-  "now": 11.968473235386865,
+  "now": 11.968336358756765,
   "error": null,
   "moved": null
  },
@@ -5705,7 +5859,7 @@
  {
   "place": "stars[3].tess[0].each[17].error_minutes",
   "was": 11.98989381929521,
-  "now": 11.956266496157363,
+  "now": 11.956134609533091,
   "error": null,
   "moved": null
  },
@@ -5719,7 +5873,7 @@
  {
   "place": "stars[3].tess[0].each[18].error_minutes",
   "was": 12.010996370401605,
-  "now": 11.977302549379434,
+  "now": 11.97717602630173,
   "error": null,
   "moved": null
  },
@@ -5733,7 +5887,7 @@
  {
   "place": "stars[3].tess[0].each[19].error_minutes",
   "was": 12.039333878173913,
-  "now": 12.005627098904212,
+  "now": 12.005506005272245,
   "error": null,
   "moved": null
  },
@@ -5754,7 +5908,7 @@
  {
   "place": "stars[3].tess[0].each[1].error_minutes",
   "was": 9.463512622068098,
-  "now": 9.44615395188934,
+  "now": 9.444853657412406,
   "error": null,
   "moved": null
  },
@@ -5782,7 +5936,7 @@
  {
   "place": "stars[3].tess[0].each[20].error_minutes",
   "was": 12.045890123347252,
-  "now": 12.011983971067972,
+  "now": 12.011873231372208,
   "error": null,
   "moved": null
  },
@@ -5803,7 +5957,7 @@
  {
   "place": "stars[3].tess[0].each[2].error_minutes",
   "was": 9.446031578241978,
-  "now": 9.428476936389913,
+  "now": 9.427180617352425,
   "error": null,
   "moved": null
  },
@@ -5817,7 +5971,7 @@
  {
   "place": "stars[3].tess[0].each[3].error_minutes",
   "was": 9.46353269284621,
-  "now": 9.445899488288017,
+  "now": 9.44460878272847,
   "error": null,
   "moved": null
  },
@@ -5838,7 +5992,7 @@
  {
   "place": "stars[3].tess[0].each[4].error_minutes",
   "was": 9.506737030836504,
-  "now": 9.489123403707815,
+  "now": 9.48784179980272,
   "error": null,
   "moved": null
  },
@@ -5866,7 +6020,7 @@
  {
   "place": "stars[3].tess[0].each[5].error_minutes",
   "was": 10.846658992449811,
-  "now": 10.820494970735696,
+  "now": 10.819861454560474,
   "error": null,
   "moved": null
  },
@@ -5894,7 +6048,7 @@
  {
   "place": "stars[3].tess[0].each[6].error_minutes",
   "was": 10.807763262999686,
-  "now": 10.781205285792966,
+  "now": 10.780573971124902,
   "error": null,
   "moved": null
  },
@@ -5915,7 +6069,7 @@
  {
   "place": "stars[3].tess[0].each[7].error_minutes",
   "was": 10.816064236150254,
-  "now": 10.7895626051874,
+  "now": 10.788936298801453,
   "error": null,
   "moved": null
  },
@@ -5936,7 +6090,7 @@
  {
   "place": "stars[3].tess[0].each[8].error_minutes",
   "was": 10.828318878429819,
-  "now": 10.801642082059686,
+  "now": 10.801021002694368,
   "error": null,
   "moved": null
  },
@@ -5950,7 +6104,7 @@
  {
   "place": "stars[3].tess[0].each[9].error_minutes",
   "was": 10.842914159268123,
-  "now": 10.81617097001142,
+  "now": 10.815555257829255,
   "error": null,
   "moved": null
  },
@@ -5964,7 +6118,7 @@
  {
   "place": "stars[3].tess[0].error_minutes",
   "was": 10.831725361428138,
-  "now": 10.804843606002926,
+  "now": 10.80423179829431,
   "error": null,
   "moved": null
  },
@@ -6020,7 +6174,7 @@
  {
   "place": "stars[3].tess[1].each[0].error_minutes",
   "was": 7.261626810059218,
-  "now": 7.25318540314845,
+  "now": 7.249227687070912,
   "error": null,
   "moved": null
  },
@@ -6048,7 +6202,7 @@
  {
   "place": "stars[3].tess[1].each[10].error_minutes",
   "was": 8.95522788379786,
-  "now": 8.939680189780294,
+  "now": 8.937112922148724,
   "error": null,
   "moved": null
  },
@@ -6069,7 +6223,7 @@
  {
   "place": "stars[3].tess[1].each[11].error_minutes",
   "was": 9.86759683887186,
-  "now": 9.843610178845308,
+  "now": 9.84162754897894,
   "error": null,
   "moved": null
  },
@@ -6090,7 +6244,7 @@
  {
   "place": "stars[3].tess[1].each[12].error_minutes",
   "was": 9.86784810141851,
-  "now": 9.843747881851874,
+  "now": 9.841771171738351,
   "error": null,
   "moved": null
  },
@@ -6118,7 +6272,7 @@
  {
   "place": "stars[3].tess[1].each[13].error_minutes",
   "was": 9.905490192879135,
-  "now": 9.881271320851392,
+  "now": 9.879308001821423,
   "error": null,
   "moved": null
  },
@@ -6139,7 +6293,7 @@
  {
   "place": "stars[3].tess[1].each[14].error_minutes",
   "was": 10.190691501897195,
-  "now": 10.16431786478097,
+  "now": 10.162538382247073,
   "error": null,
   "moved": null
  },
@@ -6160,7 +6314,7 @@
  {
   "place": "stars[3].tess[1].each[15].error_minutes",
   "was": 10.212188895034275,
-  "now": 10.185769910298436,
+  "now": 10.184000185404544,
   "error": null,
   "moved": null
  },
@@ -6181,7 +6335,7 @@
  {
   "place": "stars[3].tess[1].each[16].error_minutes",
   "was": 10.357333784515273,
-  "now": 10.33109704528846,
+  "now": 10.329358156919499,
   "error": null,
   "moved": null
  },
@@ -6209,7 +6363,7 @@
  {
   "place": "stars[3].tess[1].each[17].error_minutes",
   "was": 10.286249064116378,
-  "now": 10.260900452547178,
+  "now": 10.259161661772325,
   "error": null,
   "moved": null
  },
@@ -6230,7 +6384,7 @@
  {
   "place": "stars[3].tess[1].each[18].error_minutes",
   "was": 10.301734639525222,
-  "now": 10.2749825657715,
+  "now": 10.273252167584353,
   "error": null,
   "moved": null
  },
@@ -6251,7 +6405,7 @@
  {
   "place": "stars[3].tess[1].each[19].error_minutes",
   "was": 10.342044747501076,
-  "now": 10.316082948148912,
+  "now": 10.314365443354355,
   "error": null,
   "moved": null
  },
@@ -6279,7 +6433,7 @@
  {
   "place": "stars[3].tess[1].each[1].error_minutes",
   "was": 7.290063550261441,
-  "now": 7.283785962831454,
+  "now": 7.2798490080559946,
   "error": null,
   "moved": null
  },
@@ -6307,7 +6461,7 @@
  {
   "place": "stars[3].tess[1].each[2].error_minutes",
   "was": 7.157326228097895,
-  "now": 7.151909536411524,
+  "now": 7.147904166502529,
   "error": null,
   "moved": null
  },
@@ -6328,7 +6482,7 @@
  {
   "place": "stars[3].tess[1].each[3].error_minutes",
   "was": 7.062025448016332,
-  "now": 7.056952233525198,
+  "now": 7.052901547790071,
   "error": null,
   "moved": null
  },
@@ -6356,7 +6510,7 @@
  {
   "place": "stars[3].tess[1].each[4].error_minutes",
   "was": 11.49047028733907,
-  "now": 11.477073861098837,
+  "now": 11.475048688258218,
   "error": null,
   "moved": null
  },
@@ -6377,7 +6531,7 @@
  {
   "place": "stars[3].tess[1].each[5].error_minutes",
   "was": 8.827372861475828,
-  "now": 8.809866520563665,
+  "now": 8.807233580599839,
   "error": null,
   "moved": null
  },
@@ -6398,7 +6552,7 @@
  {
   "place": "stars[3].tess[1].each[6].error_minutes",
   "was": 8.830473440657899,
-  "now": 8.812840526194355,
+  "now": 8.81021400926687,
   "error": null,
   "moved": null
  },
@@ -6426,7 +6580,7 @@
  {
   "place": "stars[3].tess[1].each[7].error_minutes",
   "was": 8.874812457823912,
-  "now": 8.855925794914894,
+  "now": 8.853317582543426,
   "error": null,
   "moved": null
  },
@@ -6454,7 +6608,7 @@
  {
   "place": "stars[3].tess[1].each[8].error_minutes",
   "was": 8.886310298548693,
-  "now": 8.868469568241023,
+  "now": 8.865870575756718,
   "error": null,
   "moved": null
  },
@@ -6475,7 +6629,7 @@
  {
   "place": "stars[3].tess[1].each[9].error_minutes",
   "was": 8.897145160164026,
-  "now": 8.879201357804495,
+  "now": 8.876611045559008,
   "error": null,
   "moved": null
  },
@@ -6489,7 +6643,7 @@
  {
   "place": "stars[3].tess[1].error_minutes",
   "was": 8.917435553962909,
-  "now": 8.898633066195805,
+  "now": 8.896093160893837,
   "error": null,
   "moved": null
  },

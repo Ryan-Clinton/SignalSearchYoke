@@ -69,9 +69,9 @@ def loose(t, middle, period, reach):
 def profiled(misfit, best, low, high, scale, depth):
     """(fit, (least depth, greatest depth)) of an eclipse whose measurements may leave its bottom open. `misfit(p)` is the shape less the
     measurements, `best` a fit with the flat part's share last, `depth` the index of the depth in it. The share is stepped through SHARES
-    with the rest refitted from `best`, by the same robust misfit as fitted(); the fit is then freed from the share that fits least badly,
-    unless several tie (a shelf of equal misfit, where a free fit would stop wherever rounding leaves it), when the middle one is kept. The
-    steps are the same on any computer. The depths are those of the fits whose misfit is within cost / (n - k) of the least, n measurements
+    with the rest refitted from `best`, by the same robust misfit as fitted(); the fit is the step that fits least badly, or the middle
+    of several that tie (a shelf of equal misfit). The share is not freed after, for a free fit on a shelf stops wherever rounding leaves it;
+    so the share is known to a step, 0.01, and the steps are the same on any computer. The depths are those of the fits whose misfit is within cost / (n - k) of the least, n measurements
     and k numbers fitted: the profile's rule of a chi-square 1 higher, with the measurements' scatter taken from the fit itself, by the same
     misfit, rather than from their stated errors (which ASAS-SN understates: 2.5 times the chi-square they predict, for 519576350012736640).
     It is the range of depths the measurements hardly tell apart, not a confidence interval: the depth's error is the spread of the fits to
@@ -88,10 +88,8 @@ def profiled(misfit, best, low, high, scale, depth):
     steps = [fit(np.append(inside[:-1], f), f) for f in SHARES]
     costs = np.array([c for _, c in steps])
     start = least(np.arange(len(SHARES)), costs)[0]
-    p, cost = steps[start]
-    if (costs <= costs.min() + 1e-9).sum() == 1:
-        freed = fit(np.clip(p, low + 1e-9, high - 1e-9))
-        p, cost = freed if freed[1] <= cost else (p, cost)
+    p, cost = steps[start]                     # the share is not freed after: on the shelf a free fit slides wherever rounding leaves it,
+                                               # which differed between computers (519576350012736640 on GitHub's Windows machine)
     allowed = cost * (1 + 1 / (len(misfit(p)) - len(p)))
     depths = [q[depth] for q, c in steps if c <= allowed] + [p[depth]]
     return p, (float(min(depths)), float(max(depths)))

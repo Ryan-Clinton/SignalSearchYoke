@@ -37,7 +37,8 @@ BEFORE = [("1.0", "2026-12-19", "First release.", "10.5281/zenodo.25430223"),
 NOTE = ("Gives the depth of 519576350012736640's first eclipse as the range its measurements hardly tell apart, 0.58 to 0.65 mag, where 1.1 gave 0.61 "
         "± 0.02: none falls in the eclipse's bottom, so a flat floor and a pointed one fit as well, and the fit stopped between them where rounding "
         "left it. Each fit is now settled the same way on any computer, which moves that star's second depth and both its floors by under "
-        "nine tenths of their errors, and every other date, period, depth and prediction by under a fifth of its error; says what the check holds "
+        "nine tenths of their errors, every other date, period and prediction by under a fifth of its error, and the other depths and floors by under "
+        "three tenths; says what the check holds "
         "to on another computer. No conclusion changes. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the "
         "stars: the author's telescope has measured the giant once since, a measurement not used.")
 ROOT = Path(__file__).resolve().parents[1]
@@ -506,7 +507,8 @@ SHARE = 0.05        # a number given with an error may move by a twentieth of it
 SPREAD = 0.05       # an error, or any other number worked out from fits to measurements drawn at random, by 1 part in 20 of itself
 # The giant's shallow eclipse rests on one eclipse, 2018's, with its nights drawn at random: some draws fit it in another of several shapes,
 # which differ from computer to computer (its whole's spread 1.315 days on Windows, 1.451 on Linux, 22 December 2026). Its spreads by 1 in 5.
-ONE_ECLIPSE = re.compile(r"^stars\[0\]\.eclipses\[1\]\.errors\[\d\]$")             # stars[0] is GIANT, in STARS' order
+# The same holds for its time's error, timed alone with those shapes (events[3], the shallow eclipse after the three deep ones: 0.594 days here, 0.627 on Linux).
+ONE_ECLIPSE = re.compile(r"^stars\[0\]\.(eclipses\[1\]\.errors\[\d\]|events\[3\]\[3\])$")      # stars[0] is GIANT, in STARS' order
 SPREAD_ONE = 0.2
 
 

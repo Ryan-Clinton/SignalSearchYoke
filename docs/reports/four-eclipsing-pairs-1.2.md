@@ -3,7 +3,7 @@ title = "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, on
 summary = "Periods and both eclipses of four eclipsing binaries from Gaia DR4 and ASAS-SN, one a giant eclipsed every 4.3 years, next in March 2027."
 version = "1.2"
 date = 2026-12-22
-commit = "cd3f5ca2cbb4"
+commit = "9c894d4beacc"
 pdf = "report-v1.2.pdf"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://doi.org/10.17909/t9-r086-e880"]
 
@@ -24,7 +24,7 @@ doi = "10.5281/zenodo.25485507"
 [[revisions]]
 version = "1.2"
 date = 2026-12-22
-note = "Gives the depth of 519576350012736640's first eclipse as the range its measurements hardly tell apart, 0.58 to 0.65 mag, where 1.1 gave 0.61 ± 0.02: none falls in the eclipse's bottom, so a flat floor and a pointed one fit as well, and the fit stopped between them where rounding left it. Each fit is now settled the same way on any computer, which moves that star's second depth and both its floors by under nine tenths of their errors, and every other date, period, depth and prediction by under a fifth of its error; says what the check holds to on another computer. No conclusion changes. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the stars: the author's telescope has measured the giant once since, a measurement not used."
+note = "Gives the depth of 519576350012736640's first eclipse as the range its measurements hardly tell apart, 0.58 to 0.65 mag, where 1.1 gave 0.61 ± 0.02: none falls in the eclipse's bottom, so a flat floor and a pointed one fit as well, and the fit stopped between them where rounding left it. Each fit is now settled the same way on any computer, which moves that star's second depth and both its floors by under nine tenths of their errors, every other date, period and prediction by under a fifth of its error, and the other depths and floors by under three tenths; says what the check holds to on another computer. No conclusion changes. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the stars: the author's telescope has measured the giant once since, a measurement not used."
 pdf = "report-v1.2.pdf"
 +++
 **DRAFT of version 1.2, not published or deposited: it awaits review. The published version is 1.1.**
@@ -129,7 +129,7 @@ the error being both together. Depths are in TESS's red light, and include any n
 | Gaia DR4 | TIC | Eclipse | Eclipses in TESS | Period in TESS, days | Period from ASAS-SN, days | ASAS-SN's error over TESS's | TESS minus ASAS-SN at the fitted middle, minutes | Depth in TESS, mag |
 |---|---|---|---|---|---|---|---|---|
 | 519576350012736640 | 278856234 | at phase 0 | 6 | 20.564319 ± 0.000011 | 20.564350 ± 0.000031 | 3 | -1 ± 8 | 0.579 ± 0.007 |
-| 519576350012736640 | 278856234 | second | 11 | 20.564339 ± 0.000005 | 20.564350 ± 0.000031 | 6 | -3 ± 10 | 0.668 ± 0.012 |
+| 519576350012736640 | 278856234 | second | 11 | 20.564339 ± 0.000005 | 20.564350 ± 0.000031 | 6 | -3 ± 9 | 0.668 ± 0.012 |
 | 523649593913651072 | 283142658 | at phase 0 | 7 | 12.354090 ± 0.000005 | 12.354078 ± 0.000009 | 2 | -1 ± 3 | 0.600 ± 0.005 |
 | 523649593913651072 | 283142658 | second | 7 | 12.354073 ± 0.000006 | 12.354078 ± 0.000009 | 2 | -2 ± 3 | 0.543 ± 0.004 |
 | 2198402757348761344 | 329760374 | at phase 0 | 21 | 7.758335 ± 0.000002 | 7.758320 ± 0.000013 | 8 | -1 ± 11 | 0.721 ± 0.006 |
@@ -156,16 +156,16 @@ and so in 4 of the 4 sectors that saw both kinds. That is in TESS's band; ASAS-S
 | 519576350012736640 | This report | 20.56 | 36 of 38 | 18 |
 | 519576350012736640 | Half of it | 10.28 | 36 of 38 | 95 |
 | 519576350012736640 | Twice it | 41.13 | 23 of 38 | 8 |
-| 523649593913651072 | This report | 12.35 | 204 of 205 | 33 |
-| 523649593913651072 | Gaia DR4, eclipses | 64.40 | 26 of 205 | 48 |
-| 523649593913651072 | Half of it | 6.18 | 204 of 205 | 213 |
-| 523649593913651072 | Twice it | 24.71 | 146 of 205 | 16 |
+| 523649593913651072 | This report | 12.35 | 203 of 204 | 35 |
+| 523649593913651072 | Gaia DR4, eclipses | 64.40 | 25 of 204 | 53 |
+| 523649593913651072 | Half of it | 6.18 | 203 of 204 | 216 |
+| 523649593913651072 | Twice it | 24.71 | 145 of 204 | 17 |
 | 2198402757348761344 | This report | 7.76 | 81 of 99 | 18 |
 | 2198402757348761344 | ATLAS | 61.53 | 7 of 99 | 14 |
 | 2198402757348761344 | Half of it | 3.88 | 81 of 99 | 76 |
 | 2198402757348761344 | Twice it | 15.52 | 53 of 99 | 11 |
 
-The published periods miss most of the fading. Half of each period catches as much, but has the star at its usual brightness in many of the same places (20, 95, 213 and 76 times), where it should have been eclipsed. Twice each period misses
+The published periods miss most of the fading. Half of each period catches as much, but has the star at its usual brightness in many of the same places (20, 95, 216 and 76 times), where it should have been eclipsed. Twice each period misses
 29 to 46% of the fading.
 
 ## Limits
@@ -196,7 +196,7 @@ This is a draft: nothing of it is deposited, and the record below is what a depo
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
 - `SignalSearchYoke-source-COMMIT.zip`: the source code at the commit below, made by `git archive` with the package, so its checksum is listed too.
 
-All of it was made in one run by `tools/eclipse_report.py` at commit cd3f5ca2cbb4 of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone, and on the computer it was made on every number comes out the same. On another, the fits made again to eclipses drawn at random can stop at other points where several fit equally, so `check --elsewhere` holds each number to what that can move: errors to a quarter of themselves, dates and periods of over 1,000 days to 0.01 days, counts to 2 in 100 and the rest to 1 part in 1,000. The stars were chosen with `tools/gaia_north.py`.
+All of it was made in one run by `tools/eclipse_report.py` at commit 9c894d4beacc of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone, and on the computer it was made on every number comes out the same. On another, the fits made again to eclipses drawn at random can stop at other points where several fit equally, so `check --elsewhere` holds each number to what that can move: errors to a quarter of themselves, dates and periods of over 1,000 days to 0.01 days, counts to 2 in 100 and the rest to 1 part in 1,000. The stars were chosen with `tools/gaia_north.py`.
 
 ## How this was made
 
