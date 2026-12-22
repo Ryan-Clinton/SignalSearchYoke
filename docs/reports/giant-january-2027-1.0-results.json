@@ -1,0 +1,177 @@
+{
+ "commit": "fae0582e42df",
+ "star": "469659419765261312",
+ "measurements": 1056,
+ "nights_or_visits_faded": 19,
+ "fit": {
+  "middle": [
+   57803.674821463865,
+   0.7727647948418654
+  ],
+  "period": [
+   904.6292755866206,
+   0.3639135501529078
+  ],
+  "depth": [
+   0.24442335926216963,
+   0.018920338469078108
+  ],
+  "half_length": [
+   7.429621908050856,
+   0.2174047828699969
+  ],
+  "flat_share": [
+   0.667844358896209,
+   0.12383763117533118
+  ],
+  "other_middle": [
+   57598.7615100514,
+   0.8493139830176974
+  ],
+  "other_depth": [
+   0.24409373749307905,
+   0.031098097073003685
+  ],
+  "other_half_length": [
+   5.1047004887769845,
+   0.7332064588637537
+  ],
+  "other_flat_share": [
+   0.16475554564973965,
+   0.07088345470687504
+  ]
+ },
+ "period_without_each_eclipse": [
+  904.6336758734,
+  905.0557281945171,
+  904.5965546846143,
+  904.692545602406,
+  904.5452227546924
+ ],
+ "eclipses": [
+  {
+   "which": "main",
+   "bjd": 57803.674821463865,
+   "verdict": "observed",
+   "measurements_at_half_depth": 4
+  },
+  {
+   "which": "main",
+   "bjd": 58708.30409705049,
+   "verdict": "observed",
+   "measurements_at_half_depth": 4
+  },
+  {
+   "which": "main",
+   "bjd": 59612.933372637104,
+   "verdict": "observed",
+   "measurements_at_half_depth": 3
+  },
+  {
+   "which": "main",
+   "bjd": 60517.56264822373,
+   "verdict": "observed",
+   "measurements_at_half_depth": 2
+  },
+  {
+   "which": "other",
+   "bjd": 57598.7615100514,
+   "verdict": "observed",
+   "measurements_at_half_depth": 2
+  },
+  {
+   "which": "other",
+   "bjd": 58503.390785638025,
+   "verdict": "too little",
+   "measurements_at_half_depth": 1
+  },
+  {
+   "which": "other",
+   "bjd": 59408.02006122464,
+   "verdict": "too little",
+   "measurements_at_half_depth": 2
+  },
+  {
+   "which": "other",
+   "bjd": 60312.649336811264,
+   "verdict": "observed",
+   "measurements_at_half_depth": 3
+  },
+  {
+   "which": "other",
+   "bjd": 61217.27861239788,
+   "verdict": "not measured",
+   "measurements_at_half_depth": 0
+  }
+ ],
+ "ahead": [
+  {
+   "bjd": 61422.191923810344,
+   "utc_mjd": 61422.18793791384,
+   "utc": "17 Jan 2027 04:30",
+   "error_h": 17.644540377106857,
+   "begins": "09 Jan 2027 18:11",
+   "ends": "24 Jan 2027 14:49"
+  },
+  {
+   "bjd": 62326.82119939697,
+   "utc_mjd": 62326.82421027389,
+   "utc": "09 Jul 2029 19:46",
+   "error_h": 26.164435443312694,
+   "begins": "02 Jul 2029 09:28",
+   "ends": "17 Jul 2029 06:05"
+  },
+  {
+   "bjd": 63231.45047498359,
+   "utc_mjd": 63231.44562040133,
+   "utc": "31 Dec 2031 10:41",
+   "error_h": 34.7906375040199,
+   "begins": "24 Dec 2031 00:23",
+   "ends": "07 Jan 2032 21:00"
+  },
+  {
+   "bjd": 64136.07975057021,
+   "utc_mjd": 64136.08343721978,
+   "utc": "23 Jun 2034 02:00",
+   "error_h": 43.45989108051346,
+   "begins": "15 Jun 2034 15:41",
+   "ends": "30 Jun 2034 12:18"
+  }
+ ],
+ "apart": 0.22651633872846336,
+ "gaia": {
+  "source": {
+   "source_id": "469659419765261312",
+   "ra": "59.906829751994515",
+   "dec": "56.91184530215378",
+   "phot_g_mean_mag": "13.547241",
+   "bp_rp": "1.9997663",
+   "parallax": "0.1946705553291856",
+   "parallax_error": "0.01121656",
+   "teff": "4668.63",
+   "logg": "2.0826"
+  },
+  "orbits": [
+   {
+    "source_id": "469659419765261312",
+    "solution_type": "Orbital",
+    "period": "932.7939411220962",
+    "period_error": "13.472975",
+    "eccentricity": "0.45091279709420123",
+    "eccentricity_error": "0.12893572",
+    "inclination": "94.61276398794699",
+    "inclination_error": "3.9260952"
+   },
+   {
+    "source_id": "469659419765261312",
+    "solution_type": "SB1",
+    "period": "883.0836988344948",
+    "period_error": "5.4893923",
+    "eccentricity": "0.5402710735391659",
+    "eccentricity_error": "0.032991577",
+    "inclination": "",
+    "inclination_error": ""
+   }
+  ]
+ }
+}
