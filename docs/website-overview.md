@@ -39,15 +39,11 @@ The work is done with AI tools (Claude and ChatGPT) under my direction. I am not
 astrophysicist, and none of it has been formally peer reviewed. What it does have is a habit of writing down the test
 before running it, reporting the result when the test fails, and publishing the means to check it.
 
-#### Where to start
+### Research pages
 
-| If you are | Start with |
-|---|---|
-| A SETI or radio researcher | [the detection method](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/method.md), [the benchmark against turboSETI and BLISS](comparing-searches/), [its code](https://github.com/Ryan-Clinton/SignalSearchYoke) |
-| A variable-star researcher | [the Gaia DR4 fading-star search](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/gaia-fades.md), [the four eclipsing binaries](four-eclipsing-pairs/), [the steps and the words for how sure a result is](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/stellar-workflow.md) |
-| A software developer | [how the parts fit together](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/architecture.md), [the quick start](https://github.com/Ryan-Clinton/SignalSearchYoke#quick-start) |
-| An amateur observer | [the eclipses coming in 2027](#follow-up-with-a-telescope), [the telescope targets](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/telescope-targets.md) |
-| A reviewer | [the limits in each report](comparing-searches/#limitations), [how to reproduce the results](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/reproducing-results.md), [the review records](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/audits.md) |
+The research in depth, by subject: radio SETI, Gaia DR4's fading stars, eclipsing binaries, the eclipses to watch in 2027, and the data and how to check it.
+
+<!-- pages -->
 
 ### Published research
 
@@ -57,15 +53,19 @@ Two reports, each versioned, with its data and the code it was made from archive
 doi:10.5281/zenodo.25485507; Comparing radio-signal searches on Breakthrough Listen data, version 1.13,
 doi:10.5281/zenodo.24709150; each with every earlier version folded beneath it.)*
 
-### Research pages
+### Where to start
 
-The research in depth: individual stars, the pipeline benchmark, the methods, and the eclipses to watch in 2027.
-
-<!-- pages -->
+| If you are | Start with |
+|---|---|
+| A SETI or radio researcher | [the benchmark against turboSETI and BLISS](turboseti-bliss-comparison/), [how the drift search works](doppler-drift-search/), [the report](comparing-searches/); on GitHub, [the method in full](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/method.md) and [the code](https://github.com/Ryan-Clinton/SignalSearchYoke) |
+| A variable-star researcher | [the Gaia DR4 fading-star search](gaia-dr4-fading-stars/), [the eclipsing binaries](eclipsing-binaries-gaia-dr4/), [the giant TYC 3625-1772-1](tyc-3625-1772-1/); on GitHub, [the steps and the words for how sure a result is](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/stellar-workflow.md) |
+| A software developer | [reproducing the research](reproducing-the-research/); on GitHub, [how the parts fit together](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/architecture.md) and [the quick start](https://github.com/Ryan-Clinton/SignalSearchYoke#quick-start) |
+| An amateur observer | [the eclipses to observe in 2027](observing-2027/); on GitHub, [the telescope targets](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/telescope-targets.md) |
+| A reviewer | [the limits in each report](comparing-searches/#limitations), [reproducing the research](reproducing-the-research/); on GitHub, [the review records](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/audits.md) |
 
 ### Radio SETI: a search for narrowband signals
 
-A transmitter on a planet would show up in a radio telescope's spectrum as a tone: very narrow in frequency, and
+The signal this search is built for is a tone from a transmitter on a planet: very narrow in frequency, and
 drifting steadily as the planet turns and moves. Breakthrough Listen, the largest search of its kind, records whole
 observations at the Green Bank and Parkes telescopes and makes them public. Its recordings are in an
 **ON-OFF cadence**: three looks at the target, each followed by a look somewhere else. A signal from the target is in
@@ -115,8 +115,8 @@ how [turboSETI](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/
 
 ### Stars that fade: Gaia DR4
 
-Gaia measured the brightness of the whole sky many times from 2014 to 2020, and its fourth data release gives
-every star's measurements one by one. Hidden in them are stars that dimmed: most for ordinary reasons (a companion
+Gaia measured the brightness of the whole sky many times from 2014 to 2020, and its fourth data release gives,
+for the stars it released them for, each measurement one by one. Hidden in them are stars that dimmed: most for ordinary reasons (a companion
 star passing in front, a known kind of variable), and a few that nothing yet explains. The search is for those few,
 after setting aside everything already understood. It began on 20 December 2026 and is ongoing.
 
@@ -155,16 +155,16 @@ written from the records by a tool, never by hand.
 
 Ongoing work, not published findings. Each is in the repository with its evidence.
 
-- **Something large crossed a giant** (Gaia DR4 4474736351929729024). In April and May 2017 the star lost up to 40% of
+- **A giant that something large may have crossed** (Gaia DR4 4474736351929729024). In April and May 2017 the star lost up to 40% of
   its light for about three weeks, seen by both Gaia and ASAS-SN, blue and red alike. No repeat in 1,127 nights since.
   Harvard's photographic plates measured it 1,358 times from 1890 to 1989 and show no sure earlier fade; two plates in
   1987 look like one, but with the plates shuffled, chance does as well 84 times in 100.
-  [The evidence](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/gaia-fades.md#4474736351929729024-something-large-crossed-a-giant).
+  [Its page](gaia-4474736351929729024/); [the record](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/gaia-fades.md#4474736351929729024-something-large-crossed-a-giant).
 - **A hot star in the cluster NGC 957, fading now** (458026719880692096, NGC 957 167). Faint for months in 2015 and
   2016, brighter in the infrared while it was, and faint again: 0.13 to 0.16 mag below its usual in ASAS-SN on 20
   December 2026, with no sign of a return. The likeliest cause is a disc of gas round a fast-spinning hot star; that is
   not proved, and its infrared behaviour was found first by others.
-  [The evidence](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/telescope-targets.md#10-458026719880692096-a-hot-star-in-ngc-957-fading-now).
+  [Its page](ngc-957-167/); [the record](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/telescope-targets.md#10-458026719880692096-a-hot-star-in-ngc-957-fading-now).
 - **Named, then withdrawn** (1924613916658248448). Called unexplained, until it proved to be an eclipsing pair of 52.67
   days. The withdrawal is kept in the record beside the claim.
 
