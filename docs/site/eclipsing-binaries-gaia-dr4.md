@@ -3,6 +3,7 @@ title = "Eclipsing binaries found from Gaia DR4 fades, confirmed with ASAS-SN an
 description = "Eclipsing binary stars found from fades in Gaia DR4 photometry: four in a published report, and more that TESS has settled since, each with how sure."
 date = 2026-12-22
 updated = 2026-12-22
+subject = "eclipsing"
 author = "Ryan Clinton, independent researcher"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://doi.org/10.17909/t9-r086-e880"]
 +++

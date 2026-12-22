@@ -4,6 +4,7 @@ description = "How a narrowband radio SETI search sums Doppler-drifting tones to
 author = "Ryan Clinton, independent researcher"
 date = 2026-12-22
 updated = 2026-12-22
+subject = "radio"
 based_on = ["https://seti.berkeley.edu/opendata"]
 +++
 **Status:** The method of the published radio search; its measured results are from the report version 1.13, [doi:10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150). Independent research, not peer reviewed.

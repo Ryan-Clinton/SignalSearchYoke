@@ -4,6 +4,7 @@ description = "Searching Gaia DR4 light curves for stars that dim: fixed rules, 
 author = "Ryan Clinton, independent researcher"
 date = 2026-12-22
 updated = 2026-12-22
+subject = "gaia"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://www.ztf.caltech.edu/", "https://doi.org/10.17909/t9-r086-e880"]
 +++
 **Status:** Ongoing research: not yet in a published report; counts as of 22 December 2026. Independent research, not peer reviewed.

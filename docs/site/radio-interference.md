@@ -4,6 +4,7 @@ description = "Why nearly every SETI hit is radio interference, how an ON-OFF ca
 author = "Ryan Clinton, independent researcher"
 date = 2026-12-22
 updated = 2026-12-22
+subject = "radio"
 based_on = ["https://seti.berkeley.edu/opendata"]
 +++
 **Status:** The measured rates and controls are published research, from the report [Comparing radio-signal searches on Breakthrough Listen data](../comparing-searches/), version 1.13, [doi:10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150). The search of KIC 8462852's observation is from the project's record of 9 November 2026, and the diagnosis of the leftovers since is ongoing and marked. Independent research, not peer reviewed.

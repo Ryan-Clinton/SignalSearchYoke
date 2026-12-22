@@ -3,6 +3,7 @@ title = "Eclipses to observe in 2027: Gaia DR4 469659419765261312, TYC 3625-1772
 description = "Dates, positions, depths and lengths of the eclipses and fading stars to watch in 2027, what each measurement settles, and how observers can help."
 date = 2026-12-22
 updated = 2026-12-22
+subject = "observing"
 author = "Ryan Clinton, independent researcher"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://doi.org/10.17909/t9-r086-e880"]
 +++

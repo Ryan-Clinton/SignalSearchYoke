@@ -3,6 +3,7 @@ title = "Checking Gaia DR4 eclipsing binaries with TESS: eclipse timing and pixe
 description = "How TESS light curves and images test eclipsing binaries found from Gaia DR4 fades: which period, when each eclipse falls, and which star dims."
 date = 2026-12-22
 updated = 2026-12-22
+subject = "eclipsing"
 author = "Ryan Clinton, independent researcher"
 based_on = ["https://doi.org/10.17909/t9-r086-e880", "https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/"]
 +++

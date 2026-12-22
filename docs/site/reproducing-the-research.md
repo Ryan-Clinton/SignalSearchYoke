@@ -4,6 +4,7 @@ description = "How to check every published SignalSearchYoke result: the Zenodo 
 author = "Ryan Clinton, independent researcher"
 date = 2026-12-22
 updated = 2026-12-22
+subject = "open-science"
 +++
 **Status:** About the published reports and their deposits; how they come out on other computers as of 22 December 2026. Independent research, not peer reviewed.
 

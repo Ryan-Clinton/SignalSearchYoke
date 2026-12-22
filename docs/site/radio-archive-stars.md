@@ -4,6 +4,7 @@ description = "Which unusual Gaia DR4 stars lie in Breakthrough Listen's Green B
 author = "Ryan Clinton, independent researcher"
 date = 2026-12-22
 updated = 2026-12-22
+subject = "gaia"
 based_on = ["https://gea.esac.esa.int/archive/", "https://seti.berkeley.edu/opendata", "https://asas-sn.osu.edu/"]
 +++
 **Status:** Ongoing research: not yet in a published report; counts as of 22 December 2026. No star's radio recording has yet been searched for this work. Independent research, not peer reviewed.
