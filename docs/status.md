@@ -1,6 +1,6 @@
 # Where things stand: stellar anomaly grades and follow-up observations
 
-Written by `tools/status.py` on 22 December 2026, 08:16 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
+Written by `tools/status.py` on 22 December 2026, 08:18 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
 
 ## Gaia stars with a confirmed fade and no known reason
 
@@ -69,6 +69,7 @@ From the shared folder's `requests/` and `results/`. A request is a suggestion: 
 | 458026719880692096 | open | 2026-12-21 17:00: monitoring, week from 2026-12-21: one short set on any clear night | 17 | 0 of 1 | none |
 | 469659419765261312 | open | 2027-01-08 17:00: eclipse, night of 2027-01-08 | 18 | 0 of 5 | 20 Dec 2026: good, does not count (13.3 of the 18 good minutes needed; by here) |
 | 541445365706540288 | open | 2026-12-24 10:59: eclipse, 0.50 mag, if the period is 105.04 d | 8 | 0 of 2 | none |
+| 974684558008130944 | open | 2026-12-31 14:15: deep eclipse | 11 | 0 of 2 | none |
 | 2011040856365236736 | withdrawn | - | - | - | none |
 | 2198402757348761344 | withdrawn | - | - | - | none |
 | 2273739850960152832 | withdrawn | - | - | - | none |
@@ -77,7 +78,7 @@ From the shared folder's `requests/` and `results/`. A request is a suggestion: 
 
 ## What this page was made from
 
-This repository's code at 76ca74b 2026-12-22; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
+This repository's code at 1f60600 2026-12-22; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
 
 | Record | Checksum (SHA-256, first 16) | Last changed (UTC) |
 |---|---|---|
@@ -89,6 +90,6 @@ This repository's code at 76ca74b 2026-12-22; the search rules in force (`fades/
 | `fades/confidence_alone.json` | da3094e5af4bffbb | 2026-12-21 19:15 |
 | `fades/confidence_alone_moved.json` | 5b3aa2d1341325ed | 2026-12-21 19:19 |
 | `fades/rules.json` | a2cfbfdad814f53c | 2026-12-21 18:36 |
-| shared `observing/` (18 files, at commit c002d29 2026-12-22) | 9268b7b1626d36bf | 2026-12-22 08:16 |
+| shared `observing/` (19 files, at commit 920484d 2026-12-22) | 11376fb479054ab4 | 2026-12-22 08:17 |
 
-<!-- sources: {"confidence.json": "f67194c00d995e5f", "confidence_alone.json": "da3094e5af4bffbb", "confidence_alone_moved.json": "5b3aa2d1341325ed", "confidence_single.json": "0f52c5f7724d0594", "dips_alone.json": "bd1a1d51b3a51125", "observing": "9268b7b1626d36bf", "ranked.json": "4171f78f794f13f5", "rules.json": "a2cfbfdad814f53c", "single.json": "4fac974e0e46a5a2"} -->
+<!-- sources: {"confidence.json": "f67194c00d995e5f", "confidence_alone.json": "da3094e5af4bffbb", "confidence_alone_moved.json": "5b3aa2d1341325ed", "confidence_single.json": "0f52c5f7724d0594", "dips_alone.json": "bd1a1d51b3a51125", "observing": "11376fb479054ab4", "ranked.json": "4171f78f794f13f5", "rules.json": "a2cfbfdad814f53c", "single.json": "4fac974e0e46a5a2"} -->
