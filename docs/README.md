@@ -14,7 +14,7 @@ gaia-fades.md, the result pages, the reports) say what was found when, and are n
 Every version, where it stands and the commit it was made from: [publishing.md](publishing.md). Working any of them out
 again: [reproducing-results.md](reproducing-results.md), and the README's quick starts.
 The section of ryanclinton.uk that holds them, and the wording of its front page:
-[website-overview.md](website-overview.md).
+[website-overview.md](website-overview.md). Its structure and the pages planned for it: [website-plan.md](website-plan.md).
 
 ## Stellar anomalies: Gaia DR4, TESS and the ground surveys
 

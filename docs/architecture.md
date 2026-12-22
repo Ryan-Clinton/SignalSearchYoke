@@ -75,6 +75,7 @@ to be done, kept as a register).
 | [status.md](status.md) | now | the counts and the observing progress, written from the records by `tools/status.py` |
 | [publishing.md](publishing.md) | now | each report, its versions, and where each is published |
 | [website-overview.md](website-overview.md) | now | the wording of the site section's front page, live since 22 December 2026 |
+| [website-plan.md](website-plan.md) | now | the site section's structure and its pages, in order, with the rules each keeps |
 | [next-work.md](next-work.md) | next | the register of work, then the plans in full |
 | [stellar-workflow.md](stellar-workflow.md) | how | the Gaia and TESS pipeline, the environments, and the words for how sure |
 | [telescope-targets.md](telescope-targets.md) | how, record | the stars asked of the telescope, why, and what came of it |
