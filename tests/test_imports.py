@@ -40,6 +40,7 @@ ELSEWHERE = {
     "tools/gaia_second_lines.py": "the Gaia environment (through gaia_velocity.py)",
     "tools/gaia_fades_environment.py": "the Gaia environment (fsspec and pyarrow, for DR4's tables)",
     "tools/gaia_fades_scan.py": "the Gaia environment (fsspec and pyarrow, for DR4's tables)",
+    "tools/gaia_scan_companions.py": "the Gaia environment (fsspec and pyarrow, for DR4's tables)",
     "tools/gaia_widths.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/quick_search.py": "numba (docs/environments/quick-windows.txt)",
     "tools/judge_worker.py": "Linux only (WSL, in its own namespaces: fork, resource)",
