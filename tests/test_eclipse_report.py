@@ -92,6 +92,17 @@ class Check(unittest.TestCase):
         self.assertFalse(near(self.GIANT, moved(lambda s: s["eclipses"][1]["errors"].__setitem__(2, 1.315 * 1.3))))
         self.assertFalse(near(self.GIANT, moved(lambda s: s["eclipses"][0]["errors"].__setitem__(2, 0.98 * 1.1))))  # the deep one's, 1 in 20
 
+    def test_519576350012736640_alone_may_move_a_fifth_of_its_errors(self):
+        import copy
+        two = {"stars": [copy.deepcopy(self.SHORT["stars"][0]), copy.deepcopy(self.SHORT["stars"][0])]}
+        def moved(i, by):
+            other = copy.deepcopy(two)
+            other["stars"][i]["eclipses"][0]["bjd"] += by * 0.0021
+            return other
+        self.assertTrue(near(two, moved(1, 0.094)))          # as GitHub's machines moved it
+        self.assertFalse(near(two, moved(1, 0.3)))
+        self.assertFalse(near(two, moved(0, 0.094)))         # any other star, a twentieth
+
     def test_a_night_s_foretold_fading_is_held_by_the_error_it_is_tested_with(self):
         import copy
         def moved(change):

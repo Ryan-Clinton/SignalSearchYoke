@@ -500,6 +500,7 @@ OWN = [(re.compile(r"\.eclipses\[\d\]\.(bjd|hjd)$"), lambda s: _eclipse(s)["erro
        # the periods tried, from the star's own (a half and twice it too), by its error; a fade's place in the turn by the eclipse's time
        (re.compile(r"\.periods\[\d\]\[1\]$"), lambda s: s[-3]["eclipses"][0]["period_error"] * s[-1][1] / s[-3]["eclipses"][0]["period"]),
        (re.compile(r"\.seen\[\d\]\[0\]$"), lambda s: s[-3]["eclipses"][s[-2].index(s[-1])]["errors"][0]),
+       (re.compile(r"\.seen\[\d\]\[1\]$"), lambda s: s[-3]["eclipses"][s[-2].index(s[-1])]["errors"][2] / 2),     # half the eclipse's length
        (re.compile(r"^orbit\.(period|t_periastron|eccentricity|arg_periastron|inclination|deep|shallow)\[0\]$"), lambda s: s[-1][1]),
        (re.compile(r"^orbit\.apart\[\d\]\[0\]$"), lambda s: s[-1][1]),
        (re.compile(r"\.phase$"), lambda s: (s[-1]["eclipses"][0]["errors"][0] ** 2 + s[-1]["eclipses"][1]["errors"][0] ** 2) ** 0.5 / s[-1]["eclipses"][0]["period"])]
@@ -510,6 +511,11 @@ SPREAD = 0.05       # an error, or any other number worked out from fits to meas
 # The same holds for its time's error, timed alone with those shapes (events[3], the shallow eclipse after the three deep ones: 0.594 days here, 0.627 on Linux).
 ONE_ECLIPSE = re.compile(r"^stars\[0\]\.(eclipses\[1\]\.errors\[\d\]|events\[3\]\[3\])$")      # stars[0] is GIANT, in STARS' order
 SPREAD_ONE = 0.2
+# 519576350012736640 has no measurement in either eclipse's bottom, so its fits sit in a shallow valley with two near-equal floors, and which a
+# computer reaches goes by its processor: GitHub's Ubuntu and Windows machines each gave 2457015.83325 for its first eclipse on one run, this PC
+# .83359 under Windows and Linux (22 December 2026). Its numbers moved 0.094 of their errors at most, its spreads 7.5%. Each by a fifth.
+SHELF = re.compile(r"^stars\[1\]\.")                                     # stars[1] is SIX, 519576350012736640, in STARS' order
+SHARE_SHELF = 0.2
 
 
 def numbers_of(o, at="", stack=()):
@@ -545,8 +551,8 @@ def differences(was, now, limits=True):
         if isinstance(a, int) and isinstance(b, int):
             allowed = 0
         elif error:
-            allowed = SHARE * abs(error)
-        elif ONE_ECLIPSE.search(k):
+            allowed = (SHARE_SHELF if SHELF.search(k) else SHARE) * abs(error)
+        elif ONE_ECLIPSE.search(k) or (SHELF.search(k) and SPREADS.search(k)):
             allowed = SPREAD_ONE * abs(a)
         elif SPREADS.search(k):
             allowed = SPREAD * abs(a)
