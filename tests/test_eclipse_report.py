@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 try:
-    from eclipse_report import depth, freeze_from, kept_from, near, qlp, same
+    from eclipse_report import depth, differences, freeze_from, kept_from, near, qlp, same
 except ImportError as e:
     raise unittest.SkipTest(f"needs the ground tools: {e}") from None
 
@@ -44,20 +44,40 @@ class Check(unittest.TestCase):
         self.assertTrue(same({"a": [2458048.72, 8.7e-06, 0.0, "x", 3]}, {"a": [2458048.72 + 1e-8, 8.7e-06 * (1 + 1e-6), 0.0, "x", 3]}))
 
 
-    def test_elsewhere_the_spreads_of_refits_may_differ_by_a_quarter(self):
-        published = {"stars": [{"eclipses": [{"bjd": 2458048.7652, "period": 1556.1054, "depth": 0.587, "errors": [0.456, 0.0117], "next": [[62716.5785, 0.4312]]}],
-                                "shorter": [[49, 82]]}]}
-        other = {"stars": [{"eclipses": [{"bjd": 2458048.7675, "period": 1556.1041, "depth": 0.587 * (1 + 5e-4), "errors": [0.461, 0.0138], "next": [[62716.577, 0.4425]]}],
-                            "shorter": [[49, 81]]}]}
-        self.assertTrue(near(published, other))
-        self.assertFalse(same(published, other))
+    SHORT = {"stars": [{"eclipses": [{"bjd": 2459000.123456, "period": 12.354078, "period_error": 0.000009, "depth": 0.6055, "depths": [0.587, 0.6512],
+                                       "whole": 0.49, "flat": 0.05, "errors": [0.0021, 0.0233, 0.004, 0.01], "next": [[62716.5785, 0.0031]]}],
+                        "periods": [["This report", 12.354078, 36, 38, 18]], "blind": 12.3541}]}
 
-    def test_elsewhere_a_moved_depth_or_date_is_still_refused(self):
-        e = {"bjd": 2458048.7652, "depth": 0.6055, "errors": [0.456, 0.0233]}
-        self.assertFalse(near({"e": e}, {"e": {**e, "depth": 0.648}}))           # a fit stopped elsewhere on a shelf
-        self.assertFalse(near({"e": e}, {"e": {**e, "bjd": 2458048.87}}))        # the giant's first eclipse as 1.1 came out on Linux
-        self.assertFalse(near({"e": e}, {"e": {**e, "errors": [0.456, 0.04]}}))  # an error that changed by more than a quarter
-        self.assertFalse(near({"n": 82}, {"n": 78}))
+    def moved(self, change):
+        import copy
+        other = copy.deepcopy(self.SHORT)
+        change(other["stars"][0])
+        return other
+
+    def test_elsewhere_each_number_may_move_by_a_twentieth_of_its_own_error(self):
+        e = lambda s: s["eclipses"][0]                                         # noqa: E731
+        within = self.moved(lambda s: (e(s).update(period=12.354078 + 0.04 * 0.000009, bjd=2459000.123456 + 0.04 * 0.0021, depth=0.6055 + 0.001),
+                                        e(s)["next"][0].__setitem__(0, 62716.5785 + 0.0001), e(s)["errors"].__setitem__(1, 0.0233 * 1.03)))
+        self.assertTrue(near(self.SHORT, within))
+        self.assertFalse(same(self.SHORT, within))
+
+    def test_elsewhere_a_moved_period_depth_date_or_count_is_refused(self):
+        e = lambda s: s["eclipses"][0]                                         # noqa: E731
+        for change in (lambda s: e(s).update(period=12.354078 + 0.0001),         # 11 of its errors: 1 part in 120,000, which 1 in 1,000 let through
+                       lambda s: e(s).update(period=12.354078 + 0.1 * 0.000009),
+                       lambda s: e(s).update(depth=0.648),                       # a fit stopped elsewhere on a shelf
+                       lambda s: e(s)["depths"].__setitem__(0, 0.59),
+                       lambda s: e(s).update(bjd=2459000.123456 + 0.01),         # 14 minutes, the giant's error of about 3 minutes
+                       lambda s: e(s)["next"][0].__setitem__(0, 62716.5785 + 0.001),
+                       lambda s: e(s)["errors"].__setitem__(1, 0.0233 * 1.1),    # an error that changed by a tenth
+                       lambda s: s["periods"][0].__setitem__(2, 35),             # a count, from the same measurements and the same draws
+                       lambda s: s["periods"][0].__setitem__(0, "Half of it"),
+                       lambda s: s.update(blind=12.3542)):                       # a number given with no error, to same()
+            self.assertFalse(near(self.SHORT, self.moved(change)))
+
+    def test_the_differences_are_listed_with_how_far_each_moved_in_its_errors(self):
+        got = differences(self.SHORT, self.moved(lambda s: s["eclipses"][0].update(period=12.354078 + 0.0001)))
+        self.assertEqual([(d["place"], round(d["moved"], 1), d["within"]) for d in got], [("stars[0].eclipses[0].period", 11.1, False)])
 
     def test_a_depth_is_a_range_only_where_the_range_is_wider_than_its_error(self):
         self.assertEqual(depth({"depth": 0.587, "depths": [0.587, 0.6512], "errors": [0, 0.0233]}), "0.59 to 0.65")

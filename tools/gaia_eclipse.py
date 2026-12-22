@@ -58,12 +58,16 @@ def least(tries, costs):
 SHARES = np.round(np.arange(0, 0.99, 0.01), 2)         # the flat part's share of an eclipse, stepped by profiled()
 
 
-def profiled(misfit, best, low, high, scale, error, depth):
+def profiled(misfit, best, low, high, scale, depth):
     """(fit, (least depth, greatest depth)) of an eclipse whose measurements may leave its bottom open. `misfit(p)` is the shape less the
     measurements, `best` a fit with the flat part's share last, `depth` the index of the depth in it. The share is stepped through SHARES
-    with the rest refitted from `best`; the fit is then freed from the share that fits least badly. A fit started from several places can
-    stop anywhere on a shelf of equal misfit, wherever rounding leaves it; the steps are the same on any computer. The depths are those of
-    the shares within 1 of the least chi-square, with the measurements' own errors."""
+    with the rest refitted from `best`, by the same robust misfit as fitted(); the fit is then freed from the share that fits least badly,
+    unless several tie (a shelf of equal misfit, where a free fit would stop wherever rounding leaves it), when the middle one is kept. The
+    steps are the same on any computer. The depths are those of the fits whose misfit is within cost / (n - k) of the least, n measurements
+    and k numbers fitted: the profile's rule of a chi-square 1 higher, with the measurements' scatter taken from the fit itself, by the same
+    misfit, rather than from their stated errors (which ASAS-SN understates: 2.5 times the chi-square they predict, for 519576350012736640).
+    It is the range of depths the measurements hardly tell apart, not a confidence interval: the depth's error is the spread of the fits to
+    eclipses drawn at random, each made this same way."""
     from scipy.optimize import least_squares
     low, high, scale, best = (np.asarray(x, float) for x in (low, high, scale, best))
     inside = (np.clip(best, low + 1e-9, high - 1e-9))
@@ -72,35 +76,28 @@ def profiled(misfit, best, low, high, scale, error, depth):
         free = slice(None) if fixed is None else slice(0, -1)
         r = least_squares(lambda q: misfit(q if fixed is None else np.append(q, fixed)), start[free], bounds=(low[free], high[free]), loss="soft_l1",
                           f_scale=0.05, x_scale=scale[free])
-        return (r.x if fixed is None else np.append(r.x, fixed)), r.cost
+        return (r.x if fixed is None else np.append(r.x, fixed)), float(r.cost)
     steps = [fit(np.append(inside[:-1], f), f) for f in SHARES]
-    start = least(np.arange(len(SHARES)), [c for _, c in steps])[0]
-    p, _ = fit(np.clip(steps[start][0], low + 1e-9, high - 1e-9))
-    chi = np.array([((misfit(q) / error) ** 2).sum() for q, _ in steps])
-    near = chi <= min(chi.min(), ((misfit(p) / error) ** 2).sum()) + 1
-    depths = [steps[i][0][depth] for i in np.flatnonzero(near)] + [p[depth]]
+    costs = np.array([c for _, c in steps])
+    start = least(np.arange(len(SHARES)), costs)[0]
+    p, cost = steps[start]
+    if (costs <= costs.min() + 1e-9).sum() == 1:
+        freed = fit(np.clip(p, low + 1e-9, high - 1e-9))
+        p, cost = freed if freed[1] <= cost else (p, cost)
+    allowed = cost * (1 + 1 / (len(misfit(p)) - len(p)))
+    depths = [q[depth] for q, c in steps if c <= allowed] + [p[depth]]
     return p, (float(min(depths)), float(max(depths)))
 
 
-def shelf(t, off, error, best, reach=NEAR):
-    """profiled() for a fit of fitted(): (middle, period, depth, half the whole and the flat part), and the depths that fit as well."""
+def shelf(t, off, best, reach=NEAR):
+    """profiled() for a fit of fitted(): (middle, period, depth, half the whole and the flat part), and the depths that fit about as well."""
     middle, period = best[:2]
     low, high = [middle - 0.5 * reach, period - 0.02 * reach, 0.01, 0.05, 0.0], [middle + 0.5 * reach, period + 0.02 * reach, 5.0, reach, 0.99]
     near = np.abs((t - middle + period / 2) % period - period / 2) < reach
-    t, off, error = t[near], off[near], error[near]
+    t, off = t[near], off[near]
     p, depths = profiled(lambda q: shape([*q[:4], q[3] * q[4]], t) - off, [*best[:4], best[4] / best[3]], low, high,
-                         [0.05 * reach, 0.001 * reach, 0.1, 0.1 * reach, 0.3], error, 2)
+                         [0.05 * reach, 0.001 * reach, 0.1, 0.1 * reach, 0.3], 2)
     return np.array([*p[:4], p[3] * p[4]]), depths
-
-
-def shelf_second(t, off, error, best, period):
-    """profiled() for a fit of second(): (middle, depth, half the whole and the flat part), its period held, and the depths that fit as well."""
-    away = (t - best[0] + period / 2) % period - period / 2
-    k = np.abs(away) < NEAR
-    away, off, error = away[k], off[k], error[k]
-    p, depths = profiled(lambda q: shape([q[0], 1e6, q[1], q[2], q[2] * q[3]], away) - off, [0, *best[1:3], best[3] / best[2]],
-                         (-0.5, 0.02, 0.05, 0), (0.5, 3, 1, 0.99), (0.05, 0.1, 0.1, 0.3), error, 1)
-    return np.array([best[0] + p[0], p[1], p[2], p[2] * p[3]]), depths
 
 
 def fitted(t, off, guess, reach=NEAR):
@@ -118,9 +115,12 @@ def fitted(t, off, guess, reach=NEAR):
     return np.array([*p[:4], p[3] * p[4]])
 
 
-def timed(t, off, guess, draws=DRAWS, seed=1, reach=NEAR):
-    """The fit, and one from each random draw of whole eclipses; of whole nights where an eclipse lasts for days, since few are then seen."""
+def timed(t, off, guess, draws=DRAWS, seed=1, reach=NEAR, profile=False):
+    """The fit, and one from each random draw of whole eclipses; of whole nights where an eclipse lasts for days, since few are then seen.
+    With `profile`, each fit, the draws' too, is settled by shelf(), and the depths that fit about as well come third."""
     best = fitted(t, off, guess, reach)
+    if profile:
+        best, depths = shelf(t, off, best, reach)
     turn = np.round((t - best[0]) / best[1]).astype(int)
     group = turn if reach == NEAR else np.floor(t)
     if reach != NEAR:
@@ -131,8 +131,9 @@ def timed(t, off, guess, draws=DRAWS, seed=1, reach=NEAR):
     others = []
     for _ in range(draws):
         k = np.concatenate([by_turn[i] for i in rng.integers(0, len(by_turn), len(by_turn))])
-        others.append(fitted(t[k], off[k], best, reach))
-    return best, np.array(others)
+        x = fitted(t[k], off[k], best, reach)
+        others.append(shelf(t[k], off[k], x, reach)[0] if profile else x)
+    return (best, np.array(others), depths) if profile else (best, np.array(others))
 
 
 def early_or_late(t, off, best, parts=5):
@@ -235,25 +236,31 @@ def shared(events, period, error, draws, seed=5):
     return np.stack([np.average(each, axis=1, weights=1 / off ** 2), periods], 1)
 
 
-def second(t, off, middle, period, draws=200, seed=1):
-    """(fit, draws) of (middle, depth, half the whole, half the flat part) of one eclipse of a pair, its period held. Whole eclipses are drawn."""
+def second(t, off, middle, period, draws=200, seed=1, profile=False):
+    """(fit, draws) of (middle, depth, half the whole, half the flat part) of one eclipse of a pair, its period held. Whole eclipses are drawn.
+    With `profile`, each fit, the draws' too, is settled by profiled(), and the depths that fit about as well come third."""
     from scipy.optimize import least_squares
     away = (t - middle + period / 2) % period - period / 2
     k = np.abs(away) < NEAR
     away, off, turn = away[k], off[k], np.round((t[k] - middle) / period)
 
+    low, high, scale = (-0.5, 0.02, 0.05, 0), (0.5, 3, 1, 0.99), (0.05, 0.1, 0.1, 0.3)
+
     def fit(x, y, starts):
-        p = min((least_squares(lambda p: shape([p[0], 1e6, p[1], p[2], p[2] * p[3]], x) - y, s, bounds=((-0.5, 0.02, 0.05, 0), (0.5, 3, 1, 0.99)), loss="soft_l1",
-                               f_scale=0.05, x_scale=(0.05, 0.1, 0.1, 0.3)) for s in starts), key=lambda r: r.cost).x
-        return np.array([*p[:3], p[2] * p[3]])
+        p = min((least_squares(lambda p: shape([p[0], 1e6, p[1], p[2], p[2] * p[3]], x) - y, s, bounds=(low, high), loss="soft_l1",
+                               f_scale=0.05, x_scale=scale) for s in starts), key=lambda r: r.cost).x
+        depths = None
+        if profile:
+            p, depths = profiled(lambda q: shape([q[0], 1e6, q[1], q[2], q[2] * q[3]], x) - y, p, low, high, scale, 1)
+        return np.array([*p[:3], p[2] * p[3]]), depths
     wide = [(m, 0.4, h, f) for m in (-0.1, 0, 0.1) for h in (0.1, 0.15, 0.25) for f in (0.02, 0.4)]
-    best = fit(away, off, wide)
+    best, depths = fit(away, off, wide)
     rng, names, others = np.random.default_rng(seed), np.unique(turn), []
     for _ in range(draws):
         rows = np.concatenate([np.flatnonzero(turn == n) for n in rng.choice(names, len(names))])
-        others.append(fit(away[rows], off[rows], wide))
+        others.append(fit(away[rows], off[rows], wide)[0])
     shift = np.array([middle, 0, 0, 0])
-    return best + shift, np.array(others) + shift
+    return (best + shift, np.array(others) + shift, depths) if profile else (best + shift, np.array(others) + shift)
 
 
 def from_earth(mjd, ra, dec):

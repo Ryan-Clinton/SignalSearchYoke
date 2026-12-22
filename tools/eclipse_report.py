@@ -242,24 +242,21 @@ def searched(t, off):
     return float(periods[int(np.argmax(BoxLeastSquares(t, -off, 0.02).power(periods, length, objective="snr").power))])
 
 
-def short(star, t, off, place, errors):
+def short(star, t, off, place):
     middle, period, other = GUESS[star]
-    best, drawn = ge.timed(t, off, (middle, period))
-    best, depths = ge.shelf(t, off, errors, best)
+    best, drawn, depths = ge.timed(t, off, (middle, period), profile=True)
     error = drawn.std(axis=0)
     one = eclipse(best[0], best[2], best[3], best[4], [error[0], error[2], 2 * error[3], 2 * error[4]], best[1], error[1], drawn[:, :2], place, END, depths)
-    two, tries = ge.second(t, off, other, best[1])
-    two, depths = ge.shelf_second(t, off, errors, two, best[1])
+    two, tries, depths = ge.second(t, off, other, best[1], profile=True)
     e = tries.std(axis=0)
     pairs = np.stack([tries[:, 0], np.random.default_rng(6).normal(best[1], error[1], len(tries))], 1)
     two = eclipse(two[0], two[1], two[2], two[3], [e[0], e[1], 2 * e[2], 2 * e[3]], best[1], error[1], pairs, place, END, depths)
     return [one, two], {"blind": searched(t, off)}
 
 
-def giant(t, off, place, errors):
+def giant(t, off, place):
     """Its two eclipses, the shallow one from 2018 alone, and what each later window held."""
-    best, drawn = ge.timed(t, off, (DEEP, 1556.06), reach=REACH)
-    best, depths = ge.shelf(t, off, errors, best, REACH)
+    best, drawn, depths = ge.timed(t, off, (DEEP, 1556.06), reach=REACH, profile=True)
     events = ge.alone(t, off, best, drawn[:, 2:], REACH)
     (middle, period), cov = ge.line(events)
     wrong, e = cov[1, 1] ** 0.5, drawn.std(axis=0)
@@ -267,8 +264,7 @@ def giant(t, off, place, errors):
     deep = eclipse(middle, best[2], best[3], best[4], [cov[0, 0] ** 0.5, e[2], 2 * e[3], 2 * e[4]], period, wrong, draws, place, LAST, depths)
     held = {"deep": ge.windows(t, off, best, REACH)}
     only = np.abs(t - SHALLOW) < 60                                              # 2018 and nothing later, in the shape as in the time
-    form, shapes = ge.timed(t[only], off[only], (SHALLOW, period), reach=REACH)
-    form, depths = ge.shelf(t[only], off[only], errors[only], form, REACH)
+    form, shapes, depths = ge.timed(t[only], off[only], (SHALLOW, period), reach=REACH, profile=True)
     form[1] = period
     rest = np.abs(t - SHALLOW) < 700                                             # with the years round it, for the nights' usual scatter
     late = ge.alone(t[rest], off[rest], form, shapes[:, 2:], REACH)
@@ -298,7 +294,7 @@ def one(job):
     gaia = json.loads((folder / "gaia.json").read_text(encoding="utf-8"))["stars"][star]
     row, d = gaia["gaia"], light(folder, star)
     place, t, off = (float(row["ra"]), float(row["dec"])), d["t"], d["off"]
-    both, more = giant(t, off, place, d["error"]) if star == GIANT else short(star, t, off, place, d["error"])
+    both, more = giant(t, off, place) if star == GIANT else short(star, t, off, place)
     years = float(row["ref_epoch"]) - 2000
     dec = place[1] - float(row["pmdec"]) * years / 3.6e6
     out = {"star": star, "j2000": [place[0] - float(row["pmra"]) * years / 3.6e6 / np.cos(np.radians(dec)), dec], "g": float(row["phot_g_mean_mag"]), "own_light": gaia["own_light"],
@@ -472,41 +468,117 @@ def same(a, b):
     return abs(a - b) <= min(1e-6, 1e-3 * abs(a)) if isinstance(a, float) else a == b
 
 
-SPREADS = re.compile(r"errors|_error|error_minutes|\.cov|\.next\[\d+\]\[1\]|events\[\d+\]\[3\]|nights\[\d+\]\[[34]\]|as_predicted|\.together|\.apart")
+def _eclipse(stack):
+    """The eclipse a number sits in."""
+    return next(c for c in reversed(stack) if isinstance(c, dict) and "errors" in c)
 
 
-def near(a, b, at=""):
-    """Whether a number worked out on another computer agrees with the published one, `at` its place in results.json. Some fits refitted
-    to nights drawn at random stop on a shelf of equal misfit wherever rounding leaves them, so the spreads of those refits (the errors, the
-    predictions' errors, the giant's covariance and its nights' predictions) are held to a quarter of themselves; dates and periods of
-    over 1,000 days, which lean on those spreads, to 0.01 days; counts, and every other number, to 2 and 1 parts in 1,000. On the computer
-    the report was made on they come out the same (same())."""
-    if isinstance(a, dict):
-        return a.keys() == b.keys() and all(near(a[k], b[k], f"{at}.{k}") for k in a)
-    if isinstance(a, list):
-        return len(a) == len(b) and all(near(x, y, f"{at}[{i}]") for i, (x, y) in enumerate(zip(a, b)))
-    if same(a, b) or isinstance(a, str) or isinstance(a, bool) or a is None or b is None:
-        return same(a, b)
-    if isinstance(a, int):
-        return abs(a - b) <= 0.02 * abs(a)
-    if SPREADS.search(at):
-        return abs(a - b) <= 0.25 * abs(a)
-    return abs(a - b) <= (0.01 if abs(a) > 1000 else 1e-3 * abs(a))
+def _tess(stack):
+    """The TESS eclipse (each kind's summary) a number sits in."""
+    return next(c for c in reversed(stack) if isinstance(c, dict) and "depth_error" in c)
 
 
-def check(folder, elsewhere=False):
+# Each number of results.json that is given with an error, the error by which it is held: (its place, its error from the dicts and lists it sits in).
+OWN = [(re.compile(r"\.eclipses\[\d\]\.(bjd|hjd)$"), lambda s: _eclipse(s)["errors"][0]),
+       (re.compile(r"\.eclipses\[\d\]\.period$"), lambda s: _eclipse(s)["period_error"]),
+       (re.compile(r"\.eclipses\[\d\]\.(depth|depths\[\d\])$"), lambda s: _eclipse(s)["errors"][1]),
+       (re.compile(r"\.eclipses\[\d\]\.whole$"), lambda s: _eclipse(s)["errors"][2]),
+       (re.compile(r"\.eclipses\[\d\]\.flat$"), lambda s: _eclipse(s)["errors"][3]),
+       (re.compile(r"\.next\[\d+\]\[0\]$"), lambda s: s[-1][1]),
+       (re.compile(r"\.tess\[\d\]\.period$"), lambda s: _tess(s)["period_error"]),
+       (re.compile(r"\.tess\[\d\]\.(depth|each\[\d+\]\.depth)$"), lambda s: _tess(s)["depth_error"]),
+       (re.compile(r"\.tess\[\d\]\.(from_asassn_minutes|each\[\d+\]\.minutes)$"), lambda s: s[-1]["error_minutes"]),
+       (re.compile(r"\.tess\[\d\]\.(middle|each\[\d+\]\.at)$"), lambda s: s[-1]["error_minutes"] / 1440),
+       (re.compile(r"\.events\[\d+\]\[2\]$"), lambda s: s[-1][3]),
+       (re.compile(r"\.test\.nights\[\d+\]\[3\]$"), lambda s: s[-1][4]),
+       (re.compile(r"^orbit\.(period|t_periastron|eccentricity|arg_periastron|inclination|deep|shallow)\[0\]$"), lambda s: s[-1][1]),
+       (re.compile(r"^orbit\.apart\[\d\]\[0\]$"), lambda s: s[-1][1]),
+       (re.compile(r"\.phase$"), lambda s: (s[-1]["eclipses"][0]["errors"][0] ** 2 + s[-1]["eclipses"][1]["errors"][0] ** 2) ** 0.5 / s[-1]["eclipses"][0]["period"])]
+SHARE = 0.05        # a number given with an error may move by a twentieth of it on another computer
+SPREAD = 0.05       # an error, or any other number worked out from fits to measurements drawn at random, by 1 part in 20 of itself
+
+
+def numbers_of(o, at="", stack=()):
+    """(place, value, the error it is given with or None) of each number in results.json, and of each word."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            yield from numbers_of(v, f"{at}.{k}" if at else k, (*stack, o))
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            yield from numbers_of(v, f"{at}[{i}]", (*stack, o))
+    elif isinstance(o, (int, float)) and not isinstance(o, bool):
+        yield at, o, next((f(stack) for pattern, f in OWN if pattern.search(at)), None)
+    else:
+        yield at, o, None                                       # a word, true or false, or nothing
+
+
+def differences(was, now, limits=True):
+    """[{place, was, now, error, moved (in its errors), allowed, within}] for each number that is not the same, against what another computer may
+    move it by when `limits`: a number given with an error SHARE of it; a count (an integer) not at all, since the measurements are the same and so is
+    every random draw's seed; an error or other spread of fits SPREAD of itself; any other number to same(). A list or a dict that differs in shape is
+    one entry, never within, and so is a word that differs."""
+    out = []
+    flat_was, flat_now = {k: (v, e) for k, v, e in numbers_of(was)}, {k: (v, e) for k, v, e in numbers_of(now)}
+    for k in sorted(set(flat_was) | set(flat_now)):
+        if k not in flat_was or k not in flat_now:
+            out.append({"place": k, "was": flat_was.get(k, (None,))[0], "now": flat_now.get(k, (None,))[0], "within": False})
+            continue
+        (a, error), (b, _) = flat_was[k], flat_now[k]
+        if not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (a, b)):
+            if a != b:
+                out.append({"place": k, "was": a, "now": b, "within": False})
+            continue
+        if isinstance(a, int) and isinstance(b, int):
+            allowed = 0
+        elif error:
+            allowed = SHARE * abs(error)
+        elif SPREADS.search(k):
+            allowed = SPREAD * abs(a)
+        else:
+            allowed = min(1e-6, 1e-3 * abs(a))
+        if same(a, b) and abs(a - b) <= allowed:                 # a twentieth of a small error is held even where same() lets it by
+            continue
+        row = {"place": k, "was": a, "now": b, "error": error, "moved": abs(a - b) / abs(error) if error else None}
+        if limits:
+            row |= {"allowed": allowed, "within": abs(a - b) <= allowed}
+        out.append(row)
+    return out
+
+
+SPREADS = re.compile(r"errors\[\d\]$|_error$|error_minutes$|\.cov\[|\.next\[\d+\]\[1\]$|\.events\[\d+\]\[3\]$|\.nights\[\d+\]\[4\]$|as_predicted$|\.together$|\.apart\[\d\]\[1\]$|\.(deep|shallow|period|t_periastron|eccentricity|arg_periastron|inclination)\[1\]$")
+
+
+def near(a, b):
+    """Whether numbers worked out on another computer agree with the published ones within what differences() allows, and their words the same."""
+    return all(d["within"] for d in differences(a, b))
+
+
+def check(folder, elsewhere=False, out=None):
     kept = dict(reversed(line.split("  ")) for line in (folder / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines())
     now = sums(folder)
     if kept != {name: now.get(name) for name in kept}:
         raise SystemExit("the files are not those of SHA256SUMS.txt")
     got = json.loads(json.dumps(numbers(folder)))
     results = json.loads((folder / "results.json").read_text(encoding="utf-8"))
+    compared(results, got, elsewhere, out)
+
+
+def compared(results, got, elsewhere=False, out=None):
+    """Says whether the numbers worked out again are those of results.json: the same, or with `elsewhere` within what another computer may move
+    them (differences()); `out` gets every number that is not the same, as JSON."""
+    results = {k: results[k] for k in got}
+    found = differences(results, got)
+    if out:
+        Path(out).write_text(json.dumps(found, indent=1), encoding="utf-8")
+    outside = [d for d in found if not d["within"]]
+    for d in outside[:40]:
+        print(f"{d['place']}: published {d['was']!r}, worked out {d['now']!r}" + (f", {d['moved']:.3f} of its error" if d.get("moved") is not None else ""))
     if elsewhere:
-        if not all(near(results[k], got[k], k) for k in got):
-            raise SystemExit("the numbers worked out again differ from results.json by more than rounding can move them")
-        print("checksums right, and every number came out within what rounding can move it")
-    elif not all(same(results[k], got[k]) for k in got):
-        raise SystemExit("the numbers worked out again are not those of results.json")
+        if outside:
+            raise SystemExit(f"{len(outside)} of the numbers worked out again differ from results.json by more than another computer may move them")
+        print(f"checksums right, and every number came out within what another computer may move it ({len(found)} not the same)")
+    elif found:
+        raise SystemExit(f"{len(found)} of the numbers worked out again are not those of results.json")
     else:
         print("checksums right, and every number came out the same")
 
@@ -768,8 +840,17 @@ standards, quality assurance and publication decisions. I am not a professionall
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["check"] and len(sys.argv) in (3, 4) and sys.argv[3:] in ([], ["--elsewhere"]):
-        check(Path(sys.argv[2]), "--elsewhere" in sys.argv)
+    if sys.argv[1:2] == ["check"] and len(sys.argv) >= 3:
+        check(Path(sys.argv[2]), "--elsewhere" in sys.argv, sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None)
+    elif sys.argv[1:2] == ["compare"] and len(sys.argv) >= 4:
+        # compare PUBLISHED.json WORKED.json [--elsewhere] [--out FILE]: as check, of numbers worked out already (`worked`)
+        compared(json.loads(Path(sys.argv[2]).read_text(encoding="utf-8")), json.loads(Path(sys.argv[3]).read_text(encoding="utf-8")), "--elsewhere" in sys.argv,
+                 sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None)
+    elif sys.argv[1:2] == ["changes"] and len(sys.argv) == 5:
+        # changes OLD.json NEW.json OUT: every number of a new version not the same as the old's, with how far it moved in its errors
+        old, new = (json.loads(Path(x).read_text(encoding="utf-8")) for x in sys.argv[2:4])
+        Path(sys.argv[4]).write_text(json.dumps(differences({k: old[k] for k in ("stars", "orbit")}, {k: new[k] for k in ("stars", "orbit")}, limits=False), indent=1),
+                                     encoding="utf-8")
     elif sys.argv[1:2] == ["against"] and len(sys.argv) == 4:
         sys.exit(not kept_from(Path(sys.argv[2]), Path(sys.argv[3])))
     elif sys.argv[1:2] == ["worked"] and len(sys.argv) == 4:
