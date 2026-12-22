@@ -17,7 +17,8 @@ missed such a pair, or caught it. The test, fixed before any of these stars' env
 the same two groups, Gaia's counts for every star in AllSourceAstrometry (`gaia_fades_environment.counts`): the share of its matched passes it judged
 blended with another source, and the share with more than one peak. Each share compared between the groups by the Mann-Whitney test: **more in the
 unlisted** if higher there with p under 0.01, **fewer** the other way, **alike** otherwise. The unlisted with half their passes or more blended are
-listed whatever the verdict.
+listed whatever the verdict. Stars whose counts came back empty are asked again up to three times: the first run's 1,028 missing were failed
+reads, a sample of 12 answering when asked again.
 """
 import json
 import random
@@ -64,6 +65,12 @@ def blended():
     listed = sorted(x["source_id"] for x in json.loads((HERE / "picked.json").read_text(encoding="utf-8"))["stars"] if x["vsx"])
     control = random.Random(1).sample(listed, CONTROL)
     got = counts(unlisted + control)
+    for _ in range(3):                          # a read that failed gives None; asked again, the stars answer (22 December 2026: 1,028 the first time)
+        again = [s for s, v in got.items() if v is None]
+        if not again:
+            break
+        got.update(counts(again))
+    print(sum(v is None for v in got.values()), "without counts after asking again", flush=True)
     out = {}
     for what, field in (("blended", "blended_transits"), ("more than one peak", "matched_multi_peak_transits")):
         shares = {name: {s: got[s][field] / got[s]["matched_transits"] for s in group if got.get(s) and got[s]["matched_transits"]}
