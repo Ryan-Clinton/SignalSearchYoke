@@ -1,4 +1,4 @@
-"""Faint things beside a star: do the 1,694 eclipsing pairs not in VSX more often have a neighbour Gaia found hidden beside them than pairs in VSX? (S9)
+"""Faint things beside a star: do the eclipsing pairs not in VSX that carry a mark more often have a neighbour Gaia found hidden beside them than pairs in VSX? (S9)
 
     .venv-gaia\\Scripts\\python tools/gaia_pairs_environment.py           data/analysis/gaia_overlap/north/pairs_environment.json
     .venv-gaia\\Scripts\\python tools/gaia_pairs_environment.py blended   pairs_blended.json: Gaia's counts of blended passes, every star
@@ -7,7 +7,8 @@ DR4's search of its images about each star (GaiaSourceEnvironment, read as `gaia
 lacked. A neighbour within a window's reach can put eclipses on a star that are not its own; a list built from the star's own surveys may have
 missed such a pair, or caught it. The test, fixed before any of these stars' environments are read (22 December 2026):
 
-- **The groups:** the 1,694 unlisted pairs (strange_pairs.json), and 2,000 of the northern pairs in VSX drawn at random (seed 1) from picked.json.
+- **The groups:** the unlisted pairs strange_pairs.json keeps, the 666 of the 1,694 with a mark or more (said here as "the 1,694" until 22
+  December 2026, wrongly), and 2,000 of the northern pairs in VSX drawn at random (seed 1) from picked.json.
 - **For each star:** whether Gaia searched it (any row about it), and a neighbour within NEAR (2 arcseconds) not the star itself.
 - **The test:** of those Gaia searched in each group, the share with such a neighbour, compared by Fisher's exact test. **More in the unlisted**
   if their share is higher with p under 0.01; **fewer** the other way; **alike** otherwise. Which stars have a neighbour is listed whatever the
@@ -17,8 +18,8 @@ missed such a pair, or caught it. The test, fixed before any of these stars' env
 the same two groups, Gaia's counts for every star in AllSourceAstrometry (`gaia_fades_environment.counts`): the share of its matched passes it judged
 blended with another source, and the share with more than one peak. Each share compared between the groups by the Mann-Whitney test: **more in the
 unlisted** if higher there with p under 0.01, **fewer** the other way, **alike** otherwise. The unlisted with half their passes or more blended are
-listed whatever the verdict. Stars whose counts came back empty are asked again up to three times: the first run's 1,028 missing were failed
-reads, a sample of 12 answering when asked again.
+listed whatever the verdict. Stars whose counts came back empty are asked again up to three times. (The first run seemed to lose 1,028 stars; it did
+not: strange_pairs.json holds 666, and every one was counted. The retries change nothing.)
 """
 import json
 import random
@@ -65,7 +66,7 @@ def blended():
     listed = sorted(x["source_id"] for x in json.loads((HERE / "picked.json").read_text(encoding="utf-8"))["stars"] if x["vsx"])
     control = random.Random(1).sample(listed, CONTROL)
     got = counts(unlisted + control)
-    for _ in range(3):                          # a read that failed gives None; asked again, the stars answer (22 December 2026: 1,028 the first time)
+    for _ in range(3):                          # a read that failed gives None; ask again
         again = [s for s, v in got.items() if v is None]
         if not again:
             break
