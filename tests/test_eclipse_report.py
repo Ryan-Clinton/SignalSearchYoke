@@ -1,11 +1,14 @@
 """The report's check: numbers that differ by anything that matters are refused."""
+import hashlib
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 try:
-    from eclipse_report import depth, kept_from, near, qlp, same
+    from eclipse_report import depth, freeze_from, kept_from, near, qlp, same
 except ImportError as e:
     raise unittest.SkipTest(f"needs the ground tools: {e}") from None
 
@@ -59,6 +62,21 @@ class Check(unittest.TestCase):
     def test_a_depth_is_a_range_only_where_the_range_is_wider_than_its_error(self):
         self.assertEqual(depth({"depth": 0.587, "depths": [0.587, 0.6512], "errors": [0, 0.0233]}), "0.59 to 0.65")
         self.assertEqual(depth({"depth": 0.6975, "depths": [0.6476, 0.7342], "errors": [0, 0.0537]}), "0.70 ± 0.05")
+
+
+    def test_a_correction_takes_the_earlier_version_s_files_only_as_deposited(self):
+        with tempfile.TemporaryDirectory() as old, tempfile.TemporaryDirectory() as new:
+            old, new = Path(old), Path(new)
+            files = {"measurements.csv": "t,off\n", "gaia.json": "{}", "earlier_catalogues.tsv": "x\n", "hlsp_qlp_tess_ffi_s0001-1_llc.fits": "f"}
+            for name, text in files.items():
+                (old / name).write_text(text, encoding="utf-8")
+            (old / "SHA256SUMS.txt").write_text("".join(f"{hashlib.sha256((old / n).read_bytes()).hexdigest()}  {n}\n" for n in files), encoding="utf-8")
+            (old / "results.json").write_text(json.dumps({"asassn_files_sha256": {"a.csv": "1"}}), encoding="utf-8")
+            self.assertEqual(freeze_from(old, new), {"a.csv": "1"})
+            self.assertEqual(sorted(p.name for p in new.iterdir()), sorted(files))
+            (old / "gaia.json").write_text("{ }", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                freeze_from(old, new)
 
 
 if __name__ == "__main__":

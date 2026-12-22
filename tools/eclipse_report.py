@@ -2,6 +2,8 @@
 
     python tools/eclipse_report.py make            all of it, in publish/drafts/four-eclipsing-pairs/; refused unless tools/ is committed
     python tools/eclipse_report.py make --doi DOI  the same, with the DOI kept for it at Zenodo
+    python tools/eclipse_report.py make --from FOLDER   the same from an earlier version's frozen files (its measurements, Gaia's rows, the
+                                                    catalogues' rows and TESS's light curves), checked against its SHA256SUMS.txt
     python tools/eclipse_report.py check FOLDER    the checksums, and every number worked out again from the folder's own files
     python tools/eclipse_report.py check FOLDER --elsewhere   the same on another computer, each number held to what rounding can move (near())
     python tools/eclipse_report.py against OLD NEW   whether a new version keeps every table of an old one
@@ -114,6 +116,17 @@ def freeze(folder):
 EARLIER = {"J/ApJS/279/50/table2": "Kostov and others 2025, stars that may eclipse, unchecked", "J/ApJS/279/50/table3": "Kostov and others 2025, checked",
            "J/A+A/691/A242/obaf-eb1": "IJspeert and others 2024, candidates"}
 EARLY = ROOT / "data" / "external" / "earlier_catalogues.tsv"   # VizieR's rows of them for the three shorter pairs, as read
+
+
+def freeze_from(old, folder):
+    """Copies an earlier version's frozen files, so a correction works from the same measurements; returns its ASAS-SN checksums."""
+    kept = dict(reversed(line.split("  ")) for line in (old / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines())
+    names = ["measurements.csv", "gaia.json", "earlier_catalogues.tsv", *(n for n in kept if n.startswith("hlsp_qlp_"))]
+    for name in names:
+        if hashlib.sha256((old / name).read_bytes()).hexdigest() != kept[name]:
+            raise SystemExit(f"{old / name} is not the file of its SHA256SUMS.txt")
+        shutil.copy2(old / name, folder / name)
+    return json.loads((old / "results.json").read_text(encoding="utf-8"))["asassn_files_sha256"]
 
 
 def freeze_earlier(folder):
@@ -517,7 +530,7 @@ def make():
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()[:12]
     shutil.rmtree(FOLDER, ignore_errors=True)
     FOLDER.mkdir(parents=True)
-    raw = freeze(FOLDER)
+    raw = freeze_from(Path(sys.argv[sys.argv.index("--from") + 1]), FOLDER) if "--from" in sys.argv else freeze(FOLDER)
     got = json.loads(json.dumps({"commit": commit, "asassn_files_sha256": raw, **numbers(FOLDER)}))
     (FOLDER / "results.json").write_text(json.dumps(got, indent=1), encoding="utf-8", newline="\n")
     shutil.copy2(ENVIRONMENT, FOLDER / "environment.txt")
