@@ -21,6 +21,7 @@ strongest the nights' own spacing would make out of nothing.
 import csv
 import io
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -36,10 +37,19 @@ YEAR = 365.25
 SEASON = 20                     # days either way that still count as the same time of year
 
 
-def ask(query):
-    reply = requests.post(TAP, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}, timeout=120)
-    reply.raise_for_status()
-    return list(csv.DictReader(io.StringIO(reply.text)))
+def ask(query, waits=(20, 60, 180, 600)):
+    """Rows of an ADQL query to Gaia's archive, asked again after each wait while it answers 503 or not at all."""
+    for wait in (*waits, None):
+        try:
+            reply = requests.post(TAP, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}, timeout=120)
+            if reply.status_code not in (502, 503, 504) or wait is None:
+                reply.raise_for_status()
+                return list(csv.DictReader(io.StringIO(reply.text)))
+        except (requests.ConnectionError, requests.Timeout):
+            if wait is None:
+                raise
+        print(f"Gaia's archive did not answer; asked again in {wait} s", flush=True)
+        time.sleep(wait)
 
 
 def around(star, degrees, more=""):
