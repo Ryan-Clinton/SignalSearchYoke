@@ -54,6 +54,9 @@ def frozen(folder):
     w = irsa(f"SELECT mjd, w1mpro, w2mpro, qual_frame, cc_flags FROM neowiser_p1bs_psd WHERE CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{RA},{DEC},{3 / 3600}))=1")
     w = [x for x in w if x["w1mpro"] and x["qual_frame"] and int(x["qual_frame"]) > 0 and x["cc_flags"].startswith("00")]
     rows(folder / "neowise.csv", ["mjd", "w1_mag", "w2_mag"], ((x["mjd"], x["w1mpro"], x["w2mpro"] or "nan") for x in w))
+    a = irsa(f"SELECT w1mpro, w2mpro, w3mpro, w4mpro, w1snr, w2snr, w3snr, w4snr, cc_flags FROM allwise_p3as_psd "
+             f"WHERE CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{RA},{DEC},{3 / 3600}))=1")
+    (folder / "allwise.json").write_text(json.dumps(a, indent=1), encoding="utf-8", newline="\n")
     shutil.copy2(SOUTH / "f_star_infrared.json", folder / "neowise_test.json")
 
 
@@ -106,12 +109,15 @@ def numbers(folder):
         bands[name] = {str(int(y)): [float(np.median(m[ok & (gy == y)]) - float(np.median(m[ok]))), int((ok & (gy == y)).sum())] for y in sorted(set(gy[ok]))}
     ok = np.isfinite(g[1]) & np.isfinite(g[2]) & np.isfinite(g[3])
     slope = float(np.polyfit(g[1][ok] - np.median(g[1][ok]), (g[2] - g[3])[ok], 1)[0])
+    per_g = [float(np.polyfit(g[1][ok] - np.median(g[1][ok]), m[ok] - np.median(m[ok]), 1)[0]) for m in (g[2], g[3])]
+    steady = max(abs(v[0]) for band in bands.values() for y, v in band.items() if int(y) <= 2018)
     w = read(folder / "neowise.csv")
     order = np.argsort(w[0])
     wt, w1 = w[0][order], w[1][order]
     visits = [[float(np.median(wt[v])), float(np.median(w1[v])), int(len(v))] for v in np.split(np.arange(len(wt)), np.flatnonzero(np.diff(wt) > 30) + 1) if len(v)]
     return {"star": STAR, "swing": own, "control": control, "alike": len(alike), "used": len(used), "verdict": verdict, "cameras": cameras,
-            "gaia_bands": bands, "colour_per_mag": slope, "neowise_visits": visits, "neowise_test": json.loads((folder / "neowise_test.json").read_text(encoding="utf-8"))}
+            "gaia_bands": bands, "colour_per_mag": slope, "bp_rp_per_g": per_g, "steady_to_2018": steady,
+            "allwise": json.loads((folder / "allwise.json").read_text(encoding="utf-8")), "neowise_visits": visits, "neowise_test": json.loads((folder / "neowise_test.json").read_text(encoding="utf-8"))}
 
 
 def read(path):
@@ -160,8 +166,8 @@ def text(got, commit, draft):
     it = got["neowise_test"]
     return f"""{"**DRAFT, not published: it awaits review.**" + chr(10) + chr(10) if draft else ""}## Summary
 
-Gaia DR4 {STAR} (G {float(s['phot_g_mean_mag']):.2f}, BP−RP {float(s['bp_rp']):.2f}; about {float(s['teff']):,.0f} K and log g {float(s['logg']):.1f} by Gaia DR4, so an F star near
-the main sequence; parallax {float(s['parallax']):.3f} ± {float(s['parallax_error']):.3f} mas) dimmed and brightened by about a quarter of a magnitude over six years. In each of
+Gaia DR4 {STAR} (G {float(s['phot_g_mean_mag']):.2f}, BP−RP {float(s['bp_rp']):.2f}; about {float(s['teff']):,.0f} K and log g {float(s['logg']):.1f} by Gaia DR4, so an F star;
+parallax {float(s['parallax']):.3f} ± {float(s['parallax_error']):.3f} mas) dimmed and brightened by about a quarter of a magnitude over six years. In each of
 ASAS-SN's {len(g)} g-band cameras it was {min(first):.2f} to {max(first):.2f} mag below its usual in {YEARS[0]} and {-max(last):.2f} to {-min(last):.2f} mag above it in {YEARS[1]}. Its 8
 neighbours of like brightness and colour did not change so. The cause is not known. This note reports the behaviour and the tests made of it; it does not
 say what the star is doing.
@@ -182,17 +188,18 @@ Positive is fainter. The older V-band cameras ({", ".join(c for c in got['camera
 
 ## Its colour, in Gaia
 
-Gaia DR4's epoch photometry, each year's median against the star's whole median: steady to a few hundredths from 2015 to 2018; in {late}, G {b['G'][late][0]:+.3f},
-BP {b['BP'][late][0]:+.3f} and RP {b['RP'][late][0]:+.3f} ({b['G'][late][1]} visits). It fades more in blue: BP−RP changes by {got['colour_per_mag']:.2f} for each magnitude of G.
-Dust like the interstellar kind would make BP fade about 1.7 times as much as RP, and grey dust as much; spots cooler than the star over more of its face would
-redden it too. The colour alone does not choose between them.
+Gaia DR4's epoch photometry, each year's median against the star's whole median: within {got['steady_to_2018']:.3f} in every band from 2015 to 2018; in {late}, G {b['G'][late][0]:+.3f},
+BP {b['BP'][late][0]:+.3f} and RP {b['RP'][late][0]:+.3f} ({b['G'][late][1]} visits). It fades more in blue: over all {sum(v[1] for v in b['G'].values())} visits, BP changes {got['bp_rp_per_g'][0]:.2f} and RP {got['bp_rp_per_g'][1]:.2f}
+for each magnitude of G, BP {got['bp_rp_per_g'][0] / got['bp_rp_per_g'][1]:.2f} times as much as RP. Interstellar dust would make it {3.374 / 2.035:.2f} times
+(Casagrande and VandenBerg 2018's coefficients, 3.374 and 2.035), grey dust 1; spots cooler than the star over more of its face would redden it too. The colour alone does
+not choose between them.
 
 ## Its infrared, and what is near it
 
 NEOWISE's W1 at the star, by visit: {got['neowise_visits'][0][1]:.2f} in {int(year(np.array([got['neowise_visits'][0][0]]))[0])} and {got['neowise_visits'][-1][1]:.2f} in
 {int(year(np.array([got['neowise_visits'][-1][0]]))[0])}. A test fixed before its neighbours were read (`tools/gaia_f_star_infrared.py`) found the star's change of
 {it['star']:.3f} mag between 2014 and 2019 to 2024 matched in part by {it['alike']} of {it['used']} sources of like brightness nearby: verdict {it['verdict']}, so much of it may be
-NEOWISE's own drift. No warm dust shows: AllWISE's W3 is not detected. Gaia DR4 has {len(near)} other sources within 30 arcseconds, the brightest G
+NEOWISE's own drift. {allwise(got['allwise'])} Gaia DR4 has {len(near)} other sources within 30 arcseconds, the brightest G
 {float(brightest['phot_g_mean_mag']):.1f}, {float(brightest['sep']):.0f} arcseconds away: too faint to move the star's light by this much unless its own changed many times over.
 
 ## Known before
@@ -203,7 +210,7 @@ other list of variable or binary stars searched at its place (VizieR's every tab
 ## What is not known
 
 TESS has no light curve of it from MIT's quick-look pipeline, so a spin or spots on a scale of days is not tested. No spectrum is known. Whether it has a
-companion close enough to be unresolved is not known (Gaia DR4 gives its RUWE as {s['ruwe'] or 'not given'}). Each of these could favour or rule out dust, spots, or a
+companion close enough to be unresolved is not known ({f"Gaia DR4 gives its RUWE as {float(s['ruwe']):.2f}" if s['ruwe'] else "Gaia DR4 gives no RUWE for it"}). Each of these could favour or rule out dust, spots, or a
 companion's light.
 
 ## Data and how it was made
@@ -222,6 +229,7 @@ for the project's objectives, its direction, and the decision to publish.
 ## References
 
 - Gaia Collaboration 2016, A&A 595, A1 (the mission); Gaia Data Release 4.
+- Casagrande, L. and VandenBerg, D. A. 2018, MNRAS 479, L102 (Gaia's extinction coefficients).
 - Maíz Apellániz, J. and others 2023, A&A 677, A137 (variability in Gaia DR3).
 - Shappee, B. J. and others 2014, ApJ 788, 48; Kochanek, C. S. and others 2017, PASP 129, 104502; Hart, K. and others 2023, arXiv:2304.03791 (ASAS-SN).
 - Mainzer, A. and others 2014, ApJ 792, 30 (NEOWISE).
@@ -231,6 +239,16 @@ for the project's objectives, its direction, and the decision to publish.
 This work uses data from the European Space Agency mission Gaia (<https://www.cosmos.esa.int/gaia>), processed by the Gaia Data Processing and
 Analysis Consortium; from ASAS-SN; and from NEOWISE, a project of the Jet Propulsion Laboratory and the California Institute of Technology funded by NASA.
 """
+
+
+def allwise(rows):
+    """AllWISE at the star, in words: W1-W2, and whether W3 and W4 are detected (signal to noise over 5)."""
+    if not rows:
+        return "AllWISE has no source within 3 arcseconds."
+    r = rows[0]
+    unseen = [b for b in ("3", "4") if not r[f"w{b}snr"] or float(r[f"w{b}snr"]) < 5]
+    return (f"AllWISE has W1−W2 {float(r['w1mpro']) - float(r['w2mpro']):+.2f}, as a star's own light gives"
+            + (f"; W{' and W'.join(unseen)}, where warm dust would show, {'are' if len(unseen) > 1 else 'is'} not detected (signal to noise under 5), so they say nothing of it." if unseen else "."))
 
 
 def sums(folder):
