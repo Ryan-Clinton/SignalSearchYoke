@@ -75,6 +75,34 @@ class Check(unittest.TestCase):
                        lambda s: s.update(blind=12.3542)):                       # a number given with no error, to same()
             self.assertFalse(near(self.SHORT, self.moved(change)))
 
+    def test_a_period_tried_and_a_fade_s_place_are_held_by_the_period_s_and_the_eclipse_s_errors(self):
+        self.assertTrue(near(self.SHORT, self.moved(lambda s: s["periods"][0].__setitem__(1, 12.354078 + 0.04 * 0.000009))))
+        self.assertFalse(near(self.SHORT, self.moved(lambda s: s["periods"][0].__setitem__(1, 12.354078 + 0.1 * 0.000009))))
+
+    GIANT = {"stars": [{"eclipses": [{"errors": [0.6, 0.014, 0.98, 1.08]}, {"errors": [0.6, 0.012, 1.315, 2.3]}],
+                        "test": {"scatter": 0.01, "nights": [[58048.1, 0.2, 3, 0.19, 0.012], [58040.1, 0.0, 2, 3e-7, 2e-5]]}}]}
+
+    def test_the_shallow_eclipse_s_spreads_from_one_eclipse_may_move_a_fifth_and_no_more(self):
+        import copy
+        def moved(change):
+            other = copy.deepcopy(self.GIANT)
+            change(other["stars"][0])
+            return other
+        self.assertTrue(near(self.GIANT, moved(lambda s: s["eclipses"][1]["errors"].__setitem__(2, 1.451))))       # Windows against Linux
+        self.assertFalse(near(self.GIANT, moved(lambda s: s["eclipses"][1]["errors"].__setitem__(2, 1.315 * 1.3))))
+        self.assertFalse(near(self.GIANT, moved(lambda s: s["eclipses"][0]["errors"].__setitem__(2, 0.98 * 1.1))))  # the deep one's, 1 in 20
+
+    def test_a_night_s_foretold_fading_is_held_by_the_error_it_is_tested_with(self):
+        import copy
+        def moved(change):
+            other = copy.deepcopy(self.GIANT)
+            change(other["stars"][0]["test"]["nights"])
+            return other
+        self.assertTrue(near(self.GIANT, moved(lambda n: n[1].__setitem__(3, 1.4e-5))))          # far from the eclipse: 0.001 of 0.01
+        self.assertTrue(near(self.GIANT, moved(lambda n: n[1].__setitem__(4, 3.4e-4))))          # a spread that hardly moves sqrt(scatter^2 + it^2)
+        self.assertFalse(near(self.GIANT, moved(lambda n: n[0].__setitem__(3, 0.19 + 0.002))))   # in the eclipse: 0.13 of 0.0156
+        self.assertFalse(near(self.GIANT, moved(lambda n: n[0].__setitem__(4, 0.02))))          # a spread that moves it by a fifth
+
     def test_the_differences_are_listed_with_how_far_each_moved_in_its_errors(self):
         got = differences(self.SHORT, self.moved(lambda s: s["eclipses"][0].update(period=12.354078 + 0.0001)))
         self.assertEqual([(d["place"], round(d["moved"], 1), d["within"]) for d in got], [("stars[0].eclipses[0].period", 11.1, False)])

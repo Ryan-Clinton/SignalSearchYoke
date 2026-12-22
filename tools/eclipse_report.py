@@ -491,12 +491,23 @@ OWN = [(re.compile(r"\.eclipses\[\d\]\.(bjd|hjd)$"), lambda s: _eclipse(s)["erro
        (re.compile(r"\.tess\[\d\]\.(from_asassn_minutes|each\[\d+\]\.minutes)$"), lambda s: s[-1]["error_minutes"]),
        (re.compile(r"\.tess\[\d\]\.(middle|each\[\d+\]\.at)$"), lambda s: s[-1]["error_minutes"] / 1440),
        (re.compile(r"\.events\[\d+\]\[2\]$"), lambda s: s[-1][3]),
-       (re.compile(r"\.test\.nights\[\d+\]\[3\]$"), lambda s: s[-1][4]),
+       # a night's foretold fading and its spread enter the test only beside the night's scatter, sqrt(scatter^2 + spread^2): far from the eclipse
+       # both are a few hundred-thousandths of a magnitude, set by the few draws whose edge reaches the night, and differ from computer to computer
+       (re.compile(r"\.test\.nights\[\d+\]\[3\]$"), lambda s: (s[-3]["scatter"] ** 2 + s[-1][4] ** 2) ** 0.5),
+       # the spread y moves that error E by y dy / E, so it is held where that is a twentieth of E: dy within E^2 / y / 20
+       (re.compile(r"\.test\.nights\[\d+\]\[4\]$"), lambda s: (s[-3]["scatter"] ** 2 + s[-1][4] ** 2) / max(s[-1][4], 1e-12)),
+       # the periods tried, from the star's own (a half and twice it too), by its error; a fade's place in the turn by the eclipse's time
+       (re.compile(r"\.periods\[\d\]\[1\]$"), lambda s: s[-3]["eclipses"][0]["period_error"] * s[-1][1] / s[-3]["eclipses"][0]["period"]),
+       (re.compile(r"\.seen\[\d\]\[0\]$"), lambda s: s[-3]["eclipses"][s[-2].index(s[-1])]["errors"][0]),
        (re.compile(r"^orbit\.(period|t_periastron|eccentricity|arg_periastron|inclination|deep|shallow)\[0\]$"), lambda s: s[-1][1]),
        (re.compile(r"^orbit\.apart\[\d\]\[0\]$"), lambda s: s[-1][1]),
        (re.compile(r"\.phase$"), lambda s: (s[-1]["eclipses"][0]["errors"][0] ** 2 + s[-1]["eclipses"][1]["errors"][0] ** 2) ** 0.5 / s[-1]["eclipses"][0]["period"])]
 SHARE = 0.05        # a number given with an error may move by a twentieth of it on another computer
 SPREAD = 0.05       # an error, or any other number worked out from fits to measurements drawn at random, by 1 part in 20 of itself
+# The giant's shallow eclipse rests on one eclipse, 2018's, with its nights drawn at random: some draws fit it in another of several shapes,
+# which differ from computer to computer (its whole's spread 1.315 days on Windows, 1.451 on Linux, 22 December 2026). Its spreads by 1 in 5.
+ONE_ECLIPSE = re.compile(r"^stars\[0\]\.eclipses\[1\]\.errors\[\d\]$")             # stars[0] is GIANT, in STARS' order
+SPREAD_ONE = 0.2
 
 
 def numbers_of(o, at="", stack=()):
@@ -533,6 +544,8 @@ def differences(was, now, limits=True):
             allowed = 0
         elif error:
             allowed = SHARE * abs(error)
+        elif ONE_ECLIPSE.search(k):
+            allowed = SPREAD_ONE * abs(a)
         elif SPREADS.search(k):
             allowed = SPREAD * abs(a)
         else:
