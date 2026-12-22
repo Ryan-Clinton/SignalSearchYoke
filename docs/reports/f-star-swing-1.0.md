@@ -3,7 +3,7 @@ title = "An F star that faded and brightened by a quarter of a magnitude over si
 summary = "Gaia DR4 6109325588241559296, an F star, dimmed and brightened by about a quarter of a magnitude from 2019 to 2026 while its neighbours held steady; the cause is not known."
 version = "1.0"
 date = 2026-12-22
-commit = "73472bb40446"
+commit = "36efc43bf854"
 pdf = "note-v1.0.pdf"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://irsa.ipac.caltech.edu/"]
 
@@ -19,8 +19,9 @@ pdf = "note-v1.0.pdf"
 
 Gaia DR4 6109325588241559296 (G 13.99, BP−RP 0.75; about 6,298 K and log g 4.0 by Gaia DR4, so an F star;
 parallax 0.780 ± 0.014 mas) dimmed and brightened by about a quarter of a magnitude over six years. In each of
-ASAS-SN's 6 g-band cameras it was 0.11 to 0.15 mag below its usual in 2020 and 0.09 to 0.12 mag above it in 2026. Its 8
-neighbours of like brightness and colour did not change so. The cause is not known. This note reports the behaviour and the tests made of it; it does not
+ASAS-SN's 6 g-band cameras it was 0.11 to 0.15 mag below its usual in 2020 and 0.09 to 0.12 mag above it in 2026. The change is specific to this source: its 8
+neighbours of like brightness and colour, measured by the same cameras, did not change so. Whether it is the F star's own light, an unresolved companion's or
+something of the measurements at this one place is not known, nor is the cause. This note reports the behaviour and the tests made of it; it does not
 say what the star is doing.
 
 ## The swing, and its neighbours
@@ -40,27 +41,46 @@ Positive is fainter. The older V-band cameras (be/V, bf/V, bg/V, bh/V) cover 201
 
 **A test fixed before its neighbours were read** (`tools/gaia_f_star_control.py`, committed at c223074): up to 8 stars of Gaia DR4 within 10 arcminutes, G within
 0.7 of the star's and BP−RP within 0.3, nearest first; the measure, the median of 2020's measurements less 2026's; the swing is the star's own if it is over
-0.15 mag and no neighbour's is over half of it the same way. The star's is **0.233 mag**; the neighbours' are -0.028 to +0.002. Verdict: **its own**.
+0.15 mag and no neighbour's is over half of it the same way. The star's is **0.233 mag** (349 and 1143 measurements); the neighbours' are
+-0.028 to +0.002. The test's verdict, in its own words, is "its own": the change is specific to the source and not shared by its neighbours. ASAS-SN's six
+cameras are not six surveys: they share a pipeline and a place on the sky, so what they agree on is the source, not necessarily the star.
+
+| Neighbour (Gaia DR4) | G | BP−RP | Away (arcmin) | Measurements 2020 / 2026 | 2020 less 2026 (mag) |
+|---|---|---|---|---|---|
+| 6109325519522080512 | 13.76 | 0.76 | 2.0 | 352 / 1137 | -0.002 |
+| 6109323079980635264 | 13.42 | 0.89 | 3.0 | 355 / 1135 | +0.002 |
+| 6109336067961767936 | 14.54 | 0.83 | 3.1 | 350 / 1151 | +0.000 |
+| 6109336067961772160 | 14.45 | 0.82 | 3.2 | 353 / 1154 | -0.005 |
+| 6109324007693574656 | 14.06 | 0.90 | 4.0 | 353 / 1155 | -0.003 |
+| 6109324420010426240 | 14.34 | 0.81 | 4.4 | 356 / 1149 | -0.004 |
+| 6109324248211729920 | 14.40 | 0.91 | 4.7 | 352 / 1150 | -0.028 |
+| 6109324862389835264 | 13.77 | 1.02 | 5.2 | 355 / 1139 | -0.012 |
 
 ## Its colour, in Gaia
 
-Gaia DR4's epoch photometry, each year's median against the star's whole median: within 0.025 in every band from 2015 to 2018; in 2020, G +0.162,
-BP +0.187 and RP +0.136 (2 visits). It fades more in blue: over all 85 visits, BP changes 1.19 and RP 0.83
-for each magnitude of G, BP 1.44 times as much as RP. Interstellar dust would make it 1.66 times
-(Casagrande and VandenBerg 2018's coefficients, 3.374 and 2.035), grey dust 1; spots cooler than the star over more of its face would redden it too. The colour alone does
-not choose between them.
+Gaia DR4's epoch photometry, with the project's filter for it (`gaia_curves.sound`: at least 5 detectors, an error not 5 times the usual unless the change is
+5 errors itself, and the days Gaia's scan law makes doubtful left out), which keeps 82 of 85 visits; of 2020's 2, it keeps
+2. Each year's median against the star's whole median: within 0.023 in every band from 2015 to 2018; in 2020, G +0.161,
+BP +0.186 and RP +0.136 (2 visits). It fades more in blue: over the 77 visits with all three bands, BP changes 1.20 and RP 0.83 for each magnitude
+of G, BP **1.44** times as much as RP (1.39 to 1.50, the middle 68 per cent of 2000 resamplings of whole visits).
+Without 2020's visits it is 1.44 (1.38 to 1.49). For a sense of scale,
+Casagrande and VandenBerg's (2018) mean coefficients for Gaia's bands, 3.374 and 2.035, would give 1.66 for interstellar dust; their coefficients depend on the star's
+temperature, so this is an illustration, not a prediction for this star. Grey dust would give 1, and spots cooler than the star over more of its face would redden it too. The
+colour alone does not choose between them.
 
 ## Its infrared, and what is near it
 
 NEOWISE's W1 at the star, by visit: 12.63 in 2014 and 12.71 in
-2024. A test fixed before its neighbours were read (`tools/gaia_f_star_infrared.py`) found the star's change of
+2024. A test fixed before its neighbours were read (`tools/gaia_f_star_infrared.py`), worked out again here from the exposures it read, finds the star's change of
 0.060 mag between 2014 and 2019 to 2024 matched in part by 3 of 10 sources of like brightness nearby: verdict not settled, so much of it may be
 NEOWISE's own drift. AllWISE has W1−W2 +0.04, as a star's own light gives; W3 and W4, where warm dust would show, are not detected (signal to noise under 5), so they say nothing of it. Gaia DR4 has 8 other sources within 30 arcseconds, the brightest G
 17.7, 27 arcseconds away: too faint to move the star's light by this much unless its own changed many times over.
 
 ## Known before
 
-The star is not in VSX. Maíz Apellániz and others (2023) flag it as variable in Gaia DR3's G, BP and RP from the scatter of its measurements. It is in no
+The star is not in VSX. Maíz Apellániz and others (2023) flag it from the scatter of Gaia DR3's measurements, flag VVV for G, BP and RP; their row gives each band's spread beyond the instrument's at G 189, BP 124, RP 77 times its uncertainty; Gaia DR3's own
+variability flag for it is NOT_AVAILABLE. Their row is kept in `catalogues.json`. What this note adds is the swing's shape over twelve years, its test against
+its neighbours, and its colour. It is in no
 other list of variable or binary stars searched at its place (VizieR's every table within 2 arcseconds, 22 December 2026). SIMBAD did not answer.
 
 ## What is not known
@@ -71,9 +91,11 @@ companion's light.
 
 ## Data and how it was made
 
-The record holds this note, the ASAS-SN measurements of the star and its 8 neighbours as read (`asassn-*.csv`), Gaia's rows and epoch photometry, NEOWISE's
-visits, `results.json` (every number here), the figure, `SHA256SUMS.txt` and the source at the commit below. All of it was made by `tools/fstar_note.py` at
-commit 73472bb40446 of <https://github.com/Ryan-Clinton/SignalSearchYoke>, whose `check` works every number out again from the files.
+The record holds this note, the ASAS-SN measurements of the star and its 8 neighbours as read (`asassn-*.csv`), Gaia's rows and epoch photometry
+(`gaia.json`, `gaia_epochs.csv`), NEOWISE's good exposures at the star (`neowise.csv`), every exposure the infrared test read (`neowise_test_rows.json`),
+AllWISE's row (`allwise.json`), the catalogue rows found at its place (`catalogues.json`), `results.json` (every number here), the figure, `SHA256SUMS.txt`
+and the source at the commit below. All of it was made by `tools/fstar_note.py` at
+commit 36efc43bf854 of <https://github.com/Ryan-Clinton/SignalSearchYoke>, whose `check` works every number out again from the files.
 
 ![The star's nights in ASAS-SN against its 8 neighbours'](f-star-swing.png)
 
