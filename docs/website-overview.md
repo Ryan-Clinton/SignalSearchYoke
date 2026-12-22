@@ -202,8 +202,9 @@ recordings at Green Bank and Parkes whose pointing can be trusted, 67,439 of the
 Galactic plane. No radio data were read for it.
 
 Most of those Parkes recordings have no OFF look, so the ON-OFF test cannot be used on them. A one-beam test, using the
-13 beams at once to tell a signal from the sky from interference, is built and being measured; no star's recording
-has been searched with it yet.
+13 beams at once to tell a signal from the sky from interference, was built and measured on 62 scans with no star in
+them: 21 held a drifting pass nothing explained, against a limit of 2 fixed beforehand, so the test as written failed
+(19 December 2026). Changes to it are being tried on those scans; no star's recording has been searched with it.
 [The census](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/gaia-census.md),
 [the one-beam test](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/multibeam.md).
 
@@ -264,7 +265,7 @@ again from its Zenodo deposit.
 
 The work is planned in the open: [the register of work](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/next-work.md)
 says what is being done, what is waiting and why. Coming: the eclipsing-binary report's correction, the 2027 eclipses,
-the one-beam test on Parkes' recordings, and the stars the fading-star search has not yet explained.
+a one-beam test for Parkes' recordings that passes its measurement, and the stars the fading-star search has not yet explained.
 
 ## Keeping the counts current
 

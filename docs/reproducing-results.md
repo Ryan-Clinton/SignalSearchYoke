@@ -298,7 +298,9 @@ python tools/eclipse_report.py make                a new package from a clean co
 ```
 
 `check` reads nothing from the internet and takes about 90 seconds. Version 1.1's package passed it on 21 December 2026
-in a new environment of the packages' latest versions, as well as in the one it was made with. `make` reads the
+in a new environment of the packages' latest versions, as well as in the one it was made with. (Correction, 22 December
+2026: newer versions since, among them `astropy-iers-data`, whose Earth-rotation tables move the times a little, fail
+it; use the package versions it was made with, as the README's quick start says.) `make` reads the
 surveys again, so its measurements differ where the surveys have added nights; `against` then says which tables
 moved. Like the radio package, a pass is this project's own code agreeing with its own records, not an independent
 reproduction. Where each version stands is in [publishing.md](publishing.md).
