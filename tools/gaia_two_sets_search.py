@@ -17,7 +17,7 @@ The test, fixed before it is run on any star but 1999901841509457536, where the 
 `fit`, fixed after the search and before any fit (22 December 2026): each star but 1999901841509457536 whose first set has R over 0.95 is timed in
 TESS's light by `gaia_tess_times.fit`, started at the set's first dip and period, its length the median of its dips' hours. Gaia's fade (each of its
 faint times, put on TDB as `gaia_tess_times` does) then lies **in an eclipse** if within half the fitted length and 3 errors of a foretold middle, at
-the period or, for an eclipse of the other kind, half a turn on; **outside** otherwise. **Not timed** if the fit holds fewer than 3 eclipses. A period
+the period or, for an eclipse of the other kind, half a turn on; **outside** otherwise. **Not timed** if the fit holds fewer than 3 eclipses; **no fade to place** where periods.json has none (found when the run reached one). A period
 that times the dips and holds the fade is the star's eclipse only once its pixels say so, which is the step after.
 """
 import json
@@ -102,15 +102,15 @@ def fit_all():
             print(s, "not timed", flush=True)
             continue
         error = float(np.sqrt(got["covariance"][1][1]))
-        misses = []
-        for at in tdb(np.asarray(faded[s]["fade"]["mjd"], float)):
+        misses = [] if s in faded else [np.nan]
+        for at in tdb(np.asarray(faded[s]["fade"]["mjd"], float)) if s in faded else []:
             n = (at - got["middle"]) / got["period"]
             best = min((abs(at - due(got, k)[0]) - got["length"] / 2 - 3 * due(got, k)[1], k) for k in (np.floor(n), np.ceil(n)))
             half = abs(((at - got["middle"]) / got["period"]) % 1 - 0.5) * got["period"] - got["length"] / 2
             misses.append(min(best[0], half))
         out[s] = {"period": got["period"], "its error": error, "middle": got["middle"], "length, hours": got["length"] * 24, "eclipses": len(got["eclipses"]),
                   "depths": [round(e["depth"], 3) for e in got["eclipses"]], "days outside": round(max(misses), 3),
-                  "verdict": "in an eclipse" if max(misses) <= 0 else "outside"}
+                  "verdict": "no fade to place" if s not in faded else "in an eclipse" if max(misses) <= 0 else "outside"}
         print(s, out[s]["verdict"], round(got["period"], 6), flush=True)
     (HERE / "two_sets_fit.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
