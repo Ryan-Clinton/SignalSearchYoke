@@ -1,6 +1,7 @@
 """Infrared beyond the star: AllWISE's colours of the short fades no ordinary explanation fits, against the eclipsing pairs among the same fades.
 
     python tools/gaia_fades_infrared.py        data/analysis/gaia_overlap/fades/infrared.json
+    python tools/gaia_fades_infrared.py SOURCE_ID ...      the same, for other stars, kept apart under "named" and marked by the same control
 
 Dust that dims a star now and then, as Tabby's star's is supposed to, may also shine in the infrared. AllWISE (IRSA's table allwise_p3as_psd, the
 nearest source within 3 arcseconds of Gaia's place) gives W1 to W4, 3.4 to 22 microns. A star's own light makes W1-W3 near nothing whatever its colour
@@ -12,6 +13,7 @@ way. A star is marked when W3 is measured well (SNR over GOOD) and W1-W3 is over
 import csv
 import io
 import json
+import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -57,6 +59,22 @@ def colours(ids):
     return out
 
 
+def named(ids):
+    """Other stars' colours, marked against the control already measured."""
+    path = HERE / "infrared.json"
+    out = json.loads(path.read_text(encoding="utf-8"))
+    got = colours(ids)
+    for v in got.values():
+        if v.get("W1-W3") is not None and (v.get("w3snr") or 0) > GOOD:
+            v["more in the infrared"] = v["W1-W3"] > EXCESS
+    out["named"] = {**out.get("named", {}), **got}
+    path.write_text(json.dumps(out, indent=1), encoding="utf-8")
+    measured = [v for v in got.values() if "more in the infrared" in v]
+    print(f"named: {len(got)}, W3 measured well for {len(measured)}, more in the infrared {sum(v['more in the infrared'] for v in measured)}")
+    for s, v in got.items():
+        print(f"  {s}: {v.get('AllWISE', '')}{', ' if v.get('AllWISE') else ''}bp-rp {v.get('bp_rp')}, W1-W2 {v.get('W1-W2')}, W1-W3 {v.get('W1-W3')} (W3 SNR {v.get('w3snr')}), flags {v.get('cc_flags')}")
+
+
 def main():
     graded = json.loads((HERE / "confidence.json").read_text(encoding="utf-8"))
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
@@ -79,4 +97,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    named(sys.argv[1:]) if sys.argv[1:] else main()
