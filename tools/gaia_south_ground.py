@@ -1,6 +1,7 @@
 """The southern stars Gaia saw held faint (or bright) over more than one visit: did ASAS-SN see them so too? (S9)
 
-    python tools/gaia_south_ground.py      data/analysis/gaia_overlap/south/ground.json
+    python tools/gaia_south_ground.py         data/analysis/gaia_overlap/south/ground.json
+    python tools/gaia_south_ground.py tess    south/tess_check.json: 6108480750996101248's 3.7122 days in TESS's light (run with SSY_SKY=south)
 
 `gaia_north.py study` with SSY_SKY=south found 9 of the southern odd lights with an event held over visits (gaia-everyone.md). The test, fixed
 before any of their ground measurements is read (22 December 2026):
@@ -10,6 +11,11 @@ before any of their ground measurements is read (22 December 2026):
 - **The window:** Gaia's event, its first to its last measurement, half a day either side.
 - **Verdict.** **Seen** if 2 nights or more in the window are each past half the event's depth the same way; **not seen** if 5 nights or more are
   in the window and none is; **too few** otherwise. The nights past half the depth anywhere in ASAS-SN's years are listed too, for a period later.
+
+`tess`, fixed after ASAS-SN's 119 fades of 6108480750996101248 were seen to fold at 3.7122 days and before TESS's light is read (22 December
+2026): QLP's light (`gaia_triples.light`) fitted by `gaia_tess_times.fit` at 3.7122 days, started at its first dip (`gaia_pairs_periods.dips`) and
+0.7 days long (a fifth of a turn). **Eclipses at that period** if the fit holds 3 eclipses or more and ends within 0.1% of 3.7122 days; **not at that
+period** if TESS has light with dips and the fit fails; **not testable** with no light or no dips.
 """
 import json
 
@@ -47,5 +53,28 @@ def main():
     (HERE / "ground.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+def tess():
+    from gaia_pairs_periods import dips
+    from gaia_tess_times import fit
+    from gaia_triples import light
+    star, period = "6108480750996101248", 3.7122
+    x = next(r for r in json.loads((HERE / "picked.json").read_text(encoding="utf-8"))["stars"] if r["source_id"] == star)
+    sectors = light(x)
+    found = dips(sectors) if sectors else []
+    out = {"sectors": [s[0] for s in sectors], "dips": len(found)}
+    if not found:
+        out["verdict"] = "not testable"
+    else:
+        got = fit([(t, 10 ** (-0.4 * m)) for _, t, m in sectors], found[0], period, 0.7)
+        ok = got is not None and len(got["eclipses"]) >= 3 and abs(got["period"] / period - 1) <= 0.001
+        out.update({"verdict": "eclipses at that period" if ok else "not at that period"})
+        if got is not None:
+            out.update({"period": got["period"], "its error": float(np.sqrt(got["covariance"][1][1])), "eclipses": len(got["eclipses"]),
+                        "length, days": got["length"], "depths": [round(e["depth"], 3) for e in got["eclipses"]]})
+    (HERE / "tess_check.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(out))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    tess() if sys.argv[1:2] == ["tess"] else main()
