@@ -15,6 +15,7 @@ a DOI counts as published only when it resolves. An upload, a reserved DOI or a 
 | Comparing radio-signal searches on Breakthrough Listen data | 1.14 | [report/report.md](report/report.md) | draft, not posted | none |
 | Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN | 1.0 | in its Zenodo record | replaced by 1.1 at the same address | published, doi:10.5281/zenodo.25430223 |
 | Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN | 1.1 | [reports/four-eclipsing-pairs-1.1.md](reports/four-eclipsing-pairs-1.1.md) | live since 21 December 2026, [four-eclipsing-pairs](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/) | published, doi:10.5281/zenodo.25485507 (21 December 2026) |
+| Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN | 1.2 | `publish/drafts/four-eclipsing-pairs/` (made by `tools/eclipse_report.py make`) | draft, not posted: ready for review | no doi yet |
 
 **The commit each published version was made from**, as its Zenodo deposit's source zip names it: radio 1.12 at
 5a3de68, 1.13 at f988bf9; eclipse report 1.0 at 0965197, 1.1 at 79a13a0. Each deposit holds the code at that commit
@@ -111,9 +112,9 @@ it goes up: figures that run or load nothing, PDFs with no active content,
 and no local paths in the text or metadata. How a report is posted to the
 site is kept with the site, not here.
 
-**For the next version of the four-eclipsing-pairs report (1.2):**
+**For the next version of the four-eclipsing-pairs report (1.2):** the depth of 519576350012736640's first eclipse as the range its measurements allow (item S16 of [next-work.md](next-work.md): its fit stopped on a shelf of equal misfit where rounding left it), each fit settled the same way on any computer, and what `check --elsewhere` holds to on another.
 
-- Its limitations say "The author has not observed these stars". Since 20 December 2026 TelescopeYoke has measured one of them, the giant 1983808186729549696, once, outside eclipse; that measurement is not used in the report. The line should say that the report's measurements are all from surveys (Gaia, ASAS-SN, TESS), and that the telescope's own measurements are not used yet.
+- *Done in the 1.2 draft:* its limitations say "The author has not observed these stars". Since 20 December 2026 TelescopeYoke has measured one of them, the giant 1983808186729549696, once, outside eclipse; that measurement is not used in the report. The line should say that the report's measurements are all from surveys (Gaia, ASAS-SN, TESS), and that the telescope's own measurements are not used yet.
 
 *Done in 1.1:* it said 47 stars that looked single were not in VSX. It is 46: one, 4269296555707511936,
 is there under its DR3 number (found 20 December 2026). The four pairs were looked up in VSX itself again that day and are not in it, so no result changes.

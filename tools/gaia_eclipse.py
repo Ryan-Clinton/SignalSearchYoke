@@ -55,6 +55,54 @@ def least(tries, costs):
     return tries[tied[(len(tied) - 1) // 2]], bool(tied[0] == 0 or tied[-1] == len(tries) - 1)
 
 
+SHARES = np.round(np.arange(0, 0.99, 0.01), 2)         # the flat part's share of an eclipse, stepped by profiled()
+
+
+def profiled(misfit, best, low, high, scale, error, depth):
+    """(fit, (least depth, greatest depth)) of an eclipse whose measurements may leave its bottom open. `misfit(p)` is the shape less the
+    measurements, `best` a fit with the flat part's share last, `depth` the index of the depth in it. The share is stepped through SHARES
+    with the rest refitted from `best`; the fit is then freed from the share that fits least badly. A fit started from several places can
+    stop anywhere on a shelf of equal misfit, wherever rounding leaves it; the steps are the same on any computer. The depths are those of
+    the shares within 1 of the least chi-square, with the measurements' own errors."""
+    from scipy.optimize import least_squares
+    low, high, scale, best = (np.asarray(x, float) for x in (low, high, scale, best))
+    inside = (np.clip(best, low + 1e-9, high - 1e-9))
+
+    def fit(start, fixed=None):
+        free = slice(None) if fixed is None else slice(0, -1)
+        r = least_squares(lambda q: misfit(q if fixed is None else np.append(q, fixed)), start[free], bounds=(low[free], high[free]), loss="soft_l1",
+                          f_scale=0.05, x_scale=scale[free])
+        return (r.x if fixed is None else np.append(r.x, fixed)), r.cost
+    steps = [fit(np.append(inside[:-1], f), f) for f in SHARES]
+    start = least(np.arange(len(SHARES)), [c for _, c in steps])[0]
+    p, _ = fit(np.clip(steps[start][0], low + 1e-9, high - 1e-9))
+    chi = np.array([((misfit(q) / error) ** 2).sum() for q, _ in steps])
+    near = chi <= min(chi.min(), ((misfit(p) / error) ** 2).sum()) + 1
+    depths = [steps[i][0][depth] for i in np.flatnonzero(near)] + [p[depth]]
+    return p, (float(min(depths)), float(max(depths)))
+
+
+def shelf(t, off, error, best, reach=NEAR):
+    """profiled() for a fit of fitted(): (middle, period, depth, half the whole and the flat part), and the depths that fit as well."""
+    middle, period = best[:2]
+    low, high = [middle - 0.5 * reach, period - 0.02 * reach, 0.01, 0.05, 0.0], [middle + 0.5 * reach, period + 0.02 * reach, 5.0, reach, 0.99]
+    near = np.abs((t - middle + period / 2) % period - period / 2) < reach
+    t, off, error = t[near], off[near], error[near]
+    p, depths = profiled(lambda q: shape([*q[:4], q[3] * q[4]], t) - off, [*best[:4], best[4] / best[3]], low, high,
+                         [0.05 * reach, 0.001 * reach, 0.1, 0.1 * reach, 0.3], error, 2)
+    return np.array([*p[:4], p[3] * p[4]]), depths
+
+
+def shelf_second(t, off, error, best, period):
+    """profiled() for a fit of second(): (middle, depth, half the whole and the flat part), its period held, and the depths that fit as well."""
+    away = (t - best[0] + period / 2) % period - period / 2
+    k = np.abs(away) < NEAR
+    away, off, error = away[k], off[k], error[k]
+    p, depths = profiled(lambda q: shape([q[0], 1e6, q[1], q[2], q[2] * q[3]], away) - off, [0, *best[1:3], best[3] / best[2]],
+                         (-0.5, 0.02, 0.05, 0), (0.5, 3, 1, 0.99), (0.05, 0.1, 0.1, 0.3), error, 1)
+    return np.array([best[0] + p[0], p[1], p[2], p[2] * p[3]]), depths
+
+
 def fitted(t, off, guess, reach=NEAR):
     """The shape nearest the measurements within `reach` days of mid-eclipse, which is also the longest an eclipse may last each way.
     The flat part is fitted as a share of the whole, so it can't outlast it."""

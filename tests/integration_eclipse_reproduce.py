@@ -50,6 +50,10 @@ def main():
     print(f"check with the code of {source.stem}: exit {r.returncode}, {time.time() - start:.0f} s")
     if r.returncode:
         differences(code, package)
+        if "--elsewhere" in (code / "tools" / "eclipse_report.py").read_text(encoding="utf-8"):     # from version 1.2
+            r = subprocess.run([sys.executable, "tools/eclipse_report.py", "check", str(package), "--elsewhere"], cwd=code, capture_output=True, text=True)
+            print((r.stdout + r.stderr).strip())
+            print(f"check --elsewhere, each number held to what rounding on another computer can move: exit {r.returncode}")
     sys.exit(r.returncode)
 
 

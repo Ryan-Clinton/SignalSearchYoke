@@ -3,6 +3,7 @@
     python tools/eclipse_report.py make            all of it, in publish/drafts/four-eclipsing-pairs/; refused unless tools/ is committed
     python tools/eclipse_report.py make --doi DOI  the same, with the DOI kept for it at Zenodo
     python tools/eclipse_report.py check FOLDER    the checksums, and every number worked out again from the folder's own files
+    python tools/eclipse_report.py check FOLDER --elsewhere   the same on another computer, each number held to what rounding can move (near())
     python tools/eclipse_report.py against OLD NEW   whether a new version keeps every table of an old one
     python tools/eclipse_report.py worked FOLDER OUT  every number worked out again from the folder's files, written to OUT (JSON), to set
                                                     one computer's against another's
@@ -28,13 +29,15 @@ import gaia_orbit
 from gaia_ground import ERROR, LEAST, OUT, ask, nights, share
 
 TITLE = "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year period"
-VERSION = "1.1"
+VERSION = "1.2"
 BEFORE = [("1.0", "2026-12-19", "First release.", "10.5281/zenodo.25430223"),
           ("1.1", "2026-12-21", "Credits two searches of TESS by program that had picked out three of the stars first (Kostov and others 2025; IJspeert and others 2024), which 1.0 missed, with the three stars' TESS numbers and the catalogues' own rows; adds TESS's own light curves, which time both eclipses of the three shorter pairs and show which of 519576350012736640's is the deeper in TESS's band; corrects the count of stars the four were picked from to 46 (one was in VSX under its Gaia DR3 name). No measurement, period, date or conclusion of 1.0 is changed: its tables are the same, file for file.", "10.5281/zenodo.25485507")]
-NOTE = ("Credits two searches of TESS by program that had picked out three of the stars first (Kostov and others 2025; IJspeert and others 2024), "
-        "which 1.0 missed, with the three stars' TESS numbers and the catalogues' own rows; adds TESS's own light curves, which time both eclipses of the three shorter "
-        "pairs and show which of 519576350012736640's is the deeper in TESS's band; corrects the count of stars the four were picked from to 46 (one was in VSX "
-        "under its Gaia DR3 name). No measurement, period, date or conclusion of 1.0 is changed: its tables are the same, file for file.")
+NOTE = ("Gives the depth of 519576350012736640's first eclipse as the range its measurements allow, 0.59 to 0.65 mag, where 1.1 gave 0.61 "
+        "± 0.02: none falls in the eclipse's bottom, so a flat floor and a pointed one fit as well, and the fit stopped between them where rounding "
+        "left it. Each fit is now settled the same way on any computer, which moves that star's second depth within its error and the giant's dates "
+        "and period by a small part of theirs; says what the check holds to on another computer. No period, prediction or conclusion moves by "
+        "more than its error. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the "
+        "stars: the author's telescope has measured the giant once since, a measurement not used.")
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "publish" / "drafts" / "four-eclipsing-pairs"
 QLP = ROOT / "data" / "external" / "qlp"  # MIT's light curves from TESS, as fetched; the package holds a copy of those used
@@ -209,13 +212,13 @@ def light(folder, star):
             "error": np.array([float(r["error"]) for r in rows]), "band": np.array([r["band"] for r in rows]), "usual": np.array([float(r["usual_magnitude"]) for r in rows])}
 
 
-def eclipse(middle, depth, whole, flat, errors, period, period_error, draws, place, length):
+def eclipse(middle, depth, whole, flat, errors, period, period_error, draws, place, length, depths):
     """What the report says of one eclipse. `draws` are of (middle, period)."""
     nexts = []
     for n in range(int(np.ceil((START - middle) / period)), int((length - middle) / period) + 1):
         nexts.append([round(ge.from_earth(middle + n * period, *place)[0], 4), round(float((draws[:, 0] + n * draws[:, 1]).std()), 4)])
     return {"bjd": middle + 2400000.5, "hjd": ge.from_earth(middle, *place)[1], "period": period, "period_error": period_error, "depth": depth, "whole": 2 * whole,
-            "flat": 2 * flat, "errors": [float(x) for x in errors], "next": nexts}
+            "flat": 2 * flat, "errors": [float(x) for x in errors], "next": nexts, "depths": list(depths)}
 
 
 def searched(t, off):
@@ -226,34 +229,38 @@ def searched(t, off):
     return float(periods[int(np.argmax(BoxLeastSquares(t, -off, 0.02).power(periods, length, objective="snr").power))])
 
 
-def short(star, t, off, place):
+def short(star, t, off, place, errors):
     middle, period, other = GUESS[star]
     best, drawn = ge.timed(t, off, (middle, period))
+    best, depths = ge.shelf(t, off, errors, best)
     error = drawn.std(axis=0)
-    one = eclipse(best[0], best[2], best[3], best[4], [error[0], error[2], 2 * error[3], 2 * error[4]], best[1], error[1], drawn[:, :2], place, END)
+    one = eclipse(best[0], best[2], best[3], best[4], [error[0], error[2], 2 * error[3], 2 * error[4]], best[1], error[1], drawn[:, :2], place, END, depths)
     two, tries = ge.second(t, off, other, best[1])
+    two, depths = ge.shelf_second(t, off, errors, two, best[1])
     e = tries.std(axis=0)
     pairs = np.stack([tries[:, 0], np.random.default_rng(6).normal(best[1], error[1], len(tries))], 1)
-    two = eclipse(two[0], two[1], two[2], two[3], [e[0], e[1], 2 * e[2], 2 * e[3]], best[1], error[1], pairs, place, END)
+    two = eclipse(two[0], two[1], two[2], two[3], [e[0], e[1], 2 * e[2], 2 * e[3]], best[1], error[1], pairs, place, END, depths)
     return [one, two], {"blind": searched(t, off)}
 
 
-def giant(t, off, place):
+def giant(t, off, place, errors):
     """Its two eclipses, the shallow one from 2018 alone, and what each later window held."""
     best, drawn = ge.timed(t, off, (DEEP, 1556.06), reach=REACH)
+    best, depths = ge.shelf(t, off, errors, best, REACH)
     events = ge.alone(t, off, best, drawn[:, 2:], REACH)
     (middle, period), cov = ge.line(events)
     wrong, e = cov[1, 1] ** 0.5, drawn.std(axis=0)
     draws = np.random.default_rng(5).multivariate_normal((middle, period), cov, 4000)
-    deep = eclipse(middle, best[2], best[3], best[4], [cov[0, 0] ** 0.5, e[2], 2 * e[3], 2 * e[4]], period, wrong, draws, place, LAST)
+    deep = eclipse(middle, best[2], best[3], best[4], [cov[0, 0] ** 0.5, e[2], 2 * e[3], 2 * e[4]], period, wrong, draws, place, LAST, depths)
     held = {"deep": ge.windows(t, off, best, REACH)}
     only = np.abs(t - SHALLOW) < 60                                              # 2018 and nothing later, in the shape as in the time
     form, shapes = ge.timed(t[only], off[only], (SHALLOW, period), reach=REACH)
+    form, depths = ge.shelf(t[only], off[only], errors[only], form, REACH)
     form[1] = period
     rest = np.abs(t - SHALLOW) < 700                                             # with the years round it, for the nights' usual scatter
     late = ge.alone(t[rest], off[rest], form, shapes[:, 2:], REACH)
     e, draws = shapes.std(axis=0), ge.shared(late, period, wrong, 4000)
-    shallow = eclipse(late[0][1], form[2], form[3], form[4], [late[0][2], e[2], 2 * e[3], 2 * e[4]], period, wrong, draws, place, LAST)
+    shallow = eclipse(late[0][1], form[2], form[3], form[4], [late[0][2], e[2], 2 * e[3], 2 * e[4]], period, wrong, draws, place, LAST, depths)
     held["shallow"] = ge.windows(t, off, np.array([late[0][1], *form[1:]]), REACH)
     # what 2018 and the deep eclipses' period say of late 2022, against the nights measured then
     due, pick = late[0][1] + period, np.random.default_rng(7).integers(0, len(shapes), 4000)
@@ -278,7 +285,7 @@ def one(job):
     gaia = json.loads((folder / "gaia.json").read_text(encoding="utf-8"))["stars"][star]
     row, d = gaia["gaia"], light(folder, star)
     place, t, off = (float(row["ra"]), float(row["dec"])), d["t"], d["off"]
-    both, more = giant(t, off, place) if star == GIANT else short(star, t, off, place)
+    both, more = giant(t, off, place, d["error"]) if star == GIANT else short(star, t, off, place, d["error"])
     years = float(row["ref_epoch"]) - 2000
     dec = place[1] - float(row["pmdec"]) * years / 3.6e6
     out = {"star": star, "j2000": [place[0] - float(row["pmra"]) * years / 3.6e6 / np.cos(np.radians(dec)), dec], "g": float(row["phot_g_mean_mag"]), "own_light": gaia["own_light"],
@@ -420,6 +427,12 @@ def tables(folder, stars):
           [[s["star"], n, at, ge.clock(at), round(24 * err, 2), ge.clock(at - e["whole"] / 2), ge.clock(at + e["whole"] / 2)] for s in stars for n, e in zip(names, s["eclipses"]) for at, err in e["next"]])
 
 
+def depth(e, places=2):
+    """An eclipse's depth: with its error, or the range of depths that fit as well where that is the wider."""
+    low, high = e["depths"]
+    return f"{low:.{places}f} to {high:.{places}f}" if (high - low) / 2 > e["errors"][1] else pm(e["depth"], e["errors"][1], places)
+
+
 def pm(value, error, places):
     """A value with its error, to more places than asked where the error would otherwise read as nothing."""
     while round(error, places) == 0 and places < 9:
@@ -446,16 +459,43 @@ def same(a, b):
     return abs(a - b) <= min(1e-6, 1e-3 * abs(a)) if isinstance(a, float) else a == b
 
 
-def check(folder):
+SPREADS = re.compile(r"errors|_error|error_minutes|\.cov|\.next\[\d+\]\[1\]|events\[\d+\]\[3\]|nights\[\d+\]\[[34]\]|as_predicted|\.together|\.apart")
+
+
+def near(a, b, at=""):
+    """Whether a number worked out on another computer agrees with the published one, `at` its place in results.json. Some fits refitted
+    to nights drawn at random stop on a shelf of equal misfit wherever rounding leaves them, so the spreads of those refits (the errors, the
+    predictions' errors, the giant's covariance and its nights' predictions) are held to a quarter of themselves; dates and periods of
+    over 1,000 days, which lean on those spreads, to 0.01 days; counts, and every other number, to 2 and 1 parts in 1,000. On the computer
+    the report was made on they come out the same (same())."""
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(near(a[k], b[k], f"{at}.{k}") for k in a)
+    if isinstance(a, list):
+        return len(a) == len(b) and all(near(x, y, f"{at}[{i}]") for i, (x, y) in enumerate(zip(a, b)))
+    if same(a, b) or isinstance(a, str) or isinstance(a, bool) or a is None or b is None:
+        return same(a, b)
+    if isinstance(a, int):
+        return abs(a - b) <= 0.02 * abs(a)
+    if SPREADS.search(at):
+        return abs(a - b) <= 0.25 * abs(a)
+    return abs(a - b) <= (0.01 if abs(a) > 1000 else 1e-3 * abs(a))
+
+
+def check(folder, elsewhere=False):
     kept = dict(reversed(line.split("  ")) for line in (folder / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines())
     now = sums(folder)
     if kept != {name: now.get(name) for name in kept}:
         raise SystemExit("the files are not those of SHA256SUMS.txt")
     got = json.loads(json.dumps(numbers(folder)))
     results = json.loads((folder / "results.json").read_text(encoding="utf-8"))
-    if not all(same(results[k], got[k]) for k in got):
+    if elsewhere:
+        if not all(near(results[k], got[k], k) for k in got):
+            raise SystemExit("the numbers worked out again differ from results.json by more than rounding can move them")
+        print("checksums right, and every number came out within what rounding can move it")
+    elif not all(same(results[k], got[k]) for k in got):
         raise SystemExit("the numbers worked out again are not those of results.json")
-    print("checksums right, and every number came out the same")
+    else:
+        print("checksums right, and every number came out the same")
 
 
 def kept_from(old, new):
@@ -541,8 +581,8 @@ def text(folder, stars, gaia, commit):
     agree = sum((a > b) == (deeper != "the second") for a, b in both_seen.values())
     for s in (six, three, five):
         a, b = s["eclipses"]
-        rows.append(f"| {s['star']} | {s['g']:.1f} | {pm(a['period'], a['period_error'], 5)} | {pm(a['hjd'], a['errors'][0], 3).replace(',', '')} | {pm(a['depth'], a['errors'][1], 2)} | "
-                    f"{pm(b['depth'], b['errors'][1], 2)} at phase {s['phase']:.3f} | {history[s['star']]} |")
+        rows.append(f"| {s['star']} | {s['g']:.1f} | {pm(a['period'], a['period_error'], 5)} | {pm(a['hjd'], a['errors'][0], 3).replace(',', '')} | {depth(a)} | "
+                    f"{depth(b)} at phase {s['phase']:.3f} | {history[s['star']]} |")
     tried = [f"| {s['star']} | {name} | {p:,.2f} | {caught} of {all_} | {normal} |" for s in stars for name, p, caught, all_, normal in s["periods"]]
     missed = [1 - caught / all_ for s in stars for name, _, caught, all_, _ in s["periods"] if name == "Twice it"]
     shifts = [abs(s["phase"] - 0.5) * s["eclipses"][0]["period"] for s in (six, three, five)]
@@ -556,8 +596,8 @@ def text(folder, stars, gaia, commit):
     place = f"RA {hours}h {minutes:02d}m {ra * 240 % 60:.1f}s, Dec +{degrees}° {arc:02d}′ {dec * 3600 % 60:.0f}″ (J2000)"
     return f"""## Summary
 
-**A giant star eclipsed every {pm(deep['period'], deep['period_error'], 1)} days, about 4.3 years.** Gaia DR4 {GIANT} (TYC 3625-1772-1) fades by {pm(deep['depth'], deep['errors'][1], 2)} mag for
-{deep['whole']:.0f} days, and between those eclipses by {pm(shallow['depth'], shallow['errors'][1], 2)} mag for {shallow['whole']:.0f} days. Three deep eclipses were observed, in October 2017, January 2022 and April 2026. Gaia measured an
+**A giant star eclipsed every {pm(deep['period'], deep['period_error'], 1)} days, about 4.3 years.** Gaia DR4 {GIANT} (TYC 3625-1772-1) fades by {depth(deep)} mag for
+{deep['whole']:.0f} days, and between those eclipses by {depth(shallow)} mag for {shallow['whole']:.0f} days. Three deep eclipses were observed, in October 2017, January 2022 and April 2026. Gaia measured an
 edge-on orbit of nearly the same period in another way, though the two differ by more than their errors.
 
 **Its next eclipse is in March 2027:** the shallow one, from about {day(soon[0] - shallow['whole'] / 2)} to {day(soon[0] + shallow['whole'] / 2)}, its middle on {day(soon[0], True)}, give or take {24 * soon[1]:.0f} hours. No complete cover of either eclipse was found.
@@ -590,7 +630,7 @@ stars and gave first guesses, but was not used in the timing.
 |---|---|---|---|---|
 {chr(10).join(used)}
 
-**The fit.** One shape, straight in and out with a flat floor no longer than the whole, was fitted to all of a star's eclipses. Errors come from fitting again to whole eclipses drawn at random with repeats.
+**The fit.** One shape, straight in and out with a flat floor no longer than the whole, was fitted to all of a star's eclipses. Errors come from fitting again to whole eclipses drawn at random with repeats. Where no measurement falls in an eclipse's bottom, a flat floor and a pointed one fit as well, and a fit can stop anywhere between them; so the floor's share of the eclipse is stepped from 0 to 98 per cent, the rest fitted again at each step, and the depth is given as the range within 1 in chi-square of the best where that is wider than its error.
 
 **The giant is treated apart,** since it has had few eclipses. One counts as seen only if its nights' medians were down by at least half the depth, and by 3 times the usual scatter, on three nights or more. Each is then timed by itself, and the period and its error come from
 those times. Times are BJD (TDB) in the fits and tables, and UTC as seen from Earth in the predictions.
@@ -674,7 +714,7 @@ The published periods miss most of the fading. Half of each period catches as mu
 - **Depths are not corrected for neighbours.** By Gaia's G magnitudes, other stars within 16 arcseconds give about {100 * blend:.0f}% of the light or less. That is an estimate: ASAS-SN's aperture and filters differ.
 - **ASAS-SN's two filters, V and g, are fitted together.** Depths in the two may differ a little.
 - **No masses or sizes are given.** That would need the companions' velocities, and none were found published.
-- **The author has not observed these stars.** ASAS-SN has a few measurements a night at most, so the eclipses' shapes are rough.
+- **All the measurements are from surveys** (Gaia, ASAS-SN and TESS). The author's telescope has measured the giant once, outside eclipse, since 20 December 2026; that measurement is not used here. ASAS-SN has a few measurements a night at most, so the eclipses' shapes are rough.
 
 ## For observers
 
@@ -693,7 +733,7 @@ The record on Zenodo holds:
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
 - `SignalSearchYoke-source-COMMIT.zip`: the source code at the commit below, made by `git archive` with the package, so its checksum is listed too.
 
-All of it was made in one run by `tools/eclipse_report.py` at commit {commit} of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone. The stars were chosen with `tools/gaia_north.py`.
+All of it was made in one run by `tools/eclipse_report.py` at commit {commit} of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone, and on the computer it was made on every number comes out the same. On another, the fits made again to eclipses drawn at random can stop at other points where several fit equally, so `check --elsewhere` holds each number to what that can move: errors to a quarter of themselves, dates and periods of over 1,000 days to 0.01 days, counts to 2 in 100 and the rest to 1 part in 1,000. The stars were chosen with `tools/gaia_north.py`.
 
 ## How this was made
 
@@ -715,8 +755,8 @@ standards, quality assurance and publication decisions. I am not a professionall
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["check"] and len(sys.argv) == 3:
-        check(Path(sys.argv[2]))
+    if sys.argv[1:2] == ["check"] and len(sys.argv) in (3, 4) and sys.argv[3:] in ([], ["--elsewhere"]):
+        check(Path(sys.argv[2]), "--elsewhere" in sys.argv)
     elif sys.argv[1:2] == ["against"] and len(sys.argv) == 4:
         sys.exit(not kept_from(Path(sys.argv[2]), Path(sys.argv[3])))
     elif sys.argv[1:2] == ["worked"] and len(sys.argv) == 4:

@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 try:
-    from eclipse_report import kept_from, qlp, same
+    from eclipse_report import depth, kept_from, near, qlp, same
 except ImportError as e:
     raise unittest.SkipTest(f"needs the ground tools: {e}") from None
 
@@ -39,6 +39,26 @@ class Check(unittest.TestCase):
 
     def test_the_last_places_may_differ(self):
         self.assertTrue(same({"a": [2458048.72, 8.7e-06, 0.0, "x", 3]}, {"a": [2458048.72 + 1e-8, 8.7e-06 * (1 + 1e-6), 0.0, "x", 3]}))
+
+
+    def test_elsewhere_the_spreads_of_refits_may_differ_by_a_quarter(self):
+        published = {"stars": [{"eclipses": [{"bjd": 2458048.7652, "period": 1556.1054, "depth": 0.587, "errors": [0.456, 0.0117], "next": [[62716.5785, 0.4312]]}],
+                                "shorter": [[49, 82]]}]}
+        other = {"stars": [{"eclipses": [{"bjd": 2458048.7675, "period": 1556.1041, "depth": 0.587 * (1 + 5e-4), "errors": [0.461, 0.0138], "next": [[62716.577, 0.4425]]}],
+                            "shorter": [[49, 81]]}]}
+        self.assertTrue(near(published, other))
+        self.assertFalse(same(published, other))
+
+    def test_elsewhere_a_moved_depth_or_date_is_still_refused(self):
+        e = {"bjd": 2458048.7652, "depth": 0.6055, "errors": [0.456, 0.0233]}
+        self.assertFalse(near({"e": e}, {"e": {**e, "depth": 0.648}}))           # a fit stopped elsewhere on a shelf
+        self.assertFalse(near({"e": e}, {"e": {**e, "bjd": 2458048.87}}))        # the giant's first eclipse as 1.1 came out on Linux
+        self.assertFalse(near({"e": e}, {"e": {**e, "errors": [0.456, 0.04]}}))  # an error that changed by more than a quarter
+        self.assertFalse(near({"n": 82}, {"n": 78}))
+
+    def test_a_depth_is_a_range_only_where_the_range_is_wider_than_its_error(self):
+        self.assertEqual(depth({"depth": 0.587, "depths": [0.587, 0.6512], "errors": [0, 0.0233]}), "0.59 to 0.65")
+        self.assertEqual(depth({"depth": 0.6975, "depths": [0.6476, 0.7342], "errors": [0, 0.0537]}), "0.70 ± 0.05")
 
 
 if __name__ == "__main__":
