@@ -23,11 +23,11 @@ a DOI counts as published only when it resolves. An upload, a reserved DOI or a 
 eclipse report's record and works every number out again with that code (both versions passed, 22 December 2026);
 the radio packages, `docs/reproducing-results.md`.
 
-**The radio report's page on the site has no DOI** (checked 22 December 2026): its posted header never carried one, so
-the site's "How to cite" gives the page's address, there is no `citation_doi`, and 1.12 and 1.13 show no DOI in its
-list of versions (the DOI is only in the text). The header with both DOIs, and `based_on` naming Breakthrough Listen's
-archive as its data, is ready in the posting folder (`publish/findings/comparing-searches/report.md`); the text, PDFs
-and version are unchanged. It is posted on Ryan's go.
+**The radio report's DOIs on the site**, put right 22 December 2026 on Ryan's go: its posted header had never carried
+them, so the page cited its own address, had no `citation_doi`, and listed 1.12 and 1.13 without their DOIs (the DOI was
+only in the text). The header was posted again with both DOIs and `based_on` naming Breakthrough Listen's archive; the
+text, PDFs and version are unchanged. Checked on the live page: "How to cite" gives doi:10.5281/zenodo.24709150,
+`citation_doi` is set, and the list of versions gives 1.12's doi:10.5281/zenodo.24577702.
 
 **The site's side**, changed by the ryanclinton.uk project on 22 December 2026 (its commit f09cbce) and checked on the
 live pages: the section's front page no longer describes only the radio search, links the repository, docs/README.md and
