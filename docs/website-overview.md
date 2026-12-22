@@ -57,6 +57,12 @@ Two reports, each versioned, with its data and the code it was made from archive
 doi:10.5281/zenodo.25485507; Comparing radio-signal searches on Breakthrough Listen data, version 1.13,
 doi:10.5281/zenodo.24709150; each with every earlier version folded beneath it.)*
 
+### Research pages
+
+The research in depth: individual stars, the pipeline benchmark, the methods, and the eclipses to watch in 2027.
+
+<!-- pages -->
+
 ### Radio SETI: a search for narrowband signals
 
 A transmitter on a planet would show up in a radio telescope's spectrum as a tone: very narrow in frequency, and
