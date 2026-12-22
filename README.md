@@ -273,9 +273,12 @@ What it shows: that the published report's periods, depths, eclipse timings and 
 measurements alone. It downloads the Zenodo record of version 1.1 (38 files, about 20 MB: the ASAS-SN and Gaia
 measurements, the TESS light curves, the results and figures, and the source at the commit the report was made from),
 unpacks that source, and runs its `tools/eclipse_report.py check` on the files: their checksums first, then every number
-worked out again and compared with `results.json`. With `requirements-stellar.txt` installed:
+worked out again and compared with `results.json`. It needs the package versions the report was made with (the
+deposit's `environment.txt`, the same as `docs/environments/gaia-ground-windows.txt`): newer ones differ, among them
+`astropy-iers-data`, whose Earth-rotation tables move the times a little and fail the check.
 
 ```
+python -m pip install -r requirements-stellar.txt -c docs/environments/gaia-ground-windows.txt
 python tests/integration_eclipse_reproduce.py
 ```
 

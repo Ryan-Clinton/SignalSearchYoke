@@ -32,6 +32,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: python -m pip install -r requirements-stellar.txt
+      # the versions the report was made with: astropy-iers-data among them, whose tables move the eclipse times
+      - run: python -m pip install -r requirements-stellar.txt -c docs/environments/gaia-ground-windows.txt
       - run: python tests/integration_eclipse_reproduce.py
       - run: python tests/integration_eclipse_reproduce.py --version 1.0
