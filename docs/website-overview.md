@@ -217,12 +217,14 @@ not a schedule. Two eclipses are coming:
 
 - **January 2027: a very red giant** (Gaia DR4 469659419765261312), eclipsed every 904.6 days by 0.24 mag for about 15
   days, its middle on 17 January 2027 at 04:30 UTC, give or take 18 hours. Watching it would give the first close cover
-  of the eclipse's shape.
+  of the eclipse's shape. [Its page](gaia-469659419765261312/).
 - **March 2027: the giant of the eclipsing-binary report** (1983808186729549696), its shallow eclipse from about 3 to
   20 March, its middle on 12 March 2027, give or take 22 hours. No complete cover of either of its eclipses exists.
+  [Its page](tyc-3625-1772-1/).
 
 Measurements by other observers of either eclipse would be welcome: the dates, positions and what each observation
-needs are in [the telescope targets](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/telescope-targets.md).
+needs are in [the eclipses to observe in 2027](observing-2027/), and on GitHub in
+[the telescope targets](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/telescope-targets.md).
 What the observations show will be reported here as they come.
 
 ### How the results are checked
