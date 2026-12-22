@@ -44,6 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "publish" / "drafts" / "four-eclipsing-pairs"
 QLP = ROOT / "data" / "external" / "qlp"  # MIT's light curves from TESS, as fetched; the package holds a copy of those used
 ENVIRONMENT = ROOT / "docs" / "environments" / "gaia-ground-windows.txt"
+SOURCES = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://doi.org/10.17909/t9-r086-e880"]   # the data: Gaia, ASAS-SN, TESS QLP
 GIANT, SIX, THREE, FIVE = STARS = ("1983808186729549696", "519576350012736640", "523649593913651072", "2198402757348761344")
 TIC = {SIX: 278856234, THREE: 283142658, FIVE: 329760374}      # the three shorter pairs in the TESS Input Catalog
 REACH = 15
@@ -614,7 +615,7 @@ def make():
     doi = sys.argv[sys.argv.index("--doi") + 1] if "--doi" in sys.argv else None
     line = [f'doi = "{doi}"'] if doi else []
     summary = "Periods and both eclipses of four eclipsing binaries from Gaia DR4 and ASAS-SN, one a giant eclipsed every 4.3 years, next in March 2027."
-    head = ["+++", f'title = "{TITLE}"', f'summary = "{summary}"', f'version = "{VERSION}"', f"date = {date.today()}", f'commit = "{commit}"', f'pdf = "{pdf}"', *line, "",
+    head = ["+++", f'title = "{TITLE}"', f'summary = "{summary}"', f'version = "{VERSION}"', f"date = {date.today()}", f'commit = "{commit}"', f'pdf = "{pdf}"', *line, f"based_on = {json.dumps(SOURCES)}", "",
             *(x for v, when, note, was in BEFORE for x in ("[[revisions]]", f'version = "{v}"', f"date = {when}", f'note = "{note}"', f'pdf = "report-v{v}.pdf"', f'doi = "{was}"', "")),
             "[[revisions]]", f'version = "{VERSION}"', f"date = {date.today()}", f'note = "{NOTE}"', f'pdf = "{pdf}"', *line, "+++", ""]
     (FOLDER / "report.md").write_text("\n".join(head) + body, encoding="utf-8", newline="\n")

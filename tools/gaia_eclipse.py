@@ -58,6 +58,14 @@ def least(tries, costs):
 SHARES = np.round(np.arange(0, 0.99, 0.01), 2)         # the flat part's share of an eclipse, stepped by profiled()
 
 
+def loose(t, middle, period, reach):
+    """How far the period may move in a fit: 2% of the reach, or next to nothing where the measurements hold one eclipse, which cannot
+    fix a period. Free there, it wanders wherever rounding takes it, different on each computer, and takes some fits of random draws
+    with it to another of several equally good shapes (the giant's shallow eclipse, from 2018 alone)."""
+    one = len(t) == 0 or np.ptp(np.round((t - middle) / period)) == 0
+    return 1e-5 if one else 0.02 * reach
+
+
 def profiled(misfit, best, low, high, scale, depth):
     """(fit, (least depth, greatest depth)) of an eclipse whose measurements may leave its bottom open. `misfit(p)` is the shape less the
     measurements, `best` a fit with the flat part's share last, `depth` the index of the depth in it. The share is stepped through SHARES
@@ -92,8 +100,9 @@ def profiled(misfit, best, low, high, scale, depth):
 def shelf(t, off, best, reach=NEAR):
     """profiled() for a fit of fitted(): (middle, period, depth, half the whole and the flat part), and the depths that fit about as well."""
     middle, period = best[:2]
-    low, high = [middle - 0.5 * reach, period - 0.02 * reach, 0.01, 0.05, 0.0], [middle + 0.5 * reach, period + 0.02 * reach, 5.0, reach, 0.99]
     near = np.abs((t - middle + period / 2) % period - period / 2) < reach
+    swing = loose(t[near], middle, period, reach)
+    low, high = [middle - 0.5 * reach, period - swing, 0.01, 0.05, 0.0], [middle + 0.5 * reach, period + swing, 5.0, reach, 0.99]
     t, off = t[near], off[near]
     p, depths = profiled(lambda q: shape([*q[:4], q[3] * q[4]], t) - off, [*best[:4], best[4] / best[3]], low, high,
                          [0.05 * reach, 0.001 * reach, 0.1, 0.1 * reach, 0.3], 2)
@@ -105,8 +114,9 @@ def fitted(t, off, guess, reach=NEAR):
     The flat part is fitted as a share of the whole, so it can't outlast it."""
     from scipy.optimize import least_squares
     middle, period = guess[:2]
-    low, high = [middle - 0.5 * reach, period - 0.02 * reach, 0.01, 0.05, 0.0], [middle + 0.5 * reach, period + 0.02 * reach, 5.0, reach, 0.99]
     near = np.abs((t - middle + period / 2) % period - period / 2) < reach
+    swing = loose(t[near], middle, period, reach)
+    low, high = [middle - 0.5 * reach, period - swing, 0.01, 0.05, 0.0], [middle + 0.5 * reach, period + swing, 5.0, reach, 0.99]
     t, off = t[near], off[near]
     starts = [(middle + a * reach, period, 0.5, w * reach, f) for f in (0.05, 0.5) for a in ((-0.15, 0, 0.15) if reach == NEAR else np.linspace(-0.3, 0.3, 13)) for w in ((0.2, 0.35) if reach == NEAR else (0.2, 0.3, 0.4, 0.5))] if len(guess) == 2 else [(*guess[:4], f) for f in (guess[4] / guess[3], 0.02, 0.3, 0.6)]
     got = [least_squares(lambda p: shape([*p[:4], p[3] * p[4]], t) - off, np.clip(s, np.array(low) + 1e-6, np.array(high) - 1e-6), bounds=(low, high), loss="soft_l1", f_scale=0.05,
