@@ -151,7 +151,10 @@ def one(x, o):
     sectors = light(x)
     times = timed(sectors, start, period, length) if sectors else []
     out = {"G": x["phot_g_mean_mag"], "period": period, "outer": o, "sectors read": len(sectors), "times": times}
-    out |= judge(times, o, period, a_min) if len(times) >= 2 else {"A_min seconds": round(a_min, 1), "sectors": len(times), "verdict": "not testable"}
+    try:                                                        # fewer than FEWEST, or times that cannot part the line from the delay: not testable, as fixed
+        out |= judge(times, o, period, a_min) if len(times) >= FEWEST else {"A_min seconds": round(a_min, 1), "sectors": len(times), "verdict": "not testable"}
+    except np.linalg.LinAlgError:
+        out |= {"A_min seconds": round(a_min, 1), "sectors": len(times), "verdict": "not testable"}
     return x["source_id"], out
 
 
