@@ -259,6 +259,8 @@ Three found from all their fades, with both kinds of eclipse seen several times:
 | 2054562103578195456 | 13.7 | 35.80 days | 23 eclipses of the two kinds |
 | 1965025641912948608 | 10.9 | 23.73 days | 20 eclipses of the two kinds |
 
+*Correction, 22 December 2026:* "four passes of each" for 469659419765261312 above is not what the fit's verdicts show. Of the eclipses due in the years measured, four main ones were seen, two second ones were seen, two second ones had too little to tell and one was not measured (the forecast note's table, `tools/forecast_note.py`, [reports/giant-january-2027-1.0.md](reports/giant-january-2027-1.0.md)).
+
 **469659419765261312 is the best of them: a giant eclipsed every two and a half years, on a long oval orbit.** Gaia has its orbit twice over, and neither solution used the eclipses: from its wobble on the sky, 933 ± 13 days and seen
 within 5 ± 4 degrees of edge-on; and from its velocities, 883 ± 5 days, which is 3.9 of its errors short of the eclipses' period. The eclipses come 0.227 of an orbit apart rather than half, and the oval orbits expect that: 0.18 ± 0.02 from the
 velocities, 0.25 ± 0.08 from the sky. Gaia gives the stars 2.3 and 2.0 Suns; at that and this period the giant should move at 20.2 km/s, and Gaia has 20.1 ± 2.2. It is a red giant of about 4,700 K, some 3,900 parsecs away.

@@ -36,7 +36,7 @@ def frozen(folder):
     from gaia_curves import GAIA_MJD, blocks, bulk_folders
     from gaia_eclipse import measurements
     from gaia_ground import OUT, ask
-    from gaia_f_star_infrared import DEC, RA, irsa
+    from gaia_f_star_infrared import DEC, RA, gather, irsa
     control = json.loads((SOUTH / "f_star_control.json").read_text(encoding="utf-8"))
     for s in [STAR, *control["control"]]:
         measurements(int(s))                                           # the answer kept, brought up to date
@@ -45,19 +45,28 @@ def frozen(folder):
                  f"FROM gaiadr4.gaia_source WHERE source_id={STAR}")[0]
     near = ask(f"SELECT source_id, phot_g_mean_mag, DISTANCE(POINT(ra,dec),POINT({source['ra']},{source['dec']}))*3600 AS sep FROM gaiadr4.gaia_source "
                f"WHERE 1=CONTAINS(POINT(ra,dec),CIRCLE({source['ra']},{source['dec']},{30 / 3600})) ORDER BY sep")
-    (folder / "gaia.json").write_text(json.dumps({"source": source, "within_30_arcsec": near, "control_test": control}, indent=1), encoding="utf-8", newline="\n")
-    cols = ("g_obs_time", "g_mag", "bp_mag", "rp_mag")
+    ids = ", ".join(control["control"])
+    neighbours = ask(f"SELECT source_id, phot_g_mean_mag, bp_rp, DISTANCE(POINT(ra,dec),POINT({source['ra']},{source['dec']}))*60 AS sep_arcmin "
+                     f"FROM gaiadr4.gaia_source WHERE source_id IN ({ids})")
+    (folder / "gaia.json").write_text(json.dumps({"source": source, "within_30_arcsec": near, "control_test": control, "neighbours": neighbours}, indent=1),
+                                      encoding="utf-8", newline="\n")
+    cols = ("g_obs_time", "g_mag", "bp_mag", "rp_mag", "g_n_obs", "g_flux_over_error")
     got = pa.concat_tables(list(blocks(int(STAR), bulk_folders(), cols)))
     got = got.filter(pa.array(got["source_id"].to_numpy() == int(STAR)))
     r = [got[c].to_numpy(zero_copy_only=False).astype(float) for c in cols]
-    rows(folder / "gaia_epochs.csv", ["obs_time_mjd_tcb", "g_mag", "bp_mag", "rp_mag"], zip(r[0] + GAIA_MJD, *r[1:]))
+    rows(folder / "gaia_epochs.csv", ["obs_time_mjd_tcb", "g_mag", "bp_mag", "rp_mag", "g_n_obs", "g_flux_over_error"], zip(r[0] + GAIA_MJD, *r[1:]))
     w = irsa(f"SELECT mjd, w1mpro, w2mpro, qual_frame, cc_flags FROM neowiser_p1bs_psd WHERE CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{RA},{DEC},{3 / 3600}))=1")
     w = [x for x in w if x["w1mpro"] and x["qual_frame"] and int(x["qual_frame"]) > 0 and x["cc_flags"].startswith("00")]
     rows(folder / "neowise.csv", ["mjd", "w1_mag", "w2_mag"], ((x["mjd"], x["w1mpro"], x["w2mpro"] or "nan") for x in w))
     a = irsa(f"SELECT w1mpro, w2mpro, w3mpro, w4mpro, w1snr, w2snr, w3snr, w4snr, cc_flags FROM allwise_p3as_psd "
              f"WHERE CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{RA},{DEC},{3 / 3600}))=1")
     (folder / "allwise.json").write_text(json.dumps(a, indent=1), encoding="utf-8", newline="\n")
-    shutil.copy2(SOUTH / "f_star_infrared.json", folder / "neowise_test.json")
+    near_w, got = gather()                                              # every row of the fixed infrared test, worked out again in numbers()
+    (folder / "neowise_test_rows.json").write_text(json.dumps({"allwise_candidates": near_w, "exposures": got}, indent=1), encoding="utf-8", newline="\n")
+    known = json.loads((ROOT / "data" / "analysis" / "gaia_overlap" / "known.json").read_text(encoding="utf-8"))[STAR]
+    (folder / "catalogues.json").write_text(json.dumps({"read": "VizieR (its Harvard copy), every table within 2 arcseconds, and the lists named, 22 December 2026",
+                                                        "lists": {k: v for k, v in known.items() if k != "everywhere"}, "every_table": known["everywhere"]},
+                                                       indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
 def rows(path, head, body):
@@ -101,23 +110,58 @@ def numbers(folder):
     for c in sorted(set(cam)):
         k = cam == c
         cameras[c] = {str(int(y)): [float(np.median(off[k & (year(t) == y)])), int((k & (year(t) == y)).sum())] for y in sorted(set(year(t[k]))) if (k & (year(t) == y)).sum() >= 10}
+    from gaia_curves import BAD_DAYS, GAIA_MJD, sound
     g = read(folder / "gaia_epochs.csv")
+    every = len(g[0])
+    raw = g[0] - GAIA_MJD
+    keep = np.isfinite(g[1] + g[5]) & ~((raw >= BAD_DAYS[0]) & (raw <= BAD_DAYS[1]))
+    keep[keep] = sound(g[1][keep], g[4][keep], g[5][keep])             # the project's filter, as gaia_fades_bands applies it
+    visits2020 = [{"mjd": float(g[0][i]), "g": float(g[1][i]), "ccds": int(g[4][i]), "g_flux_over_error": float(g[5][i]), "kept": bool(keep[i])}
+                  for i in np.flatnonzero(year(g[0]) == 2020)]
+    g = [x[keep] for x in g]
     gy = year(g[0])
     bands = {}
-    for name, m in zip(("G", "BP", "RP"), g[1:]):
+    for name, m in zip(("G", "BP", "RP"), g[1:4]):
         ok = np.isfinite(m)
         bands[name] = {str(int(y)): [float(np.median(m[ok & (gy == y)]) - float(np.median(m[ok]))), int((ok & (gy == y)).sum())] for y in sorted(set(gy[ok]))}
     ok = np.isfinite(g[1]) & np.isfinite(g[2]) & np.isfinite(g[3])
     slope = float(np.polyfit(g[1][ok] - np.median(g[1][ok]), (g[2] - g[3])[ok], 1)[0])
     per_g = [float(np.polyfit(g[1][ok] - np.median(g[1][ok]), m[ok] - np.median(m[ok]), 1)[0]) for m in (g[2], g[3])]
+    ratio = ratios(g[1][ok], g[2][ok], g[3][ok])
+    rest = ok & (gy != 2020)
+    without2020 = ratios(g[1][rest], g[2][rest], g[3][rest])
     steady = max(abs(v[0]) for band in bands.values() for y, v in band.items() if int(y) <= 2018)
     w = read(folder / "neowise.csv")
     order = np.argsort(w[0])
     wt, w1 = w[0][order], w[1][order]
     visits = [[float(np.median(wt[v])), float(np.median(w1[v])), int(len(v))] for v in np.split(np.arange(len(wt)), np.flatnonzero(np.diff(wt) > 30) + 1) if len(v)]
+    from gaia_f_star_infrared import test
+    kept_rows = json.loads((folder / "neowise_test_rows.json").read_text(encoding="utf-8"))
+    by = {x["source_id"]: x for x in gaia["neighbours"]}
+    table = []
+    for s in gaia["control_test"]["control"]:
+        nt, noff, _ = asassn(folder / f"asassn-{s}.csv")
+        table.append({"source_id": s, "g": float(by[s]["phot_g_mean_mag"]), "bp_rp": float(by[s]["bp_rp"]), "sep_arcmin": float(by[s]["sep_arcmin"]),
+                      "n_first": int((year(nt) == YEARS[0]).sum()), "n_last": int((year(nt) == YEARS[1]).sum()), "swing": control[s]})
     return {"star": STAR, "swing": own, "control": control, "alike": len(alike), "used": len(used), "verdict": verdict, "cameras": cameras,
-            "gaia_bands": bands, "colour_per_mag": slope, "bp_rp_per_g": per_g, "steady_to_2018": steady,
-            "allwise": json.loads((folder / "allwise.json").read_text(encoding="utf-8")), "neowise_visits": visits, "neowise_test": json.loads((folder / "neowise_test.json").read_text(encoding="utf-8"))}
+            "gaia_bands": bands, "colour_per_mag": slope, "bp_rp_per_g": per_g, "steady_to_2018": steady, "gaia_visits": every, "gaia_kept": len(g[0]),
+            "visits_2020": visits2020, "bp_over_rp": ratio, "bp_over_rp_without_2020": without2020, "neighbours": table,
+            "n_first": int((year(t) == YEARS[0]).sum()), "n_last": int((year(t) == YEARS[1]).sum()),
+            "allwise": json.loads((folder / "allwise.json").read_text(encoding="utf-8")), "neowise_visits": visits, "neowise_test": test(kept_rows["allwise_candidates"], kept_rows["exposures"]),
+            "maiz_apellaniz_2023": json.loads((folder / "catalogues.json").read_text(encoding="utf-8"))["every_table"]["tables"].get("J/A+A/677/A137/catalog")}
+
+
+DRAWS = 2000                                                            # resamplings of whole visits, with a fixed seed
+
+
+def ratios(g, bp, rp):
+    """BP's change per magnitude of G over RP's, and the middle 68 per cent of it over DRAWS resamplings of the visits."""
+    def one(k):
+        x = g[k] - np.median(g[k])
+        return np.polyfit(x, bp[k] - np.median(bp[k]), 1)[0] / np.polyfit(x, rp[k] - np.median(rp[k]), 1)[0]
+    rng = np.random.default_rng(1)
+    draws = np.array([one(rng.integers(0, len(g), len(g))) for _ in range(DRAWS)])
+    return [float(one(np.arange(len(g)))), float(np.percentile(draws, 16)), float(np.percentile(draws, 84)), len(g)]
 
 
 def read(path):
@@ -168,8 +212,9 @@ def text(got, commit, draft):
 
 Gaia DR4 {STAR} (G {float(s['phot_g_mean_mag']):.2f}, BP−RP {float(s['bp_rp']):.2f}; about {float(s['teff']):,.0f} K and log g {float(s['logg']):.1f} by Gaia DR4, so an F star;
 parallax {float(s['parallax']):.3f} ± {float(s['parallax_error']):.3f} mas) dimmed and brightened by about a quarter of a magnitude over six years. In each of
-ASAS-SN's {len(g)} g-band cameras it was {min(first):.2f} to {max(first):.2f} mag below its usual in {YEARS[0]} and {-max(last):.2f} to {-min(last):.2f} mag above it in {YEARS[1]}. Its 8
-neighbours of like brightness and colour did not change so. The cause is not known. This note reports the behaviour and the tests made of it; it does not
+ASAS-SN's {len(g)} g-band cameras it was {min(first):.2f} to {max(first):.2f} mag below its usual in {YEARS[0]} and {-max(last):.2f} to {-min(last):.2f} mag above it in {YEARS[1]}. The change is specific to this source: its 8
+neighbours of like brightness and colour, measured by the same cameras, did not change so. Whether it is the F star's own light, an unresolved companion's or
+something of the measurements at this one place is not known, nor is the cause. This note reports the behaviour and the tests made of it; it does not
 say what the star is doing.
 
 ## The swing, and its neighbours
@@ -184,27 +229,39 @@ Positive is fainter. The older V-band cameras ({", ".join(c for c in got['camera
 
 **A test fixed before its neighbours were read** (`tools/gaia_f_star_control.py`, committed at c223074): up to 8 stars of Gaia DR4 within 10 arcminutes, G within
 0.7 of the star's and BP−RP within 0.3, nearest first; the measure, the median of {YEARS[0]}'s measurements less {YEARS[1]}'s; the swing is the star's own if it is over
-0.15 mag and no neighbour's is over half of it the same way. The star's is **{got['swing']:.3f} mag**; the neighbours' are {min(ctrl):+.3f} to {max(ctrl):+.3f}. Verdict: **{got['verdict']}**.
+0.15 mag and no neighbour's is over half of it the same way. The star's is **{got['swing']:.3f} mag** ({got['n_first']} and {got['n_last']} measurements); the neighbours' are
+{min(ctrl):+.3f} to {max(ctrl):+.3f}. The test's verdict, in its own words, is "{got['verdict']}": the change is specific to the source and not shared by its neighbours. ASAS-SN's six
+cameras are not six surveys: they share a pipeline and a place on the sky, so what they agree on is the source, not necessarily the star.
+
+| Neighbour (Gaia DR4) | G | BP−RP | Away (arcmin) | Measurements {YEARS[0]} / {YEARS[1]} | {YEARS[0]} less {YEARS[1]} (mag) |
+|---|---|---|---|---|---|
+{chr(10).join(f"| {x['source_id']} | {x['g']:.2f} | {x['bp_rp']:.2f} | {x['sep_arcmin']:.1f} | {x['n_first']} / {x['n_last']} | " + (f"{x['swing']:+.3f}" if x['swing'] is not None else "too few") + " |" for x in got['neighbours'])}
 
 ## Its colour, in Gaia
 
-Gaia DR4's epoch photometry, each year's median against the star's whole median: within {got['steady_to_2018']:.3f} in every band from 2015 to 2018; in {late}, G {b['G'][late][0]:+.3f},
-BP {b['BP'][late][0]:+.3f} and RP {b['RP'][late][0]:+.3f} ({b['G'][late][1]} visits). It fades more in blue: over all {sum(v[1] for v in b['G'].values())} visits, BP changes {got['bp_rp_per_g'][0]:.2f} and RP {got['bp_rp_per_g'][1]:.2f}
-for each magnitude of G, BP {got['bp_rp_per_g'][0] / got['bp_rp_per_g'][1]:.2f} times as much as RP. Interstellar dust would make it {3.374 / 2.035:.2f} times
-(Casagrande and VandenBerg 2018's coefficients, 3.374 and 2.035), grey dust 1; spots cooler than the star over more of its face would redden it too. The colour alone does
-not choose between them.
+Gaia DR4's epoch photometry, with the project's filter for it (`gaia_curves.sound`: at least 5 detectors, an error not 5 times the usual unless the change is
+5 errors itself, and the days Gaia's scan law makes doubtful left out), which keeps {got['gaia_kept']} of {got['gaia_visits']} visits; of {YEARS[0]}'s {len(got['visits_2020'])}, it keeps
+{sum(v['kept'] for v in got['visits_2020'])}. Each year's median against the star's whole median: within {got['steady_to_2018']:.3f} in every band from 2015 to 2018; in {late}, G {b['G'][late][0]:+.3f},
+BP {b['BP'][late][0]:+.3f} and RP {b['RP'][late][0]:+.3f} ({b['G'][late][1]} visits). It fades more in blue: over the {got['bp_over_rp'][3]} visits with all three bands, BP changes {got['bp_rp_per_g'][0]:.2f} and RP {got['bp_rp_per_g'][1]:.2f} for each magnitude
+of G, BP **{got['bp_over_rp'][0]:.2f}** times as much as RP ({got['bp_over_rp'][1]:.2f} to {got['bp_over_rp'][2]:.2f}, the middle 68 per cent of {DRAWS} resamplings of whole visits).
+Without {YEARS[0]}'s visits it is {got['bp_over_rp_without_2020'][0]:.2f} ({got['bp_over_rp_without_2020'][1]:.2f} to {got['bp_over_rp_without_2020'][2]:.2f}). For a sense of scale,
+Casagrande and VandenBerg's (2018) mean coefficients for Gaia's bands, 3.374 and 2.035, would give {3.374 / 2.035:.2f} for interstellar dust; their coefficients depend on the star's
+temperature, so this is an illustration, not a prediction for this star. Grey dust would give 1, and spots cooler than the star over more of its face would redden it too. The
+colour alone does not choose between them.
 
 ## Its infrared, and what is near it
 
 NEOWISE's W1 at the star, by visit: {got['neowise_visits'][0][1]:.2f} in {int(year(np.array([got['neowise_visits'][0][0]]))[0])} and {got['neowise_visits'][-1][1]:.2f} in
-{int(year(np.array([got['neowise_visits'][-1][0]]))[0])}. A test fixed before its neighbours were read (`tools/gaia_f_star_infrared.py`) found the star's change of
+{int(year(np.array([got['neowise_visits'][-1][0]]))[0])}. A test fixed before its neighbours were read (`tools/gaia_f_star_infrared.py`), worked out again here from the exposures it read, finds the star's change of
 {it['star']:.3f} mag between 2014 and 2019 to 2024 matched in part by {it['alike']} of {it['used']} sources of like brightness nearby: verdict {it['verdict']}, so much of it may be
 NEOWISE's own drift. {allwise(got['allwise'])} Gaia DR4 has {len(near)} other sources within 30 arcseconds, the brightest G
 {float(brightest['phot_g_mean_mag']):.1f}, {float(brightest['sep']):.0f} arcseconds away: too faint to move the star's light by this much unless its own changed many times over.
 
 ## Known before
 
-The star is not in VSX. Maíz Apellániz and others (2023) flag it as variable in Gaia DR3's G, BP and RP from the scatter of its measurements. It is in no
+The star is not in VSX. Maíz Apellániz and others (2023) flag it from the scatter of Gaia DR3's measurements{maiz(got['maiz_apellaniz_2023'])}; Gaia DR3's own
+variability flag for it is {flag(got['maiz_apellaniz_2023'], 'Var')}. Their row is kept in `catalogues.json`. What this note adds is the swing's shape over twelve years, its test against
+its neighbours, and its colour. It is in no
 other list of variable or binary stars searched at its place (VizieR's every table within 2 arcseconds, 22 December 2026). SIMBAD did not answer.
 
 ## What is not known
@@ -215,8 +272,10 @@ companion's light.
 
 ## Data and how it was made
 
-The record holds this note, the ASAS-SN measurements of the star and its 8 neighbours as read (`asassn-*.csv`), Gaia's rows and epoch photometry, NEOWISE's
-visits, `results.json` (every number here), the figure, `SHA256SUMS.txt` and the source at the commit below. All of it was made by `tools/fstar_note.py` at
+The record holds this note, the ASAS-SN measurements of the star and its 8 neighbours as read (`asassn-*.csv`), Gaia's rows and epoch photometry
+(`gaia.json`, `gaia_epochs.csv`), NEOWISE's good exposures at the star (`neowise.csv`), every exposure the infrared test read (`neowise_test_rows.json`),
+AllWISE's row (`allwise.json`), the catalogue rows found at its place (`catalogues.json`), `results.json` (every number here), the figure, `SHA256SUMS.txt`
+and the source at the commit below. All of it was made by `tools/fstar_note.py` at
 commit {commit} of <https://github.com/Ryan-Clinton/SignalSearchYoke>, whose `check` works every number out again from the files.
 
 ![The star's nights in ASAS-SN against its 8 neighbours'](swing.png)
@@ -249,6 +308,21 @@ def allwise(rows):
     unseen = [b for b in ("3", "4") if not r[f"w{b}snr"] or float(r[f"w{b}snr"]) < 5]
     return (f"AllWISE has W1−W2 {float(r['w1mpro']) - float(r['w2mpro']):+.2f}, as a star's own light gives"
             + (f"; W{' and W'.join(unseen)}, where warm dust would show, {'are' if len(unseen) > 1 else 'is'} not detected (signal to noise under 5), so they say nothing of it." if unseen else "."))
+
+
+def flag(row, name):
+    """One field of a VizieR row as gaia_known keeps it ("name=value ...")."""
+    got = dict(x.split("=", 1) for x in (row or ["", ""])[1].split() if "=" in x)
+    return got.get(name, "not given")
+
+
+def maiz(row):
+    """Their flag as given (one letter a band, G, BP, RP), and each band's astrophysical spread over its uncertainty from the same row."""
+    f = flag(row, "VarF")
+    if f == "not given":
+        return ""
+    times = ", ".join(f"{b} {float(flag(row, s)) / float(flag(row, 'S' + s)):.0f}" for b, s in (("G", "SG"), ("BP", "SBP"), ("RP", "SRP")))
+    return f", flag {f} for G, BP and RP; their row gives each band's spread beyond the instrument's at {times} times its uncertainty"
 
 
 def sums(folder):

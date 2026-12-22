@@ -37,6 +37,8 @@ def frozen(folder):
     keep, keep_t = ~stray(fades), ~stray(t)
     rows(folder / "measurements.csv", ["bjd_tdb_minus_2400000.5", "mag_below_usual", "error_mag"], zip(t[keep_t], off[keep_t], error[keep_t]))
     rows(folder / "fades.csv", ["bjd_tdb_minus_2400000.5", "mag_below_usual"], zip(fades[keep], deep[keep]))
+    rows(folder / "left_out.csv", ["bjd_tdb_minus_2400000.5", "mag_below_usual", "error_mag"], zip(t[~keep_t], off[~keep_t], error[~keep_t]))
+    rows(folder / "left_out_fades.csv", ["bjd_tdb_minus_2400000.5", "mag_below_usual"], zip(fades[~keep], deep[~keep]))
     source = ask(f"SELECT source_id, ra, dec, phot_g_mean_mag, bp_rp, parallax, parallax_error, teff, logg FROM gaiadr4.gaia_source WHERE source_id={STAR}")[0]
     orbits = ask(f"SELECT source_id, solution_type, period, period_error, eccentricity, eccentricity_error, inclination, inclination_error "
                  f"FROM gaiadr4.nss_two_body_orbit WHERE source_id={STAR}")
@@ -65,10 +67,32 @@ def numbers(folder):
     gaia = json.loads((folder / "gaia.json").read_text(encoding="utf-8"))
     ra, dec = float(gaia["source"]["ra"]), float(gaia["source"]["dec"])
     best, others, dates = ahead(t, off, error, fades, PERIOD, LONGEST, START)
+    lt, loff, lerror = read(folder / "left_out.csv")
+    lf, ldeep = read(folder / "left_out_fades.csv")
+    k = np.argsort(np.concatenate([t, lt]))
+    all_t, all_off, all_error = (np.concatenate(x)[k] for x in ((t, lt), (off, loff), (error, lerror)))
+    with_them, _, with_dates = ahead(all_t, all_off, all_error, np.sort(np.concatenate([fades, lf])), PERIOD, LONGEST, START)
+    from gaia_rare import eclipses, light, shape
+    left_seen = [float(light(best, np.array([x]))[0]) for x in lt]
     spread = others.std(0) * np.sqrt(len(others) - 1)
     names = ["middle", "period", "depth", "half_length", "flat_share", "other_middle", "other_depth", "other_half_length", "other_flat_share"]
     fit = {n: [float(x), float(e)] for n, x, e in zip(names, best, spread)}
-    seen = [{"which": w, "bjd": float(at), "verdict": v, "measurements_at_half_depth": int(n)} for w, at, v, n in verdicts(t, off, error, best)]
+    seen = []
+    shapes = eclipses(best)
+    for w, at, v, n in verdicts(t, off, error, best):
+        one = shapes[0 if w == "main" else 1]
+        inside = np.abs(t - at) < one[3]
+        due = inside & (shape(one, t) >= one[2] / 2)
+        seen.append({"which": w, "bjd": float(at), "verdict": v, "inside": int(inside.sum()), "due_half_depth": int(n),
+                     "faded": int((inside & (off >= np.maximum(0.15, 4 * error))).sum()),
+                     "against": int((due & (error < one[2] / 8) & (off < one[2] / 4)).sum())})
+    rivals = {}
+    main = shapes[0]
+    for k_ in (2, 3):
+        at = np.concatenate([main[0] + (n + j / k_) * main[1] for n in range(int((t.min() - main[0]) // main[1]) - 1, int((t.max() - main[0]) // main[1]) + 2) for j in range(1, k_)])
+        near = np.abs(np.subtract.outer(t, at)).min(1) < main[3] / 2
+        rivals[f"1/{k_}"] = {"measured": int(near.sum()), "against": int((near & (error < main[2] / 8) & (off < main[2] / 4)).sum()),
+                             "faded": int((near & (off >= np.maximum(0.15, 4 * error))).sum())}
     ahead_ = []
     for x, e in dates:
         utc = float(from_earth(x, ra, dec)[0])
@@ -77,7 +101,15 @@ def numbers(folder):
     apart = float(((best[0] - best[5]) % best[1]) / best[1])
     return {"star": STAR, "measurements": len(t), "nights_or_visits_faded": len(fades), "fit": fit,
             "period_without_each_eclipse": [float(x) for x in others[:, 1]], "eclipses": seen, "ahead": ahead_, "apart": apart,
-            "gaia": gaia}
+            "gaia": gaia, "left_out": [[float(a), float(b), float(c), s] for a, b, c, s in zip(lt, loff, lerror, left_seen)], "left_out_fades": len(lf),
+            "with_left_out": {"period": float(with_them[1]), "next_bjd": float(with_dates[0][0]), "next_error_days": float(with_dates[0][1]),
+                              "shift_hours": float(24 * (with_dates[0][0] - dates[0][0]))},
+            "rivals": rivals}
+
+
+def gap(eclipse, orbit):
+    """How many of their combined errors apart the eclipses' period ([value, error]) and one of Gaia's orbits are."""
+    return abs(eclipse[0] - float(orbit["period"])) / np.hypot(eclipse[1], float(orbit["period_error"]))
 
 
 def figure(folder, got):
@@ -111,8 +143,13 @@ def text(got, commit, draft):
                      f"{float(o['period']):.0f} ± {float(o['period_error']):.0f} days" for o in orbits)
     s = got["gaia"]["source"]
     periods = sorted((float(o["period"]), float(o["period_error"])) for o in orbits)
-    between = len(periods) == 2 and periods[0][0] < f["period"][0] < periods[1][0]
-    apart = (periods[1][0] - periods[0][0]) / np.hypot(periods[0][1], periods[1][1]) if len(periods) == 2 else None
+    if len(orbits) == 2:
+        orbit_words = (f"Gaia also fitted an orbit to the star twice, with no use of its light: {said}. Taking each error at its word, the eclipses' period differs "
+                       f"from the first by {gap(f['period'], orbits[0]):.1f} and from the second by {gap(f['period'], orbits[1]):.1f} of their combined errors, and the two "
+                       f"orbits from each other by {(periods[1][0] - periods[0][0]) / np.hypot(periods[0][1], periods[1][1]):.1f}. Why they differ is not known; the "
+                       "eclipse in January, timed, would test the period the eclipses give.")
+    else:
+        orbit_words = f"Gaia also fitted an orbit to the star, with no use of its light: {said}."
     return f"""{"**DRAFT, not published: it awaits review.**" + chr(10) + chr(10) if draft else ""}## Summary
 
 Gaia DR4 {STAR} (G {float(s['phot_g_mean_mag']):.1f}, BP−RP {float(s['bp_rp']):.2f}; about {float(s['teff']):,.0f} K and log g {float(s['logg']):.1f} by Gaia DR4, so a red giant) is eclipsed every {f['period'][0]:.1f} ± {f['period'][1]:.1f} days. Its main
@@ -124,15 +161,28 @@ eclipse lasts about {2 * f['half_length'][0]:.0f} days and is {f['depth'][0]:.2f
 {got['measurements']} measurements from ASAS-SN (by the night), Gaia and ZTF, of which {got['nights_or_visits_faded']} are faint. Two eclipses a turn were fitted to all of them at once
 (`gaia_rare.fitted`): a main eclipse {2 * f['half_length'][0]:.1f} ± {2 * f['half_length'][1]:.1f} days long and {f['depth'][0]:.3f} ± {f['depth'][1]:.3f} mag deep, and a second
 {2 * f['other_half_length'][0]:.1f} ± {2 * f['other_half_length'][1]:.1f} days long and {f['other_depth'][0]:.3f} ± {f['other_depth'][1]:.3f} mag deep, {got['apart']:.3f} of a turn
-before it. The errors are the spread of the fits made leaving out each eclipse in turn (a jackknife). Each eclipse due in the years measured:
+before it. The errors are the spread of the fits made leaving out, in turn, each turn of the orbit in which a main eclipse was seen, with all its measurements
+(a jackknife): how much the answer leans on any one eclipse, not an independent test of it. Each eclipse due in the years measured, with its measurements:
+within it; where the fit has it at half its depth or more; showing a fade (at least 0.15 mag and 4 errors below usual, the rule of the verdict); and against it
+(where half its depth is due, an error under an eighth of the depth, and less than a quarter of the depth seen):
 
-| Eclipse | Middle (BJD TDB − 2400000.5) | Seen |
-|---|---|---|
-{chr(10).join(f"| {'main' if e['which'] == 'main' else 'second'} | {e['bjd']:.2f} | {e['verdict']}, {e['measurements_at_half_depth']} measurement{'' if e['measurements_at_half_depth'] == 1 else 's'} at half its depth or deeper |" for e in got['eclipses'])}
+| Eclipse | Middle (BJD TDB − 2400000.5) | Verdict | Within | Half depth due | Fade shown | Against |
+|---|---|---|---|---|---|---|
+{chr(10).join(f"| {'main' if e['which'] == 'main' else 'second'} | {e['bjd']:.2f} | {e['verdict']} | {e['inside']} | {e['due_half_depth']} | {e['faded']} | {e['against']} |" for e in got['eclipses'])}
 
-With each eclipse left out in turn, the period is {', '.join(f'{x:.2f}' for x in got['period_without_each_eclipse'])} days.
+With each such turn left out, the period is {', '.join(f'{x:.2f}' for x in got['period_without_each_eclipse'])} days.
 
-Gaia also fitted an orbit to the star twice, with no use of its light: {said}.{" The eclipses' period lies between the two." if between else ""}
+**Two nights left out.** Two single faint nights of ASAS-SN's, at {' and '.join(f"{x[0]:.2f} ({x[1]:.2f} mag)" for x in got['left_out'])}, fall in neither eclipse
+(the fit has {' and '.join(f"{x[3]:.2f}" for x in got['left_out'])} mag there) and were left out of the fit; they are in the record as `left_out.csv`. Whether they are
+the star's or the survey's is not known. Fitted with them kept, the period is {got['with_left_out']['period']:.2f} days and January's middle moves by
+{got['with_left_out']['shift_hours']:+.1f} hours.
+
+**Other periods.** A period of a half or a third of this one would put eclipses between those seen. Within a quarter of an eclipse's length of those times,
+{"; ".join(f"for {k}: {v['measured']} measurements, {v['faded']} showing a fade and {v['against']} sure ones of usual brightness" for k, v in got['rivals'].items())}.
+A period twice this one, or more, would need the eclipses seen in successive turns to be alike and still foretells one in January. The forecast is conditional on
+the cycle count and on the period staying as it was.
+
+{orbit_words}
 
 ## The forecast
 
@@ -150,11 +200,12 @@ table within 2 arcseconds, through its Harvard copy, 22 December 2026). ATLAS's 
 
 ## Limits
 
-The forecast rests on {sum(e['which'] == 'main' and e['verdict'] == 'observed' for e in got['eclipses'])} main eclipses seen by ground surveys and Gaia, each in a few faint nights. {f"Gaia's two orbits differ from each other by {apart:.1f} of their combined errors; why is not known. " if apart else ""} Which star of the two is eclipsed is not known.
+The forecast rests on {sum(e['which'] == 'main' and e['verdict'] == 'observed' for e in got['eclipses'])} main eclipses seen by ground surveys and Gaia, each in a few faint nights.  Which star of the two is eclipsed is not known.
 
 ## Data and how it was made
 
-The record holds this note, `measurements.csv` and `fades.csv` (the measurements used), `gaia.json` (Gaia's rows), `results.json` (every number here),
+The record holds this note, `measurements.csv` and `fades.csv` (the measurements used), `left_out.csv` and `left_out_fades.csv` (the two nights left
+out), `gaia.json` (Gaia's rows), `results.json` (every number here),
 the figure, `SHA256SUMS.txt` and the source code at the commit below. All of it was made by `tools/forecast_note.py` at commit {commit} of
 <https://github.com/Ryan-Clinton/SignalSearchYoke>, whose `check` works every number out again from the files.
 

@@ -31,27 +31,55 @@ def irsa(query):
     return list(csv.DictReader(io.StringIO(reply.text)))
 
 
-def change(ra, dec):
-    rows = irsa(f"SELECT mjd, w1mpro, qual_frame, cc_flags FROM neowiser_p1bs_psd WHERE CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ra},{dec},{3 / 3600}))=1")
+def exposures(ra, dec):
+    """NEOWISE's single exposures within 3 arcseconds, as IRSA gives them."""
+    return irsa(f"SELECT mjd, w1mpro, qual_frame, cc_flags FROM neowiser_p1bs_psd WHERE CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{ra},{dec},{3 / 3600}))=1")
+
+
+def measure(rows):
+    """The fixed measure from one source's exposures: the median W1 of 2019 to 2024 less 2014's, or None with too few."""
     good = [(float(r["mjd"]), float(r["w1mpro"])) for r in rows if r["w1mpro"] and r["qual_frame"] and int(r["qual_frame"]) > 0 and r["cc_flags"].startswith("00")]
     t, w = (np.array(x) for x in zip(*good)) if good else (np.empty(0), np.empty(0))
     early, late = w[(t >= 56658) & (t <= 57022)], w[(t >= 58484) & (t <= 60676)]
     return float(np.median(late) - np.median(early)) if len(early) >= 5 and len(late) >= 20 else None
 
 
-def main():
+def change(ra, dec):
+    return measure(exposures(ra, dec))
+
+
+def gather():
+    """(AllWISE's candidates for the control, nearest first, and {key: exposures} of the star ("star") and of those read): every row the test uses."""
     near = irsa(f"SELECT ra, dec, w1mpro, DISTANCE(POINT('ICRS',ra,dec),POINT('ICRS',{RA},{DEC})) AS sep FROM allwise_p3as_psd "
                 f"WHERE CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{RA},{DEC},{RADIUS}))=1 AND w1mpro BETWEEN {W1 - DW} AND {W1 + DW} "
                 f"AND cc_flags='0000' AND ext_flg=0 ORDER BY sep")
-    own = change(RA, DEC)
+    got = {"star": exposures(RA, DEC)}
+    measured = 0
+    for r in near:
+        if apart(r) < 3 or measured >= MOST:
+            continue
+        got[key(r)] = exposures(r["ra"], r["dec"])
+        measured += measure(got[key(r)]) is not None
+    return near, got
+
+
+def apart(r):
+    return 3600 * np.hypot((float(r["ra"]) - RA) * np.cos(np.radians(DEC)), float(r["dec"]) - DEC)   # arcseconds, worked here: IRSA's
+    # distance column is not in them
+
+
+def key(r):
+    return f"{float(r['ra']):.5f} {float(r['dec']):.5f}"
+
+
+def test(near, got):
+    """The fixed test worked out from gather()'s rows."""
+    own = measure(got["star"])
     others = {}
     for r in near:
-        apart = 3600 * np.hypot((float(r["ra"]) - RA) * np.cos(np.radians(DEC)), float(r["dec"]) - DEC)   # arcseconds, worked here: IRSA's
-        if apart < 3 or len([v for v in others.values() if v is not None]) >= MOST:
+        if apart(r) < 3 or len([v for v in others.values() if v is not None]) >= MOST:
             continue
-        key = f"{float(r['ra']):.5f} {float(r['dec']):.5f}"
-        others[key] = change(r["ra"], r["dec"])
-        print(key, r["w1mpro"], others[key], flush=True)
+        others[key(r)] = measure(got[key(r)])
     used = [v for v in others.values() if v is not None]
     alike = [v for v in used if np.sign(v) == np.sign(own) and abs(v) > abs(own) / 2]
     if len(used) < FEWEST:
@@ -62,7 +90,11 @@ def main():
         verdict = "NEOWISE's"
     else:
         verdict = "not settled"
-    out = {"star": own, "control": others, "alike": len(alike), "used": len(used), "verdict": verdict}
+    return {"star": own, "control": others, "alike": len(alike), "used": len(used), "verdict": verdict}
+
+
+def main():
+    out = test(*gather())
     (HERE / "f_star_infrared.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out))
 
