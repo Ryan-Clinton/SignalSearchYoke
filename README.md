@@ -8,14 +8,14 @@ eclipse report's 1.0 and 1.1 exactly only on the computer that made them: see th
 | Research area | What it does | Start with |
 |---|---|---|
 | Stellar anomalies and variability | Photometric dimming events in Gaia DR4 epoch photometry graded by what explains them (eclipsing binaries, blends, known variables), with TESS light curves, ASAS-SN and ZTF time series, period searches, and the source of an eclipse located in TESS's pixels | [stellar-workflow.md](docs/stellar-workflow.md), [gaia-fades.md](docs/gaia-fades.md) |
-| Eclipsing binaries | Periods, eclipse timings and predictions, one a giant eclipsed every 4.3 years | [the published report](docs/reports/four-eclipsing-pairs-1.1.md) |
+| Eclipsing binaries | Periods, eclipse timings and predictions, one a giant eclipsed every 4.3 years | [the published report](docs/reports/four-eclipsing-pairs-1.2.md) |
 | Radio SETI and technosignatures | Narrowband detection with Doppler drift to ±4 Hz/s, an ON-OFF cadence test against radio frequency interference (RFI), and a measured comparison with turboSETI and BLISS at Green Bank and Parkes | [method.md](docs/method.md), [the radio report](docs/report/report.md) |
 | Validation | Synthetic signal injection and recovery, protocols fixed before the data are read, shuffled-measurement controls, evidence packages from which each published table is worked out again | [reproducing-results.md](docs/reproducing-results.md) |
 | Follow-up photometry | Stars suggested to a small telescope in Northern Ireland ([TelescopeYoke](https://github.com/Ryan-Clinton/telescopeyoke), a separate project) | [telescope-targets.md](docs/telescope-targets.md) |
 
 **Published:** [Comparing radio-signal searches on Breakthrough Listen data](https://ryanclinton.uk/astro/signalsearch/comparing-searches/)
 (1.13, doi:10.5281/zenodo.24709150) and [Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/)
-(1.1, doi:10.5281/zenodo.25485507). Cite the report a result comes from, or [CITATION.cff](CITATION.cff) for the software.
+(1.2, doi:10.5281/zenodo.25539040). Cite the report a result comes from, or [CITATION.cff](CITATION.cff) for the software.
 Every document, by subject: [docs/README.md](docs/README.md). Not peer reviewed (see [How this was made](#how-this-was-made)).
 
 ![SignalSearchYoke: a row of radio dishes at sunset](docs/logo/SignalSearchYoke%20Sunset%20Array.png)
@@ -78,8 +78,8 @@ reproducibility testing but has not been formally peer reviewed.
 ### In the stars
 
 - **A report: [Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year
-  period](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/)** (version 1.1 on the site since 21 December
-  2026, doi:10.5281/zenodo.25485507; version 1.0, doi:10.5281/zenodo.25430223; where each version stands is in
+  period](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/)** (version 1.2 on the site since 22 December
+  2026, doi:10.5281/zenodo.25539040; version 1.1, doi:10.5281/zenodo.25485507; version 1.0, doi:10.5281/zenodo.25430223; where each version stands is in
   [docs/publishing.md](docs/publishing.md)). It predicts an eclipse of a giant star from about 3 to 20 March 2027.
 - **Stars that faded with no known reason** (photometric dimming events, [docs/gaia-fades.md](docs/gaia-fades.md)): 892 northern stars that are
   single in Gaia's images, in no list of variable stars and fainter at least once in all three of Gaia's colours.
@@ -272,7 +272,7 @@ Without them their tests skip. How the tools run, in order, is in [docs/stellar-
 ### Quick start: the eclipsing-binary report, worked out again
 
 What it shows: that the published report's periods, depths, eclipse timings and predictions come out of its deposited
-measurements alone. It downloads the Zenodo record of version 1.1 (38 files, about 20 MB: the ASAS-SN and Gaia
+measurements alone. It downloads the Zenodo record of version 1.2 (38 files, about 20 MB: the ASAS-SN and Gaia
 measurements, the TESS light curves, the results and figures, and the source at the commit the report was made from),
 unpacks that source, and runs its `tools/eclipse_report.py check` on the files: their checksums first, then every number
 worked out again and compared with `results.json`. It needs the package versions the report was made with (the
@@ -284,18 +284,17 @@ python -m pip install -r requirements-stellar.txt -c docs/environments/gaia-grou
 python tests/integration_eclipse_reproduce.py
 ```
 
-It ends `checksums right, and every number came out the same`, then `exit 0`: 85 seconds of checking here
-(22 December 2026), after the download. That holds on the computer the report was made on. On GitHub's machines,
-with the same versions, some of its numbers come out a little differently (on Linux the giant's first eclipse 0.17 days
+For version 1.2 it ends `checksums right, and every number came out the same`, then `exit 0`: 308 seconds of checking here
+(22 December 2026), after the download, each file first held to Zenodo's checksum and to the record's published `SHA256SUMS.txt`. `--version 1.1` and `--version 1.0` check the earlier versions with their own code, which come out the same only on the computer they were made on. On GitHub's machines,
+with the same versions, some of their numbers come out a little differently (on Linux the giant's first eclipse 0.17 days
 later, inside its 0.54-day error), so the check fails there; the script lists each number that differs. The cause (item
 S16 of [docs/next-work.md](docs/next-work.md)) is ties: some fits have a stretch of answers that fit exactly as well,
 and rounding picks which. The giant's numbers all move by under half their errors, and one eclipse's depth is a range
-(0.58 to 0.65) that versions 1.0 and 1.1 give as 0.61 ± 0.02. Version 1.2, drafted and not published, settles every fit the same way on any
-computer and gives that range; `--draft` works it out with this checkout's code from 1.1's measurements and compares each number with
-the draft's `results.json`, holding each to a twentieth of its own error (counts exactly, and each other kind as `eclipse_report.py`
+(0.58 to 0.65) that versions 1.0 and 1.1 give as 0.61 ± 0.02. Version 1.2, published 22 December 2026, settles each such fit by fixed steps and gives that range; its own `check --elsewhere`, and `--draft` while it was drafted, compare each number with
+its `results.json`, holding each to a twentieth of its own error (counts exactly, and each other kind as `eclipse_report.py`
 names it). Worked out on this PC under Windows and under Linux, every number agrees within those (22 December 2026); on GitHub's
 Windows and Linux machines it passes too (run 51047319381), with two allowances named and measured: the giant's shallow eclipse, which rests on
-one eclipse, and 519576350012736640, whose eclipses have no measurement in their bottoms, may move a fifth. It awaits independent verification. `--version 1.0` does the same for the first version. The files go in
+one eclipse, and 519576350012736640, whose eclipses have no measurement in their bottoms, may move a fifth; its final build passed the same run (51133864835, at the commit it names). `--draft` works out a later version's draft with this checkout's code. The files go in
 `data/reproduce/`; the steps that made the measurements, from Gaia DR4 to the frozen package, are in
 [docs/stellar-workflow.md](docs/stellar-workflow.md) and [docs/reproducing-results.md](docs/reproducing-results.md).
 
@@ -308,6 +307,7 @@ one eclipse, and 519576350012736640, whose eclipses have no measurement in their
 | [docs/status.md](docs/status.md) | where things stand: the fades' grades and the telescope's progress, written from the records |
 | [docs/next-work.md](docs/next-work.md) | the plan: a register of every line of work and its next step, then the plans in full |
 | [docs/publishing.md](docs/publishing.md) | the reports, their versions, where each is published, and the commit each was made from |
+| [docs/reports/four-eclipsing-pairs-1.2.md](docs/reports/four-eclipsing-pairs-1.2.md) | the eclipsing-binary report, version 1.2, as published |
 | [docs/reports/four-eclipsing-pairs-1.1.md](docs/reports/four-eclipsing-pairs-1.1.md) | the eclipsing-binary report, version 1.1, as published |
 | [docs/report/report.md](docs/report/report.md) | the radio report: question, method, results, limits |
 | [docs/reproducing-results.md](docs/reproducing-results.md) | the environments, the evidence packages and the commands behind each published number, radio and stellar |

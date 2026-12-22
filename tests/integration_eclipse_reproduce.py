@@ -25,10 +25,11 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RECORDS = {"1.0": "25430223", "1.1": "25485507"}        # docs/publishing.md
-DRAFT = "1.2"                                           # made with `make --from` the 1.1 record's files: the same measurements
+RECORDS = {"1.0": "25430223", "1.1": "25485507", "1.2": "25539040"}        # docs/publishing.md
+DRAFT, FROM = "1.2", "1.1"                              # a draft, made with `make --from` an earlier record's files: the same measurements
 # each record's SHA256SUMS.txt, by its own SHA-256, as read when the record was published: the files are held to it before anything is worked out
-SUMS = {"1.0": "51242ecf79eaf60e1cd0a8d31989e49d6e63beaeda5acd67614f28c86d088158", "1.1": "56d6901d5e29b67508f50a8ed477172f434587d7d8d6b063f0c81959c69abb5e"}
+SUMS = {"1.0": "51242ecf79eaf60e1cd0a8d31989e49d6e63beaeda5acd67614f28c86d088158", "1.1": "56d6901d5e29b67508f50a8ed477172f434587d7d8d6b063f0c81959c69abb5e",
+        "1.2": "72183abc3aad0725ca1a1efafe0fd7fb5b90f1b06a0da961246b2054c5a861ed"}
 
 
 
@@ -49,12 +50,12 @@ def fetched(url):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--version", default="1.1", choices=sorted(RECORDS))
+    p.add_argument("--version", default="1.2", choices=sorted(RECORDS))
     p.add_argument("--into", type=Path, help="where to download and unpack (default data/reproduce/eclipse-VERSION)")
-    p.add_argument("--draft", action="store_true", help=f"version {DRAFT}, drafted: this checkout's code on version {max(RECORDS)}'s measurements")
+    p.add_argument("--draft", action="store_true", help=f"version {DRAFT}, drafted: this checkout's code on version {FROM}'s measurements")
     a = p.parse_args()
     if a.draft:
-        a.version = max(RECORDS)
+        a.version = FROM
     here = (a.into or ROOT / "data" / "reproduce" / f"eclipse-{a.version}").resolve()
     package = here / "package"
     package.mkdir(parents=True, exist_ok=True)
@@ -109,13 +110,13 @@ def draft(package, here):
     results = json.loads((ROOT / "docs" / "reports" / f"four-eclipsing-pairs-{DRAFT}-results.json").read_text(encoding="utf-8"))
     for name, h in results.get("frozen_sha256", {}).items():
         if hashlib.sha256((package / name).read_bytes()).hexdigest() != h:
-            sys.exit(f"version {DRAFT}'s results record another {name} than version {max(RECORDS)}'s")
+            sys.exit(f"version {DRAFT}'s results record another {name} than version {FROM}'s")
     if not results.get("frozen_sha256"):
         sys.exit(f"version {DRAFT}'s results do not record the files they were made from")
     same = subprocess.run(["git", "diff", "--quiet", results["commit"], "HEAD", "--", "tools", "docs/environments"], cwd=ROOT)
     if same.returncode:
         sys.exit(f"this checkout's tools/ is not that of commit {results['commit']}, which version {DRAFT}'s results name")
-    print(f"version {DRAFT}'s results: made from version {max(RECORDS)}'s files, with this checkout's code (commit {results['commit']})")
+    print(f"version {DRAFT}'s results: made from version {FROM}'s files, with this checkout's code (commit {results['commit']})")
     subprocess.run([sys.executable, "tools/eclipse_report.py", "worked", str(package), str(worked)], cwd=ROOT, check=True)
     r = subprocess.run([sys.executable, "tools/eclipse_report.py", "compare", str(ROOT / "docs" / "reports" / f"four-eclipsing-pairs-{DRAFT}-results.json"), str(worked),
                         "--elsewhere", "--out", str(here / f"differences-{DRAFT}.json")], cwd=ROOT, capture_output=True, text=True)

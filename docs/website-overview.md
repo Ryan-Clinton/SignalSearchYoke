@@ -49,8 +49,8 @@ The research in depth, by subject: radio SETI, Gaia DR4's fading stars, eclipsin
 
 Two reports, each versioned, with its data and the code it was made from archived on Zenodo under a DOI.
 
-*(The site's existing report cards: Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, version 1.1,
-doi:10.5281/zenodo.25485507; Comparing radio-signal searches on Breakthrough Listen data, version 1.13,
+*(The site's existing report cards: Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, version 1.2,
+doi:10.5281/zenodo.25539040; Comparing radio-signal searches on Breakthrough Listen data, version 1.13,
 doi:10.5281/zenodo.24709150; each with every earlier version folded beneath it.)*
 
 ### Where to start

@@ -9,7 +9,7 @@ gaia-fades.md, the result pages, the reports) say what was found when, and are n
 | Report | Version | Read it |
 |---|---|---|
 | Comparing radio-signal searches on Breakthrough Listen data | 1.13 | [on ryanclinton.uk](https://ryanclinton.uk/astro/signalsearch/comparing-searches/), doi:10.5281/zenodo.24709150; text and evidence manifest in [zenodo/1.13/](zenodo/1.13/); the 1.14 draft in [report/report.md](report/report.md) |
-| Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year period | 1.1 | [on ryanclinton.uk](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/), doi:10.5281/zenodo.25485507; its text in [reports/four-eclipsing-pairs-1.1.md](reports/four-eclipsing-pairs-1.1.md) |
+| Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year period | 1.2 | [on ryanclinton.uk](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/), doi:10.5281/zenodo.25539040; its text in [reports/four-eclipsing-pairs-1.2.md](reports/four-eclipsing-pairs-1.2.md) |
 
 Every version, where it stands and the commit it was made from: [publishing.md](publishing.md). Working any of them out
 again: [reproducing-results.md](reproducing-results.md), and the README's quick starts.
@@ -80,10 +80,10 @@ end of the searches so far, not a discovery.
 
 | Gaia DR4 | Other names | What it is here | Where |
 |---|---|---|---|
-| 1983808186729549696 | TYC 3625-1772-1 | a giant eclipsed every 4.3 years; next eclipse March 2027 | [report: the giant](reports/four-eclipsing-pairs-1.1.md#the-giant-1983808186729549696), [telescope-targets.md](telescope-targets.md#7-1983808186729549696-a-giant-eclipsed-every-43-years) |
-| 519576350012736640 | TIC 278856234 | an eclipsing binary of 20.56 days | [report: the shorter pairs](reports/four-eclipsing-pairs-1.1.md#the-three-shorter-pairs), [TESS's light](reports/four-eclipsing-pairs-1.1.md#tesss-own-light) |
-| 523649593913651072 | TIC 283142658 | an eclipsing binary of 12.35 days | [report: the shorter pairs](reports/four-eclipsing-pairs-1.1.md#the-three-shorter-pairs), [TESS's light](reports/four-eclipsing-pairs-1.1.md#tesss-own-light) |
-| 2198402757348761344 | TIC 329760374 | an eclipsing binary of 7.76 days | [report: the shorter pairs](reports/four-eclipsing-pairs-1.1.md#the-three-shorter-pairs), [TESS's light](reports/four-eclipsing-pairs-1.1.md#tesss-own-light) |
+| 1983808186729549696 | TYC 3625-1772-1 | a giant eclipsed every 4.3 years; next eclipse March 2027 | [report: the giant](reports/four-eclipsing-pairs-1.2.md#the-giant-1983808186729549696), [telescope-targets.md](telescope-targets.md#7-1983808186729549696-a-giant-eclipsed-every-43-years) |
+| 519576350012736640 | TIC 278856234 | an eclipsing binary of 20.56 days | [report: the shorter pairs](reports/four-eclipsing-pairs-1.2.md#the-three-shorter-pairs), [TESS's light](reports/four-eclipsing-pairs-1.2.md#tesss-own-light) |
+| 523649593913651072 | TIC 283142658 | an eclipsing binary of 12.35 days | [report: the shorter pairs](reports/four-eclipsing-pairs-1.2.md#the-three-shorter-pairs), [TESS's light](reports/four-eclipsing-pairs-1.2.md#tesss-own-light) |
+| 2198402757348761344 | TIC 329760374 | an eclipsing binary of 7.76 days | [report: the shorter pairs](reports/four-eclipsing-pairs-1.2.md#the-three-shorter-pairs), [TESS's light](reports/four-eclipsing-pairs-1.2.md#tesss-own-light) |
 | 469659419765261312 | | a very red giant eclipsed every 904.6 days; next eclipse January 2027 | [gaia-fades.md](gaia-fades.md#the-short-fades-259-of-485-are-seen-to-repeat-and-eleven-more-in-tess), [telescope-targets.md](telescope-targets.md#8-and-9-two-eclipses-due-in-january-2027) |
 | 458026719880692096 | NGC 957 167 | a hot star in NGC 957, faint in 2015 to 2016 and fading again since about August 2026 | [gaia-fades.md](gaia-fades.md#first-look-three-hot-stars-that-fade-for-months), [telescope-targets.md](telescope-targets.md#10-458026719880692096-a-hot-star-in-ngc-957-fading-now) |
 | 370895959591587712 | | a candidate eclipsing pair of 550.07 days | [telescope-targets.md](telescope-targets.md#the-search-of-the-northern-sky) |

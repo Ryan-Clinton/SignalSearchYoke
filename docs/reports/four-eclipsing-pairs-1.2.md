@@ -3,8 +3,9 @@ title = "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, on
 summary = "Periods and both eclipses of four eclipsing binaries from Gaia DR4 and ASAS-SN, one a giant eclipsed every 4.3 years, next in March 2027."
 version = "1.2"
 date = 2026-12-22
-commit = "b8248fbc9b03"
+commit = "5e52912242ac"
 pdf = "report-v1.2.pdf"
+doi = "10.5281/zenodo.25539040"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://doi.org/10.17909/t9-r086-e880"]
 
 [[revisions]]
@@ -26,9 +27,8 @@ version = "1.2"
 date = 2026-12-22
 note = "Gives the depth of 519576350012736640's first eclipse as the range its measurements hardly tell apart, 0.58 to 0.65 mag, where 1.1 gave 0.61 ± 0.02: none falls in the eclipse's bottom, so a flat floor and a pointed one fit as well, and the fit stopped between them where rounding left it. Each fit is now settled by fixed steps where several fit alike, which moves that star's second depth and both its floors by under nine tenths of their errors, every other date, period and prediction by under a fifth of its error, and the other depths and floors by under three tenths; says what the check holds to on another computer. No conclusion changes. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the stars: the author's telescope has measured the giant once since, a measurement not used."
 pdf = "report-v1.2.pdf"
+doi = "10.5281/zenodo.25539040"
 +++
-**DRAFT of version 1.2, not published or deposited: it awaits review. The published version is 1.1.**
-
 ## Summary
 
 **A giant star eclipsed every 1,556.1 ± 0.3 days, about 4.3 years.** Gaia DR4 1983808186729549696 (TYC 3625-1772-1) fades by 0.26 ± 0.01 mag for
@@ -187,7 +187,7 @@ The dates of all four to the end of 2029, and the giant's in 2030, are in `predi
 
 ## Data and code
 
-This is a draft: nothing of it is deposited, and the record below is what a deposit would hold.
+The record on Zenodo holds:
 
 - `measurements.csv`: every ASAS-SN measurement used in the fits, as magnitudes from the star's usual. `gaia.json`: the rows of Gaia DR4 used.
 - `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables; `eclipses.csv`'s `depth_min_mag` and `depth_max_mag` are the range of depths the measurements hardly tell apart, not a confidence interval.
@@ -196,7 +196,7 @@ This is a draft: nothing of it is deposited, and the record below is what a depo
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
 - `SignalSearchYoke-source-COMMIT.zip`: the source code at the commit below, made by `git archive` with the package, so its checksum is listed too.
 
-All of it was made in one run by `tools/eclipse_report.py` at commit b8248fbc9b03 of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone, and on the computer it was made on every number comes out the same. On another, the fits made again to eclipses drawn at random can stop at other points where several fit equally, so `check --elsewhere` holds each number to what that can move, by limits fixed before: counts exactly; a number given with an error to a twentieth of that error (a fifth for 519576350012736640, whose measurements miss the bottom of both eclipses, so its fits have two near-equal floors); errors and other spreads of fits to a twentieth of themselves (a fifth for the giant's shallow eclipse, which rests on one eclipse, and for 519576350012736640); and any other number to a millionth or to 1 part in 1,000, whichever is less. `check` also refuses a package with a file missing, changed or not listed in `SHA256SUMS.txt`, a source zip not of the commit below, or tables that are not `results.json`'s. The stars were chosen with `tools/gaia_north.py`.
+All of it was made in one run by `tools/eclipse_report.py` at commit 5e52912242ac of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone, and on the computer it was made on every number comes out the same. On another, the fits made again to eclipses drawn at random can stop at other points where several fit equally, so `check --elsewhere` holds each number to what that can move, by limits fixed before: counts exactly; a number given with an error to a twentieth of that error (a fifth for 519576350012736640, whose measurements miss the bottom of both eclipses, so its fits have two near-equal floors); errors and other spreads of fits to a twentieth of themselves (a fifth for the giant's shallow eclipse, which rests on one eclipse, and for 519576350012736640); and any other number to a millionth or to 1 part in 1,000, whichever is less. `check` also refuses a package with a file missing, changed or not listed in `SHA256SUMS.txt`, a source zip not of the commit below, or tables that are not `results.json`'s. The stars were chosen with `tools/gaia_north.py`.
 
 ## How this was made
 

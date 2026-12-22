@@ -31,6 +31,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25485507"
     description: "Report on four eclipsing binary stars, 1.1, with its measurements and the source at its commit"
+  - type: doi
+    value: "10.5281/zenodo.25539040"
+    description: "Report on four eclipsing binary stars, 1.2, with its measurements and the source at its commit"
 keywords:
   - SETI
   - technosignatures
@@ -66,11 +69,11 @@ references:
     authors:
       - given-names: Ryan
         family-names: Clinton
-    version: "1.1"
+    version: "1.2"
     year: 2026
     publisher:
       name: Zenodo
-    doi: "10.5281/zenodo.25485507"
+    doi: "10.5281/zenodo.25539040"
     url: "https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/"
   - type: article
     title: "The Breakthrough Listen search for intelligent life: public data, formats, reduction and archiving"
