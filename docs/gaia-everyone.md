@@ -291,6 +291,28 @@ The first is the odd one. Gaia's own table weighs the two at 3.9 and 5.3 Suns. A
 of a larger one, at about half a Sun, the companion is an ordinary star of about 2.5 Suns, which gives about the light seen. The round orbit fits that too. A spectrum would tell; nothing here needs a dark companion.
 The other three are giants bright enough to drown an ordinary companion.
 
+### The 1,694 eclipsing pairs not in VSX, marked (22 December 2026)
+
+`tools/gaia_pairs_strange.py` (`north/strange_pairs.json`), its marks committed before the tables were joined to them (9b5144e). The pairs are `gaia_north.py pick`'s: single in Gaia's images, a good eclipse fit, eclipses of 0.1 mag or more. The 18,275 such pairs in VSX are the comparison.
+
+| Mark | Not in VSX | In VSX |
+|---|---|---|
+| An orbit from Gaia whose period is not 1/3 to 3 times the eclipses' | 410 of 1,694 (24%) | 2,628 of 18,275 (14%) |
+| A bent path, significance 5 or more | 185 (11%) | 1,418 (7.8%) |
+| A heavy dark companion | 0 | 0 |
+| Infrared beyond all but 1 in 500 of like colour | 2 (0.12%) | 22 (0.12%) |
+| Light that does more than eclipse | 26 (1.5%) | 137 (0.75%) |
+| Eclipses more than 50 days apart | 123 (7.3%) | 97 (0.53%) |
+
+What it says, and does not:
+
+- **Two marks or more: 34 stars.** 30 have both an orbit that disagrees (nearly all one-lined spectroscopic, SB1) and a bent path; that pairing is what a third star would give, but it is also how both of Gaia's fits go wrong for the same star, so it is a reason to look, not a third star found.
+- **The orbits that disagree** are 210 from the motion of the light's centre ("Orbital"), 117 SB1, 51 from both, 22 poorly constrained, 6 SB2 and 4 others. Of the 264 made from the light's motion, 214 are more than three times the eclipses' period: an outer orbit if real. A star whose light varies can also make a false wobble in the light's centre, so these wait on a test of that before any is called a triple.
+- **The heavy dark companion** mark found none in either group. Gaia gives a flux ratio for 245,332 of its 2,015,600 mass solutions, and the mark asked for one under 0.1, so it could only find those. It is left as fixed.
+- **Infrared**: as common among the unlisted as the listed. The two are 2062383028561022848 (G 12.7, eclipses every 15.74 days, an SB1 orbit of 14.07 days, W1-W3 rare as 0.0011) and 2075577893959407744 (G 13.5, 2.19 days, 0.0010).
+- **Light that does more**: all 26 are among the stars studied in the hunt for fades (`gaia_north.py study`), so nothing new.
+- **Long periods** are fourteen times commoner among the unlisted. That is what lists that grew from surveys of short-period stars would leave, so by itself it says nothing about the stars.
+
 ## What this cannot say
 
 - **It finds few dips.** Of made-up 10-day dips of 0.2 mag that Gaia measured, the light score finds 4%, since eclipsing pairs fill its rarest
