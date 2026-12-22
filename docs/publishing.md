@@ -19,7 +19,9 @@ a DOI counts as published only when it resolves. An upload, a reserved DOI or a 
 
 **The commit each published version was made from**, as its Zenodo deposit's source zip names it: radio 1.12 at
 5a3de68, 1.13 at f988bf9; eclipse report 1.0 at 0965197, 1.1 at 79a13a0. Each deposit holds the code at that commit
-(`SignalSearchYoke-source-COMMIT.zip`). `python tests/integration_eclipse_reproduce.py [--version 1.0]` downloads an
+(`SignalSearchYoke-source-COMMIT.zip`), and each commit carries an annotated tag naming its version and DOI
+(`radio-v1.12`, `radio-v1.13`, `eclipse-v1.0`, `eclipse-v1.1`, 22 December 2026, on Ryan's go). A version is tagged
+when it is published, never as a draft. `python tests/integration_eclipse_reproduce.py [--version 1.0]` downloads an
 eclipse report's record and works every number out again with that code (both versions passed, 22 December 2026);
 the radio packages, `docs/reproducing-results.md`.
 
