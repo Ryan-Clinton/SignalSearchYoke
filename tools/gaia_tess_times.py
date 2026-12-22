@@ -27,7 +27,7 @@ LONGER = 1.6                    # the eclipse taken this much longer where its d
 WHOLE = 0.6                     # of the measurements there should be, or an eclipse is not used for timing
 BLUR = 7                        # points an exposure is taken as
 SURE = 5                        # errors deep, for an eclipse to be timed
-BY_HAND = {"2001993868526631680": 20.4965, "2163449213987812480": 3.093}   # periods the search could not settle or did not try, found by hand (docs/gaia-fades.md)
+BY_HAND = {"2001993868526631680": 20.4965, "2163449213987812480": 3.093, "2056352761339940608": 169.1206}   # periods the search could not settle or did not try, found by hand (docs/gaia-fades.md)
 OTHER_KIND = {"2001993868526631680": (0.48, 0.5)}   # the second kind of eclipse: how far round, and its length in days, roughly; timed by itself
 SECOND = 5                      # the noise of the folded light, for a second kind of eclipse found there to be timed
 

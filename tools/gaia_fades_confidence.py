@@ -48,7 +48,7 @@ DOWN = 0.4                      # of the depth, to be called faint
 AGAINST = 0.3                   # of the good measurements in the middle of the eclipse may be normal
 ECLIPSES = 3
 WORKERS = 8
-BY_HAND = {"469659419765261312": 904.63, "2005242100771710080": 1137.28}       # docs/gaia-fades.md
+BY_HAND = {"469659419765261312": 904.63, "2005242100771710080": 1137.28, "2056352761339940608": 169.1206}       # docs/gaia-fades.md
 # Every pass of every fade with a near-equal companion at the edge of Gaia's window along the scan (gaia_fades_scan.py, scan.json), which the
 # test fixed before it ran (gaia_scan_companions.py deep, 22 December 2026) found makes deep faint passes: put down to the companion
 COMPANION = {"2135687885400255872", "2581313351062249344"}

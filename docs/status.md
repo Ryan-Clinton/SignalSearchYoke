@@ -1,6 +1,6 @@
 # Where things stand: stellar anomaly grades and follow-up observations
 
-Written by `tools/status.py` on 22 December 2026, 07:42 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
+Written by `tools/status.py` on 22 December 2026, 08:06 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
 
 ## Gaia stars with a confirmed fade and no known reason
 
@@ -10,12 +10,12 @@ From `confidence.json` (529 stars) as `tools/gaia_fades_confidence.py` last grad
 |---|---|---|
 | firm: seen to repeat | 259 | 3 |
 | firm: eclipses in TESS, the fade in one | 41 | 1 |
-| joint fit: eclipses in TESS at a period that needed the fade | 3 | 0 |
+| joint fit: eclipses in TESS at a period that needed the fade | 4 | 0 |
 | provisional: one survey | 17 | 0 |
 | provisional: Gaia's orbit | 25 | 0 |
 | provisional: possible | 23 | 5 |
 | a companion in Gaia's window | 2 | 0 |
-| not explained | 115 | 35 |
+| not explained | 114 | 35 |
 | **all** | **485** | **44** |
 
 ## Gaia stars whose every fade was measured once
@@ -76,11 +76,11 @@ From the shared folder's `requests/` and `results/`. A request is a suggestion: 
 
 ## What this page was made from
 
-This repository's code at 06f4f87 2026-12-22; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
+This repository's code at ebe881f 2026-12-22; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
 
 | Record | Checksum (SHA-256, first 16) | Last changed (UTC) |
 |---|---|---|
-| `fades/confidence.json` | 4f2414115e27d8ae | 2026-12-22 05:39 |
+| `fades/confidence.json` | f67194c00d995e5f | 2026-12-22 08:05 |
 | `fades/ranked.json` | 4171f78f794f13f5 | 2026-12-20 12:27 |
 | `fades/single.json` | 4fac974e0e46a5a2 | 2026-12-21 08:53 |
 | `fades/confidence_single.json` | 0f52c5f7724d0594 | 2026-12-21 23:13 |
@@ -88,6 +88,6 @@ This repository's code at 06f4f87 2026-12-22; the search rules in force (`fades/
 | `fades/confidence_alone.json` | da3094e5af4bffbb | 2026-12-21 19:15 |
 | `fades/confidence_alone_moved.json` | 5b3aa2d1341325ed | 2026-12-21 19:19 |
 | `fades/rules.json` | a2cfbfdad814f53c | 2026-12-21 18:36 |
-| shared `observing/` (17 files, at commit 35c9c28 2026-12-22) | e0c9e68e6bcf8f74 | 2026-12-21 21:40 |
+| shared `observing/` (17 files, at commit 744ced6 2026-12-22) | e0c9e68e6bcf8f74 | 2026-12-21 21:40 |
 
-<!-- sources: {"confidence.json": "4f2414115e27d8ae", "confidence_alone.json": "da3094e5af4bffbb", "confidence_alone_moved.json": "5b3aa2d1341325ed", "confidence_single.json": "0f52c5f7724d0594", "dips_alone.json": "bd1a1d51b3a51125", "observing": "e0c9e68e6bcf8f74", "ranked.json": "4171f78f794f13f5", "rules.json": "a2cfbfdad814f53c", "single.json": "4fac974e0e46a5a2"} -->
+<!-- sources: {"confidence.json": "f67194c00d995e5f", "confidence_alone.json": "da3094e5af4bffbb", "confidence_alone_moved.json": "5b3aa2d1341325ed", "confidence_single.json": "0f52c5f7724d0594", "dips_alone.json": "bd1a1d51b3a51125", "observing": "e0c9e68e6bcf8f74", "ranked.json": "4171f78f794f13f5", "rules.json": "a2cfbfdad814f53c", "single.json": "4fac974e0e46a5a2"} -->
