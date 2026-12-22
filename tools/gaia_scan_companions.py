@@ -1,6 +1,7 @@
 """Does a close companion at the edge of Gaia's window make a star read faint? The companion lead tested on stars not chosen for their fades.
 
     python tools/gaia_scan_companions.py      data/analysis/gaia_overlap/scan_companions.json; the scan law kept in data/gaia_scanlaw/
+    python tools/gaia_scan_companions.py deep      scan_companions_deep.json: the second test, on the next FILES files of the shuffle
 
 The lead (gaia-fades.md, 22 December 2026): in five stars with a near-equal companion under an arcsecond away, the fades fell on passes whose
 scan put the companion near the edge of the window along the scan, where a fit for one star handles it worst. The end was chosen after looking,
@@ -20,8 +21,16 @@ makes a star read faint, in stars not chosen for their fades, and the five fades
 the five stay as they were. Said too, not part of the test: the share of edge and of outside passes 0.08 mag or more fainter than the star's
 median, over all the stars, and the same difference for the five. As a check of the reading, the five's fade passes must
 fall as far along the scan as tools/gaia_fades_scan.py found (scan.json).
+
+The first test failed (22 December 2026): edge passes are not fainter at the median. Found after looking: they were more often 0.08 mag or more
+faint (7.4% against 4.2%; in 173 stars against 123). The second test, `deep`, fixed before its answer was read (22 December 2026): on the
+next FILES files of the same shuffle, none read before, the same choice of stars and passes; a star counts with MANY edge and MANY outside
+passes, and is "more" if its share of edge passes DEEP or more fainter than its median is above its share of outside passes so, "less" if
+below. If "more" outnumbers "less", one-sided sign test p under 0.05, a companion at the window's edge makes deep faint passes in stars not
+chosen for them, and such single faint passes in a star with a close companion are put down to it; if not, that second lead is not borne out.
 """
 import json
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -30,7 +39,7 @@ import numpy as np
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 import requests
-from scipy.stats import wilcoxon
+from scipy.stats import binomtest, wilcoxon
 
 from gaia_curves import GAIA_MJD, blocks, bulk_folders
 from gaia_fades_period import HERE
@@ -49,11 +58,11 @@ NEAR_TIME = 30 / 86400
 LEAD = ["3380101745413607936", "2135687885400255872", "417782743177346560", "2581313351062249344", "2663223874955345152"]
 
 
-def chosen():
+def chosen(skip=0):
     """{parent: (ra, dec, G, separation, position angle, companion G)} for the stars the test takes, in the fixed order."""
     fades = {x["source_id"] for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
     paths = sorted(p for ps in bulk_folders(ENVIRONMENT).values() for p in ps)
-    order = np.random.default_rng(SEED).permutation(len(paths))[:FILES]
+    order = np.random.default_rng(SEED).permutation(len(paths))[skip:skip + FILES]
     out = {}
     columns = ["parent_source_id", "ra", "dec", "phot_g_mean_mag", "distance_to_parent_source", "matched_to_parent"]
     for i in order:
@@ -151,8 +160,8 @@ def measure(g, sep, pa, times, mag, angle):
     return res
 
 
-def main():
-    stars = chosen()
+def main(deep=False):
+    stars = chosen(FILES if deep else 0)
     print(f"{len(stars)} stars chosen", flush=True)
     lead = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"] if x["source_id"] in LEAD}
     scans = json.loads((HERE / "scan.json").read_text(encoding="utf-8"))
@@ -181,12 +190,17 @@ def main():
     v = out["stars"].values()
     test["edge passes deep"] = [sum(x["edge deep"] for x in v), sum(x["edge"] for x in v)]
     test["outside passes deep"] = [sum(x["outside deep"] for x in v), sum(x["outside"] for x in v)]
+    counted = [x for x in v if x["edge"] >= MANY and x["outside"] >= MANY]
+    more = sum(x["edge deep"] / x["edge"] > x["outside deep"] / x["outside"] for x in counted)
+    less = sum(x["edge deep"] / x["edge"] < x["outside deep"] / x["outside"] for x in counted)
+    p = float(binomtest(more, more + less, alternative="greater").pvalue) if more + less else None
+    test["deep"] = {"stars counted": len(counted), "more": more, "less": less, "one-sided sign test p": p, "passes": bool(p is not None and p < 0.05)}
     out["test"] = test
-    OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (OUT.with_name("scan_companions_deep.json") if deep else OUT).write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps(test))
     for s, x in out["lead"].items():
         print(s, x)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:2] == ["deep"])
