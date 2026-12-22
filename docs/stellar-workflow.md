@@ -36,7 +36,7 @@ afresh what has changed above it. [Running steps again](#running-steps-again) sa
 
 | # | Step | Command | Reads | Writes (in `fades/`) |
 |---|---|---|---|---|
-| 1 | The northern stars, scored (the census side, below) | `gaia_everyone.py fetch`, `light`, `infrared`, `score`, each with `north`; `gaia_north.py light`, `vsx`, `pick`, `study`; `gaia_pairs_strange.py` (the unlisted eclipsing pairs, marked by what is strange about each); `gaia_triples.py` (their outer orbits tested by TESS's eclipse times) | Gaia DR4 | their tables |
+| 1 | The northern stars, scored (the census side, below) | `gaia_everyone.py fetch`, `light`, `infrared`, `score`, each with `north`; `gaia_north.py light`, `vsx`, `pick`, `study`; `gaia_pairs_strange.py` (the unlisted eclipsing pairs, marked by what is strange about each); `gaia_triples.py` (their outer orbits tested by TESS's eclipse times); `gaia_fade_gas.py` (NGC 957 167's Paschen lines in Gaia's spectra through its 2015 fade) | Gaia DR4 | their tables |
 | 2 | The stars that faded, their light curves, what each did | `gaia_fades.py list`, `curves`, `rank`, `neighbours` | step 1's tables | `list.json`, `ranked.json`, `neighbours.json` |
 | 3 | What the ranking can find (made-up fades in real measuring times) | `gaia_inject.py sample`, then `check`, then `run` | step 1's tables of the north and Gaia's bulk measurements (`sample` keeps a random sample's in `../inject/curves/`; `check` asks whether Gaia's own summaries come back from them, and is passed before `run` is leaned on) | `../inject/found.json` (not in `fades/`) |
 | 4 | A period for each short fade, in Gaia, ASAS-SN and ZTF | `gaia_fades_period.py` (`single`: step 14) | `ranked.json` | `periods.json` |
