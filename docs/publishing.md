@@ -15,7 +15,7 @@ a DOI counts as published only when it resolves. An upload, a reserved DOI or a 
 | Comparing radio-signal searches on Breakthrough Listen data | 1.14 | [report/report.md](report/report.md) | draft, not posted | none |
 | Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN | 1.0 | in its Zenodo record | replaced by 1.1 at the same address | published, doi:10.5281/zenodo.25430223 |
 | Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN | 1.1 | [reports/four-eclipsing-pairs-1.1.md](reports/four-eclipsing-pairs-1.1.md) | live since 21 December 2026, [four-eclipsing-pairs](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/) | published, doi:10.5281/zenodo.25485507 (21 December 2026) |
-| Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN | 1.2 | `publish/drafts/four-eclipsing-pairs/` (made by `tools/eclipse_report.py make`) | draft, not posted: ready for review | no doi yet |
+| Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN | 1.2 | [reports/four-eclipsing-pairs-1.2.md](reports/four-eclipsing-pairs-1.2.md) (the package in `publish/drafts/four-eclipsing-pairs/`, made by `tools/eclipse_report.py make --from` 1.1's deposit) | draft, not posted: ready for review | no doi yet |
 
 **The commit each published version was made from**, as its Zenodo deposit's source zip names it: radio 1.12 at
 5a3de68, 1.13 at f988bf9; eclipse report 1.0 at 0965197, 1.1 at 79a13a0. Each deposit holds the code at that commit
