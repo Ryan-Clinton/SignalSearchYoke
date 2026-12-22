@@ -91,7 +91,7 @@ def numbers(folder):
     rivals = {}
     main = shapes[0]
     for k_ in (2, 3):
-        at = np.concatenate([main[0] + (n + j / k_) * main[1] for n in range(int((t.min() - main[0]) // main[1]) - 1, int((t.max() - main[0]) // main[1]) + 2) for j in range(1, k_)])
+        at = np.array([main[0] + (n + j / k_) * main[1] for n in range(int((t.min() - main[0]) // main[1]) - 1, int((t.max() - main[0]) // main[1]) + 2) for j in range(1, k_)])
         near = np.abs(np.subtract.outer(t, at)).min(1) < main[3] / 2
         rivals[f"1/{k_}"] = {"measured": int(near.sum()), "against": int((near & (error < main[2] / 8) & (off < main[2] / 4)).sum()),
                              "faded": int((near & (off >= np.maximum(0.15, 4 * error))).sum())}
