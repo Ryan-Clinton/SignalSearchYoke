@@ -41,6 +41,7 @@ ELSEWHERE = {
     "tools/gaia_s10_timing.py": "the Gaia environment, through gaia_fades_confidence.py",
     "tools/gaia_two_sets.py": "the Gaia environment, through gaia_tess_pixels.py",
     "tools/gaia_two_sets_search.py": "the Gaia environment, through gaia_fades_period.py",
+    "tools/gaia_faint_nights.py": "the Gaia environment, through gaia_fades_period.py",
     "tools/gaia_fades.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_inject.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_north.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
