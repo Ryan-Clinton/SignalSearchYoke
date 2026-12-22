@@ -165,6 +165,9 @@ def whose_kind(s, got, kind, x, places, order, kept, out, path):
         except (requests.RequestException, OSError, zipfile.BadZipFile) as e:
             print(f"  {s} sector {sector}: {type(e).__name__} {e}"[:160], flush=True)
             continue
+        if not len(t):
+            print(f"  {s} sector {sector}: the cutout holds no times", flush=True)
+            continue
         t = t + barycentric(s, sector, x)(t)
         lost = missing(t, light, [m for m in middles if t[0] < m < t[-1]], got["length"])
         if not lost:
