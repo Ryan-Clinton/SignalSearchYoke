@@ -321,6 +321,24 @@ What it says, and does not:
 
 - **Long periods** are fourteen times commoner among the unlisted. That is what lists that grew from surveys of short-period stars would leave, so by itself it says nothing about the stars.
 
+## The southern sky, the same way
+
+The search of the northern sky (`tools/gaia_north.py`), run unchanged on the sky south of −5° with `SSY_SKY=south` (S9, 22 December 2026; kept in
+`south/`), beside the north's own counts (`north/picked.json`, `south/picked.json`):
+
+| | North | South |
+|---|---|---|
+| With a light curve in Gaia, G 10.5 to 14 | 2,533,401 | 3,470,643 |
+| Measured often enough | 2,368,401 | 3,295,591 |
+| Eclipsing, to Gaia | 37,764 | 44,804 |
+| With a good fit and eclipses of 0.1 mag or more | 19,969 | 23,453 |
+| Of those, not in VSX | 1,718 (8.6%) | 1,898 (8.1%) |
+| Odd light (the rarest 1 in 10,000 of like stars, each of four kinds) | 816 | 819 |
+| Odd light, not eclipsing to Gaia, not in VSX | 220 | 174 |
+
+The south is not a telescope's sky from Britain; it is searched so that the north's findings can be set against a sky not chosen for them. The
+odd lights' every measurement (`study`) is being read; the marks given to the north's unlisted pairs, and the north's later steps, come after.
+
 ## What this cannot say
 
 - **It finds few dips.** Of made-up 10-day dips of 0.2 mag that Gaia measured, the light score finds 4%, since eclipsing pairs fill its rarest
