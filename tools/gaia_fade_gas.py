@@ -49,7 +49,7 @@ def dated(star):
     """{transit_id: MJD} from Gaia's epoch radial velocities, as gaia_widths.py reads them."""
     from gaia_widths import neighbours
     from gaia_curves import GAIA_MJD
-    d = neighbours(star)
+    d = neighbours(int(star))
     k = d["source_id"] == int(star)
     return {int(i): float(t) + GAIA_MJD for i, t in zip(d["transit_id"][k], d["obs_time_rv"][k])}
 
