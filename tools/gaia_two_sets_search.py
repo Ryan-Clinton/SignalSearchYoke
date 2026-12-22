@@ -1,0 +1,76 @@
+"""Stars whose TESS dips settle no period: do they fall in two sets, each keeping a period of its own, as 1999901841509457536's did? (S10)
+
+    python tools/gaia_two_sets_search.py      data/analysis/gaia_overlap/fades/two_sets_search.json
+
+The test, fixed before it is run on any star but 1999901841509457536, where the way was found (22 December 2026):
+
+- **The stars:** every one in tess_periods.json with no settled period and 8 dips or more there.
+- **First set.** The phase coherence R = |mean of exp(2 pi i t / P)| of the dips' times over periods 0.5 to 30 days, steps of 0.00005 in frequency's
+  inverse; at the best P the dips within 0.05 of a turn of the mean phase are the first set.
+- **Second set.** The same over the dips left, if 4 or more.
+- **Chance.** For each set, its best R against the best R of 200 sets of the same count, drawn at random within the sectors TESS watched (tess.json),
+  each sector given as many as the star's dips there. A set **keeps a period** if its R beats 199 of the 200 and it holds 4 dips or more.
+- **Verdict.** **Two sets** if both keep a period and neither period is within 1% of 1, 2 or 3 times or a half or a third of the other;
+  **one set** if only the first does; **none** otherwise. 1999901841509457536 is run too, as a check that the way finds what it found by hand.
+"""
+import json
+
+import numpy as np
+
+from gaia_fades_period import HERE
+
+FEWEST, LEFT, NEAR, DRAWS = 8, 4, 0.05, 200
+P = np.arange(0.5, 30, 0.00005)
+F = 1 / P
+
+
+def best(t):
+    r = np.zeros(len(F))
+    for k in range(0, len(F), 20000):
+        r[k:k + 20000] = np.abs(np.exp(2j * np.pi * np.outer(F[k:k + 20000], t)).mean(1))
+    i = int(np.argmax(r))
+    return float(P[i]), float(r[i])
+
+
+def chance(times, windows, rng):
+    counts = [sum(a <= x <= b for x in times) for a, b in windows]
+    return [best(np.sort(np.concatenate([rng.uniform(a, b, n) for (a, b), n in zip(windows, counts) if n])))[1] for _ in range(DRAWS)]
+
+
+def kept(t, windows, rng):
+    period, r = best(t)
+    c = np.angle(np.exp(2j * np.pi * t / period).mean()) / (2 * np.pi)
+    phase = (t / period - c + 0.5) % 1 - 0.5
+    inside = np.abs(phase) < NEAR
+    beaten = sum(r > x for x in chance(t, windows, rng))
+    return {"period": period, "R": r, "dips": int(inside.sum()), "beats": beaten, "keeps": bool(beaten >= DRAWS - 1 and inside.sum() >= LEFT)}, t[~inside]
+
+
+def related(a, b):
+    return any(abs(a / (b * k) - 1) < 0.01 for k in (1, 2, 3, 1 / 2, 1 / 3))
+
+
+def main():
+    periods = json.loads((HERE / "tess_periods.json").read_text(encoding="utf-8"))
+    periods = periods.get("stars", periods)
+    tess = json.loads((HERE / "tess.json").read_text(encoding="utf-8"))
+    rng = np.random.default_rng(1)
+    out = {}
+    for s, v in periods.items():
+        if not isinstance(v, dict) or v.get("settled") or len(v.get("dips", [])) < FEWEST:
+            continue
+        t = np.sort(np.array([d[0] for d in v["dips"]]))
+        windows = [tuple(w["mjd"]) for w in tess[s]["watched"]]
+        first, rest = kept(t, windows, rng)
+        got = {"dips": len(t), "first": first}
+        if first["keeps"] and len(rest) >= LEFT:
+            got["second"], _ = kept(rest, windows, rng)
+        two = first["keeps"] and got.get("second", {}).get("keeps") and not related(first["period"], got["second"]["period"])
+        got["verdict"] = "two sets" if two else "one set" if first["keeps"] else "none"
+        out[s] = got
+        print(s, got["verdict"], first["period"], got.get("second", {}).get("period"), flush=True)
+    (HERE / "two_sets_search.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
