@@ -26,7 +26,8 @@ jobs:
       - run: python tests/integration_quickstart.py
 
   eclipse:
-    runs-on: ubuntu-latest
+    # Windows, where the report was made: on Linux its numbers come out differently (docs/next-work.md, S16)
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

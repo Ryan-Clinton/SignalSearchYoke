@@ -283,7 +283,9 @@ python tests/integration_eclipse_reproduce.py
 ```
 
 It ends `checksums right, and every number came out the same`, then `exit 0`: 85 seconds of checking here
-(22 December 2026), after the download. `--version 1.0` does the same for the first version. The files go in
+(22 December 2026), after the download. That holds on Windows, where the report was made. On Linux, with the same
+versions, 302 of its numbers come out differently (the giant's first eclipse 0.17 days later, inside its 0.54-day
+error); the script lists each one, and finding why is item S16 of [docs/next-work.md](docs/next-work.md). `--version 1.0` does the same for the first version. The files go in
 `data/reproduce/`; the steps that made the measurements, from Gaia DR4 to the frozen package, are in
 [docs/stellar-workflow.md](docs/stellar-workflow.md) and [docs/reproducing-results.md](docs/reproducing-results.md).
 

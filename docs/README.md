@@ -91,4 +91,4 @@ end of the searches so far, not a discovery.
 | 671116819282372608 | | an eclipsing pair of 4.413233 days, timed from a fade Gaia measured once | [gaia-fades.md](gaia-fades.md), [next-work.md](next-work.md) |
 | 1924613916658248448 | | named as unexplained, then withdrawn; an eclipsing pair of 52.67 days, asked of the telescope | [gaia-fades.md](gaia-fades.md), [telescope-targets.md](telescope-targets.md) |
 
-HD 215323, an eclipsing pair of 20.4975 days that TESS shows explains Gaia's fade, is in [gaia-fades.md](gaia-fades.md).
+HD 215323 (Gaia DR4 2001993868526631680), an eclipsing pair of 20.4975 days that TESS shows explains Gaia's fade, is in [gaia-fades.md](gaia-fades.md).
