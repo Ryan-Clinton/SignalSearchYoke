@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 286" width="820" height="286" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" role="img">
+<rect width="820" height="286" fill="#ffffff"/>
+<text x="16" y="28" fill="#191919" font-size="15" font-weight="600">Gaia DR4 stars north of −5°, brighter than G 14: the funnel (22 December 2026)</text>
+<text x="318" y="69" fill="#191919" text-anchor="end">With enough measurements to judge</text>
+<rect x="330" y="56" width="380.0" height="20" rx="4" fill="#257de0"/>
+<text x="718.0" y="70" fill="#191919">2,479,160</text>
+<text x="318" y="103" fill="#191919" text-anchor="end">of them single in Gaia&#x27;s images</text>
+<rect x="330" y="90" width="368.7" height="20" rx="4" fill="#257de0"/>
+<text x="706.7" y="104" fill="#191919">1,598,684</text>
+<text x="318" y="137" fill="#191919" text-anchor="end">that faded so</text>
+<rect x="330" y="124" width="245.9" height="20" rx="4" fill="#257de0"/>
+<text x="583.9" y="138" fill="#191919">13,720</text>
+<text x="318" y="171" fill="#191919" text-anchor="end">and not in VSX</text>
+<rect x="330" y="158" width="213.0" height="20" rx="4" fill="#257de0"/>
+<text x="551.0" y="172" fill="#191919">3,834</text>
+<text x="318" y="205" fill="#191919" text-anchor="end">and of no kind Gaia names</text>
+<rect x="330" y="192" width="175.3" height="20" rx="4" fill="#257de0"/>
+<text x="513.3" y="206" fill="#191919">892</text>
+<text x="318" y="239" fill="#191919" text-anchor="end">with a fade a second measurement confirms</text>
+<rect x="330" y="226" width="161.8" height="20" rx="4" fill="#257de0"/>
+<text x="499.8" y="240" fill="#191919">529</text>
+<text x="330" y="276" fill="#666666" font-size="12">Bar lengths on a logarithmic scale; the numbers are the counts.</text>
+</svg>

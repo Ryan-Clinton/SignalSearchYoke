@@ -6,6 +6,18 @@ date = 2026-12-22
 updated = 2026-12-22
 based_on = ["https://seti.berkeley.edu/opendata"]
 +++
+**Status:** The measured rates and controls are published research, from the report [Comparing radio-signal searches on Breakthrough Listen data](../comparing-searches/), version 1.13, [doi:10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150). The search of KIC 8462852's observation is from the project's record of 9 November 2026, and the diagnosis of the leftovers since is ongoing and marked. Independent research, not peer reviewed.
+
+## Key findings
+
+![What became of 72,555 hits in one Green Bank observation of KIC 8462852: 27,823 events, 27,423 called interference by the cadence test, 389 unconfirmed, 11 candidates, none left unexplained by the checks](figures/interference-funnel.svg)
+
+- **One whole observation:** KIC 8462852 (Tabby's star), Green Bank, 25 May 2017, 308 blocks: 72,555 hits, 27,823
+  events, 11 candidates, none left unexplained by the checks.
+- **Of the 11,** 2 were shown to be interference and 9 indicated to be; no technosignature is claimed.
+- **Control C**, a real cadence run as a control, gave 0.076 false candidates a block at S/N 30 (0.027 to 0.14).
+- **The 2016 session's satellite bands** are where the defences fail worst.
+
 ## What this page is
 
 A narrowband SETI search does not struggle to find signals. It finds tens of thousands in a single observation, and
@@ -40,7 +52,7 @@ Tabby's star, 308 blocks from 1818 to 2721 MHz, recorded on 9 November 2026
 
 Of the 11 candidates, the checks then in force showed 2 to be interference (the signal recurs at other targets and
 times) and indicated the other 9 (zero or very low drift with crowding, a listed band and crowding, the receiver's notch
-filter). No technosignature is claimed. Every candidate examined so far has turned out to be ours.
+filter). No technosignature is claimed. None of the 11 is left unexplained by the checks: 2 shown to be interference, 9 indicated to be.
 
 ## The first defence: the ON-OFF cadence test
 
@@ -264,6 +276,9 @@ For the measured results, cite the report they come from: Clinton, R. (2026). Co
 Breakthrough Listen data (Version 1.13). Zenodo. doi:[10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150).
 Control C's decision was first published in version 1.11 and made again from its package in version 1.12
 (doi:[10.5281/zenodo.24577702](https://doi.org/10.5281/zenodo.24577702)).
+
+
+Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/radio-interference.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
 
 ## References
 

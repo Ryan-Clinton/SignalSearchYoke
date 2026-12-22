@@ -6,6 +6,7 @@ updated = 2026-12-22
 author = "Ryan Clinton, independent researcher"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://doi.org/10.17909/t9-r086-e880"]
 +++
+**Status:** Four stars are published research (report version 1.1, [doi:10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507)); the pairs settled since are ongoing research, marked as such. Independent research, not peer reviewed.
 
 **Most stars that fade in Gaia's fourth data release fade because a companion star passes in front of them. This page
 is about those: the eclipsing binaries the SignalSearchYoke search has found from Gaia DR4 fades, how each was
@@ -214,15 +215,15 @@ The [version 1.1 record on Zenodo](https://zenodo.org/records/25485507) holds, f
 
 | File | What it holds |
 |---|---|
-| `measurements.csv` | every ASAS-SN measurement used in the fits, as magnitudes from the star's usual |
-| `eclipses.csv` | each eclipse's epoch (BJD TDB and HJD UTC), period, depth, length and flat floor, with errors |
-| `giant_eclipses_timed_alone.csv` | the giant's eclipses timed one by one |
-| `predicted.csv` | the predicted eclipses of all four to the end of 2029, and the giant's in 2030 |
-| `results.json` | every number in the report |
-| `gaia.json` | the rows of Gaia DR4 used |
+| [`measurements.csv`](https://zenodo.org/records/25485507/files/measurements.csv?download=1) | every ASAS-SN measurement used in the fits, as magnitudes from the star's usual |
+| [`eclipses.csv`](https://zenodo.org/records/25485507/files/eclipses.csv?download=1) | each eclipse's epoch (BJD TDB and HJD UTC), period, depth, length and flat floor, with errors |
+| [`giant_eclipses_timed_alone.csv`](https://zenodo.org/records/25485507/files/giant_eclipses_timed_alone.csv?download=1) | the giant's eclipses timed one by one |
+| [`predicted.csv`](https://zenodo.org/records/25485507/files/predicted.csv?download=1) | the predicted eclipses of all four to the end of 2029, and the giant's in 2030 |
+| [`results.json`](https://zenodo.org/records/25485507/files/results.json?download=1) | every number in the report |
+| [`gaia.json`](https://zenodo.org/records/25485507/files/gaia.json?download=1) | the rows of Gaia DR4 used |
 | `hlsp_qlp_tess_ffi_*.fits` | MIT's TESS light curves of the three shorter pairs, the latest version of each sector |
-| `earlier_catalogues.tsv` | Kostov and others' and IJspeert and others' rows for those three |
-| `SignalSearchYoke-source-79a13a0.zip` | the code at the commit the report was made from, with checksums and licences |
+| [`earlier_catalogues.tsv`](https://zenodo.org/records/25485507/files/earlier_catalogues.tsv?download=1) | Kostov and others' and IJspeert and others' rows for those three |
+| [`SignalSearchYoke-source-79a13a0.zip`](https://zenodo.org/records/25485507/files/SignalSearchYoke-source-79a13a0.zip?download=1) | the code at the commit the report was made from, with checksums and licences |
 
 [`tools/eclipse_report.py`](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/tools/eclipse_report.py) made
 it, and its `check` works every number out again from the files. The ongoing work's tools, from
@@ -235,6 +236,8 @@ are in the repository, in the order
 [checking eclipses with TESS](../tess-eclipse-checks/) · [the fading-star search](../gaia-dr4-fading-stars/) ·
 [the eclipses to watch in 2027](../observing-2027/) · [the SignalSearch front page](../)
 
+The Zenodo records are under the Creative Commons Attribution 4.0 licence (CC BY 4.0): reuse them with credit to the record.
+
 ## How to cite this page
 
 Clinton, R. (2026). Eclipsing binaries found from Gaia DR4 fades, confirmed with ASAS-SN and TESS. SignalSearchYoke,
@@ -244,6 +247,9 @@ ryanclinton.uk. https://ryanclinton.uk/astro/signalsearch/eclipsing-binaries-gai
 For the four published stars, cite the report: Clinton, R. (2026). *Four eclipsing binary stars characterised with
 Gaia DR4 and ASAS-SN, one with a 4.3-year period*, version 1.1. Zenodo.
 [https://doi.org/10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507)
+
+
+Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/eclipsing-binaries-gaia-dr4.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
 
 ## References
 

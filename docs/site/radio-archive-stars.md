@@ -6,6 +6,7 @@ date = 2026-12-22
 updated = 2026-12-22
 based_on = ["https://gea.esac.esa.int/archive/", "https://seti.berkeley.edu/opendata", "https://asas-sn.osu.edu/"]
 +++
+**Status:** Ongoing research: not yet in a published report; counts as of 22 December 2026. No star's radio recording has yet been searched for this work. Independent research, not peer reviewed.
 
 SignalSearchYoke has two halves: a search of Breakthrough Listen's open radio recordings for narrowband signals, and a
 search of Gaia's fourth data release (DR4) for stars that behave in ways that are hard to explain. This page is where
@@ -245,6 +246,9 @@ December 2026).
 This page describes ongoing work and is not a deposited report. The radio search it would use is measured in
 *Comparing radio-signal searches on Breakthrough Listen data*, version 1.13,
 [doi:10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150).
+
+
+Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/radio-archive-stars.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
 
 ## References
 

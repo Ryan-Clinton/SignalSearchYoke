@@ -6,9 +6,10 @@ updated = 2026-12-22
 author = "Ryan Clinton, independent researcher"
 based_on = ["https://doi.org/10.17909/t9-r086-e880", "https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/"]
 +++
+**Status:** The method and its tests; the four published stars' TESS timings are from the report version 1.1, [doi:10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507); the rest is ongoing research. Independent research, not peer reviewed.
 
 **Gaia caught a star fading. Was it an eclipse, and if so, whose? TESS, which watches
-the sky all the time rather than on a few passes, can answer both. This page is how SignalSearchYoke uses TESS to test
+each patch of sky it observes for weeks at a time, with gaps between, rather than on a few passes, can often answer both. This page is how SignalSearchYoke uses TESS to test
 eclipsing binaries found from Gaia DR4 fades: finding the period, timing the eclipses to the minute, and locating the
 star that dims in TESS's pixels, with the checks that say how far each step can be trusted.**
 
@@ -22,8 +23,8 @@ steps 9 to 13.
 ## Why TESS
 
 Gaia passes a star about 86 times in the years it watched, in pairs, so four in five dips of 10 days go by unseen. A
-fade Gaia did catch is a moment, not a light curve. Surveys that look every few nights (ASAS-SN, ZTF) or all the time
-(TESS) are what turn a moment into an eclipse with a period. TESS's light has two things the ground surveys lack: it
+fade Gaia did catch is a moment, not a light curve. Surveys that look every few nights (ASAS-SN, ZTF) or for weeks at a
+time (TESS, in the sectors it observed) are what turn a moment into an eclipse with a period. TESS's light has two things the ground surveys lack: it
 watches without the nightly gaps, so an eclipse can be seen whole, and its images can be taken apart pixel by pixel.
 
 Its weakness is the pixel itself. **A TESS pixel is 21 arcseconds wide**, so the light in it can belong to several
@@ -220,6 +221,8 @@ for the ongoing work are in the repository's tools, linked above, with their tes
 [TYC 3625-1772-1](../tyc-3625-1772-1/) · [reproducing the research](../reproducing-the-research/) ·
 [the SignalSearch front page](../)
 
+The Zenodo records are under the Creative Commons Attribution 4.0 licence (CC BY 4.0): reuse them with credit to the record.
+
 ## How to cite this page
 
 Clinton, R. (2026). Checking Gaia DR4 eclipsing binaries with TESS: eclipse timing and pixel-level source location.
@@ -229,6 +232,9 @@ December 2026).
 For the published TESS timings, cite the report: Clinton, R. (2026). *Four eclipsing binary stars characterised with
 Gaia DR4 and ASAS-SN, one with a 4.3-year period*, version 1.1. Zenodo.
 [https://doi.org/10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507)
+
+
+Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/tess-eclipse-checks.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
 
 ## References
 

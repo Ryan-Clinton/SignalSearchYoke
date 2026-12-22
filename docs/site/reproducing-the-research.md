@@ -5,6 +5,8 @@ author = "Ryan Clinton, independent researcher"
 date = 2026-12-22
 updated = 2026-12-22
 +++
+**Status:** About the published reports and their deposits; how they come out on other computers as of 22 December 2026. Independent research, not peer reviewed.
+
 ## What this page is
 
 Every number in SignalSearchYoke's published reports is read from a record, never typed, and each published version is
@@ -226,6 +228,8 @@ Each Zenodo record can be downloaded whole, and each file's checksum is in its `
 The radio observations themselves are Breakthrough Listen's, in its [Open Data Archive](https://seti.berkeley.edu/opendata);
 the stellar measurements are ESA's Gaia DR4, ASAS-SN Sky Patrol and TESS through MAST, credited in the report.
 
+The Zenodo records are under the Creative Commons Attribution 4.0 licence (CC BY 4.0): reuse them with credit to the record.
+
 ## Found something wrong?
 
 Corrections to a published report are prepared as a new version beside the old, with a note of what changed and whether
@@ -252,6 +256,9 @@ Cite a result by the report it comes from:
   doi:[10.5281/zenodo.25430223](https://doi.org/10.5281/zenodo.25430223)
 
 For the software itself, [CITATION.cff](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/CITATION.cff).
+
+
+Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/reproducing-the-research.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
 
 ## References
 

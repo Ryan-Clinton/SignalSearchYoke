@@ -6,6 +6,7 @@ date = 2026-12-22
 updated = 2026-12-22
 based_on = ["https://seti.berkeley.edu/opendata"]
 +++
+**Status:** Published research: from the report [Comparing radio-signal searches on Breakthrough Listen data](../comparing-searches/), version 1.13, [doi:10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150). Independent research, not peer reviewed.
 
 ## Why plant signals at all
 
@@ -263,6 +264,8 @@ manifest gives every record's SHA-256 and size. With the package unpacked, the s
 records alone with `python tools/independent_injection.py tables` (and `--draw 2`, `--draw 3`), as the
 [reproducing guide](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/reproducing-results.md) says.
 
+The Zenodo records are under the Creative Commons Attribution 4.0 licence (CC BY 4.0): reuse them with credit to the record.
+
 ## How to cite this page
 
 Clinton, R. (2026). Synthetic signal injection for testing SETI pipelines: planting signals in Breakthrough Listen data,
@@ -271,6 +274,9 @@ checked with setigen. SignalSearchYoke, ryanclinton.uk. <https://ryanclinton.uk/
 
 For the results themselves, cite the report: Clinton, R. (2026). Comparing radio-signal searches on Breakthrough Listen
 data (Version 1.13). Zenodo. <https://doi.org/10.5281/zenodo.24709150>
+
+
+Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/injecting-signals.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
 
 ## References
 

@@ -6,6 +6,19 @@ date = 2026-12-22
 updated = 2026-12-22
 based_on = ["https://seti.berkeley.edu/opendata"]
 +++
+**Status:** Published research: from the report [Comparing radio-signal searches on Breakthrough Listen data](../comparing-searches/), version 1.13, [doi:10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150). Results found since are marked as such. Independent research, not peer reviewed.
+
+## Key findings
+
+- **2017 session, at matched false-candidate rates:** of 13,310 planted signals, this search found 4,520 at 0.068
+  false candidates a block (0.023 to 0.13); turboSETI 442 at 0.049 (0 to 0.13); BLISS's hits through this search's
+  ON-OFF test 4,048 at 0.052 (0.0065 to 0.12).
+- **BLISS as its own pipeline** reaches no cut with 0.1 false candidates a block: its lowest is 4.54, at 100.
+- **2016 session, fixed in advance:** both searches failed the limit of 0.1 a block (this search 39.1, 13.6 to 69.2).
+  The failure is reported as the result.
+- **2019 session, chosen by rule:** 2,404 of 7,040 planted signals against turboSETI's 247.
+- **What this does not show:** three sessions from one telescope do not show better sensitivity in general, and the
+  false-candidate rate is a wrong-cadence control rate, not a calibrated false-alarm probability.
 
 ## What this page is
 
@@ -270,6 +283,8 @@ record's SHA-256 and size. Unpacked, the tables are made again from the records 
 (`python matched.py tables KIC8462852`, `python tools/operating_points.py`), as
 [reproducing-results.md](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/reproducing-results.md) says.
 
+The Zenodo records are under the Creative Commons Attribution 4.0 licence (CC BY 4.0): reuse them with credit to the record.
+
 ## How to cite this page
 
 Clinton, R. (2026). turboSETI vs BLISS: narrowband SETI pipelines compared on Breakthrough Listen data. SignalSearchYoke,
@@ -277,6 +292,9 @@ ryanclinton.uk. <https://ryanclinton.uk/astro/signalsearch/turboseti-bliss-compa
 
 For the results themselves, cite the report: Clinton, R. (2026). Comparing radio-signal searches on Breakthrough Listen
 data (Version 1.13). Zenodo. <https://doi.org/10.5281/zenodo.24709150>
+
+
+Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/turboseti-bliss-comparison.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
 
 ## References
 

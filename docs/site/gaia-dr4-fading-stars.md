@@ -6,8 +6,9 @@ date = 2026-12-22
 updated = 2026-12-22
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://www.ztf.caltech.edu/", "https://doi.org/10.17909/t9-r086-e880"]
 +++
+**Status:** Ongoing research: not yet in a published report; counts as of 22 December 2026. Independent research, not peer reviewed.
 
-Gaia's fourth data release (DR4, 2 December 2026) gives every star's brightness measurements one by one. Hidden in
+Gaia's fourth data release (DR4, 2 December 2026) gives, for the stars it released them for, each brightness measurement one by one (its epoch photometry). Hidden in
 them are stars that dimmed. Most dim for ordinary reasons: a companion star passing in front, a known kind of
 variable, a fault in the measurement. This search is for the few left once all of those have been tried. It began on
 20 December 2026 and is ongoing: what follows is the method, how it was tested, and where the counts stood on 22
@@ -18,11 +19,24 @@ The working record, every step and correction in order, is
 words for how sure a result is, are in
 [stellar-workflow.md](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/stellar-workflow.md).
 
+
+## Key findings
+
+![The funnel of the Gaia DR4 fading-star search: 2,479,160 stars with enough measurements, 1,598,684 single in Gaia's images, 13,720 that faded by the rules, 3,834 not in VSX, 892 of no kind Gaia names, and 529 with a fade a second measurement confirms](figures/gaia-funnel.svg)
+
+- **The funnel:** 2,479,160 stars with enough measurements, down to 892 that faded by fixed rules and that neither VSX
+  nor Gaia names; 529 of them have a fade a second Gaia measurement confirms.
+- **The rules were tested** on ordinary stars with nothing added (0.8% pass the first rule) and on fades planted in
+  real light curves.
+- **As of 22 December 2026,** 114 short fades and 35 long ones are not explained by the searches so far, which is
+  not a discovery: it is where the searches stop.
+- **Ranking stars by rarity** mostly finds eclipsing binaries: of the 489 it called oddest by fading, 451.
+
 ## Why ranking stars by rarity finds eclipsing binaries
 
 The obvious way to look for strange stars is to rank each by how rarely stars like it fade as far. This project tried
 that first, and it does not find a star like Tabby's star (KIC 8462852). Of the 489 stars that ranking called oddest
-by fading, 451 are eclipsing binaries to Gaia: the rarest places in the distribution are full of them.
+by fading, 451 are eclipsing binaries to Gaia: in the stars this search reads, the rarest places in the distribution are full of them.
 
 It also misses the events it was meant to find: with made-up dips put into real stars' measurements, it found 4% of
 the 10-day dips of 0.2 mag that Gaia measured. A trial on Tabby's star showed the same from the other side: Gaia has
@@ -247,6 +261,9 @@ ryanclinton.uk. https://ryanclinton.uk/astro/signalsearch/gaia-dr4-fading-stars/
 This page describes ongoing work and is not a deposited report. The published report it links to: *Four eclipsing
 binary stars characterised with Gaia DR4 and ASAS-SN*, version 1.1,
 [doi:10.5281/zenodo.25485507](https://doi.org/10.5281/zenodo.25485507).
+
+
+Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/gaia-dr4-fading-stars.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
 
 ## References
 

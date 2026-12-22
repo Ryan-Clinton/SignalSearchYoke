@@ -6,9 +6,11 @@ date = 2026-12-22
 updated = 2026-12-22
 based_on = ["https://seti.berkeley.edu/opendata"]
 +++
+**Status:** The method of the published radio search; its measured results are from the report version 1.13, [doi:10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150). Independent research, not peer reviewed.
+
 ## What this page is
 
-A transmitter on another world would most likely show up in a radio telescope's spectrum as a tone: power in one very
+The kind of signal this search is built for is a narrowband tone from a transmitter on another world: power in one very
 narrow channel, sliding steadily in frequency as its planet turns and moves. Searching for that slide, the Doppler
 drift, is the core of a narrowband SETI search. This page explains how SignalSearchYoke's search does it, step by step,
 with the module that does each step, and how it differs from the two published pipelines it has been measured against,
@@ -268,6 +270,9 @@ published 22 December 2026)
 
 For the measured results, cite the report they come from: Clinton, R. (2026). Comparing radio-signal searches on
 Breakthrough Listen data (Version 1.13). Zenodo. doi:[10.5281/zenodo.24709150](https://doi.org/10.5281/zenodo.24709150)
+
+
+Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/doppler-drift-search.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
 
 ## References
 

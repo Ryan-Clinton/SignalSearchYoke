@@ -6,6 +6,8 @@ updated = 2026-12-22
 author = "Ryan Clinton, independent researcher"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://doi.org/10.17909/t9-r086-e880"]
 +++
+**Status:** Predictions from published research (the giant 1983808186729549696) and ongoing research (the other stars), as of 22 December 2026. Independent research, not peer reviewed.
+
 ## Why these stars
 
 Archives show what a star did; a telescope shows what it does next. The SignalSearchYoke star search reads Gaia DR4's
@@ -162,6 +164,9 @@ binaries. SignalSearchYoke, ryanclinton.uk. https://ryanclinton.uk/astro/signals
 
 The March 2027 eclipse is from the published report: Four eclipsing binary stars characterised with Gaia DR4 and
 ASAS-SN, version 1.1, doi:10.5281/zenodo.25485507 (version 1.0, doi:10.5281/zenodo.25430223).
+
+
+Every version of this page's source, with its date: [its history on GitHub](https://github.com/Ryan-Clinton/SignalSearchYoke/commits/main/docs/site/observing-2027.md). The GitHub links on this page follow the current version; a published report's own commit and tag are in [reproducing the research](../reproducing-the-research/).
 
 ## References
 
