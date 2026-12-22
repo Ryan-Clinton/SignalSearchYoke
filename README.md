@@ -294,7 +294,8 @@ and rounding picks which. The giant's numbers all move by under half their error
 computer and gives that range; `--draft` works it out with this checkout's code from 1.1's measurements and compares each number with
 the draft's `results.json`, holding each to a twentieth of its own error (counts exactly, and each other kind as `eclipse_report.py`
 names it). Worked out on this PC under Windows and under Linux, every number agrees within those (22 December 2026); on GitHub's
-machines it is still to be run, and is awaiting independent verification. `--version 1.0` does the same for the first version. The files go in
+Windows and Linux machines it passes too (run 51047319381), with two allowances named and measured: the giant's shallow eclipse, which rests on
+one eclipse, and 519576350012736640, whose eclipses have no measurement in their bottoms, may move a fifth. It awaits independent verification. `--version 1.0` does the same for the first version. The files go in
 `data/reproduce/`; the steps that made the measurements, from Gaia DR4 to the frozen package, are in
 [docs/stellar-workflow.md](docs/stellar-workflow.md) and [docs/reproducing-results.md](docs/reproducing-results.md).
 
