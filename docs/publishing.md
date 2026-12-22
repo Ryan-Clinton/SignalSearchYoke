@@ -25,11 +25,17 @@ the radio packages, `docs/reproducing-results.md`.
 
 **The radio report's page on the site has no DOI** (checked 22 December 2026): its posted header never carried one, so
 the site's "How to cite" gives the page's address, there is no `citation_doi`, and 1.12 and 1.13 show no DOI in its
-list of versions (the DOI is only in the text). The header with both DOIs is ready in the posting folder
-(`publish/findings/comparing-searches/report.md`); the text, PDFs and version are unchanged. It is posted on Ryan's go.
-The site's own code (its front page, which describes only the radio search, and a data source written into every
-report's metadata as Breakthrough Listen's, the eclipse report's included) is the ryanclinton.uk project's, and the
-wording proposed for that front page is in [website-overview.md](website-overview.md).
+list of versions (the DOI is only in the text). The header with both DOIs, and `based_on` naming Breakthrough Listen's
+archive as its data, is ready in the posting folder (`publish/findings/comparing-searches/report.md`); the text, PDFs
+and version are unchanged. It is posted on Ryan's go.
+
+**The site's side**, changed by the ryanclinton.uk project on 22 December 2026 (its commit f09cbce) and checked on the
+live pages: the section's front page no longer describes only the radio search, links the repository, docs/README.md and
+reproducing-results.md, and folds each report's older versions; each `##` heading of a report has an anchor, and long
+reports a contents list; a report's data source (schema.org `isBasedOn`) comes from its header's optional `based_on`,
+where every report had been given Breakthrough Listen's archive, so each report's next post carries its own (the eclipse
+report's: Gaia's archive, ASAS-SN and TESS's QLP light curves). Search Console has the three pages indexed. The fuller
+front-page wording proposed in [website-overview.md](website-overview.md) waits for Ryan's go.
 
 A correction to a published report is prepared without asking, as a new version beside the old with a note of what
 changed and whether the conclusions hold, and is reviewed before anything goes on the site or Zenodo. Each deposit

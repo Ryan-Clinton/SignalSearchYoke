@@ -1,8 +1,9 @@
 # The SignalSearch section of ryanclinton.uk: proposed overview
 
-A draft, for review. **Nothing here is on the site.** The section's front page
-(<https://ryanclinton.uk/astro/signalsearch/>) still describes only the radio search, though since 21 December 2026 it
-also holds the eclipsing-binary report. Below is the wording proposed to replace that introduction. The site's code is
+A draft, for review. **Nothing here is on the site.** Until 22 December 2026 the section's front page
+(<https://ryanclinton.uk/astro/signalsearch/>) described only the radio search, though since 21 December it also holds
+the eclipsing-binary report; it now carries a neutral line naming no one half, links to the repository, and folds older
+versions ([publishing.md](publishing.md)). Below is the fuller wording proposed for it. The site's code is
 the ryanclinton.uk project's to change, and the wording goes live only on Ryan's go. Every number is read from
 [status.md](status.md) as `tools/status.py` wrote it on 22 December 2026, 08:55 UTC, and would be refreshed from it
 whenever the page is rebuilt, never typed in.
