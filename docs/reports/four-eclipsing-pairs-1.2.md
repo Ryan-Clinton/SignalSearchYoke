@@ -3,7 +3,7 @@ title = "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, on
 summary = "Periods and both eclipses of four eclipsing binaries from Gaia DR4 and ASAS-SN, one a giant eclipsed every 4.3 years, next in March 2027."
 version = "1.2"
 date = 2026-12-22
-commit = "9c894d4beacc"
+commit = "b8248fbc9b03"
 pdf = "report-v1.2.pdf"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://doi.org/10.17909/t9-r086-e880"]
 
@@ -24,7 +24,7 @@ doi = "10.5281/zenodo.25485507"
 [[revisions]]
 version = "1.2"
 date = 2026-12-22
-note = "Gives the depth of 519576350012736640's first eclipse as the range its measurements hardly tell apart, 0.58 to 0.65 mag, where 1.1 gave 0.61 ± 0.02: none falls in the eclipse's bottom, so a flat floor and a pointed one fit as well, and the fit stopped between them where rounding left it. Each fit is now settled the same way on any computer, which moves that star's second depth and both its floors by under nine tenths of their errors, every other date, period and prediction by under a fifth of its error, and the other depths and floors by under three tenths; says what the check holds to on another computer. No conclusion changes. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the stars: the author's telescope has measured the giant once since, a measurement not used."
+note = "Gives the depth of 519576350012736640's first eclipse as the range its measurements hardly tell apart, 0.58 to 0.65 mag, where 1.1 gave 0.61 ± 0.02: none falls in the eclipse's bottom, so a flat floor and a pointed one fit as well, and the fit stopped between them where rounding left it. Each fit is now settled by fixed steps where several fit alike, which moves that star's second depth and both its floors by under nine tenths of their errors, every other date, period and prediction by under a fifth of its error, and the other depths and floors by under three tenths; says what the check holds to on another computer. No conclusion changes. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the stars: the author's telescope has measured the giant once since, a measurement not used."
 pdf = "report-v1.2.pdf"
 +++
 **DRAFT of version 1.2, not published or deposited: it awaits review. The published version is 1.1.**
@@ -95,7 +95,7 @@ The columns count nights with a measurement within 16 days of the middle. No dee
 within 15 days of it, none used in the prediction. On the only one due well inside the eclipse, 2 December 2022, the star was down by 0.058 mag, where 0.058 ± 0.012 was predicted. Over all 8 nights the squared misfit, in standard errors, is
 4 for the prediction and 37 for no eclipse. This rests mostly on one night, so it supports the prediction without proving it. March 2027 is the full test.
 
-**No shorter period fits.** If the true period were 1556 days divided by a whole number, up to 78, deep eclipses would have fallen between those seen. For every one of those, at least one such window had three nights or more due well inside it, and no fading.
+**None of the shorter periods tried fits.** If the true period were 1556 days divided by a whole number, up to 78, deep eclipses would have fallen between those seen. For every one of those, at least one such window had three nights or more due well inside it, and no fading.
 
 **Gaia's orbit is close, but does not match within the errors.** From the star's movement and velocity Gaia finds 1,578 ± 11 days, eccentricity 0.54, seen at 91.4 ± 1.6 degrees, where 90 is edge-on. An eclipse is what such an orbit should give. But its
 period is 22 ± 11 days longer than the eclipses', and it has the stars cross 11.5 ± 3.2 days after the deep eclipse and 15.1 ± 4.6 days before the shallow one. With the shape fitted here, errors taken as normal,
@@ -137,7 +137,7 @@ the error being both together. Depths are in TESS's red light, and include any n
 
 The six fitted middles agree with ASAS-SN's ephemerides within 0.6 nominal combined errors. Each of the 72 timed eclipses was also compared by itself with
 ASAS-SN's ephemeris: 72 are within 2 nominal combined errors of it, and the furthest is 1.9 away. The errors are combined as if independent, though ASAS-SN's epoch and period errors may be correlated. TESS's periods agree with ASAS-SN's within
-1.2 errors, and their errors are 2 to 8 times smaller (the table). The depth's error is from the
+1.2 errors, and their errors are 1.5 to 7.6 times smaller (the table). The depth's error is from the
 scatter of the eclipses timed. In TESS's red light the deeper eclipse of 519576350012736640 is the second: 0.668 ± 0.012 mag against 0.579 ± 0.007,
 and so in 4 of the 4 sectors that saw both kinds. That is in TESS's band; ASAS-SN's green light alone did not settle it.
 
@@ -190,13 +190,13 @@ The dates of all four to the end of 2029, and the giant's in 2030, are in `predi
 This is a draft: nothing of it is deposited, and the record below is what a deposit would hold.
 
 - `measurements.csv`: every ASAS-SN measurement used in the fits, as magnitudes from the star's usual. `gaia.json`: the rows of Gaia DR4 used.
-- `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables.
+- `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables; `eclipses.csv`'s `depth_min_mag` and `depth_max_mag` are the range of depths the measurements hardly tell apart, not a confidence interval.
 - `hlsp_qlp_tess_ffi_*.fits`: MIT's light curves from TESS of the three shorter pairs, as MAST serves them, the latest version of each sector.
 - `earlier_catalogues.tsv`: the rows of Kostov and others' and IJspeert and others' catalogues for those three, as VizieR gives them.
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
 - `SignalSearchYoke-source-COMMIT.zip`: the source code at the commit below, made by `git archive` with the package, so its checksum is listed too.
 
-All of it was made in one run by `tools/eclipse_report.py` at commit 9c894d4beacc of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone, and on the computer it was made on every number comes out the same. On another, the fits made again to eclipses drawn at random can stop at other points where several fit equally, so `check --elsewhere` holds each number to what that can move: errors to a quarter of themselves, dates and periods of over 1,000 days to 0.01 days, counts to 2 in 100 and the rest to 1 part in 1,000. The stars were chosen with `tools/gaia_north.py`.
+All of it was made in one run by `tools/eclipse_report.py` at commit b8248fbc9b03 of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone, and on the computer it was made on every number comes out the same. On another, the fits made again to eclipses drawn at random can stop at other points where several fit equally, so `check --elsewhere` holds each number to what that can move, by limits fixed before: counts exactly; a number given with an error to a twentieth of that error (a fifth for 519576350012736640, whose measurements miss the bottom of both eclipses, so its fits have two near-equal floors); errors and other spreads of fits to a twentieth of themselves (a fifth for the giant's shallow eclipse, which rests on one eclipse, and for 519576350012736640); and any other number to a millionth or to 1 part in 1,000, whichever is less. `check` also refuses a package with a file missing, changed or not listed in `SHA256SUMS.txt`, a source zip not of the commit below, or tables that are not `results.json`'s. The stars were chosen with `tools/gaia_north.py`.
 
 ## How this was made
 
