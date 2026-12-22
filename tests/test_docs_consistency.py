@@ -76,6 +76,15 @@ class Maintained(unittest.TestCase):
         absent = [p.name for p in sorted((ROOT / "docs").glob("*.md")) if p.name not in text]
         self.assertEqual(absent, [], "add each to the table in docs/architecture.md")
 
+    def test_every_doc_is_utf8(self):
+        bad = []
+        for p in sorted((ROOT / "docs").glob("*.md")) + [ROOT / "README.md"]:
+            try:
+                p.read_bytes().decode("utf-8")
+            except UnicodeDecodeError as e:
+                bad.append(f"{p.name}: byte {e.start}")
+        self.assertEqual(bad, [])
+
     def test_handover_is_marked_historical(self):
         self.assertIn("**Historical.**", _text("HANDOVER.md")[:400])
 
