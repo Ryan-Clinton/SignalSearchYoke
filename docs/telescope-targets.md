@@ -139,7 +139,7 @@ measurement agree on it:**
 - **Its light.** ASAS-SN saw it fade by 0.26 mag for 13 days in October 2017, January 2022 and April 2026, and by 0.10 mag for 16 days in
   between, in August and September 2018. Each deep fading was timed by itself, at BJD 2458048.72 ± 0.54, 2459604.78 ± 0.63 and 2461160.99 ± 0.29:
   **1,556.1 ± 0.3 days** apart. The shallow one was seen well only in 2018. From that and the deep ones' period it was due again on 7 December 2022: the one night well inside it, 2 December, was
-  down by 0.058 mag where 0.059 ± 0.013 was expected, with the 2022 nights kept out of the fit. (Earlier versions gave the period to ± 0.12 and then ± 0.2, which was too sure.)
+  down by 0.058 mag where 0.058 ± 0.012 was expected (report 1.2; 1.1 had 0.059 ± 0.013), with the 2022 nights kept out of the fit. (Earlier versions gave the period to ± 0.12 and then ± 0.2, which was too sure.)
 - **Its motion.** Gaia, from its path and its velocity together, finds an orbit of 1,578 ± 11 days, eccentricity 0.54, seen
   at 91.4 ± 1.6 degrees, which is edge-on. Its two stars should cross at MJD 58060 ± 5 and 58349 ± 7; the fadings were at 58048.4 and
   58364.1.
@@ -148,7 +148,7 @@ measurement agree on it:**
 has this star and star 6, 519576350012736640, each as a single unconfirmed event with no eclipse period. It gives Gaia's orbit beside this star without
 linking the two. Its SIMBAD check of 16 December found nothing at star 6; this star was not checked. Any report of either must cite it.
 
-**The two do not agree within their errors.** Gaia's period is 22 ± 11 days longer, and its orbit has the stars cross 11.6 ± 3.2 days after the deep eclipse and 15.0 ± 4.6 days before the
+**The two do not agree within their errors.** Gaia's period is 22 ± 11 days longer, and its orbit has the stars cross 11.5 ± 3.2 days after the deep eclipse and 15.1 ± 4.6 days (report 1.2) before the
 shallow one. Together that has a nominal probability of about 0.00005, taking the errors as normal with the correlations Gaia gives; errors neither side has allowed for would make it less remarkable. (Earlier versions took the errors as independent and called the two compatible.) The cause is not
 known; Gaia's data cover only about one and a quarter turns. The eclipses give the better period.
 
@@ -164,8 +164,8 @@ an eclipse timed in its own right, and gave ± 14 hours, which was too sure.)
 
 | Eclipse | Begins | Middle | Ends |
 |---|---|---|---|
-| **Shallow, 0.10 mag** | 3 or 4 March 2027 | 12 March, about 06:40 ± 22 hours | 20 March |
-| Deep, 0.26 mag | 27 July 2030 | 3 August, about 15:00 ± 12 hours | 10 August |
+| **Shallow, 0.10 mag** | 3 March 2027, about 20:00 | 12 March, about 05:50 ± 21 hours (report 1.2) | 20 March, about 15:30 |
+| Deep, 0.26 mag | 27 July 2030 | 3 August, about 13:40 ± 14 hours (report 1.2) | 10 August |
 
 **To watch in March 2027:** one short set of frames every clear night from 4 to 20 March, before dawn, when the star is 34 to 36 degrees up
 in the north-east. A missed night costs little. **First, several nights outside eclipse**, in the evenings of December and
