@@ -1,5 +1,5 @@
 {
- "commit": "fae0582e42df",
+ "commit": "36efc43bf854",
  "star": "469659419765261312",
  "measurements": 1056,
  "nights_or_visits_faded": 19,
@@ -53,55 +53,82 @@
    "which": "main",
    "bjd": 57803.674821463865,
    "verdict": "observed",
-   "measurements_at_half_depth": 4
+   "inside": 5,
+   "due_half_depth": 4,
+   "faded": 4,
+   "against": 0
   },
   {
    "which": "main",
    "bjd": 58708.30409705049,
    "verdict": "observed",
-   "measurements_at_half_depth": 4
+   "inside": 6,
+   "due_half_depth": 4,
+   "faded": 2,
+   "against": 0
   },
   {
    "which": "main",
    "bjd": 59612.933372637104,
    "verdict": "observed",
-   "measurements_at_half_depth": 3
+   "inside": 5,
+   "due_half_depth": 3,
+   "faded": 3,
+   "against": 0
   },
   {
    "which": "main",
    "bjd": 60517.56264822373,
    "verdict": "observed",
-   "measurements_at_half_depth": 2
+   "inside": 3,
+   "due_half_depth": 2,
+   "faded": 2,
+   "against": 0
   },
   {
    "which": "other",
    "bjd": 57598.7615100514,
    "verdict": "observed",
-   "measurements_at_half_depth": 2
+   "inside": 3,
+   "due_half_depth": 2,
+   "faded": 2,
+   "against": 0
   },
   {
    "which": "other",
    "bjd": 58503.390785638025,
    "verdict": "too little",
-   "measurements_at_half_depth": 1
+   "inside": 5,
+   "due_half_depth": 1,
+   "faded": 0,
+   "against": 0
   },
   {
    "which": "other",
    "bjd": 59408.02006122464,
    "verdict": "too little",
-   "measurements_at_half_depth": 2
+   "inside": 3,
+   "due_half_depth": 2,
+   "faded": 0,
+   "against": 0
   },
   {
    "which": "other",
    "bjd": 60312.649336811264,
    "verdict": "observed",
-   "measurements_at_half_depth": 3
+   "inside": 6,
+   "due_half_depth": 3,
+   "faded": 2,
+   "against": 0
   },
   {
    "which": "other",
    "bjd": 61217.27861239788,
    "verdict": "not measured",
-   "measurements_at_half_depth": 0
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "against": 0
   }
  ],
  "ahead": [
@@ -173,5 +200,40 @@
     "inclination_error": ""
    }
   ]
+ },
+ "left_out": [
+  [
+   58718.63504775218,
+   0.19250913924961746,
+   0.08284361687062795,
+   0.0,
+   true
+  ],
+  [
+   58768.25881763152,
+   0.18095985251150148,
+   0.09940892338965775,
+   0.0,
+   false
+  ]
+ ],
+ "left_out_fades": 2,
+ "with_left_out": {
+  "period": 904.629383295161,
+  "next_bjd": 61422.192219552126,
+  "next_error_days": 0.7377837150116476,
+  "shift_hours": 0.007097802765201777
+ },
+ "rivals": {
+  "1/2": {
+   "measured": 8,
+   "against": 4,
+   "faded": 0
+  },
+  "1/3": {
+   "measured": 14,
+   "against": 10,
+   "faded": 0
+  }
  }
 }

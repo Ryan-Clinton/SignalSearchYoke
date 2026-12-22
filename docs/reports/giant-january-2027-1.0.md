@@ -3,7 +3,7 @@ title = "A red giant's 15-day eclipse foretold for January 2027: Gaia DR4 469659
 summary = "Gaia DR4 469659419765261312, a red giant eclipsed every 904.6 days: the next 15-day eclipse foretold for 17 Jan 2027."
 version = "1.0"
 date = 2026-12-22
-commit = "fae0582e42df"
+commit = "36efc43bf854"
 pdf = "note-v1.0.pdf"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/"]
 
@@ -26,23 +26,37 @@ eclipse lasts about 15 days and is 0.24 mag deep. The next is foretold for **17 
 1056 measurements from ASAS-SN (by the night), Gaia and ZTF, of which 19 are faint. Two eclipses a turn were fitted to all of them at once
 (`gaia_rare.fitted`): a main eclipse 14.9 ± 0.4 days long and 0.244 ± 0.019 mag deep, and a second
 10.2 ± 1.5 days long and 0.244 ± 0.031 mag deep, 0.227 of a turn
-before it. The errors are the spread of the fits made leaving out each eclipse in turn (a jackknife). Each eclipse due in the years measured:
+before it. The errors are the spread of the fits made leaving out, in turn, each turn of the orbit in which a main eclipse was seen, with all its measurements
+(a jackknife): how much the answer leans on any one eclipse, not an independent test of it. Each eclipse due in the years measured, with its measurements:
+within it; where the fit has it at half its depth or more; showing a fade (at least 0.15 mag and 4 errors below usual, the rule of the verdict); and against it
+(where half its depth is due, an error under an eighth of the depth, and less than a quarter of the depth seen):
 
-| Eclipse | Middle (BJD TDB − 2400000.5) | Seen |
-|---|---|---|
-| main | 57803.67 | observed, 4 measurements at half its depth or deeper |
-| main | 58708.30 | observed, 4 measurements at half its depth or deeper |
-| main | 59612.93 | observed, 3 measurements at half its depth or deeper |
-| main | 60517.56 | observed, 2 measurements at half its depth or deeper |
-| second | 57598.76 | observed, 2 measurements at half its depth or deeper |
-| second | 58503.39 | too little, 1 measurement at half its depth or deeper |
-| second | 59408.02 | too little, 2 measurements at half its depth or deeper |
-| second | 60312.65 | observed, 3 measurements at half its depth or deeper |
-| second | 61217.28 | not measured, 0 measurements at half its depth or deeper |
+| Eclipse | Middle (BJD TDB − 2400000.5) | Verdict | Within | Half depth due | Fade shown | Against |
+|---|---|---|---|---|---|---|
+| main | 57803.67 | observed | 5 | 4 | 4 | 0 |
+| main | 58708.30 | observed | 6 | 4 | 2 | 0 |
+| main | 59612.93 | observed | 5 | 3 | 3 | 0 |
+| main | 60517.56 | observed | 3 | 2 | 2 | 0 |
+| second | 57598.76 | observed | 3 | 2 | 2 | 0 |
+| second | 58503.39 | too little | 5 | 1 | 0 | 0 |
+| second | 59408.02 | too little | 3 | 2 | 0 | 0 |
+| second | 60312.65 | observed | 6 | 3 | 2 | 0 |
+| second | 61217.28 | not measured | 0 | 0 | 0 | 0 |
 
-With each eclipse left out in turn, the period is 904.63, 905.06, 904.60, 904.69, 904.55 days.
+With each such turn left out, the period is 904.63, 905.06, 904.60, 904.69, 904.55 days.
 
-Gaia also fitted an orbit to the star twice, with no use of its light: from its wobble on the sky (Orbital), 933 ± 13 days; from its velocities (SB1), 883 ± 5 days. The eclipses' period lies between the two.
+**Two nights left out.** Two single faint nights of ASAS-SN's, at 58718.64 (0.19 mag) and 58768.26 (0.18 mag), fall in neither eclipse
+(the fit has 0.00 and 0.00 mag there) and were left out of the fit; they are in the record as `left_out.csv`. Whether they are
+the star's or the survey's is not known. As fades they would make a third group, which a fit of two eclipses a turn cannot take; kept as ordinary measurements,
+1 of them within the 16.0 days either side of an eclipse that the fit reads, the period is 904.63 days and January's middle moves by
++0.0 hours. A third kind of dimming, if they are the star's, is not ruled out.
+
+**Other periods.** A period of a half or a third of this one would put eclipses between those seen. Within a quarter of an eclipse's length of those times,
+for 1/2: 8 measurements, 0 showing a fade and 4 sure ones of usual brightness; for 1/3: 14 measurements, 0 showing a fade and 10 sure ones of usual brightness.
+A period twice this one, or more, would need the eclipses seen in successive turns to be alike and still foretells one in January. The forecast is conditional on
+the cycle count and on the period staying as it was.
+
+Gaia also fitted an orbit to the star twice, with no use of its light: from its wobble on the sky (Orbital), 933 ± 13 days; from its velocities (SB1), 883 ± 5 days. Taking each error at its word, the eclipses' period differs from the first by 2.1 and from the second by 3.9 of their combined errors, and the two orbits from each other by 3.4. Why they differ is not known; the eclipse in January, timed, would test the period the eclipses give.
 
 ## The forecast
 
@@ -63,12 +77,13 @@ table within 2 arcseconds, through its Harvard copy, 22 December 2026). ATLAS's 
 
 ## Limits
 
-The forecast rests on 4 main eclipses seen by ground surveys and Gaia, each in a few faint nights. Gaia's two orbits differ from each other by 3.4 of their combined errors; why is not known.  Which star of the two is eclipsed is not known.
+The forecast rests on 4 main eclipses seen by ground surveys and Gaia, each in a few faint nights.  Which star of the two is eclipsed is not known.
 
 ## Data and how it was made
 
-The record holds this note, `measurements.csv` and `fades.csv` (the measurements used), `gaia.json` (Gaia's rows), `results.json` (every number here),
-the figure, `SHA256SUMS.txt` and the source code at the commit below. All of it was made by `tools/forecast_note.py` at commit fae0582e42df of
+The record holds this note, `measurements.csv` and `fades.csv` (the measurements used), `left_out.csv` and `left_out_fades.csv` (the two nights left
+out), `gaia.json` (Gaia's rows), `results.json` (every number here),
+the figure, `SHA256SUMS.txt` and the source code at the commit below. All of it was made by `tools/forecast_note.py` at commit 36efc43bf854 of
 <https://github.com/Ryan-Clinton/SignalSearchYoke>, whose `check` works every number out again from the files.
 
 ![The measurements near each eclipse, folded at the period, with the fitted shapes](giant-january-2027-eclipses.png)
