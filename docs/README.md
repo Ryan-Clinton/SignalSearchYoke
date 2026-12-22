@@ -78,17 +78,17 @@ end of the searches so far, not a discovery.
 
 | Gaia DR4 | Other names | What it is here | Where |
 |---|---|---|---|
-| 1983808186729549696 | TYC 3625-1772-1 | a giant eclipsed every 4.3 years; next eclipse March 2027 | [report](reports/four-eclipsing-pairs-1.1.md), [telescope-targets.md](telescope-targets.md) |
-| 519576350012736640 | TIC 278856234 | an eclipsing binary of 20.56 days | [report](reports/four-eclipsing-pairs-1.1.md) |
-| 523649593913651072 | TIC 283142658 | an eclipsing binary of 12.35 days | [report](reports/four-eclipsing-pairs-1.1.md) |
-| 2198402757348761344 | TIC 329760374 | an eclipsing binary of 7.76 days | [report](reports/four-eclipsing-pairs-1.1.md) |
-| 469659419765261312 | | a very red giant eclipsed every 904.6 days; next eclipse January 2027 | [gaia-fades.md](gaia-fades.md), [telescope-targets.md](telescope-targets.md) |
-| 458026719880692096 | NGC 957 167 | a hot star in NGC 957, faint in 2015 to 2016 and fading again since about August 2026 | [gaia-fades.md](gaia-fades.md), [telescope-targets.md](telescope-targets.md) |
-| 370895959591587712 | | a candidate eclipsing pair of 550.07 days | [telescope-targets.md](telescope-targets.md) |
-| 4474736351929729024 | | a giant with one fade in 12 years, about 25 days in 2017, 40% deep | [gaia-fades.md](gaia-fades.md) |
-| 1972169512563266560 | | possible eclipses of 0.20 mag lasting 40 hours | [gaia-fades.md](gaia-fades.md), [next-work.md](next-work.md) |
-| 974684558008130944 | | two kinds of eclipse at 31.97 days in TESS, still "possible" | [gaia-fades.md](gaia-fades.md), [next-work.md](next-work.md) |
-| 671116819282372608 | | an eclipsing pair of 4.413233 days, timed from a fade Gaia measured once | [gaia-fades.md](gaia-fades.md), [next-work.md](next-work.md) |
-| 1924613916658248448 | | named as unexplained, then withdrawn; an eclipsing pair of 52.67 days, asked of the telescope | [gaia-fades.md](gaia-fades.md), [telescope-targets.md](telescope-targets.md) |
+| 1983808186729549696 | TYC 3625-1772-1 | a giant eclipsed every 4.3 years; next eclipse March 2027 | [report: the giant](reports/four-eclipsing-pairs-1.1.md#the-giant-1983808186729549696), [telescope-targets.md](telescope-targets.md#7-1983808186729549696-a-giant-eclipsed-every-43-years) |
+| 519576350012736640 | TIC 278856234 | an eclipsing binary of 20.56 days | [report: the shorter pairs](reports/four-eclipsing-pairs-1.1.md#the-three-shorter-pairs), [TESS's light](reports/four-eclipsing-pairs-1.1.md#tesss-own-light) |
+| 523649593913651072 | TIC 283142658 | an eclipsing binary of 12.35 days | [report: the shorter pairs](reports/four-eclipsing-pairs-1.1.md#the-three-shorter-pairs), [TESS's light](reports/four-eclipsing-pairs-1.1.md#tesss-own-light) |
+| 2198402757348761344 | TIC 329760374 | an eclipsing binary of 7.76 days | [report: the shorter pairs](reports/four-eclipsing-pairs-1.1.md#the-three-shorter-pairs), [TESS's light](reports/four-eclipsing-pairs-1.1.md#tesss-own-light) |
+| 469659419765261312 | | a very red giant eclipsed every 904.6 days; next eclipse January 2027 | [gaia-fades.md](gaia-fades.md#the-short-fades-259-of-485-are-seen-to-repeat-and-eleven-more-in-tess), [telescope-targets.md](telescope-targets.md#8-and-9-two-eclipses-due-in-january-2027) |
+| 458026719880692096 | NGC 957 167 | a hot star in NGC 957, faint in 2015 to 2016 and fading again since about August 2026 | [gaia-fades.md](gaia-fades.md#first-look-three-hot-stars-that-fade-for-months), [telescope-targets.md](telescope-targets.md#10-458026719880692096-a-hot-star-in-ngc-957-fading-now) |
+| 370895959591587712 | | a candidate eclipsing pair of 550.07 days | [telescope-targets.md](telescope-targets.md#the-search-of-the-northern-sky) |
+| 4474736351929729024 | | a giant with one fade in 12 years, about 25 days in 2017, 40% deep | [gaia-fades.md](gaia-fades.md#4474736351929729024-something-large-crossed-a-giant) |
+| 1972169512563266560 | | possible eclipses of 0.20 mag lasting 40 hours | [gaia-fades.md](gaia-fades.md#what-tess-saw-of-the-stars-with-no-explanation), [telescope-targets.md](telescope-targets.md#15-1972169512563266560-eclipses-that-may-come-early-or-late) |
+| 974684558008130944 | | two kinds of eclipse at 31.97 days in TESS, still "possible" | [gaia-fades.md](gaia-fades.md#what-tess-saw-of-the-stars-with-no-explanation), [telescope-targets.md](telescope-targets.md#16-974684558008130944-two-kinds-of-eclipse-too-few-timed) |
+| 671116819282372608 | | an eclipsing pair of 4.413233 days, timed from a fade Gaia measured once | [gaia-fades.md](gaia-fades.md#next), [next-work.md](next-work.md#register) |
+| 1924613916658248448 | | named as unexplained, then withdrawn; an eclipsing pair of 52.67 days, asked of the telescope | [gaia-fades.md](gaia-fades.md#what-tess-saw-of-the-stars-with-no-explanation), [telescope-targets.md](telescope-targets.md#11-to-13-three-eclipsing-stars-that-tess-settled) |
 
-HD 215323 (Gaia DR4 2001993868526631680), an eclipsing pair of 20.4975 days that TESS shows explains Gaia's fade, is in [gaia-fades.md](gaia-fades.md).
+HD 215323 (Gaia DR4 2001993868526631680), an eclipsing pair of 20.4975 days that TESS shows explains Gaia's fade, is in [gaia-fades.md](gaia-fades.md#what-tess-saw-of-the-stars-with-no-explanation) and [telescope-targets.md](telescope-targets.md#17-hd-215323-do-its-two-kinds-of-eclipse-keep-different-periods).

@@ -1,14 +1,16 @@
 # SignalSearchYoke
 
-**Stellar anomaly detection in Gaia DR4, TESS and the ground surveys, and a radio SETI search of Breakthrough Listen's
-open data.** Open-source Python, with every result measured, versioned and reproducible from its records.
+**Stellar anomaly detection in Gaia DR4, TESS and the ground surveys, and in radio astronomy a SETI search of
+Breakthrough Listen's open data.** Open-source Python. Every result is measured and versioned, and published with the
+records and code to work it out again; how closely each comes out again on another computer is said with it (the
+eclipse report's 1.0 and 1.1 exactly only on the computer that made them: see the quick start below).
 
 | Research area | What it does | Start with |
 |---|---|---|
 | Stellar anomalies and variability | Photometric dimming events in Gaia DR4 epoch photometry graded by what explains them (eclipsing binaries, blends, known variables), with TESS light curves, ASAS-SN and ZTF time series, period searches, and the source of an eclipse located in TESS's pixels | [stellar-workflow.md](docs/stellar-workflow.md), [gaia-fades.md](docs/gaia-fades.md) |
 | Eclipsing binaries | Periods, eclipse timings and predictions, one a giant eclipsed every 4.3 years | [the published report](docs/reports/four-eclipsing-pairs-1.1.md) |
 | Radio SETI and technosignatures | Narrowband detection with Doppler drift to ±4 Hz/s, an ON-OFF cadence test against radio frequency interference (RFI), and a measured comparison with turboSETI and BLISS at Green Bank and Parkes | [method.md](docs/method.md), [the radio report](docs/report/report.md) |
-| Validation | Synthetic signal injection and recovery, protocols fixed before the data are read, shuffled-measurement controls, evidence packages that reproduce every published table | [reproducing-results.md](docs/reproducing-results.md) |
+| Validation | Synthetic signal injection and recovery, protocols fixed before the data are read, shuffled-measurement controls, evidence packages from which each published table is worked out again | [reproducing-results.md](docs/reproducing-results.md) |
 | Follow-up photometry | Stars suggested to a small telescope in Britain ([TelescopeYoke](https://github.com/Ryan-Clinton/telescopeyoke), a separate project) | [telescope-targets.md](docs/telescope-targets.md) |
 
 **Published:** [Comparing radio-signal searches on Breakthrough Listen data](https://ryanclinton.uk/astro/signalsearch/comparing-searches/)

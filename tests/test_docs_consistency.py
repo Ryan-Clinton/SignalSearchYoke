@@ -193,6 +193,16 @@ class Publications(unittest.TestCase):
 
 
 class Discoverable(unittest.TestCase):
+    def test_the_indexs_section_links_land(self):
+        """Each link of docs/README.md to a section names a heading there, as GitHub spells its anchor."""
+        def slug(heading):
+            return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+        links = re.findall(r"\]\(([^)#:]+\.md)#([^)]+)\)", _text("docs/README.md"))
+        self.assertGreater(len(links), 10)
+        for path, anchor in links:
+            heads = {slug(line.lstrip("#")) for line in _text(f"docs/{path}").splitlines() if line.startswith("#")}
+            self.assertIn(anchor, heads, f"{path}#{anchor}")
+
     def test_the_licence_is_the_mit_text_alone(self):
         """GitHub names a licence only when LICENSE is its text alone: the BLISS files are named in THIRD_PARTY_NOTICES.md."""
         text = _text("LICENSE").strip()
