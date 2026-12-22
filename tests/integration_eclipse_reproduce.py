@@ -14,6 +14,7 @@ Actions tab (the `quick start` workflow).
     python tests/integration_eclipse_reproduce.py [--version 1.1 | --draft] [--into FOLDER]
 """
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -26,6 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = {"1.0": "25430223", "1.1": "25485507"}        # docs/publishing.md
 DRAFT = "1.2"                                           # made with `make --from` the 1.1 record's files: the same measurements
+# each record's SHA256SUMS.txt, by its own SHA-256, as read when the record was published: the files are held to it before anything is worked out
+SUMS = {"1.0": "51242ecf79eaf60e1cd0a8d31989e49d6e63beaeda5acd67614f28c86d088158", "1.1": "56d6901d5e29b67508f50a8ed477172f434587d7d8d6b063f0c81959c69abb5e"}
 
 
 
@@ -63,7 +66,11 @@ def main():
         out = package / f["key"]
         if not out.exists() or out.stat().st_size != f["size"]:
             out.write_bytes(fetched(f["links"]["self"]))
-    print(f"{len(record['files'])} files of doi:{record['doi']} in {package}, {time.time() - start:.0f} s")
+        kind, want = f["checksum"].split(":")
+        if hashlib.new(kind, out.read_bytes()).hexdigest() != want:
+            sys.exit(f"{out} is not the file Zenodo holds ({f['checksum']})")
+    print(f"{len(record['files'])} files of doi:{record['doi']} in {package}, each Zenodo's by its checksum, {time.time() - start:.0f} s")
+    listed(package, a.version)
     if a.draft:
         draft(package, here)
     source = next(package.glob("SignalSearchYoke-source-*.zip"))
@@ -83,9 +90,32 @@ def main():
     sys.exit(r.returncode)
 
 
+def listed(package, version):
+    """Refuses the record's files unless its SHA256SUMS.txt is the one published and every file is as it lists."""
+    sums = package / "SHA256SUMS.txt"
+    if hashlib.sha256(sums.read_bytes()).hexdigest() != SUMS[version]:
+        sys.exit(f"{sums} is not version {version}'s published SHA256SUMS.txt")
+    for line in sums.read_text(encoding="utf-8").splitlines():
+        h, name = line.split("  ")
+        if hashlib.sha256((package / name).read_bytes()).hexdigest() != h:
+            sys.exit(f"{package / name} is not the file of version {version}'s SHA256SUMS.txt")
+    print(f"every file of version {version} as its published SHA256SUMS.txt lists it")
+
+
 def draft(package, here):
-    """Version DRAFT worked out with this checkout's code from the package's measurements, against its committed results."""
+    """Version DRAFT worked out with this checkout's code from the package's measurements, against its committed results: refused unless those
+    results were made from the same frozen files and with this checkout's code (tools/ and the environments unchanged since their commit)."""
     start, worked = time.time(), here / f"worked-{DRAFT}.json"
+    results = json.loads((ROOT / "docs" / "reports" / f"four-eclipsing-pairs-{DRAFT}-results.json").read_text(encoding="utf-8"))
+    for name, h in results.get("frozen_sha256", {}).items():
+        if hashlib.sha256((package / name).read_bytes()).hexdigest() != h:
+            sys.exit(f"version {DRAFT}'s results record another {name} than version {max(RECORDS)}'s")
+    if not results.get("frozen_sha256"):
+        sys.exit(f"version {DRAFT}'s results do not record the files they were made from")
+    same = subprocess.run(["git", "diff", "--quiet", results["commit"], "HEAD", "--", "tools", "docs/environments"], cwd=ROOT)
+    if same.returncode:
+        sys.exit(f"this checkout's tools/ is not that of commit {results['commit']}, which version {DRAFT}'s results name")
+    print(f"version {DRAFT}'s results: made from version {max(RECORDS)}'s files, with this checkout's code (commit {results['commit']})")
     subprocess.run([sys.executable, "tools/eclipse_report.py", "worked", str(package), str(worked)], cwd=ROOT, check=True)
     r = subprocess.run([sys.executable, "tools/eclipse_report.py", "compare", str(ROOT / "docs" / "reports" / f"four-eclipsing-pairs-{DRAFT}-results.json"), str(worked),
                         "--elsewhere", "--out", str(here / f"differences-{DRAFT}.json")], cwd=ROOT, capture_output=True, text=True)

@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 try:
-    from eclipse_report import depth, differences, freeze_from, kept_from, near, qlp, same
+    from eclipse_report import SHARE, SHARE_SHELF, SPREAD, SPREAD_ONE, depth, differences, freeze_from, kept_from, limits, near, qlp, same, whole
 except ImportError as e:
     raise unittest.SkipTest(f"needs the ground tools: {e}") from None
 
@@ -136,6 +136,30 @@ class Check(unittest.TestCase):
             (old / "gaia.json").write_text("{ }", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 freeze_from(old, new)
+
+    def test_a_package_is_refused_with_a_file_it_does_not_list_or_a_source_zip_of_another_commit(self):
+        import zipfile
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            (folder / "results.json").write_text(json.dumps({"commit": "abcdef123456", "stars": []}), encoding="utf-8")
+            with zipfile.ZipFile(folder / "SignalSearchYoke-source-1234567.zip", "w") as z:
+                z.writestr("SignalSearchYoke-source-1234567/README.md", "x")
+
+            def listed():
+                names = sorted(p.name for p in folder.iterdir() if p.name != "SHA256SUMS.txt")
+                (folder / "SHA256SUMS.txt").write_text("".join(f"{hashlib.sha256((folder / n).read_bytes()).hexdigest()}  {n}\n" for n in names), encoding="utf-8")
+            listed()
+            with self.assertRaisesRegex(SystemExit, "not the one of commit abcdef123456"):
+                whole(folder)
+            (folder / "extra.txt").write_text("not listed", encoding="utf-8")
+            with self.assertRaisesRegex(SystemExit, "not listed \\['extra.txt'\\]"):
+                whole(folder)
+
+    def test_the_report_says_the_limits_the_check_holds_to(self):
+        words = {0.05: "a twentieth", 0.2: "a fifth"}
+        for x in (SHARE, SHARE_SHELF, SPREAD, SPREAD_ONE):
+            self.assertIn(words[x], limits())
+        self.assertIn("counts exactly", limits())
 
 
 if __name__ == "__main__":

@@ -36,7 +36,7 @@ BEFORE = [("1.0", "2026-12-19", "First release.", "10.5281/zenodo.25430223"),
           ("1.1", "2026-12-21", "Credits two searches of TESS by program that had picked out three of the stars first (Kostov and others 2025; IJspeert and others 2024), which 1.0 missed, with the three stars' TESS numbers and the catalogues' own rows; adds TESS's own light curves, which time both eclipses of the three shorter pairs and show which of 519576350012736640's is the deeper in TESS's band; corrects the count of stars the four were picked from to 46 (one was in VSX under its Gaia DR3 name). No measurement, period, date or conclusion of 1.0 is changed: its tables are the same, file for file.", "10.5281/zenodo.25485507")]
 NOTE = ("Gives the depth of 519576350012736640's first eclipse as the range its measurements hardly tell apart, 0.58 to 0.65 mag, where 1.1 gave 0.61 "
         "± 0.02: none falls in the eclipse's bottom, so a flat floor and a pointed one fit as well, and the fit stopped between them where rounding "
-        "left it. Each fit is now settled the same way on any computer, which moves that star's second depth and both its floors by under "
+        "left it. Each fit is now settled by fixed steps where several fit alike, which moves that star's second depth and both its floors by under "
         "nine tenths of their errors, every other date, period and prediction by under a fifth of its error, and the other depths and floors by under "
         "three tenths; says what the check holds "
         "to on another computer. No conclusion changes. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the "
@@ -120,10 +120,13 @@ EARLIER = {"J/ApJS/279/50/table2": "Kostov and others 2025, stars that may eclip
 EARLY = ROOT / "data" / "external" / "earlier_catalogues.tsv"   # VizieR's rows of them for the three shorter pairs, as read
 
 
+FROZEN = ("measurements.csv", "gaia.json", "earlier_catalogues.tsv")     # with TESS's light curves, what a correction takes from the version before
+
+
 def freeze_from(old, folder):
     """Copies an earlier version's frozen files, so a correction works from the same measurements; returns its ASAS-SN checksums."""
     kept = dict(reversed(line.split("  ")) for line in (old / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines())
-    names = ["measurements.csv", "gaia.json", "earlier_catalogues.tsv", *(n for n in kept if n.startswith("hlsp_qlp_"))]
+    names = [*FROZEN, *(n for n in kept if n.startswith("hlsp_qlp_"))]
     for name in names:
         if hashlib.sha256((old / name).read_bytes()).hexdigest() != kept[name]:
             raise SystemExit(f"{old / name} is not the file of its SHA256SUMS.txt")
@@ -425,16 +428,18 @@ def stages(big, d):
     return out
 
 
-def tables(folder, stars):
+def tables(folder, stars, into=None):
+    """The three tables of results.json's stars, in `into` (the folder itself unless given; check() makes them again elsewhere to compare)."""
+    into = into or folder
     names = ("phase 0", "other")
-    table(folder / "eclipses.csv", ["gaia_dr4", "eclipse", "phase", "epoch_bjd_tdb", "epoch_hjd_utc", "epoch_error_d", "period_d", "period_error_d", "depth_mag", "depth_error", "length_d", "length_error",
+    table(into / "eclipses.csv", ["gaia_dr4", "eclipse", "phase", "epoch_bjd_tdb", "epoch_hjd_utc", "epoch_error_d", "period_d", "period_error_d", "depth_mag", "depth_error", "depth_min_mag", "depth_max_mag", "length_d", "length_error",
                                     "flat_d", "flat_error"],
           [[s["star"], n, round(s["phase"] * i, 5), round(e["bjd"], 4), round(e["hjd"], 4), round(e["errors"][0], 5), round(e["period"], 6), round(e["period_error"], 7), round(e["depth"], 4),
-            round(e["errors"][1], 4), round(e["whole"], 3), round(e["errors"][2], 4), round(e["flat"], 3), round(e["errors"][3], 4)] for s in stars for i, (n, e) in enumerate(zip(names, s["eclipses"]))])
+            round(e["errors"][1], 4), round(e["depths"][0], 4), round(e["depths"][1], 4), round(e["whole"], 3), round(e["errors"][2], 4), round(e["flat"], 3), round(e["errors"][3], 4)] for s in stars for i, (n, e) in enumerate(zip(names, s["eclipses"]))])
     d = light(folder, GIANT)
-    table(folder / "giant_eclipses_timed_alone.csv", ["eclipse", "middle_bjd_tdb", "error_d", "nights_before", "nights_on_the_way_down", "nights_at_the_floor", "nights_on_the_way_up", "nights_after"],
+    table(into / "giant_eclipses_timed_alone.csv", ["eclipse", "middle_bjd_tdb", "error_d", "nights_before", "nights_on_the_way_down", "nights_at_the_floor", "nights_on_the_way_up", "nights_after"],
           [[n, round(at + 2400000.5, 3), round(e, 3), *rest] for n, at, e, *rest in stages(stars[0], d)])
-    table(folder / "predicted.csv", ["gaia_dr4", "eclipse", "middle_mjd_utc", "middle_utc", "error_h", "begins_utc", "ends_utc"],
+    table(into / "predicted.csv", ["gaia_dr4", "eclipse", "middle_mjd_utc", "middle_utc", "error_h", "begins_utc", "ends_utc"],
           [[s["star"], n, at, ge.clock(at), round(24 * err, 2), ge.clock(at - e["whole"] / 2), ge.clock(at + e["whole"] / 2)] for s in stars for n, e in zip(names, s["eclipses"]) for at, err in e["next"]])
 
 
@@ -570,19 +575,54 @@ def differences(was, now, limits=True):
 SPREADS = re.compile(r"errors\[\d\]$|_error$|error_minutes$|\.cov\[|\.next\[\d+\]\[1\]$|\.events\[\d+\]\[3\]$|\.nights\[\d+\]\[4\]$|as_predicted$|\.together$|\.apart\[\d\]\[1\]$|\.(deep|shallow|period|t_periastron|eccentricity|arg_periastron|inclination)\[1\]$")
 
 
+def limits():
+    """What check --elsewhere allows, in words, from the rules differences() uses."""
+    def part(x):
+        return {0.05: "a twentieth", 0.2: "a fifth", 0.25: "a quarter"}.get(x, f"{x:g}")
+    return (f"counts exactly; a number given with an error to {part(SHARE)} of that error ({part(SHARE_SHELF)} for 519576350012736640, whose measurements "
+            f"miss the bottom of both eclipses, so its fits have two near-equal floors); errors and other spreads of fits to {part(SPREAD)} of themselves "
+            f"({part(SPREAD_ONE)} for the giant's shallow eclipse, which rests on one eclipse, and for 519576350012736640); and any other number to a millionth "
+            f"or to 1 part in 1,000, whichever is less")
+
+
 def near(a, b):
     """Whether numbers worked out on another computer agree with the published ones within what differences() allows, and their words the same."""
     return all(d["within"] for d in differences(a, b))
 
 
 def check(folder, elsewhere=False, out=None):
-    kept = dict(reversed(line.split("  ")) for line in (folder / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines())
-    now = sums(folder)
-    if kept != {name: now.get(name) for name in kept}:
-        raise SystemExit("the files are not those of SHA256SUMS.txt")
+    whole(folder)
     got = json.loads(json.dumps(numbers(folder)))
     results = json.loads((folder / "results.json").read_text(encoding="utf-8"))
     compared(results, got, elsewhere, out)
+
+
+def whole(folder):
+    """Refuses a package that is not as made: a file missing, changed or not listed in SHA256SUMS.txt; a source zip not of the commit results.json
+    names; tables that are not results.json's; or (made from an earlier version's files) those files not the ones it records."""
+    import tempfile
+    import zipfile
+    kept = dict(reversed(line.split("  ")) for line in (folder / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines())
+    now = sums(folder)
+    if kept != now:
+        raise SystemExit(f"the files are not those of SHA256SUMS.txt: missing {sorted(set(kept) - set(now))}, not listed {sorted(set(now) - set(kept))}, "
+                         f"changed {sorted(n for n in kept if n in now and kept[n] != now[n])}")
+    results = json.loads((folder / "results.json").read_text(encoding="utf-8"))
+    source = f"SignalSearchYoke-source-{results['commit'][:7]}"
+    zips = sorted(n for n in now if n.startswith("SignalSearchYoke-source-"))
+    if zips != [f"{source}.zip"]:
+        raise SystemExit(f"the source zip is not the one of commit {results['commit']}: {zips}")
+    with zipfile.ZipFile(folder / zips[0]) as z:
+        if {n.split("/")[0] for n in z.namelist()} != {source}:
+            raise SystemExit(f"{zips[0]} does not unpack to {source}/")
+    for name, h in results.get("frozen_sha256", {}).items():
+        if now.get(name) != h:
+            raise SystemExit(f"{name} is not the earlier version's file that results.json records")
+    with tempfile.TemporaryDirectory() as there:
+        tables(folder, results["stars"], Path(there))
+        for f in sorted(Path(there).iterdir()):
+            if f.read_bytes() != (folder / f.name).read_bytes():
+                raise SystemExit(f"{f.name} is not results.json's numbers")
 
 
 def compared(results, got, elsewhere=False, out=None):
@@ -619,13 +659,14 @@ def kept_from(old, new):
 
 def make():
     import report_publish
-    if subprocess.run(["git", "status", "--porcelain", "--", "tools", "docs/environments"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip() and "--draft" not in sys.argv:
-        raise SystemExit("commit tools/ first: the report names the commit it was made with")
+    if subprocess.run(["git", "status", "--porcelain", "--", "tools", "docs/environments"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip():
+        raise SystemExit("commit tools/ first: the report names the commit it was made with, a draft too")
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()[:12]
     shutil.rmtree(FOLDER, ignore_errors=True)
     FOLDER.mkdir(parents=True)
     raw = freeze_from(Path(sys.argv[sys.argv.index("--from") + 1]), FOLDER) if "--from" in sys.argv else freeze(FOLDER)
-    got = json.loads(json.dumps({"commit": commit, "asassn_files_sha256": raw, **numbers(FOLDER)}))
+    frozen = {"frozen_sha256": {n: h for n, h in sums(FOLDER).items() if n in FROZEN or n.startswith("hlsp_qlp_")}} if "--from" in sys.argv else {}
+    got = json.loads(json.dumps({"commit": commit, "asassn_files_sha256": raw, **frozen, **numbers(FOLDER)}))
     (FOLDER / "results.json").write_text(json.dumps(got, indent=1), encoding="utf-8", newline="\n")
     shutil.copy2(ENVIRONMENT, FOLDER / "environment.txt")
     (FOLDER / "LICENCES.txt").write_text(LICENCES, encoding="utf-8", newline="\n")
@@ -761,7 +802,7 @@ The columns count nights with a measurement within 16 days of the middle. No dee
 within {REACH} days of it, none used in the prediction. On the only one due well inside the eclipse, {day(faded[0], True)}, the star was down by {faded[1]:.3f} mag, where {pm(faded[3], faded[4], 3)} was predicted. Over all {len(test['nights'])} nights the squared misfit, in standard errors, is
 {test['as_predicted']:.0f} for the prediction and {test['no_eclipse']:.0f} for no eclipse. This rests mostly on one night, so it supports the prediction without proving it. March 2027 is the full test.
 
-**No shorter period fits.** If the true period were {deep['period']:.0f} days divided by a whole number, up to {big['shorter'][-1][0]}, deep eclipses would have fallen between those seen. For every one of those, at least one such window had three nights or more due well inside it, and no fading.
+**None of the shorter periods tried fits.** If the true period were {deep['period']:.0f} days divided by a whole number, up to {big['shorter'][-1][0]}, deep eclipses would have fallen between those seen. For every one of those, at least one such window had three nights or more due well inside it, and no fading.
 
 **Gaia's orbit is close, but does not match within the errors.** From the star's movement and velocity Gaia finds {pm(*gaia['period'], 0)} days, eccentricity {gaia['eccentricity'][0]:.2f}, seen at {pm(*gaia['inclination'], 1)} degrees, where 90 is edge-on. An eclipse is what such an orbit should give. But its
 period is {pm(*period, 0)} days longer than the eclipses', and it has the stars cross {pm(*first, 1)} days after the deep eclipse and {pm(-other[0], other[1], 1)} days before the shallow one. With the shape fitted here, errors taken as normal,
@@ -796,7 +837,7 @@ the error being both together. Depths are in TESS's red light, and include any n
 
 The six fitted middles agree with ASAS-SN's ephemerides within {late:.1f} nominal combined errors. Each of the {len(single)} timed eclipses was also compared by itself with
 ASAS-SN's ephemeris: {within2} are within 2 nominal combined errors of it, and the furthest is {far:.1f} away. The errors are combined as if independent, though ASAS-SN's epoch and period errors may be correlated. TESS's periods agree with ASAS-SN's within
-{apart:.1f} errors, and their errors are {min(a['period_error'] / e['period_error'] for e, a in pairs):.0f} to {max(a['period_error'] / e['period_error'] for e, a in pairs):.0f} times smaller (the table). The depth's error is from the
+{apart:.1f} errors, and their errors are {min(a['period_error'] / e['period_error'] for e, a in pairs):.1f} to {max(a['period_error'] / e['period_error'] for e, a in pairs):.1f} times smaller (the table). The depth's error is from the
 scatter of the eclipses timed. In TESS's red light the deeper eclipse of {SIX} is {deeper}: {pm(max(t6, key=lambda e: e['depth'])['depth'], max(t6, key=lambda e: e['depth'])['depth_error'], 3)} mag against {pm(min(t6, key=lambda e: e['depth'])['depth'], min(t6, key=lambda e: e['depth'])['depth_error'], 3)},
 and so in {agree} of the {len(both_seen)} sectors that saw both kinds. That is in TESS's band; ASAS-SN's green light alone did not settle it.
 
@@ -835,13 +876,13 @@ The dates of all four to the end of 2029, and the giant's in 2030, are in `predi
 {'This is a draft: nothing of it is deposited, and the record below is what a deposit would hold.' if draft else 'The record on Zenodo holds:'}
 
 - `measurements.csv`: every ASAS-SN measurement used in the fits, as magnitudes from the star's usual. `gaia.json`: the rows of Gaia DR4 used.
-- `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables.
+- `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables; `eclipses.csv`'s `depth_min_mag` and `depth_max_mag` are the range of depths the measurements hardly tell apart, not a confidence interval.
 - `hlsp_qlp_tess_ffi_*.fits`: MIT's light curves from TESS of the three shorter pairs, as MAST serves them, the latest version of each sector.
 - `earlier_catalogues.tsv`: the rows of Kostov and others' and IJspeert and others' catalogues for those three, as VizieR gives them.
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
 - `SignalSearchYoke-source-COMMIT.zip`: the source code at the commit below, made by `git archive` with the package, so its checksum is listed too.
 
-All of it was made in one run by `tools/eclipse_report.py` at commit {commit} of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone, and on the computer it was made on every number comes out the same. On another, the fits made again to eclipses drawn at random can stop at other points where several fit equally, so `check --elsewhere` holds each number to what that can move: errors to a quarter of themselves, dates and periods of over 1,000 days to 0.01 days, counts to 2 in 100 and the rest to 1 part in 1,000. The stars were chosen with `tools/gaia_north.py`.
+All of it was made in one run by `tools/eclipse_report.py` at commit {commit} of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone, and on the computer it was made on every number comes out the same. On another, the fits made again to eclipses drawn at random can stop at other points where several fit equally, so `check --elsewhere` holds each number to what that can move, by limits fixed before: {limits()}. `check` also refuses a package with a file missing, changed or not listed in `SHA256SUMS.txt`, a source zip not of the commit below, or tables that are not `results.json`'s. The stars were chosen with `tools/gaia_north.py`.
 
 ## How this was made
 

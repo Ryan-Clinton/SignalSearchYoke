@@ -37,6 +37,8 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0           # the draft's results name the commit they were made with; its tools/ is compared with this checkout's
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
