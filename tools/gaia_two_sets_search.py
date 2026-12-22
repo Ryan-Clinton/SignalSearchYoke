@@ -1,6 +1,7 @@
 """Stars whose TESS dips settle no period: do they fall in two sets, each keeping a period of its own, as 1999901841509457536's did? (S10)
 
-    python tools/gaia_two_sets_search.py      data/analysis/gaia_overlap/fades/two_sets_search.json
+    python tools/gaia_two_sets_search.py        data/analysis/gaia_overlap/fades/two_sets_search.json
+    python tools/gaia_two_sets_search.py fit    two_sets_fit.json: the one-set periods put to TESS's eclipse fit and to Gaia's fade
 
 The test, fixed before it is run on any star but 1999901841509457536, where the way was found (22 December 2026):
 
@@ -12,6 +13,12 @@ The test, fixed before it is run on any star but 1999901841509457536, where the 
   each sector given as many as the star's dips there. A set **keeps a period** if its R beats 199 of the 200 and it holds 4 dips or more.
 - **Verdict.** **Two sets** if both keep a period and neither period is within 1% of 1, 2 or 3 times or a half or a third of the other;
   **one set** if only the first does; **none** otherwise. 1999901841509457536 is run too, as a check that the way finds what it found by hand.
+
+`fit`, fixed after the search and before any fit (22 December 2026): each star but 1999901841509457536 whose first set has R over 0.95 is timed in
+TESS's light by `gaia_tess_times.fit`, started at the set's first dip and period, its length the median of its dips' hours. Gaia's fade (each of its
+faint times, put on TDB as `gaia_tess_times` does) then lies **in an eclipse** if within half the fitted length and 3 errors of a foretold middle, at
+the period or, for an eclipse of the other kind, half a turn on; **outside** otherwise. **Not timed** if the fit holds fewer than 3 eclipses. A period
+that times the dips and holds the fade is the star's eclipse only once its pixels say so, which is the step after.
 """
 import json
 
@@ -72,5 +79,42 @@ def main():
     (HERE / "two_sets_search.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+def fit_all():
+    from gaia_fades_period import tdb
+    from gaia_tess_times import due, fit, lights
+    searched = json.loads((HERE / "two_sets_search.json").read_text(encoding="utf-8"))
+    periods = json.loads((HERE / "tess_periods.json").read_text(encoding="utf-8"))
+    periods = periods.get("stars", periods)
+    faded = json.loads((HERE / "periods.json").read_text(encoding="utf-8"))
+    tess = json.loads((HERE / "tess.json").read_text(encoding="utf-8"))
+    stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
+    out = {}
+    for s, g in searched.items():
+        if s == "1999901841509457536" or g["first"]["R"] <= 0.95:
+            continue
+        period = g["first"]["period"]
+        dips = sorted(periods[s]["dips"])
+        c = np.angle(np.mean([np.exp(2j * np.pi * d[0] / period) for d in dips])) / (2 * np.pi)
+        inside = [d for d in dips if abs((d[0] / period - c + 0.5) % 1 - 0.5) < NEAR]
+        got = fit(lights(s, tess[s], stars[s]), inside[0][0], period, float(np.median([d[2] for d in inside])))
+        if got is None or len(got["eclipses"]) < 3:
+            out[s] = {"verdict": "not timed"}
+            print(s, "not timed", flush=True)
+            continue
+        error = float(np.sqrt(got["covariance"][1][1]))
+        misses = []
+        for at in tdb(np.asarray(faded[s]["fade"]["mjd"], float)):
+            n = (at - got["middle"]) / got["period"]
+            best = min((abs(at - due(got, k)[0]) - got["length"] / 2 - 3 * due(got, k)[1], k) for k in (np.floor(n), np.ceil(n)))
+            half = abs(((at - got["middle"]) / got["period"]) % 1 - 0.5) * got["period"] - got["length"] / 2
+            misses.append(min(best[0], half))
+        out[s] = {"period": got["period"], "its error": error, "middle": got["middle"], "length, hours": got["length"] * 24, "eclipses": len(got["eclipses"]),
+                  "depths": [round(e["depth"], 3) for e in got["eclipses"]], "days outside": round(max(misses), 3),
+                  "verdict": "in an eclipse" if max(misses) <= 0 else "outside"}
+        print(s, out[s]["verdict"], round(got["period"], 6), flush=True)
+    (HERE / "two_sets_fit.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    fit_all() if sys.argv[1:2] == ["fit"] else main()
