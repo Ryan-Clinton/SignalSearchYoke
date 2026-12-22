@@ -1,6 +1,7 @@
 """Faint things beside a star: do the 1,694 eclipsing pairs not in VSX more often have a neighbour Gaia found hidden beside them than pairs in VSX? (S9)
 
-    .venv-gaia\\Scripts\\python tools/gaia_pairs_environment.py      data/analysis/gaia_overlap/north/pairs_environment.json
+    .venv-gaia\\Scripts\\python tools/gaia_pairs_environment.py           data/analysis/gaia_overlap/north/pairs_environment.json
+    .venv-gaia\\Scripts\\python tools/gaia_pairs_environment.py blended   pairs_blended.json: Gaia's counts of blended passes, every star
 
 DR4's search of its images about each star (GaiaSourceEnvironment, read as `gaia_fades_environment.found` reads it) lists sources the catalogue
 lacked. A neighbour within a window's reach can put eclipses on a star that are not its own; a list built from the star's own surveys may have
@@ -11,6 +12,12 @@ missed such a pair, or caught it. The test, fixed before any of these stars' env
 - **The test:** of those Gaia searched in each group, the share with such a neighbour, compared by Fisher's exact test. **More in the unlisted**
   if their share is higher with p under 0.01; **fewer** the other way; **alike** otherwise. Which stars have a neighbour is listed whatever the
   verdict: each is a pair whose eclipses may be the neighbour's.
+
+`blended`, fixed after the first run (Gaia searched 2 of the unlisted, so it said nothing) and before these counts are read (22 December 2026): for
+the same two groups, Gaia's counts for every star in AllSourceAstrometry (`gaia_fades_environment.counts`): the share of its matched passes it judged
+blended with another source, and the share with more than one peak. Each share compared between the groups by the Mann-Whitney test: **more in the
+unlisted** if higher there with p under 0.01, **fewer** the other way, **alike** otherwise. The unlisted with half their passes or more blended are
+listed whatever the verdict.
 """
 import json
 import random
@@ -49,5 +56,28 @@ def main():
     print(json.dumps(out["test"]), {k: (v["searched"], v["with a neighbour"]) for k, v in out.items() if k != "test"})
 
 
+def blended():
+    from scipy.stats import mannwhitneyu
+
+    from gaia_fades_environment import counts
+    unlisted = [r["source_id"] for r in json.loads((HERE / "strange_pairs.json").read_text(encoding="utf-8"))["stars"]]
+    listed = sorted(x["source_id"] for x in json.loads((HERE / "picked.json").read_text(encoding="utf-8"))["stars"] if x["vsx"])
+    control = random.Random(1).sample(listed, CONTROL)
+    got = counts(unlisted + control)
+    out = {}
+    for what, field in (("blended", "blended_transits"), ("more than one peak", "matched_multi_peak_transits")):
+        shares = {name: {s: got[s][field] / got[s]["matched_transits"] for s in group if got.get(s) and got[s]["matched_transits"]}
+                  for name, group in (("unlisted", unlisted), ("in VSX", control))}
+        a, b = list(shares["unlisted"].values()), list(shares["in VSX"].values())
+        p_more = mannwhitneyu(a, b, alternative="greater").pvalue
+        p_less = mannwhitneyu(a, b, alternative="less").pvalue
+        out[what] = {"stars": [len(a), len(b)], "mean share": [sum(a) / len(a), sum(b) / len(b)], "p more": p_more, "p fewer": p_less,
+                     "verdict": "more in the unlisted" if p_more < 0.01 else "fewer in the unlisted" if p_less < 0.01 else "alike",
+                     "half or more": sorted(s for s, v in shares["unlisted"].items() if v >= 0.5)}
+        print(what, {k: v for k, v in out[what].items() if k != "half or more"}, len(out[what]["half or more"]), flush=True)
+    (HERE / "pairs_blended.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    blended() if sys.argv[1:2] == ["blended"] else main()
