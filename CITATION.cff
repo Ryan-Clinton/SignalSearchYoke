@@ -1,5 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: >-
+  If you use this software, please cite it as below. If you use a result,
+  cite the report it comes from: the radio comparison or the eclipsing-binary
+  report, both under references.
 title: "SignalSearchYoke"
 abstract: >-
   Two lines of research. A search for narrowband radio signals in
@@ -28,18 +31,6 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25485507"
     description: "Report on four eclipsing binary stars, 1.1, with its measurements and the source at its commit"
-preferred-citation:
-  type: report
-  title: "Comparing radio-signal searches on Breakthrough Listen data"
-  authors:
-    - given-names: Ryan
-      family-names: Clinton
-  version: "1.13"
-  year: 2026
-  publisher:
-    name: Zenodo
-  doi: "10.5281/zenodo.24709150"
-  url: "https://ryanclinton.uk/astro/signalsearch/comparing-searches/"
 keywords:
   - SETI
   - technosignatures
@@ -49,7 +40,38 @@ keywords:
   - TESS
   - eclipsing binaries
   - variable stars
+  - stellar anomalies
+  - anomaly detection
+  - photometry
+  - time-series analysis
+  - radio frequency interference
+  - Doppler drift
+  - signal injection and recovery
+  - ASAS-SN
+  - ZTF
 references:
+  - type: report
+    title: "Comparing radio-signal searches on Breakthrough Listen data"
+    authors:
+      - given-names: Ryan
+        family-names: Clinton
+    version: "1.13"
+    year: 2026
+    publisher:
+      name: Zenodo
+    doi: "10.5281/zenodo.24709150"
+    url: "https://ryanclinton.uk/astro/signalsearch/comparing-searches/"
+  - type: report
+    title: "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, one with a 4.3-year period"
+    authors:
+      - given-names: Ryan
+        family-names: Clinton
+    version: "1.1"
+    year: 2026
+    publisher:
+      name: Zenodo
+    doi: "10.5281/zenodo.25485507"
+    url: "https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/"
   - type: article
     title: "The Breakthrough Listen search for intelligent life: public data, formats, reduction and archiving"
     authors:

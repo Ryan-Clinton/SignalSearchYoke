@@ -1,7 +1,9 @@
 name: quick start
 
-# The README's quick start against Breakthrough Listen's archive (about
-# 100 MB read). By hand only, from the Actions tab: the archive is shared.
+# The README's quick starts: the radio search against Breakthrough Listen's
+# archive (about 100 MB read), and the eclipse report worked out again from
+# its Zenodo record (about 20 MB). By hand only, from the Actions tab: the
+# archive is shared.
 on:
   workflow_dispatch:
 
@@ -22,3 +24,14 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r requirements.txt
       - run: python tests/integration_quickstart.py
+
+  eclipse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-stellar.txt
+      - run: python tests/integration_eclipse_reproduce.py
+      - run: python tests/integration_eclipse_reproduce.py --version 1.0

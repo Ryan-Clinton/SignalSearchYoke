@@ -1,5 +1,21 @@
 # SignalSearchYoke
 
+**Stellar anomaly detection in Gaia DR4, TESS and the ground surveys, and a radio SETI search of Breakthrough Listen's
+open data.** Open-source Python, with every result measured, versioned and reproducible from its records.
+
+| Research area | What it does | Start with |
+|---|---|---|
+| Stellar anomalies and variability | Photometric dimming events in Gaia DR4 epoch photometry graded by what explains them (eclipsing binaries, blends, known variables), with TESS light curves, ASAS-SN and ZTF time series, period searches, and the source of an eclipse located in TESS's pixels | [stellar-workflow.md](docs/stellar-workflow.md), [gaia-fades.md](docs/gaia-fades.md) |
+| Eclipsing binaries | Periods, eclipse timings and predictions, one a giant eclipsed every 4.3 years | [the published report](docs/reports/four-eclipsing-pairs-1.1.md) |
+| Radio SETI and technosignatures | Narrowband detection with Doppler drift to ±4 Hz/s, an ON-OFF cadence test against radio frequency interference (RFI), and a measured comparison with turboSETI and BLISS at Green Bank and Parkes | [method.md](docs/method.md), [the radio report](docs/report/report.md) |
+| Validation | Synthetic signal injection and recovery, protocols fixed before the data are read, shuffled-measurement controls, evidence packages that reproduce every published table | [reproducing-results.md](docs/reproducing-results.md) |
+| Follow-up photometry | Stars suggested to a small telescope in Britain ([TelescopeYoke](https://github.com/Ryan-Clinton/telescopeyoke), a separate project) | [telescope-targets.md](docs/telescope-targets.md) |
+
+**Published:** [Comparing radio-signal searches on Breakthrough Listen data](https://ryanclinton.uk/astro/signalsearch/comparing-searches/)
+(1.13, doi:10.5281/zenodo.24709150) and [Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/)
+(1.1, doi:10.5281/zenodo.25485507). Cite the report a result comes from, or [CITATION.cff](CITATION.cff) for the software.
+Every document, by subject: [docs/README.md](docs/README.md). Not peer reviewed (see [How this was made](#how-this-was-made)).
+
 ![SignalSearchYoke: a row of radio dishes at sunset](docs/logo/SignalSearchYoke%20Sunset%20Array.png)
 
 > *Do not optimise the system to find the alien signals we imagine.
@@ -16,12 +32,12 @@
 Two lines of research side by side, held to the same rules for evidence:
 
 - **A radio search** for narrowband signals in Breakthrough Listen's open data, with an ON-OFF cadence test that asks
-  whether a signal comes from the target or is local interference (its false rate failed in a crowded 2016
+  whether a signal comes from the target or is local interference (RFI; its false rate failed in a crowded 2016
   session), and a measured comparison against two published pipelines, turboSETI and BLISS, at Green Bank and Parkes.
 - **A search of the stars** in Gaia DR4, TESS and the ground surveys (ASAS-SN, ZTF) for behaviour that is hard to
-  explain: stars that fade with no known reason, odd combinations of light, motion and infrared, and eclipsing pairs no
-  list has. Each fade is graded by what explains it, and the best stars are asked of a small telescope in Britain
-  (TelescopeYoke, a separate project) to watch.
+  explain: stars that fade with no known reason (photometric dimming events), odd combinations of light, motion and
+  infrared, and eclipsing pairs no list has. Each fade is graded by what explains it, and the best stars are asked of
+  a small telescope in Britain (TelescopeYoke, a separate project) to watch.
 
 Beside both, models propose ideas and the machine tests them on the radio data (a research engine shared with other
 projects), and each finding worth it becomes a versioned, citable report.
@@ -63,7 +79,7 @@ reproducibility testing but has not been formally peer reviewed.
   period](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/)** (version 1.1 on the site since 21 December
   2026, doi:10.5281/zenodo.25485507; version 1.0, doi:10.5281/zenodo.25430223; where each version stands is in
   [docs/publishing.md](docs/publishing.md)). It predicts an eclipse of a giant star from about 3 to 20 March 2027.
-- **Stars that faded with no known reason** ([docs/gaia-fades.md](docs/gaia-fades.md)): 892 northern stars that are
+- **Stars that faded with no known reason** (photometric dimming events, [docs/gaia-fades.md](docs/gaia-fades.md)): 892 northern stars that are
   single in Gaia's images, in no list of variable stars and fainter at least once in all three of Gaia's colours.
   Of the 485 with short fades, most are eclipsing pairs found by their repeats or by TESS; the rest are graded and
   counted in [docs/status.md](docs/status.md). "Not explained" there means the searches so far found no ordinary
@@ -170,9 +186,9 @@ sensitivity in general.
 | The search: drift sums to ±4 Hz/s over the width a signal smears across, hits at SNR 10, shadow hits from 5 (`searching.py`) | in use, search version 4; measured on planted and real signals ([docs/seti.md](docs/seti.md)) |
 | The ON-OFF cadence test (`onoff.py`) | in use; its false rate failed the 2016 test above |
 | The ten checks on a candidate, after blc1 (`check.py`, `vetting.py`) | in use, checks version 6 since 27 Nov 2026 (a listed band is context, not a sign; adopted by control C's rule, docs/control-c.md); version 5 kept for its records |
-| Planted signals through everything (`injection.py`, `measure.py`) | in use |
+| Planted signals through everything: synthetic signal injection and recovery (`injection.py`, `measure.py`) | in use |
 | Comparison with turboSETI, pickles and BLISS at matched false rates (`pipelines.py`, `matched.py`) | done: turboSETI on all three sessions, pickles and BLISS on the 2017 session |
-| A second pass for curved tracks (`curved.py`, `curved_pass.py`) | **experimental**, apart from the search |
+| A second pass for curved tracks, non-linear Doppler drift (`curved.py`, `curved_pass.py`) | **experimental**, apart from the search |
 | A third session before any broad claim (step 12 of [docs/comparable.md](docs/comparable.md)) | done: every criterion met at its point estimate, in a quiet band |
 | Parallel runs ([docs/parallel.md](docs/parallel.md)), many people's computers ([docs/multiuser.md](docs/multiuser.md)) | plans, not built |
 | Gaia's strange stars, the fades and their grades (`tools/gaia_*.py`; the pipeline in [docs/stellar-workflow.md](docs/stellar-workflow.md)) | in use since 18 December 2026; every grade has a validation step (made-up fades, shuffled measurements) |
@@ -251,18 +267,37 @@ python -m unittest discover -s tests -v
 The Gaia, TESS and ground-survey tools need more packages: `python -m pip install -r requirements-stellar.txt`.
 Without them their tests skip. How the tools run, in order, is in [docs/stellar-workflow.md](docs/stellar-workflow.md).
 
+### Quick start: the eclipsing-binary report, worked out again
+
+What it shows: that the published report's periods, depths, eclipse timings and predictions come out of its deposited
+measurements alone. It downloads the Zenodo record of version 1.1 (38 files, about 20 MB: the ASAS-SN and Gaia
+measurements, the TESS light curves, the results and figures, and the source at the commit the report was made from),
+unpacks that source, and runs its `tools/eclipse_report.py check` on the files: their checksums first, then every number
+worked out again and compared with `results.json`. With `requirements-stellar.txt` installed:
+
+```
+python tests/integration_eclipse_reproduce.py
+```
+
+It ends `checksums right, and every number came out the same`, then `exit 0`: 85 seconds of checking here
+(22 December 2026), after the download. `--version 1.0` does the same for the first version. The files go in
+`data/reproduce/`; the steps that made the measurements, from Gaia DR4 to the frozen package, are in
+[docs/stellar-workflow.md](docs/stellar-workflow.md) and [docs/reproducing-results.md](docs/reproducing-results.md).
+
 ## Where to read more
 
 | Document | What it is |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | start here: the parts, who owns what, and which document says what |
+| [docs/README.md](docs/README.md) | every document by subject, and the stars this work has most to say about, by name |
+| [docs/architecture.md](docs/architecture.md) | the parts, who owns what, and which document says what |
 | [docs/status.md](docs/status.md) | where things stand: the fades' grades and the telescope's progress, written from the records |
 | [docs/next-work.md](docs/next-work.md) | the plan: a register of every line of work and its next step, then the plans in full |
-| [docs/publishing.md](docs/publishing.md) | the reports, their versions, and where each is published |
+| [docs/publishing.md](docs/publishing.md) | the reports, their versions, where each is published, and the commit each was made from |
+| [docs/reports/four-eclipsing-pairs-1.1.md](docs/reports/four-eclipsing-pairs-1.1.md) | the eclipsing-binary report, version 1.1, as published |
 | [docs/report/report.md](docs/report/report.md) | the radio report: question, method, results, limits |
 | [docs/reproducing-results.md](docs/reproducing-results.md) | the environments, the evidence packages and the commands behind each published number, radio and stellar |
 | [docs/stellar-workflow.md](docs/stellar-workflow.md) | the Gaia and TESS pipeline in order, and the words for how sure a result is |
-| [docs/gaia-fades.md](docs/gaia-fades.md) | stars that faded with no known reason |
+| [docs/gaia-fades.md](docs/gaia-fades.md) | photometric dimming events in Gaia DR4: stars that faded with no known reason, graded |
 | [docs/gaia-everyone.md](docs/gaia-everyone.md) | unusual stars in Gaia's data, in the radio beams and over the northern sky |
 | [docs/telescope-targets.md](docs/telescope-targets.md) | stars asked of the telescope, why, and what came of it |
 | [docs/seti.md](docs/seti.md) | how the radio search works, and everything measured on it |
@@ -289,9 +324,9 @@ MAST (MIT's quick-look light curves, QLP), ASAS-SN Sky Patrol, ZTF through IRSA,
 SIMBAD and AAVSO's VSX; each report credits the data it uses.
 
 turboSETI, BLISS, pickles, blimpy and setigen are their authors' and are
-installed separately, not included. Three files are derived from BLISS's
+installed separately, not included. Five files in `tools/bliss/` are derived from BLISS's
 source under its BSD 3-Clause licence:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-The code is under the MIT licence ([LICENSE](LICENSE)), apart from the three
+The code is under the MIT licence ([LICENSE](LICENSE)), apart from the five
 BLISS-derived files above. To cite this software: [CITATION.cff](CITATION.cff).

@@ -140,7 +140,7 @@ class Publications(unittest.TestCase):
         self.assertTrue(any(f"| {version} |" in line and "Four eclipsing" in line for line in self.table))
 
     def test_every_doi_cited_is_published_in_the_table(self):
-        for doi in re.findall(r'value: "(10\.5281/zenodo\.\d+)"', _text("CITATION.cff")) + re.findall(r"doi:(10\.5281/zenodo\.\d+)", _text("README.md")):
+        for doi in re.findall(r'(?:value|doi): "(10\.5281/zenodo\.\d+)"', _text("CITATION.cff")) + re.findall(r"doi:(10\.5281/zenodo\.\d+)", _text("README.md")):
             rows = [line for line in self.table if doi in line]
             self.assertTrue(rows and all(f"published, doi:{doi}" in line for line in rows), doi)
 
@@ -161,8 +161,49 @@ class Publications(unittest.TestCase):
                 code = e.code
             self.assertIn(code, (301, 302, 303), f"{doi} does not resolve ({code})")
 
+    def test_a_published_versions_text_is_the_published_one(self):
+        """The text the table links for a published version carries that version's DOI, so a draft is not kept as the record."""
+        for line in self.table:
+            cells = [c.strip() for c in line.split("|")]
+            doi = re.search(r"published, doi:(10\.5281/zenodo\.\d+)", cells[5])
+            link = re.search(r"\]\(([^)]+\.md)\)", cells[3])
+            if doi and link:
+                self.assertNotIn("drafts/", link.group(1), line)
+                self.assertIn(f'doi = "{doi.group(1)}"', _text(f"docs/{link.group(1)}"), link.group(1))
+
+    def test_citation_names_each_published_reports_latest_version(self):
+        cff = _text("CITATION.cff")
+        self.assertNotIn("preferred-citation", cff, "GitHub would cite one report for the whole repository")
+        for title in {line.split("|")[1].strip() for line in self.table if "published, doi:" in line}:
+            versions = [line.split("|")[2].strip() for line in self.table if line.split("|")[1].strip() == title and "published, doi:" in line]
+            latest = max(versions, key=lambda v: tuple(map(int, v.split("."))))
+            self.assertIn(f'version: "{latest}"', cff[cff.index(title[:40]):][:600], title)
+
     def test_no_report_said_both_posted_and_not(self):
         self.assertNotIn("Nothing is on the site or Zenodo yet", _text("docs/publishing.md"))
+
+
+class Discoverable(unittest.TestCase):
+    def test_the_licence_is_the_mit_text_alone(self):
+        """GitHub names a licence only when LICENSE is its text alone: the BLISS files are named in THIRD_PARTY_NOTICES.md."""
+        text = _text("LICENSE").strip()
+        self.assertTrue(text.startswith("MIT License"))
+        self.assertTrue(text.endswith("OTHER DEALINGS IN THE\nSOFTWARE."), text[-80:])
+
+    def test_the_bliss_files_named_are_the_ones_there(self):
+        notices = _text("THIRD_PARTY_NOTICES.md")
+        named = sorted(set(re.findall(r"(\w+\.(?:py|patch))", notices[notices.index("## BLISS"):notices.index("```")])) - {"event_search.cpp"})
+        for name in named:
+            self.assertTrue((ROOT / "tools" / "bliss" / name).exists(), name)
+        words = {2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six"}
+        self.assertIn(f"{words[len(named)]} files in this repository are derived from BLISS", notices)
+        self.assertIn(f"{words[len(named)]} files in `tools/bliss/`", _text("README.md"))
+
+    def test_every_document_is_in_the_index(self):
+        index = _text("docs/README.md")
+        for doc in sorted((ROOT / "docs").glob("*.md")):
+            if doc.name != "README.md":
+                self.assertIn(f"]({doc.name})", index, f"{doc.name} is not in docs/README.md")
 
 
 class Observing(unittest.TestCase):

@@ -1,4 +1,4 @@
-# Telescope targets
+# Telescope targets: eclipsing binaries and fading stars for follow-up photometry
 
 Stars found here that a 150 mm telescope in Britain can measure: what to look for, when, and
 what came of it. Observing is done with TelescopeYoke. TelescopeYoke reads the requests, with every date and the error on it, from a folder the two projects share (`observing/requests` in

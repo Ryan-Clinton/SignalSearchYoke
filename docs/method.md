@@ -1,4 +1,4 @@
-# The method
+# The radio SETI method: narrowband Doppler drift search, ON-OFF cadence test and RFI checks
 
 What the production search does, stage by stage, for a reader who knows radio
 SETI and not this project. Checked against the code at `ee3d179` (search

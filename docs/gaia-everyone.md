@@ -1,4 +1,4 @@
-# Every Gaia star in the recorded beams, and our own list of odd ones
+# A Gaia DR4 census of stellar anomalies: every Gaia star in the recorded beams, and our own list of odd ones
 
 Made 19 December 2026. The [first census](gaia-census.md) asked which stars
 *others* had listed as strange lie in a recorded radio beam. This one counts

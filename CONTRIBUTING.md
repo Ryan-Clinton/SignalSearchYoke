@@ -17,8 +17,10 @@ tab (Linux on Python 3.11, 3.12 and 3.13, Windows and macOS on 3.12). An ordinar
 In that environment the Gaia, TESS and ground-survey tests skip, since their packages are not installed. To run
 them, `python -m pip install -r requirements-stellar.txt` first; they take about six minutes on Windows. GitHub's `stellar`
 job does, and fails if any of them is skipped. `tests/integration_quickstart.py` runs the README's
-quick start against the archive (about 100 MB); it is run by hand, or from
-the Actions tab (`quick start`) only. They need no archive access, no turboSETI or BLISS, and nothing in
+quick start against the archive (about 100 MB), and `tests/integration_eclipse_reproduce.py` the stellar one (the
+eclipse report worked out again from its Zenodo record, about 20 MB); they are run by hand, or from
+the Actions tab (`quick start`) only. `docs/README.md` lists every document in `docs/` by subject: a new document is
+added there (`tests/test_docs_consistency.py` checks it). They need no archive access, no turboSETI or BLISS, and nothing in
 `data/`.
 
 ## Two tiers of checks

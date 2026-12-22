@@ -1,4 +1,4 @@
-# The stellar work: how it runs, and the words for how sure
+# The stellar anomaly pipeline (Gaia DR4, TESS, ASAS-SN, ZTF): how it runs, and the words for how sure
 
 How the Gaia, TESS and ground-survey tools fit together: which runs after which, what each reads and writes, which
 environment it needs, and what a result may be called. The findings themselves are in

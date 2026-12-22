@@ -1,4 +1,4 @@
-# Strange Gaia stars in recorded radio beams: the census
+# Gaia stellar anomalies in Breakthrough Listen's radio beams: the census
 
 Made 18 December 2026, corrected 19 December. Step 1 of [gaia-dr4-proposal.md](gaia-dr4-proposal.md).
 It asks which stars that others have already listed as strange in Gaia DR4 lie

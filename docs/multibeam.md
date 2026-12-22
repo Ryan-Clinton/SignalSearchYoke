@@ -1,4 +1,4 @@
-# The one-beam test for Parkes' 13-beam recordings
+# The one-beam test for Parkes' 13-beam recordings: telling a target's signal from radio frequency interference
 
 Made and corrected 19 December 2026 (`tools/multibeam.py`). A test for
 recordings with no OFF look, which is most of Parkes' Galactic plane survey and

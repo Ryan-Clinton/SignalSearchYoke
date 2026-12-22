@@ -287,7 +287,7 @@ def made_from(records, folder):
 
 
 def page(now, records, folder):
-    lines = ["# Where things stand", "",
+    lines = ["# Where things stand: stellar anomaly grades and follow-up observations", "",
              f"Written by `tools/status.py` on {now:%d %B %Y, %H:%M} UTC from the records named at the end, each with when it last changed; "
              "do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). "
              "The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is "

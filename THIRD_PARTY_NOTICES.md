@@ -2,7 +2,7 @@
 
 ## BLISS
 
-Three files in this repository are derived from BLISS
+Five files in this repository are derived from BLISS
 (github.com/UCBerkeleySETI/bliss, at commit
 2b98afe960f13ee7e467aca499576d87ee7502f5), used under its BSD 3-Clause
 licence, reproduced below:
@@ -23,7 +23,8 @@ licence, reproduced below:
   flagged samples, for a separate local build (docs/method-bliss.md); the
   comparison does not use them.
 
-The first two are hashed into every BLISS record's configuration
+They stay under BLISS's licence, not the MIT licence in `LICENSE`, which covers the rest of the
+repository. The first two are hashed into every BLISS record's configuration
 (`matched.bliss_config`), so the notice is kept here rather than in them.
 
 ```

@@ -1,4 +1,4 @@
-# Stars that faded with no known reason
+# Gaia DR4 photometric dimming events: stars that faded with no known reason
 
     python tools/gaia_fades.py list       # then curves, and rank
     python tools/gaia_inject.py sample    # then check, and run: what the rules find

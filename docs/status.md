@@ -1,4 +1,4 @@
-# Where things stand
+# Where things stand: stellar anomaly grades and follow-up observations
 
 Written by `tools/status.py` on 21 December 2026, 23:39 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
 

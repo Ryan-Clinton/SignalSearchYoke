@@ -3,8 +3,9 @@ title = "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, on
 summary = "Periods and both eclipses of four eclipsing binaries from Gaia DR4 and ASAS-SN, one a giant eclipsed every 4.3 years, next in March 2027."
 version = "1.1"
 date = 2026-12-21
-commit = "9766c40c61a0"
+commit = "79a13a05c81f"
 pdf = "report-v1.1.pdf"
+doi = "10.5281/zenodo.25485507"
 
 [[revisions]]
 version = "1.0"
@@ -18,6 +19,7 @@ version = "1.1"
 date = 2026-12-21
 note = "Credits two searches of TESS by program that had picked out three of the stars first (Kostov and others 2025; IJspeert and others 2024), which 1.0 missed, with the three stars' TESS numbers and the catalogues' own rows; adds TESS's own light curves, which time both eclipses of the three shorter pairs and show which of 519576350012736640's is the deeper in TESS's band; corrects the count of stars the four were picked from to 46 (one was in VSX under its Gaia DR3 name). No measurement, period, date or conclusion of 1.0 is changed: its tables are the same, file for file."
 pdf = "report-v1.1.pdf"
+doi = "10.5281/zenodo.25485507"
 +++
 ## Summary
 
@@ -65,11 +67,11 @@ those times. Times are BJD (TDB) in the fits and tables, and UTC as seen from Ea
 
 ## The giant: 1983808186729549696
 
-![The giant's brightness over its whole orbit, and its two eclipses](1983808186729549696.png)
+![The giant's brightness over its whole orbit, and its two eclipses](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/1983808186729549696-1280.png)
 
 The three deep eclipses' middles, each timed by itself, were at BJD 2458048.72 ± 0.54, 2459604.78 ± 0.63 and 2461160.99 ± 0.29.
 
-![Each of the giant's eclipses by itself, with ASAS-SN's own errors, and the shallow one due in 2022](giant-eclipses-one-by-one.png)
+![Each of the giant's eclipses by itself, with ASAS-SN's own errors, and the shallow one due in 2022](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/giant-eclipses-one-by-one-1280.png)
 
 | Eclipse | Middle, BJD | Nights before | On the way down | At the floor | On the way up | After |
 |---|---|---|---|---|---|---|
@@ -101,11 +103,11 @@ and the correlations Gaia gives for its own, the nominal probability of the thre
 | 523649593913651072 | 12.2 | 12.35408 ± 0.00001 | 2457021.264 ± 0.002 | 0.64 ± 0.01 | 0.56 ± 0.01 at phase 0.727 | Gaia DR4: eclipsing, 64.40 days. Kostov and others 2025: may eclipse, unchecked |
 | 2198402757348761344 | 13.8 | 7.75832 ± 0.00001 | 2457011.165 ± 0.006 | 0.56 ± 0.02 | 0.18 ± 0.02 at phase 0.572 | Gaia DR4: eclipsing, no period. ATLAS: "dubious", 61.5 days. IJspeert and others 2024: candidate, no period in VizieR's part of it |
 
-![Brightness of 519576350012736640 over its whole orbit, and its two eclipses](519576350012736640.png)
+![Brightness of 519576350012736640 over its whole orbit, and its two eclipses](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/519576350012736640-1280.png)
 
-![Brightness of 523649593913651072 over its whole orbit, and its two eclipses](523649593913651072.png)
+![Brightness of 523649593913651072 over its whole orbit, and its two eclipses](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/523649593913651072-1280.png)
 
-![Brightness of 2198402757348761344 over its whole orbit, and its two eclipses](2198402757348761344.png)
+![Brightness of 2198402757348761344 over its whole orbit, and its two eclipses](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/2198402757348761344-1280.png)
 
 None of the second eclipses is half way round: they are 0.6 to 2.8 days from it. In a circular orbit of these periods only the light's travel time would shift them, by minutes, so the orbits are not circles. Which eclipse of 519576350012736640 is the deeper ASAS-SN does not settle; TESS does, below. Phase 0 is the better covered one in ASAS-SN. The fade of it in Juenemann's
 catalogue fell 2.7 hours before the middle of one of these eclipses, which last 5.9 hours each way.
@@ -186,7 +188,7 @@ The record on Zenodo holds:
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
 - `SignalSearchYoke-source-COMMIT.zip`: the source code at the commit below, made by `git archive` with the package, so its checksum is listed too.
 
-All of it was made in one run by `tools/eclipse_report.py` at commit 9766c40c61a0 of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone. The stars were chosen with `tools/gaia_north.py`.
+All of it was made in one run by `tools/eclipse_report.py` at commit 79a13a05c81f of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone. The stars were chosen with `tools/gaia_north.py`.
 
 ## How this was made
 
