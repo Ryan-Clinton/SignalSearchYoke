@@ -60,8 +60,9 @@ def chosen():
         with fsspec.open(ENVIRONMENT + paths[i], block_size=2 ** 22).open() as f:
             t = pq.read_table(f, columns=columns).to_pandas()
         for parent, rows in t.groupby("parent_source_id"):
-            me = rows[rows["matched_to_parent"]]
-            others = rows[~rows["matched_to_parent"] & (rows["distance_to_parent_source"] / 1000 <= REACH)]
+            mine = rows["matched_to_parent"].astype(bool)
+            me = rows[mine]
+            others = rows[~mine & (rows["distance_to_parent_source"] / 1000 <= REACH)]
             if len(me) != 1 or len(others) != 1 or str(parent) in fades:
                 continue
             m, c = me.iloc[0], others.iloc[0]
