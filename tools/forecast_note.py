@@ -71,9 +71,11 @@ def numbers(folder):
     lf, ldeep = read(folder / "left_out_fades.csv")
     k = np.argsort(np.concatenate([t, lt]))
     all_t, all_off, all_error = (np.concatenate(x)[k] for x in ((t, lt), (off, loff), (error, lerror)))
-    with_them, _, with_dates = ahead(all_t, all_off, all_error, np.sort(np.concatenate([fades, lf])), PERIOD, LONGEST, START)
+    with_them, _, with_dates = ahead(all_t, all_off, all_error, fades, PERIOD, LONGEST, START)   # as fades they would make a third group of
+    # eclipses, which the two-eclipse fit cannot take, so they are kept as measurements
     from gaia_rare import eclipses, light, shape
     left_seen = [float(light(best, np.array([x]))[0]) for x in lt]
+    left_read = [bool(min(abs((x - m + best[1] / 2) % best[1] - best[1] / 2) for m in (best[0], best[5])) < LONGEST) for x in lt]
     spread = others.std(0) * np.sqrt(len(others) - 1)
     names = ["middle", "period", "depth", "half_length", "flat_share", "other_middle", "other_depth", "other_half_length", "other_flat_share"]
     fit = {n: [float(x), float(e)] for n, x, e in zip(names, best, spread)}
@@ -101,7 +103,7 @@ def numbers(folder):
     apart = float(((best[0] - best[5]) % best[1]) / best[1])
     return {"star": STAR, "measurements": len(t), "nights_or_visits_faded": len(fades), "fit": fit,
             "period_without_each_eclipse": [float(x) for x in others[:, 1]], "eclipses": seen, "ahead": ahead_, "apart": apart,
-            "gaia": gaia, "left_out": [[float(a), float(b), float(c), s] for a, b, c, s in zip(lt, loff, lerror, left_seen)], "left_out_fades": len(lf),
+            "gaia": gaia, "left_out": [[float(a), float(b), float(c), s, r] for a, b, c, s, r in zip(lt, loff, lerror, left_seen, left_read)], "left_out_fades": len(lf),
             "with_left_out": {"period": float(with_them[1]), "next_bjd": float(with_dates[0][0]), "next_error_days": float(with_dates[0][1]),
                               "shift_hours": float(24 * (with_dates[0][0] - dates[0][0]))},
             "rivals": rivals}
@@ -174,8 +176,9 @@ With each such turn left out, the period is {', '.join(f'{x:.2f}' for x in got['
 
 **Two nights left out.** Two single faint nights of ASAS-SN's, at {' and '.join(f"{x[0]:.2f} ({x[1]:.2f} mag)" for x in got['left_out'])}, fall in neither eclipse
 (the fit has {' and '.join(f"{x[3]:.2f}" for x in got['left_out'])} mag there) and were left out of the fit; they are in the record as `left_out.csv`. Whether they are
-the star's or the survey's is not known. Fitted with them kept, the period is {got['with_left_out']['period']:.2f} days and January's middle moves by
-{got['with_left_out']['shift_hours']:+.1f} hours.
+the star's or the survey's is not known. As fades they would make a third group, which a fit of two eclipses a turn cannot take; kept as ordinary measurements,
+{sum(x[4] for x in got['left_out'])} of them within the {LONGEST} days either side of an eclipse that the fit reads, the period is {got['with_left_out']['period']:.2f} days and January's middle moves by
+{got['with_left_out']['shift_hours']:+.1f} hours. A third kind of dimming, if they are the star's, is not ruled out.
 
 **Other periods.** A period of a half or a third of this one would put eclipses between those seen. Within a quarter of an eclipse's length of those times,
 {"; ".join(f"for {k}: {v['measured']} measurements, {v['faded']} showing a fade and {v['against']} sure ones of usual brightness" for k, v in got['rivals'].items())}.
