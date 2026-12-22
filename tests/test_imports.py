@@ -37,6 +37,7 @@ ELSEWHERE = {
     "tools/gaia_pairs_periods.py": "the Gaia environment, through gaia_triples.py",
     "tools/gaia_pairs_second.py": "the Gaia environment, through gaia_triples.py",
     "tools/gaia_pairs_timed.py": "the Gaia environment, through gaia_triples.py",
+    "tools/gaia_pairs_environment.py": "the Gaia environment, through gaia_fades_environment.py",
     "tools/gaia_third_eclipse.py": "the Gaia environment, through gaia_triples.py",
     "tools/gaia_s12_timing.py": "the Gaia environment, through gaia_rare.py",
     "tools/gaia_s10_timing.py": "the Gaia environment, through gaia_fades_confidence.py",
