@@ -18,6 +18,7 @@ import json
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -26,6 +27,22 @@ ROOT = Path(__file__).resolve().parents[1]
 RECORDS = {"1.0": "25430223", "1.1": "25485507"}        # docs/publishing.md
 DRAFT = "1.2"                                           # made with `make --from` the 1.1 record's files: the same measurements
 
+
+
+WAITS = (30, 90, 270)            # seconds before asking Zenodo again: it answers 502 to 504 now and then when busy
+
+
+def fetched(url):
+    """The bytes at a URL, asked again after each wait while the server is busy or does not answer."""
+    for wait in (*WAITS, None):
+        try:
+            with urllib.request.urlopen(url, timeout=300) as r:
+                return r.read()
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+            if wait is None or (isinstance(e, urllib.error.HTTPError) and e.code not in (429, 500, 502, 503, 504)):
+                raise
+            print(f"{url}: {e}; asked again in {wait} s", flush=True)
+            time.sleep(wait)
 
 def main():
     p = argparse.ArgumentParser()
@@ -39,14 +56,13 @@ def main():
     package = here / "package"
     package.mkdir(parents=True, exist_ok=True)
     start = time.time()
-    with urllib.request.urlopen(f"https://zenodo.org/api/records/{RECORDS[a.version]}") as r:
-        record = json.load(r)
+    record = json.loads(fetched(f"https://zenodo.org/api/records/{RECORDS[a.version]}"))
     if record["metadata"]["version"] != a.version:
         sys.exit(f"Zenodo's record {RECORDS[a.version]} is version {record['metadata']['version']}, not {a.version}")
     for f in record["files"]:
         out = package / f["key"]
         if not out.exists() or out.stat().st_size != f["size"]:
-            urllib.request.urlretrieve(f["links"]["self"], out)
+            out.write_bytes(fetched(f["links"]["self"]))
     print(f"{len(record['files'])} files of doi:{record['doi']} in {package}, {time.time() - start:.0f} s")
     if a.draft:
         draft(package, here)
