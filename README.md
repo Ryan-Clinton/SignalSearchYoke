@@ -290,8 +290,11 @@ with the same versions, some of its numbers come out a little differently (on Li
 later, inside its 0.54-day error), so the check fails there; the script lists each number that differs. The cause (item
 S16 of [docs/next-work.md](docs/next-work.md)) is ties: some fits have a stretch of answers that fit exactly as well,
 and rounding picks which. The giant's numbers all move by under half their errors, and one eclipse's depth is a range
-(0.59 to 0.65) that versions 1.0 and 1.1 give as 0.61 ± 0.02. Version 1.2, drafted, settles every fit the same way on any
-computer and gives that range; its `check --elsewhere` passes on Linux. `--version 1.0` does the same for the first version. The files go in
+(0.58 to 0.65) that versions 1.0 and 1.1 give as 0.61 ± 0.02. Version 1.2, drafted and not published, settles every fit the same way on any
+computer and gives that range; `--draft` works it out with this checkout's code from 1.1's measurements and compares each number with
+the draft's `results.json`, holding each to a twentieth of its own error (counts exactly, and each other kind as `eclipse_report.py`
+names it). Worked out on this PC under Windows and under Linux, every number agrees within those (22 December 2026); on GitHub's
+machines it is still to be run, and is awaiting independent verification. `--version 1.0` does the same for the first version. The files go in
 `data/reproduce/`; the steps that made the measurements, from Gaia DR4 to the frozen package, are in
 [docs/stellar-workflow.md](docs/stellar-workflow.md) and [docs/reproducing-results.md](docs/reproducing-results.md).
 

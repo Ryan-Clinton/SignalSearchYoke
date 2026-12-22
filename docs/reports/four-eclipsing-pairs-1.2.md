@@ -3,8 +3,9 @@ title = "Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN, on
 summary = "Periods and both eclipses of four eclipsing binaries from Gaia DR4 and ASAS-SN, one a giant eclipsed every 4.3 years, next in March 2027."
 version = "1.2"
 date = 2026-12-22
-commit = "93e8f870ca89"
+commit = "cd3f5ca2cbb4"
 pdf = "report-v1.2.pdf"
+based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://doi.org/10.17909/t9-r086-e880"]
 
 [[revisions]]
 version = "1.0"
@@ -23,16 +24,18 @@ doi = "10.5281/zenodo.25485507"
 [[revisions]]
 version = "1.2"
 date = 2026-12-22
-note = "Gives the depth of 519576350012736640's first eclipse as the range its measurements allow, 0.59 to 0.65 mag, where 1.1 gave 0.61 ± 0.02: none falls in the eclipse's bottom, so a flat floor and a pointed one fit as well, and the fit stopped between them where rounding left it. Each fit is now settled the same way on any computer, which moves that star's second depth and both its floors by under nine tenths of their errors, and every other date, period, depth and prediction by under a fifth of its error; says what the check holds to on another computer. No conclusion changes. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the stars: the author's telescope has measured the giant once since, a measurement not used."
+note = "Gives the depth of 519576350012736640's first eclipse as the range its measurements hardly tell apart, 0.58 to 0.65 mag, where 1.1 gave 0.61 ± 0.02: none falls in the eclipse's bottom, so a flat floor and a pointed one fit as well, and the fit stopped between them where rounding left it. Each fit is now settled the same way on any computer, which moves that star's second depth and both its floors by under nine tenths of their errors, and every other date, period, depth and prediction by under a fifth of its error; says what the check holds to on another computer. No conclusion changes. Its limitations say that its measurements are all from surveys, where 1.1 said the author had not observed the stars: the author's telescope has measured the giant once since, a measurement not used."
 pdf = "report-v1.2.pdf"
 +++
+**DRAFT of version 1.2, not published or deposited: it awaits review. The published version is 1.1.**
+
 ## Summary
 
 **A giant star eclipsed every 1,556.1 ± 0.3 days, about 4.3 years.** Gaia DR4 1983808186729549696 (TYC 3625-1772-1) fades by 0.26 ± 0.01 mag for
 13 days, and between those eclipses by 0.10 ± 0.01 mag for 17 days. Three deep eclipses were observed, in October 2017, January 2022 and April 2026. Gaia measured an
 edge-on orbit of nearly the same period in another way, though the two differ by more than their errors.
 
-**Its next eclipse is in March 2027:** the shallow one, from about 3 March to 20 March, its middle on 12 March 2027, give or take 19 hours. No complete cover of either eclipse was found.
+**Its next eclipse is in March 2027:** the shallow one, from about 3 March to 20 March, its middle on 12 March 2027, give or take 21 hours. No complete cover of either eclipse was found.
 
 **Three shorter eclipsing pairs,** with periods of 12.35, 20.56 and 7.76 days and both eclipses of each measured. All four stars' changes in light are
 consistent with eclipsing binary systems. None of the four is in VSX, the American Association of Variable Star Observers' index of variable stars, as of 19 December 2026, but each was partly known from elsewhere.
@@ -65,7 +68,7 @@ stars and gave first guesses, but was not used in the timing.
 | 523649593913651072 | 7,695 | 5,271 | 1,345 | 17 December 2014 to 18 December 2026 |
 | 2198402757348761344 | 3,426 | 1,904 | 710 | 16 December 2014 to 13 December 2026 |
 
-**The fit.** One shape, straight in and out with a flat floor no longer than the whole, was fitted to all of a star's eclipses. Errors come from fitting again to whole eclipses drawn at random with repeats. Where no measurement falls in an eclipse's bottom, a flat floor and a pointed one fit as well, and a fit can stop anywhere between them; so the floor's share of the eclipse is stepped from 0 to 98 per cent, the rest fitted again at each step, and the depth is given as the range within 1 in chi-square of the best where that is wider than its error.
+**The fit.** One shape, straight in and out with a flat floor no longer than the whole, was fitted to all of a star's eclipses. Errors come from fitting again to whole eclipses drawn at random with repeats. Where no measurement falls in an eclipse's bottom, a flat floor and a pointed one fit as well, and a fit can stop anywhere between them; so the floor's share of the eclipse is stepped from 0 to 98 per cent, the rest fitted again at each step by the same robust misfit, and the depth is given as the range of depths whose misfit is within one unit of the measurements' own scatter of the best (the profile's rule of 1 in chi-square, with the scatter taken from the fit, since ASAS-SN's stated errors are too small), where that is wider than its error. The range is the depths the measurements hardly tell apart, not a confidence interval. Each error comes from the random draws, every one of them fitted the same way as the fit itself.
 
 **The giant is treated apart,** since it has had few eclipses. One counts as seen only if its nights' medians were down by at least half the depth, and by 3 times the usual scatter, on three nights or more. Each is then timed by itself, and the period and its error come from
 those times. Times are BJD (TDB) in the fits and tables, and UTC as seen from Earth in the predictions.
@@ -74,22 +77,22 @@ those times. Times are BJD (TDB) in the fits and tables, and UTC as seen from Ea
 
 ![The giant's brightness over its whole orbit, and its two eclipses](1983808186729549696.png)
 
-The three deep eclipses' middles, each timed by itself, were at BJD 2458048.82 ± 0.53, 2459604.80 ± 0.42 and 2461160.99 ± 0.23.
+The three deep eclipses' middles, each timed by itself, were at BJD 2458048.82 ± 0.60, 2459604.80 ± 0.49 and 2461160.99 ± 0.34.
 
 ![Each of the giant's eclipses by itself, with ASAS-SN's own errors, and the shallow one due in 2022](giant-eclipses-one-by-one.png)
 
 | Eclipse | Middle, BJD | Nights before | On the way down | At the floor | On the way up | After |
 |---|---|---|---|---|---|---|
-| Deep, 22 October 2017 | 2458048.82 ± 0.53 | 3 | 1 | 3 | 2 | 3 |
-| Deep, 25 January 2022 | 2459604.80 ± 0.42 | 1 | 2 | 4 | 0 | 0 |
-| Deep, 30 April 2026 | 2461160.99 ± 0.23 | 0 | 3 | 1 | 1 | 6 |
-| Shallow, 3 September 2018 | 2458364.53 ± 0.59 | 2 | 2 | 1 | 2 | 5 |
-| Shallow, due 7 December 2022 | 2459920.64 ± 0.64 | 4 | 2 | 0 | 1 | 2 |
+| Deep, 22 October 2017 | 2458048.82 ± 0.60 | 3 | 1 | 3 | 2 | 3 |
+| Deep, 25 January 2022 | 2459604.80 ± 0.49 | 1 | 2 | 4 | 0 | 0 |
+| Deep, 30 April 2026 | 2461160.99 ± 0.34 | 0 | 3 | 1 | 1 | 6 |
+| Shallow, 3 September 2018 | 2458364.54 ± 0.59 | 2 | 2 | 1 | 2 | 5 |
+| Shallow, due 7 December 2022 | 2459920.64 ± 0.68 | 4 | 2 | 0 | 1 | 2 |
 
 The columns count nights with a measurement within 16 days of the middle. No deep eclipse has good cover of its way back up, and that of 2022 has none, so its time rests on the way down and the floor.
 
 **The shallow eclipse's return in 2022, as a check.** This was done after the fact, with the 2022 nights kept out. The eclipse's shape and time come from 2018 alone, and its period from the deep eclipses, since two stars on one orbit repeat both at the same rate. That puts one at 7 December 2022. ASAS-SN has 8 nights
-within 15 days of it, none used in the prediction. On the only one due well inside the eclipse, 2 December 2022, the star was down by 0.058 mag, where 0.059 ± 0.012 was predicted. Over all 8 nights the squared misfit, in standard errors, is
+within 15 days of it, none used in the prediction. On the only one due well inside the eclipse, 2 December 2022, the star was down by 0.058 mag, where 0.058 ± 0.012 was predicted. Over all 8 nights the squared misfit, in standard errors, is
 4 for the prediction and 37 for no eclipse. This rests mostly on one night, so it supports the prediction without proving it. March 2027 is the full test.
 
 **No shorter period fits.** If the true period were 1556 days divided by a whole number, up to 78, deep eclipses would have fallen between those seen. For every one of those, at least one such window had three nights or more due well inside it, and no fading.
@@ -104,7 +107,7 @@ and the correlations Gaia gives for its own, the nominal probability of the thre
 
 | Gaia DR4 | G | Period, days | Eclipse at phase 0, HJD (UTC) | Depth, mag | Second eclipse, mag | Known before |
 |---|---|---|---|---|---|---|
-| 519576350012736640 | 12.3 | 20.56435 ± 0.00003 | 2457015.833 ± 0.004 | 0.59 to 0.65 | 0.70 ± 0.05 at phase 0.577 | ASAS-SN's list, as ASASSN-V J013719.92+673209.6: a rotating star, uncertain, no period. One unconfirmed fade in Juenemann 2026. Kostov and others 2025: may eclipse, unchecked |
+| 519576350012736640 | 12.3 | 20.56435 ± 0.00003 | 2457015.833 ± 0.004 | 0.58 to 0.65 | 0.70 ± 0.06 at phase 0.577 | ASAS-SN's list, as ASASSN-V J013719.92+673209.6: a rotating star, uncertain, no period. One unconfirmed fade in Juenemann 2026. Kostov and others 2025: may eclipse, unchecked |
 | 523649593913651072 | 12.2 | 12.35408 ± 0.00001 | 2457021.264 ± 0.002 | 0.64 ± 0.01 | 0.56 ± 0.01 at phase 0.727 | Gaia DR4: eclipsing, 64.40 days. Kostov and others 2025: may eclipse, unchecked |
 | 2198402757348761344 | 13.8 | 7.75832 ± 0.00001 | 2457011.165 ± 0.006 | 0.56 ± 0.02 | 0.18 ± 0.02 at phase 0.572 | Gaia DR4: eclipsing, no period. ATLAS: "dubious", 61.5 days. IJspeert and others 2024: candidate, no period in VizieR's part of it |
 
@@ -126,7 +129,7 @@ the error being both together. Depths are in TESS's red light, and include any n
 | Gaia DR4 | TIC | Eclipse | Eclipses in TESS | Period in TESS, days | Period from ASAS-SN, days | ASAS-SN's error over TESS's | TESS minus ASAS-SN at the fitted middle, minutes | Depth in TESS, mag |
 |---|---|---|---|---|---|---|---|---|
 | 519576350012736640 | 278856234 | at phase 0 | 6 | 20.564319 ± 0.000011 | 20.564350 ± 0.000031 | 3 | -1 ± 8 | 0.579 ± 0.007 |
-| 519576350012736640 | 278856234 | second | 11 | 20.564339 ± 0.000005 | 20.564350 ± 0.000031 | 6 | -3 ± 9 | 0.668 ± 0.012 |
+| 519576350012736640 | 278856234 | second | 11 | 20.564339 ± 0.000005 | 20.564350 ± 0.000031 | 6 | -3 ± 10 | 0.668 ± 0.012 |
 | 523649593913651072 | 283142658 | at phase 0 | 7 | 12.354090 ± 0.000005 | 12.354078 ± 0.000009 | 2 | -1 ± 3 | 0.600 ± 0.005 |
 | 523649593913651072 | 283142658 | second | 7 | 12.354073 ± 0.000006 | 12.354078 ± 0.000009 | 2 | -2 ± 3 | 0.543 ± 0.004 |
 | 2198402757348761344 | 329760374 | at phase 0 | 21 | 7.758335 ± 0.000002 | 7.758320 ± 0.000013 | 8 | -1 ± 11 | 0.721 ± 0.006 |
@@ -146,10 +149,10 @@ and so in 4 of the 4 sectors that saw both kinds. That is in TESS's band; ASAS-S
 
 | Gaia DR4 | Period tried | Days | Faded ones caught | Normal ones in the same places |
 |---|---|---|---|---|
-| 1983808186729549696 | This report | 1,556.11 | 19 of 21 | 2 |
+| 1983808186729549696 | This report | 1,556.10 | 19 of 21 | 2 |
 | 1983808186729549696 | Gaia DR4's orbit | 1,577.88 | 10 of 21 | 23 |
 | 1983808186729549696 | Half of it | 778.05 | 19 of 21 | 20 |
-| 1983808186729549696 | Twice it | 3,112.21 | 14 of 21 | 1 |
+| 1983808186729549696 | Twice it | 3,112.20 | 14 of 21 | 1 |
 | 519576350012736640 | This report | 20.56 | 36 of 38 | 18 |
 | 519576350012736640 | Half of it | 10.28 | 36 of 38 | 95 |
 | 519576350012736640 | Twice it | 41.13 | 23 of 38 | 8 |
@@ -179,12 +182,12 @@ The published periods miss most of the fading. Half of each period catches as mu
 ## For observers
 
 The giant is at RA 22h 41m 31.4s, Dec +47° 38′ 2″ (J2000), magnitude 12.5 in g and 11.9 in V. One careful measurement a night from late February to the end of March 2027, always through the same
-filter, would show whether the eclipse comes when predicted, and give its shape. At 0.1 mag it needs nights that agree with each other to 1 or 2 per cent, so a few nights well before the eclipse are worth having. The next deep eclipse is centred on 3 August 2030, give or take 10 hours.
+filter, would show whether the eclipse comes when predicted, and give its shape. At 0.1 mag it needs nights that agree with each other to 1 or 2 per cent, so a few nights well before the eclipse are worth having. The next deep eclipse is centred on 3 August 2030, give or take 14 hours.
 The dates of all four to the end of 2029, and the giant's in 2030, are in `predicted.csv`.
 
 ## Data and code
 
-The record on Zenodo holds:
+This is a draft: nothing of it is deposited, and the record below is what a deposit would hold.
 
 - `measurements.csv`: every ASAS-SN measurement used in the fits, as magnitudes from the star's usual. `gaia.json`: the rows of Gaia DR4 used.
 - `results.json`: every number in this report. `eclipses.csv`, `giant_eclipses_timed_alone.csv` and `predicted.csv`: the same as tables.
@@ -193,7 +196,7 @@ The record on Zenodo holds:
 - `environment.txt`: the software's versions. `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
 - `SignalSearchYoke-source-COMMIT.zip`: the source code at the commit below, made by `git archive` with the package, so its checksum is listed too.
 
-All of it was made in one run by `tools/eclipse_report.py` at commit 93e8f870ca89 of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone, and on the computer it was made on every number comes out the same. On another, the fits made again to eclipses drawn at random can stop at other points where several fit equally, so `check --elsewhere` holds each number to what that can move: errors to a quarter of themselves, dates and periods of over 1,000 days to 0.01 days, counts to 2 in 100 and the rest to 1 part in 1,000. The stars were chosen with `tools/gaia_north.py`.
+All of it was made in one run by `tools/eclipse_report.py` at commit cd3f5ca2cbb4 of <https://github.com/Ryan-Clinton/SignalSearchYoke>. The same script's `check` works every number out again from the files alone, and on the computer it was made on every number comes out the same. On another, the fits made again to eclipses drawn at random can stop at other points where several fit equally, so `check --elsewhere` holds each number to what that can move: errors to a quarter of themselves, dates and periods of over 1,000 days to 0.01 days, counts to 2 in 100 and the rest to 1 part in 1,000. The stars were chosen with `tools/gaia_north.py`.
 
 ## How this was made
 
