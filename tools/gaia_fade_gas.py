@@ -17,6 +17,13 @@ Gaia's RVS band (846 to 870 nm) holds the Paschen lines P12 to P17 of a star thi
   which is what new gas does. **Deeper**: deeper, p under 0.01. **No change shown**: otherwise, which does not rule gas out: the lines a disc fills
   may be few, and Gaia's passages in the fade may be few.
 - Fewer than 2 faint or 5 bright passages: **not testable**.
+
+**The control, fixed after the star's result (22 December 2026: its lines came out deeper, 0.119 against 0.041), before any other star's spectrum is
+read** (`python tools/gaia_fade_gas.py control`): the same measure and the same dates for the stars beside it in Gaia's epoch velocity files, within
+0.6 mag of it in the RVS band, with 2 or more passages in those dates and 5 outside, hot (Gaia 10,000 K or more) first, up to 20, then any star
+of like brightness to make 10 if the hot ones are fewer. If 2 or more of them, or a tenth, come out **deeper** at p under 0.01, the star's
+result is taken as Gaia's, not the star's. Deeper lines in the fade were not the expectation written above; a disc of gas seen edge-on (a Be
+"shell" phase) deepens the hydrogen lines while it dims the star, so the result, if the star's own, is consistent with that.
 """
 import json
 
@@ -54,6 +61,60 @@ def dated(star):
     return {int(i): float(t) + GAIA_MJD for i, t in zip(d["transit_id"][k], d["obs_time_rv"][k])}
 
 
+def verdict(t, d):
+    faint = (t >= FAINT[0]) & (t <= FAINT[1])
+    if faint.sum() < 2 or (~faint).sum() < 5:
+        return {"verdict": "not testable"}
+    seen = d[faint].mean() - d[~faint].mean()
+    rng = np.random.default_rng(1)
+    moved = np.array([(lambda f: d[f].mean() - d[~f].mean())(rng.permutation(faint)) for _ in range(DRAWS)])
+    low, high = float(np.mean(moved <= seen)), float(np.mean(moved >= seen))
+    return {"faint": int(faint.sum()), "faint depth": round(float(d[faint].mean()), 4), "bright depth": round(float(d[~faint].mean()), 4),
+            "difference": round(float(seen), 4), "p shallower": low, "p deeper": high,
+            "verdict": "filled in" if low < CUT else "deeper" if high < CUT else "no change shown"}
+
+
+def control():
+    from gaia_curves import GAIA_MJD
+    from gaia_orbit import ask
+    from gaia_widths import neighbours
+    d = neighbours(int(STAR))
+    mjd = d["obs_time_rv"].astype(float) + GAIA_MJD
+    own = float(np.nanmedian(d["grvs_mag"][d["source_id"] == int(STAR)].astype(float)))
+    ids = []
+    for s in np.unique(d["source_id"]):
+        k = d["source_id"] == s
+        inside = (mjd[k] >= FAINT[0]) & (mjd[k] <= FAINT[1])
+        if s != int(STAR) and abs(np.nanmedian(d["grvs_mag"][k].astype(float)) - own) < 0.6 and inside.sum() >= 2 and (~inside).sum() >= 5:
+            ids.append(int(s))
+    teff = {}
+    for i in range(0, len(ids), 200):
+        for r in ask(f"SELECT source_id, teff FROM gaiadr4.gaia_source WHERE source_id IN ({','.join(map(str, ids[i:i + 200]))})"):
+            teff[int(r["source_id"])] = float(r["teff"]) if r["teff"] else np.nan
+    hot = [s for s in ids if teff.get(s, 0) >= 10000][:20]
+    rest = [s for s in ids if s not in hot]
+    chosen = hot + rest[:max(0, 10 - len(hot))]
+    out = {}
+    for s in chosen:
+        k = d["source_id"] == s
+        when = {int(i): float(m) for i, m in zip(d["transit_id"][k], mjd[k])}
+        try:
+            got = spectra(str(s))
+        except Exception as e:                   # noqa: BLE001 (a star the server will not give is left out, and said)
+            out[str(s)] = {"verdict": f"not read: {e}"[:80]}
+            continue
+        rows = [(when[p], depth(f)) for p, (f, _) in got.items() if p in when]
+        v = verdict(np.array([r[0] for r in rows]), np.array([r[1] for r in rows])) if rows else {"verdict": "not testable"}
+        out[str(s)] = {"teff": teff.get(s), "hot": s in hot, **v}
+        print(s, out[str(s)], flush=True)
+    tested = [v for v in out.values() if v["verdict"] in ("deeper", "filled in", "no change shown")]
+    deeper = sum(v["verdict"] == "deeper" for v in tested)
+    out = {"stars": out, "tested": len(tested), "deeper": deeper, "hot tested": sum(v.get("hot", False) for v in tested),
+           "the star's own": not (deeper >= 2 or (tested and deeper >= len(tested) / 10))}
+    (KEPT / "fade_gas_control.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in out.items() if k != "stars"}))
+
+
 def main():
     got = spectra(STAR)
     when = dated(STAR)
@@ -78,4 +139,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    control() if sys.argv[1:] == ["control"] else main()
