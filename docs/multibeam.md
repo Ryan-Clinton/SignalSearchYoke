@@ -225,6 +225,18 @@ out to make it pass.
 
 **Why beam 12, looked at 22 December 2026** (the 17 passes left with both rules, in `multibeam/again/`, against the files each beam was read from in `multibeam-validation.json`; development data, as above). Raw hits are spread evenly over the beams (413 to 935 a beam in these 27 blocks), so beam 12 is not simply busier. Each beam's two halves of the band were recorded on two of Breakthrough Listen's machines, about 30 scans each; **all six of beam 12's passes are on one of them, blc27, which records beam 12's upper half**, where every other machine of that half has one pass or none. Two of the six are at the same frequency on days 9 apart (1475.004 and 1474.988 MHz, MJD 58327 and 58336), and three are in one scan (MJD 58648, 1397.4 to 1397.8 MHz). In the lower half, passes at 1321.366 MHz come back on three days in beams 11 and 13, on two machines, two of them the slow two-channel drifts (0.0243 Hz a second). So what is left looks like interference tied to one recording machine, and to frequencies that recur from day to day, rather than anything in the sky. Both suggest a rule (a pass at a frequency where the same machine, or the survey, has a pass on another day), but a rule found by looking at these scans must be made on some days and measured on unread scans of others before it counts, as above.
 
+**A rule by recurring frequency, tried on the scans already read, 22 December 2026** (`tools/multibeam_recur.py`, `multibeam/recur.json`; development data). Every scan read was searched in the same three blocks, so the same frequencies were looked at on every day. For each pass left, the question is whether any hit, in any beam, of a scan on another day lies within a given distance in frequency; its cost is the same asked of frequencies drawn at random in the blocks, which is the share of real signals such a rule would throw away.
+
+| Within | Passes left by both rules, back on another day | Random frequencies, the cost |
+|---|---|---|
+| 10 Hz | 2 of 17 | 0.6% |
+| 100 Hz | 9 of 17 | 3.0% |
+| 300 Hz | 10 of 17 | 5.9% |
+| 1 kHz | 11 of 17 | 11.9% |
+| 10 kHz | 16 of 17 | 55% |
+
+So about half of what is left comes back within 100 Hz on another day, at a cost of 3%. **It is not enough:** with it, 6 scans still hold a pass (5 at 1 kHz), on these very scans the rule was found from, where the limit is 2. No unread day is spent on it. What is left in those six: G302.40-46.76's three passes in one block, and single passes in five other scans.
+
 ## Before any star's recording is searched
 
 1. A rule that passes a measurement like the one above.
