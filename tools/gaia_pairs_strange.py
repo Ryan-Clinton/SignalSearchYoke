@@ -27,8 +27,7 @@ import numpy as np
 import gaia_everyone as ge
 import gaia_north
 
-ge.northern()
-HERE = ge.HERE
+HERE = gaia_north.HERE
 NEAR = 0.02
 RATIOS = (1 / 3, 1 / 2, 1, 2, 3)
 RARE = 1 / 500
@@ -38,6 +37,7 @@ MARKS = ("orbit disagrees", "path bent", "heavy dark companion", "infrared exces
 
 
 def main():
+    ge.northern()
     picked = json.loads((HERE / "picked.json").read_text(encoding="utf-8"))["stars"]
     pairs = [x for x in picked if "eclipse" in x and (x["eclipse"]["derived_primary_ecl_depth"] or 0) >= gaia_north.DEEP
              and (x["eclipse"]["global_ranking"] or 0) >= gaia_north.GOOD]
