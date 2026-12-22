@@ -11,7 +11,7 @@ period it was given survives. The test, fixed before it is run on any star (22 D
 - **The fit:** sum of squares over each survey's robust scatter (1.4826 times its median absolute deviation), over a shift of the eclipse within
   ± its half-length by a twentieth of it, and periods either side of the one given as far as moves the eclipse 4 half-lengths over the measurements'
   span, in 200 steps; the shift taken at its best for each period. The period's range: within 1 of the least.
-- **Verdict.** *Too few*: under 5 measurements in the eclipse's inner half at the best fit. *Not seen*: the best depth under 3 times its error.
+- **Verdict.** *Not testable*: no half width in confidence.json (found when the run first started, before any star was fitted). *Too few*: under 5 measurements in the eclipse's inner half at the best fit. *Not seen*: the best depth under 3 times its error.
   *Not sound*: the best shift or period at the edge of its grid. *Agrees*: the range holds the period given. *Period differs*: it does not, the best
   period then given. Agreement is a fit, not a new survey: the period was chosen with these surveys in it, so "agrees" lifts nothing by itself, and
   "differs" or "not seen" is the news.
@@ -82,10 +82,10 @@ def main(workers):
     confidence = confidence.get("stars", confidence)
     periods = json.loads((HERE / "periods.json").read_text(encoding="utf-8"))
     stars = {x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]}
-    jobs = [(stars[s], float(np.mean(periods[s]["fade"]["mjd"])), float(c["period"]), float(c["half width"])) for s, c in confidence.items()
-            if isinstance(c, dict) and c.get("level") in WEAKER and c.get("period") and s in periods and s in stars]
-    print(len(jobs), "stars", flush=True)
-    out = {}
+    asked = {s: c for s, c in confidence.items() if isinstance(c, dict) and c.get("level") in WEAKER and c.get("period") and s in periods and s in stars}
+    jobs = [(stars[s], float(np.mean(periods[s]["fade"]["mjd"])), float(c["period"]), float(c["half width"])) for s, c in asked.items() if c.get("half width")]
+    out = {s: {"level": c["level"], "verdict": "not testable", "why": "no half width in confidence.json"} for s, c in asked.items() if not c.get("half width")}
+    print(len(jobs), "stars,", len(out), "without a half width", flush=True)
     with ProcessPoolExecutor(workers) as work:
         for s, got in work.map(one, jobs):
             out[s] = {"level": confidence[s]["level"], **got}
