@@ -76,7 +76,7 @@ def verdict(t, d):
 
 def control():
     from gaia_curves import GAIA_MJD
-    from gaia_orbit import ask
+    from gaia_ground import ask
     from gaia_widths import neighbours
     d = neighbours(int(STAR))
     mjd = d["obs_time_rv"].astype(float) + GAIA_MJD
