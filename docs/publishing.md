@@ -23,6 +23,14 @@ a DOI counts as published only when it resolves. An upload, a reserved DOI or a 
 eclipse report's record and works every number out again with that code (both versions passed, 22 December 2026);
 the radio packages, `docs/reproducing-results.md`.
 
+**The radio report's page on the site has no DOI** (checked 22 December 2026): its posted header never carried one, so
+the site's "How to cite" gives the page's address, there is no `citation_doi`, and 1.12 and 1.13 show no DOI in its
+list of versions (the DOI is only in the text). The header with both DOIs is ready in the posting folder
+(`publish/findings/comparing-searches/report.md`); the text, PDFs and version are unchanged. It is posted on Ryan's go.
+The site's own code (its front page, which describes only the radio search, and a data source written into every
+report's metadata as Breakthrough Listen's, the eclipse report's included) is the ryanclinton.uk project's, and the
+wording proposed for that front page is in [website-overview.md](website-overview.md).
+
 A correction to a published report is prepared without asking, as a new version beside the old with a note of what
 changed and whether the conclusions hold, and is reviewed before anything goes on the site or Zenodo. Each deposit
 on Zenodo and each posting needs Ryan's go.
