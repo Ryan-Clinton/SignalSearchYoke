@@ -46,7 +46,8 @@ def main():
     own = change(RA, DEC)
     others = {}
     for r in near:
-        if float(r["sep"]) * 3600 < 3 or len([v for v in others.values() if v is not None]) >= MOST:
+        apart = 3600 * np.hypot((float(r["ra"]) - RA) * np.cos(np.radians(DEC)), float(r["dec"]) - DEC)   # arcseconds, worked here: IRSA's
+        if apart < 3 or len([v for v in others.values() if v is not None]) >= MOST:
             continue
         key = f"{float(r['ra']):.5f} {float(r['dec']):.5f}"
         others[key] = change(r["ra"], r["dec"])
