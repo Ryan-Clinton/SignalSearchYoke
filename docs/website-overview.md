@@ -26,6 +26,9 @@ astronomical data for things that don't fit. It has two halves:
 The code, the records behind every number, and how to work each published result out again are public:
 [the repository](https://github.com/Ryan-Clinton/SignalSearchYoke), [its documentation](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/README.md),
 and [how to reproduce the results](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/reproducing-results.md).
+How closely a result comes out again on another computer is said with it: the eclipsing-binary report's versions 1.0
+and 1.1 come out exactly only on the computer that made them, and a correction that holds on any computer is being
+prepared.
 
 ## Published reports
 
@@ -58,5 +61,22 @@ in Northern Ireland run as a separate project, which weighs them with its own pr
 - **January 2027**: a very red giant eclipsed every 904.6 days (Gaia DR4 469659419765261312).
 - **March 2027**: the giant eclipsed every 4.3 years from the eclipsing-binary report (Gaia DR4 1983808186729549696).
 
-Measurements by other observers of either eclipse would be welcome. What the observations show will be reported here
-as they come.
+Measurements by other observers of either eclipse would be welcome: the dates, positions and what each observation
+needs are in [the telescope targets](https://github.com/Ryan-Clinton/SignalSearchYoke/blob/main/docs/telescope-targets.md).
+What the observations show will be reported here as they come.
+
+## Keeping the counts current
+
+The counts above are copied, dated, from status.md: the site has no copy of the records to work them out from. When the
+records change (`tools/status.py` writes status.md again, and `tests/test_status_current.py` fails until it does), this
+project's session:
+
+1. runs `python tools/status.py` and reads the new counts from status.md: the stars graded (the "all" row of the first
+   table, both columns), those firmly explained (seen to repeat, and eclipses in TESS), those not explained, and those
+   measured once (single.json);
+2. puts them, with status.md's date, in "Where the star search stands" here, and commits it;
+3. sends the new section to the ryanclinton.uk project's session, which puts it on the page as sent, never typing a
+   number of its own;
+4. checks the live page against this document.
+
+Nothing on the page changes between those steps, and a count on the page is always the one of the date beside it.

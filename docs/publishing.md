@@ -35,8 +35,9 @@ text, PDFs and version are unchanged. Checked on the live page: "How to cite" gi
 live pages: the section's front page no longer describes only the radio search, links the repository, docs/README.md and
 reproducing-results.md, and folds each report's older versions; each `##` heading of a report has an anchor, and long
 reports a contents list; a report's data source (schema.org `isBasedOn`) comes from its header's optional `based_on`,
-where every report had been given Breakthrough Listen's archive, so each report's next post carries its own (the eclipse
-report's: Gaia's archive, ASAS-SN and TESS's QLP light curves). Search Console has the three pages indexed. The
+where every report had been given Breakthrough Listen's archive; each report's header now carries its own (the radio
+report's Breakthrough Listen's archive; the eclipse report's Gaia's archive, ASAS-SN and TESS's QLP light curves, its
+1.1 header posted again for it on 22 December 2026, text and version unchanged, and checked live). Search Console has the three pages indexed. The
 front-page wording in [website-overview.md](website-overview.md) is live too, on Ryan's go (the site's commit 92ebdea).
 
 A correction to a published report is prepared without asking, as a new version beside the old with a note of what
