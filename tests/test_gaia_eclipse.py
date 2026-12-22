@@ -22,6 +22,13 @@ def nights(late=lambda t: 0.0, seed=1):
 
 
 class Eclipses(unittest.TestCase):
+    def test_a_tie_is_settled_by_its_middle_not_by_rounding(self):
+        tries = np.arange(10.0)
+        self.assertEqual(ecl.least(tries, [5, 3, 1, 1, 1, 1, 1, 2, 4, 6]), (4.0, False))       # five tied: the third of them
+        self.assertEqual(ecl.least(tries, [5, 3, 1, 1 + 1e-12, 2, 3, 4, 5, 6, 7]), (2.0, False))  # rounding apart counts as tied
+        self.assertEqual(ecl.least(tries, [1, 1, 1, 2, 3, 4, 5, 6, 7, 8]), (1.0, True))         # reaching an end of the search
+        self.assertEqual(ecl.least(tries, [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]), (9.0, True))
+
     def test_the_next_eclipse_is_found_to_within_its_error(self):
         t, off = nights()
         best, others = ecl.timed(t, off, (58718.8, 19.5757), draws=30)

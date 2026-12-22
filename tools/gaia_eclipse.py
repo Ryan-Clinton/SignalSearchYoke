@@ -46,6 +46,15 @@ def shape(p, t):
     return depth * np.clip((whole - away) / max(whole - flat, 1e-3), 0, 1)
 
 
+def least(tries, costs):
+    """The try with the smallest cost, and whether the smallest is reached at either end of the tries. Where several tie (a cost of absolute
+    misfits is flat while no measurement crosses an eclipse's edge), the middle one of them: the first of them would be decided by rounding,
+    which differs between computers."""
+    costs = np.asarray(costs)
+    tied = np.flatnonzero(costs <= costs.min() + 1e-9)
+    return tries[tied[(len(tied) - 1) // 2]], bool(tied[0] == 0 or tied[-1] == len(tries) - 1)
+
+
 def fitted(t, off, guess, reach=NEAR):
     """The shape nearest the measurements within `reach` days of mid-eclipse, which is also the longest an eclipse may last each way.
     The flat part is fitted as a share of the whole, so it can't outlast it."""
@@ -90,7 +99,7 @@ def early_or_late(t, off, best, parts=5):
         for draw in range(101):
             pick = k if draw == 0 else rng.choice(k, len(k))
             rows = np.concatenate([np.flatnonzero(mine & (turn == n)) for n in pick])
-            tries.append(late[np.argmin([np.abs(shape([best[0] + x, *best[1:]], t[rows]) - off[rows]).sum() for x in late])])
+            tries.append(least(late, [np.abs(shape([best[0] + x, *best[1:]], t[rows]) - off[rows]).sum() for x in late])[0])
         out.append((round(float(t[mine].mean())), int(((np.abs(off[mine]) > 0.2)).sum()), round(float(tries[0]), 3), round(float(np.std(tries[1:])), 3)))
     return out
 
@@ -120,7 +129,7 @@ def windows(t, off, best, reach):
 def alone(t, off, best, shapes, reach, draws=600, seed=3):
     """[(turn, middle, error)] of each eclipse seen faded on three nights or more, timed by itself with the shape held as fitted. The
     error is from nights drawn at random with repeats, each time with one of `shapes`, the (depth, half the whole, half the flat part) that `timed` drew. One whose time, or that of more than
-    1 draw in 20, stops at the edge of the search is not fixed by its nights and is left out."""
+    1 draw in 20, could as well be at the edge of the search is not fixed by its nights and is left out."""
     rng, out = np.random.default_rng(seed), []
     turn = np.round((t - best[0]) / best[1]).astype(int)
     for n, (what, _, _) in windows(t, off, best, reach).items():
@@ -132,15 +141,15 @@ def alone(t, off, best, shapes, reach, draws=600, seed=3):
         tries = middle + np.arange(-reach / 3, reach / 3, reach / 750)
 
         def when(a, b, form):
-            return tries[np.argmin([np.abs(shape([m, 1e6, *form], a) - b).sum() for m in tries])]
+            return least(tries, [np.abs(shape([m, 1e6, *form], a) - b).sum() for m in tries])
         names, drawn = np.unique(night), []
         for _ in range(draws):
             rows = np.concatenate([np.flatnonzero(night == x) for x in rng.choice(names, len(names))])
             drawn.append(when(tt[rows], oo[rows], shapes[rng.integers(len(shapes))]))
-        at = when(tt, oo, best[2:])
-        if np.mean(np.isin([at] * draws + drawn, tries[[0, -1]])) > 0.05:
+        at, edge = when(tt, oo, best[2:])
+        if np.mean([edge] * draws + [e for _, e in drawn]) > 0.05:
             continue
-        out.append((int(n), float(at), max(float(np.std(drawn)), reach / 750)))
+        out.append((int(n), float(at), max(float(np.std([m for m, _ in drawn])), reach / 750)))
     return out
 
 

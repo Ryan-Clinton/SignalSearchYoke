@@ -4,6 +4,8 @@
     python tools/eclipse_report.py make --doi DOI  the same, with the DOI kept for it at Zenodo
     python tools/eclipse_report.py check FOLDER    the checksums, and every number worked out again from the folder's own files
     python tools/eclipse_report.py against OLD NEW   whether a new version keeps every table of an old one
+    python tools/eclipse_report.py worked FOLDER OUT  every number worked out again from the folder's files, written to OUT (JSON), to set
+                                                    one computer's against another's
 
 `make` first writes the measurements used (measurements.csv) and Gaia's rows (gaia.json) into the folder, then reads only those. Needs
 docs/environments/gaia-ground-windows.txt. Nothing is posted from here. The measurements are ASAS-SN's and Gaia's.
@@ -717,6 +719,8 @@ if __name__ == "__main__":
         check(Path(sys.argv[2]))
     elif sys.argv[1:2] == ["against"] and len(sys.argv) == 4:
         sys.exit(not kept_from(Path(sys.argv[2]), Path(sys.argv[3])))
+    elif sys.argv[1:2] == ["worked"] and len(sys.argv) == 4:
+        Path(sys.argv[3]).write_text(json.dumps(numbers(Path(sys.argv[2]))), encoding="utf-8")
     elif sys.argv[1:2] == ["make"]:
         make()
     else:

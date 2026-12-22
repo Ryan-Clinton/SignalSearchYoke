@@ -285,8 +285,10 @@ python tests/integration_eclipse_reproduce.py
 It ends `checksums right, and every number came out the same`, then `exit 0`: 85 seconds of checking here
 (22 December 2026), after the download. That holds on the computer the report was made on. On GitHub's machines,
 with the same versions, some of its numbers come out a little differently (on Linux the giant's first eclipse 0.17 days
-later, inside its 0.54-day error), so the check fails there; the script lists each number that differs, and finding why
-is item S16 of [docs/next-work.md](docs/next-work.md). `--version 1.0` does the same for the first version. The files go in
+later, inside its 0.54-day error), so the check fails there; the script lists each number that differs. The cause (item
+S16 of [docs/next-work.md](docs/next-work.md)) is ties: some fits have a stretch of answers that fit exactly as well,
+and rounding picks which. The giant's numbers all move by under half their errors; one pair's eclipse depths are ranges
+(0.59 to 0.65, and 0.66 to 0.73) that the report gives as single values, which its next version corrects. `--version 1.0` does the same for the first version. The files go in
 `data/reproduce/`; the steps that made the measurements, from Gaia DR4 to the frozen package, are in
 [docs/stellar-workflow.md](docs/stellar-workflow.md) and [docs/reproducing-results.md](docs/reproducing-results.md).
 
