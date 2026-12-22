@@ -123,7 +123,12 @@ def seen(star, where=None):
         each = np.array([np.median(error[np.floor(t) == n]) for n in np.floor(at)]) / np.sqrt(many)
         k = many >= 2
         parts.append((at[k], down[k], np.hypot(each[k], 0.01), max(NIGHT, 5 * usual), 2.5 * usual))
-    for (x, y, e), least in ((gaia(star), 0.04), (ztf(star, at=where), 0.2)):
+    try:
+        zt = ztf(star, at=where)
+    except SystemExit as why:                                  # ZTF not answering, and nothing kept from before: the other surveys go on, and it is said
+        print(f"  {star}: {why}; ZTF left out", flush=True)
+        zt = (np.empty(0), np.empty(0), np.empty(0))
+    for (x, y, e), least in ((gaia(star), 0.04), (zt, 0.2)):
         if len(x):
             usual = max(0.004, 1.4826 * np.median(np.abs(y)))
             parts.append((x, y, np.hypot(e, usual), max(least, 8 * usual), 2.5 * usual))
