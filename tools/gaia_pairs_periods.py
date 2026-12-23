@@ -14,6 +14,8 @@ period from velocities is the surer:
   twice it, keeps them and the eclipses' period and twice it do not: **Gaia's eclipse period wrong**. The other way: **the eclipses' period holds,
   the orbit is another pair's or wrong**. Both or neither: **not settled**.
 - Fewer than 4 dips, or no light: **not testable**.
+
+Each of the four periods' answers is kept apart ("each keeps") with the dips' times (MJD), so which of P and 2P kept them is on record.
 """
 import json
 from concurrent.futures import ThreadPoolExecutor
@@ -67,10 +69,12 @@ def one(row):
     out = {"eclipse period": period, "orbit period": orbit_period, "dips": len(times)}
     if len(times) < FEWEST:
         return x["source_id"], out | {"verdict": "not testable"}
-    orbit = keeps(times, orbit_period) or keeps(times, 2 * orbit_period)
-    eclipse = keeps(times, period) or keeps(times, 2 * period)
+    each = {name: keeps(times, p) for name, p in (("orbit", orbit_period), ("twice the orbit", 2 * orbit_period), ("eclipses", period), ("twice the eclipses", 2 * period))}
+    orbit = each["orbit"] or each["twice the orbit"]
+    eclipse = each["eclipses"] or each["twice the eclipses"]
     verdict = ("Gaia's eclipse period wrong" if orbit and not eclipse else "the eclipses' period holds" if eclipse and not orbit else "not settled")
-    return x["source_id"], out | {"orbit keeps": orbit, "eclipses keep": eclipse, "verdict": verdict}
+    # each of the four kept apart, and the dips' times, so a release can say which period kept them (the rule unchanged)
+    return x["source_id"], out | {"orbit keeps": orbit, "eclipses keep": eclipse, "each keeps": each, "dip times": [round(d, 5) for d in times], "verdict": verdict}
 
 
 def main():

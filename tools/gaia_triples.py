@@ -70,6 +70,18 @@ def z(t, o):
     return (1 - e ** 2) / (1 + e * np.cos(v)) * np.sin(v + np.radians(o["arg_periastron"]))
 
 
+def one_per_sector(rows):
+    """MAST's QLP products, one a sector: a sector listed twice (the same file, or two versions of it) would count its eclipses twice. The
+    latest version is kept, by the file's name."""
+    best = {}
+    for row in rows:
+        if row["dataURL"]:
+            s = int(row["sequence_number"])
+            if s not in best or row["dataURL"].split("/")[-1] > best[s]["dataURL"].split("/")[-1]:
+                best[s] = row
+    return [best[s] for s in sorted(best)]
+
+
 def light(x):
     """[(sector, times in MJD, as measured)] of QLP's light curves of a star, kept on disk."""
     found = number(x)
@@ -79,8 +91,7 @@ def light(x):
         {"paramName": "obs_collection", "values": ["HLSP"]}, {"paramName": "provenance_name", "values": ["QLP"]}, {"paramName": "target_name", "values": [found[0]]}]})
     (HERE / "tess").mkdir(exist_ok=True)
     out = []
-    for row in sorted(rows, key=lambda r: r["sequence_number"]):
-        if row["dataURL"]:
+    for row in one_per_sector(rows):
             t, raw, flat = curve(row["dataURL"], HERE / "tess" / row["dataURL"].split("/")[-1])
             out.append((int(row["sequence_number"]), t, flat))
     return out
