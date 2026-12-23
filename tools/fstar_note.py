@@ -258,6 +258,9 @@ def text(got, commit, draft):
         f"Gaia's masses (nss_masses, {m['combination_method']}) put the star at {m['m1']:.2f} Suns ({m['m1_lower']:.2f} to {m['m1_upper']:.2f}) and its companion at "
         f"{m['m2_lower']:.2f} Suns at least" + (f" (at most {m['m2_upper']:.2f})" if 'm2_upper' in m else "") + f", with a flux ratio of {m.get('fluxratio_lower', 0):.2f} to "
         f"{m['fluxratio_upper']:.2f} allowed." if m else "Gaia gives no masses.")}
+    cams = got["cameras"]
+    span = lambda year, band: (lambda v: f"{min(v):+.3f} to {max(v):+.3f}")([x[year][0] for c, x in cams.items() if c.endswith(band) and year in x])  # noqa: E731
+    got["orbit_words"].update(g2020=span("2020", "/g"), g2024=span("2024", "/g"), v2016=span("2016", "/V"))
     ti = got["tess_images"]
     got["tess_words"] = (f"TESS has no light curve of it from MIT's quick-look pipeline. Its light made from TESS's full images (sectors {', '.join(map(str, ti['sectors']))}; "
                          f"`tools/gaia_f_star_tess.py`, a test fixed before the light was read, b4468bb) shows no spin or spots against its 8 neighbours: verdict "
@@ -332,8 +335,10 @@ Gaia lists no variability-induced motion for it (nss_vim_fl: {got['vim_rows']} r
 
 So the star most likely has a companion on an orbit of about four years. Two cautions. Gaia's measurements run to early 2020, and its own light shows the
 swing already under way in them (G {b['G']['2019'][0]:+.2f} in 2019, {b['G'][late][0]:+.2f} in {late}); a star whose light changes beside an unresolved neighbour can make its light
-centre move with the change, and an orbit a little shorter than Gaia's years of measurements does not rule that out. It is not tested here. And the swing has not been set against the orbit's phase by any test fixed beforehand:
-whether a companion, or matter round it, has to do with the swing is not known.
+centre move with the change, and an orbit a little shorter than Gaia's years of measurements does not rule that out. It is not tested here. And the swing does not repeat with the orbit: one period after
+2020's faintness ({got['orbit_words']['g2020']} in the g cameras), in 2024, they are at {got['orbit_words']['g2024']}, and one period before it, in 2016, the V cameras are at
+{got['orbit_words']['v2016']}. This was looked at after the orbit was found, not tested by a rule fixed beforehand. So the swing is not the orbit's light
+repeating each turn; whether the companion, or matter round it, has to do with it is not known.
 
 ## What is not known
 
