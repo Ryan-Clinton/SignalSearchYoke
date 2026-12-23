@@ -57,6 +57,7 @@ def plan(cls, many):
         if got:
             target, scan, day, blocks, files = got
             out.append((target, scan, day, int(rng.integers(0, blocks)), files))
+            print(f"  {cls}: {len(out)} of {many} scans drawn (headers read)", flush=True)
         if len(out) == many:
             break
     return out
