@@ -32,6 +32,7 @@ def one(x):
     star = {"gaia_dr4_source_id": x["source_id"], "ra_deg": round(x["ra"], 6), "dec_deg": round(x["dec"], 6),
             "tess_period_d": 1 / x["eclipse"]["frequency"]}           # judged's field for the period it compares with: here Gaia's
     verdict, listing, agreeing = gpr.judged(star, gpr.ask(star))
+    verdict = verdict.replace("TESS's period", "Gaia's period")              # judged names the period it was given as TESS's
     return {"source_id": x["source_id"], "gaia_eclipse_period_d": round(star["tess_period_d"], 5), "verdict": verdict, "listed_in": listing,
             "with_gaia_period": agreeing}
 
