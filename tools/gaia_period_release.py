@@ -1,4 +1,4 @@
-"""The table of the unlisted eclipsing pairs whose Gaia eclipse period TESS shows to be wrong, 87 in each sky (publishing queue item 3).
+"""The table of the unlisted eclipsing pairs whose Gaia eclipse period TESS's light does not keep and their velocity orbit's does, both skies (publishing queue item 3).
 
     .venv-gaia\\Scripts\\python tools/gaia_period_release.py              data/analysis/gaia_overlap/north/period_release.csv and .json
     .venv-gaia\\Scripts\\python tools/gaia_period_release.py catalogues   asks the catalogues first (north/period_catalogues/, one file a star)
@@ -19,8 +19,9 @@ share says nothing of Gaia's eclipsing pairs at large.
 its Harvard mirror), within RADIUS of Gaia's place. A catalogue lists a star if any row is that near; the nearest row is kept. Its period
 **agrees with TESS's** if it is within 1% of TESS's period, half it or twice it (eclipsing pairs are often listed at half); **agrees with
 Gaia's eclipses** the same way with Gaia's eclipse period; otherwise it is **another period**, or **no period** where the row gives none.
-Each star's verdict: **listed with TESS's period** if any catalogue agrees with TESS's; else **listed, other period** if it is listed at all;
-else **not found**. Only a star not found adds a period no catalogue held; a star listed with TESS's period was known, and only Gaia's fit is
+Each star's verdict: **listed with TESS's period** if any catalogue agrees with TESS's; else **listed, other period** if a catalogue gives a
+period; else **listed, period unavailable** if one lists it with none; else **not found**; and **query failed or incomplete** where VizieR's reply
+does not say every catalogue was examined without error (`answered`; added 23 December 2026, when every reply held passed it). Only a star not found adds a period no catalogue held; a star listed with TESS's period was known, and only Gaia's fit is
 put right.
 """
 import csv
@@ -48,8 +49,8 @@ NEAR = 0.03
 RATIOS = sorted({Fraction(p, q) for p in (1, 2, 3) for q in (1, 2, 3)} - {Fraction(1)})
 WRONG = "Gaia's eclipse period wrong"
 COLUMNS = ("sky", "gaia_dr4_source_id", "ra_deg", "dec_deg", "g_mag", "bp_rp", "gaia_eclipse_period_d", "gaia_orbit_solution", "gaia_orbit_period_d",
-           "tess_test", "tess_period_d", "tess_dips_or_eclipses", "eclipse_to_orbit_ratio", "near_simple_ratio",
-           "catalogue_verdict", "catalogues_listing", "catalogues_with_tess_period")
+           "tess_test", "tess_evidence", "tess_period_d", "tess_period_other_d", "tess_period_status", "tess_dips_or_eclipses", "tess_sectors",
+           "eclipse_to_orbit_ratio", "near_simple_ratio", "catalogue_verdict", "catalogues_listing", "catalogues_with_tess_period")
 MIRROR = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
 RADIUS = 3.0         # arcseconds
 CATALOGUES = {"B/vsx/vsx": ("VSX", "Period"), "B/gcvs/gcvs_cat": ("GCVS", "Period"), "II/366/catv2021": ("ASAS-SN", "Per"),
@@ -60,11 +61,11 @@ AGREE = 0.01
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "publish" / "drafts" / "gaia-periods"
 VERSION = "1.0"
-TITLE = "{} eclipsing binaries whose Gaia DR4 eclipse period TESS puts right"
+TITLE = "{} candidate corrections to Gaia DR4 eclipsing-binary periods from TESS photometry"
 LICENCES = """Whose each file is, and its terms
 
 gaia.json
-    Rows of Gaia Data Release 4 for the 87 stars (gaia_source, vari_eclipsing_binary and nss_two_body_orbit): ESA/Gaia/DPAC, under CC BY-NC 3.0
+    Rows of Gaia Data Release 4 for the stars (gaia_source, vari_eclipsing_binary and nss_two_body_orbit): ESA/Gaia/DPAC, under CC BY-NC 3.0
     IGO (https://www.cosmos.esa.int/web/gaia-users/license).
 
 tess_periods.json, tess_timed.json
@@ -76,7 +77,7 @@ catalogues.json
     catalogues' papers, as the release names them.
 
 period_release.csv, results.json, report.md, the PDF
-    The author's, under CC BY 4.0.
+    The author's, under CC BY 4.0, but for Gaia's numbers in the table (its places, magnitudes, colours and periods), under Gaia's terms above.
 
 SignalSearchYoke-source-*.zip
     The project's code at the commit named, under its own licence (LICENSE in it).
@@ -125,11 +126,22 @@ def ask(star):
 
 
 def agrees(period, target):
-    return any(abs(period - f * target) <= AGREE * f * target for f in (0.5, 1, 2))
+    """The factor (1, 0.5 or 2) at which a catalogue's period agrees with the target, or None."""
+    return next((f for f in (1, 0.5, 2) if abs(period - f * target) <= AGREE * f * target), None)
+
+
+def answered(answer):
+    """Whether VizieR's reply says the query went through for every catalogue: no error or overflow, and all of CATALOGUES examined
+    (VizieR answers a failed query with a page that looks like an empty one)."""
+    from gaia_known import failed
+    got = re.search(r"CatalogsExamined=(\d+)", answer)
+    return "#INFO" in answer and not failed(answer) and bool(got) and int(got.group(1)) == len(CATALOGUES)
 
 
 def judged(star, answer):
-    found, listing, with_tess = blocks(answer), [], []
+    if not answered(answer):
+        return "query failed or incomplete", "", ""
+    found, listing, with_tess, numbered = blocks(answer), [], [], False
     for cat, (label, column) in CATALOGUES.items():
         got = found.get(cat)
         if not got:
@@ -140,9 +152,12 @@ def judged(star, answer):
             period = float(row.get(column) or "nan")
         except ValueError:
             period = float("nan")
-        if period == period and agrees(period, star["tess_period_d"]):
-            with_tess.append(f"{label} {period:g}")
-    verdict = "listed with TESS's period" if with_tess else "listed, other period" if listing else "not found"
+        numbered = numbered or period == period
+        f = agrees(period, star["tess_period_d"]) if period == period else None
+        if f:
+            with_tess.append(f"{label} {period:g}" + {1: "", 0.5: " (half)", 2: " (twice)"}[f])
+    verdict = ("listed with TESS's period" if with_tess else "listed, other period" if numbered else "listed, period unavailable" if listing
+               else "not found")
     return verdict, "; ".join(listing), "; ".join(with_tess)
 
 
@@ -158,16 +173,25 @@ def table(periods, timed, gaia, answers, sky):
     out = []
     for s, test in chosen(periods, timed):
         x, p = gaia[s], periods[s]
-        tess_period, count = p["orbit period"], p["dips"]
         if test.startswith("eclipses"):
             fits = timed[s]["tried"]
-            best = min((f for name, f in fits.items() if f and name in ("orbit", "twice the orbit")), key=lambda f: f["reduced chi squared"])
-            tess_period, count = best["period"], best["eclipses"]
+            kept = [fits[name] for name in ("orbit", "twice the orbit") if fits.get(name)]     # each fit that times the eclipses
+            first = min(kept, key=lambda f: f["reduced chi squared"])
+            periods_kept, count, sectors = [f["period"] for f in kept], first["eclipses"], timed[s].get("sectors", [])
+            evidence = "period fitted from eclipse timings"
+        else:
+            each = p["each keeps"]
+            periods_kept = [q for name, q in (("orbit", p["orbit period"]), ("twice the orbit", 2 * p["orbit period"])) if each[name]]
+            count, sectors, evidence = p["dips"], p.get("sectors", []), "period supported by dips"
+        one = periods_kept[0] if len(periods_kept) == 1 or not test.startswith("eclipses") else first["period"]
+        other = [q for q in periods_kept if q != one]
         ratio = p["eclipse period"] / p["orbit period"]
         row = {"sky": sky, "gaia_dr4_source_id": s, "ra_deg": round(x["ra"], 6), "dec_deg": round(x["dec"], 6), "g_mag": round(x["phot_g_mean_mag"], 3),
                "bp_rp": None if x["bp_rp"] is None else round(x["bp_rp"], 3), "gaia_eclipse_period_d": round(p["eclipse period"], 5),
                "gaia_orbit_solution": x["orbit_solution_type"], "gaia_orbit_period_d": round(p["orbit period"], 5),
-               "tess_test": test, "tess_period_d": round(tess_period, 5), "tess_dips_or_eclipses": count,
+               "tess_test": test, "tess_evidence": evidence, "tess_period_d": round(one, 5), "tess_period_other_d": round(other[0], 5) if other else "",
+               "tess_period_status": "P or 2P: both keep them" if other else "unique of the orbit's P and 2P", "tess_dips_or_eclipses": count,
+               "tess_sectors": " ".join(map(str, sectors)),
                "eclipse_to_orbit_ratio": round(ratio, 4), "near_simple_ratio": near(ratio)}
         row["catalogue_verdict"], row["catalogues_listing"], row["catalogues_with_tess_period"] = \
             judged(row, answers[s]) if answers is not None else ("not asked", "", "")
@@ -179,7 +203,8 @@ def summary(rows):
     if len({r["sky"] for r in rows}) > 1:
         return {"pairs": len(rows), "by sky": {sky: summary([r for r in rows if r["sky"] == sky]) for sky in sorted({r["sky"] for r in rows})},
                 "catalogues": {v: sum(r["catalogue_verdict"] == v for r in rows) for v in sorted({r["catalogue_verdict"] for r in rows})},
-                "near a simple ratio": sum(bool(r["near_simple_ratio"]) for r in rows)}
+                "near a simple ratio": sum(bool(r["near_simple_ratio"]) for r in rows),
+                "both P and 2P": sum(bool(r["tess_period_other_d"]) for r in rows)}
     by = {t: [r for r in rows if r["tess_test"] == t] for t in sorted({r["tess_test"] for r in rows})}
     return {"pairs": len(rows), **{t: {"pairs": len(v), "near a simple ratio": sum(bool(r["near_simple_ratio"]) for r in v)} for t, v in by.items()},
             "ratios": {f: sum(r["near_simple_ratio"] == f for r in rows) for f in sorted({r["near_simple_ratio"] for r in rows} - {""})},
@@ -246,8 +271,9 @@ def text(got, rows, commit, draft):
     test = lambda sky, name: sky[name]["pairs"]          # noqa: E731
     return f"""{banner}## What this is
 
-A table of {got["pairs"]} eclipsing binary stars for which the eclipse period in Gaia Data Release 4's catalogue of eclipsing binaries
-(vari_eclipsing_binary) is wrong, as TESS's light shows, with the period TESS's eclipses keep instead: {n["pairs"]} in the northern sky and {s["pairs"]} in the
+A table of {got["pairs"]} candidate corrections to the eclipse period in Gaia Data Release 4's catalogue of eclipsing binaries
+(vari_eclipsing_binary): stars whose TESS light keeps the period of Gaia's own orbit from velocities, or twice it, and not Gaia's eclipse period,
+with that period: {n["pairs"]} in the northern sky and {s["pairs"]} in the
 southern. For each, Gaia also fitted an orbit from the star's own velocities, or from its velocities and motion on the sky together (nss_two_body_orbit),
 made without its light. TESS's eclipses keep that orbit's period, or twice it, and not Gaia's eclipse period. None of the {got["pairs"]} is in VSX, the
 International Variable Star Index.
@@ -269,8 +295,16 @@ Two tests, each committed to the project's repository before any TESS light was 
    more, ends within 0.1% of where it started, and its times scatter about it within 3 times their errors. The orbit's period or twice it times
    them and neither of the eclipse period's does for {test(n, "eclipses timed at the orbit's period")} more in the north and {test(s, "eclipses timed at the orbit's period")} in the south.
 
-For those of the first test, the column tess_period_d is Gaia's orbit period, which TESS's dips bear out; it is not measured afresh. For those of the
-second, it is the period the eclipse fit found.
+For those of the first test, tess_period_d is Gaia's orbit period P or twice it, whichever keeps TESS's dips; it is not measured afresh. For those
+of the second, it is the period the eclipse fit found at P or 2P. Where both P and 2P keep the dips, or both fits time the eclipses, the column
+tess_period_status says so and tess_period_other_d gives the other: {got["both P and 2P"]} of the {got["pairs"]}. TESS's light alone does not tell
+those apart (two like eclipses a turn at 2P look like one at P).
+
+**How sure.** Each row is a candidate correction supported by TESS, not a definitive period. The first test's rows are *period supported*: the dips
+fall on the orbit's period, which came from Gaia's velocities, independently of the light. The second test's are *period fitted*: the eclipses are
+timed at it. For none has it been checked in TESS's pixels that the dips are this star's and not a neighbour's (TESS's pixels are 21″ wide), nor that
+every eclipse due was seen; a neighbour's eclipses, or a period that is a harmonic of the true one, would pass these tests. The dip times, the sectors
+and each test's answer at every period tried are in the release, so any row can be looked at again without reading TESS afresh.
 
 ## Simple ratios
 
@@ -281,11 +315,12 @@ Gaia's eclipse period is within 3% of p/q times the orbit's (p and q 1 to 3, p/q
 
 Each star was asked of nine catalogues within {RADIUS:g}″ of Gaia's position through VizieR's mirror at the Center for Astrophysics (23 December
 2026), by a rule committed before any answer was read (commit ce646e4): {cats}. A catalogue's period agrees with TESS's if it is within 1% of
-TESS's period, half it or twice it.
+TESS's period, half it or twice it (a broad screen: the table marks which). A reply counts only if it says every catalogue was examined without error.
 
 - {none} of the {got["pairs"]} are in none of the nine.
 - {len(known)} are listed with TESS's period already, so for them only Gaia's fit is put right: {"; ".join(f'{r["gaia_dr4_source_id"]} ({r["catalogues_with_tess_period"]} days)' for r in known)}.
 - {len(other)} more are listed only with other periods, in {" and ".join(other_where)}.
+- {got["catalogues"].get("listed, period unavailable", 0)} are listed with no period given; {got["catalogues"].get("query failed or incomplete", 0)} had a reply that did not say every catalogue was examined.
 
 So for {got["pairs"] - len(known)} of the {got["pairs"]} no catalogue read held the period TESS keeps. SIMBAD did not answer at the time, and catalogues
 not read here may list some.
@@ -295,20 +330,24 @@ not read here may list some.
 - It does not say the stars are odd. A wrong period in Gaia's fit is a fault of the fit; the stars are, as far as is known, ordinary eclipsing
   binaries.
 - It does not give Gaia's error rate: the stars were chosen because two of Gaia's periods disagreed.
-- TESS's period is the orbit's for most, and a few may be eclipsing at twice it; the eclipses' shapes are not fitted here.
+- That each period is the star's own and unique: see "How sure". The eclipses' shapes are not fitted here.
 
 ## The table
 
 `period_release.csv`, one row a star: sky ("north" or "south" of declination −5°); gaia_dr4_source_id; ra_deg, dec_deg (Gaia's, epoch 2016.0);
 g_mag; bp_rp; gaia_eclipse_period_d (from vari_eclipsing_binary's frequency); gaia_orbit_solution and gaia_orbit_period_d (nss_two_body_orbit);
-tess_test (which test decided); tess_period_d; tess_dips_or_eclipses (the dips or eclipses it rests on); eclipse_to_orbit_ratio; near_simple_ratio
-(p:q, or empty); catalogue_verdict ("listed with TESS's period", "listed, other period" or "not found"); catalogues_listing; catalogues_with_tess_period.
+tess_test (which test decided); tess_evidence ("period supported by dips" or "period fitted from eclipse timings"); tess_period_d;
+tess_period_other_d (the other of P and 2P where both pass, else empty); tess_period_status; tess_dips_or_eclipses (the dips or eclipses it rests on);
+tess_sectors (TESS sectors read); eclipse_to_orbit_ratio; near_simple_ratio (p:q, or empty); catalogue_verdict ("listed with TESS's period",
+"listed, other period", "listed, period unavailable", "not found" or "query failed or incomplete"); catalogues_listing; catalogues_with_tess_period
+(each catalogue with its period, marked "(half)" or "(twice)" where it agrees at half or twice TESS's).
 
 ## Files
 
 - `period_release.csv`: the table. `results.json`: its counts.
 - `gaia.json`: Gaia DR4's rows for the {got["pairs"]} stars, by sky, as the table was made from them.
-- `tess_periods.json`, `tess_timed.json`: the two tests' records for these stars, by sky.
+- `tess_periods.json`, `tess_timed.json`: the two tests' records for these stars, by sky: the dips' times (MJD) and the sectors read, each
+  period's answer, and for the second test each fit's period, its error and the eclipses' times with their errors.
 - `catalogues.json`: each star's answer from the nine catalogues, as VizieR gave it, by sky.
 - `SignalSearchYoke-source-{commit[:7]}.zip`: the code at commit {commit}. `python tools/gaia_period_release.py check FOLDER` makes the table and
   every count again from this folder's files alone.
