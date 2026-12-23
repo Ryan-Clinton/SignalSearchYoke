@@ -55,6 +55,7 @@ ELSEWHERE = {
     "tools/gaia_f_star_control.py": "the ground environment, through gaia_eclipse.py",
     "tools/gaia_third_eclipse.py": "the Gaia environment, through gaia_triples.py",
     "tools/gaia_third_reach.py": "the Gaia environment, through gaia_ground.py",
+    "tools/gaia_third_ground.py": "the Gaia environment (ephemeris); look needs asassnV3 and pandas",
     "tools/gaia_s12_timing.py": "the Gaia environment, through gaia_rare.py",
     "tools/gaia_s10_timing.py": "the Gaia environment, through gaia_fades_confidence.py",
     "tools/gaia_two_sets.py": "the Gaia environment, through gaia_tess_pixels.py",
