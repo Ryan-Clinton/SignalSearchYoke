@@ -2,19 +2,19 @@
 title = "A red giant's 15-day eclipse foretold for January 2027: Gaia DR4 469659419765261312"
 summary = "Gaia DR4 469659419765261312, a red giant eclipsed every 904.6 days: the next 15-day eclipse foretold for 17 Jan 2027."
 version = "1.0"
-date = 2026-12-22
-commit = "36efc43bf854"
+date = 2026-12-23
+commit = "1569ac72b75d"
 pdf = "note-v1.0.pdf"
+doi = "10.5281/zenodo.25548218"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/"]
 
 [[revisions]]
 version = "1.0"
-date = 2026-12-22
+date = 2026-12-23
 note = "First version."
 pdf = "note-v1.0.pdf"
+doi = "10.5281/zenodo.25548218"
 +++
-**DRAFT, not published: it awaits review.**
-
 ## Summary
 
 Gaia DR4 469659419765261312 (G 13.5, BP−RP 2.00; about 4,669 K and log g 2.1 by Gaia DR4, so a red giant) is eclipsed every 904.6 ± 0.4 days. Its main
@@ -83,7 +83,7 @@ The forecast rests on 4 main eclipses seen by ground surveys and Gaia, each in a
 
 The record holds this note, `measurements.csv` and `fades.csv` (the measurements used), `left_out.csv` and `left_out_fades.csv` (the two nights left
 out), `gaia.json` (Gaia's rows), `results.json` (every number here),
-the figure, `SHA256SUMS.txt` and the source code at the commit below. All of it was made by `tools/forecast_note.py` at commit 36efc43bf854 of
+the figure, `SHA256SUMS.txt` and the source code at the commit below. All of it was made by `tools/forecast_note.py` at commit 1569ac72b75d of
 <https://github.com/Ryan-Clinton/SignalSearchYoke>, whose `check` works every number out again from the files.
 
 ![The measurements near each eclipse, folded at the period, with the fitted shapes](giant-january-2027-eclipses.png)

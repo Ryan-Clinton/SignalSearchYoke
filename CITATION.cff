@@ -34,6 +34,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25539040"
     description: "Report on four eclipsing binary stars, 1.2, with its measurements and the source at its commit"
+  - type: doi
+    value: "10.5281/zenodo.25548218"
+    description: "Note foretelling a red giant's eclipse of January 2027, 1.0, with its measurements and the source at its commit"
 keywords:
   - SETI
   - technosignatures
@@ -75,6 +78,17 @@ references:
       name: Zenodo
     doi: "10.5281/zenodo.25539040"
     url: "https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/"
+  - type: report
+    title: "A red giant's 15-day eclipse foretold for January 2027: Gaia DR4 469659419765261312"
+    authors:
+      - given-names: Ryan
+        family-names: Clinton
+    version: "1.0"
+    year: 2026
+    publisher:
+      name: Zenodo
+    doi: "10.5281/zenodo.25548218"
+    url: "https://ryanclinton.uk/astro/signalsearch/giant-january-2027/"
   - type: article
     title: "The Breakthrough Listen search for intelligent life: public data, formats, reduction and archiving"
     authors:

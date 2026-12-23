@@ -15,7 +15,8 @@ eclipse report's 1.0 and 1.1 exactly only on the computer that made them: see th
 
 **Published:** [Comparing radio-signal searches on Breakthrough Listen data](https://ryanclinton.uk/astro/signalsearch/comparing-searches/)
 (1.13, doi:10.5281/zenodo.24709150) and [Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/)
-(1.2, doi:10.5281/zenodo.25539040). Cite the report a result comes from, or [CITATION.cff](CITATION.cff) for the software.
+(1.2, doi:10.5281/zenodo.25539040), and a note, [A red giant's 15-day eclipse foretold for January 2027](https://ryanclinton.uk/astro/signalsearch/giant-january-2027/)
+(1.0, doi:10.5281/zenodo.25548218). Cite the report a result comes from, or [CITATION.cff](CITATION.cff) for the software.
 Every document, by subject: [docs/README.md](docs/README.md). Not peer reviewed (see [How this was made](#how-this-was-made)).
 
 ![SignalSearchYoke: a row of radio dishes at sunset](docs/logo/SignalSearchYoke%20Sunset%20Array.png)
@@ -81,6 +82,9 @@ reproducibility testing but has not been formally peer reviewed.
   period](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/)** (version 1.2 on the site since 22 December
   2026, doi:10.5281/zenodo.25539040; version 1.1, doi:10.5281/zenodo.25485507; version 1.0, doi:10.5281/zenodo.25430223; where each version stands is in
   [docs/publishing.md](docs/publishing.md)). It predicts an eclipse of a giant star from about 3 to 20 March 2027.
+- **A note: [A red giant's 15-day eclipse foretold for January 2027](https://ryanclinton.uk/astro/signalsearch/giant-january-2027/)**
+  (version 1.0, 23 December 2026, doi:10.5281/zenodo.25548218): Gaia DR4 469659419765261312, eclipsed every 904.6 days, foretold for
+  17 January 2027, 04:30 UTC ± 18 hours, before the eclipse.
 - **Stars that faded with no known reason** (photometric dimming events, [docs/gaia-fades.md](docs/gaia-fades.md)): 892 northern stars that are
   single in Gaia's images, in no list of variable stars and fainter at least once in all three of Gaia's colours.
   Of the 485 with short fades, most are eclipsing pairs found by their repeats or by TESS; the rest are graded and
@@ -308,6 +312,7 @@ one eclipse, and 519576350012736640, whose eclipses have no measurement in their
 | [docs/next-work.md](docs/next-work.md) | the plan: a register of every line of work and its next step, then the plans in full |
 | [docs/publishing.md](docs/publishing.md) | the reports, their versions, where each is published, and the commit each was made from |
 | [docs/reports/four-eclipsing-pairs-1.2.md](docs/reports/four-eclipsing-pairs-1.2.md) | the eclipsing-binary report, version 1.2, as published |
+| [docs/reports/giant-january-2027-1.0.md](docs/reports/giant-january-2027-1.0.md) | the January 2027 eclipse forecast, version 1.0, as published |
 | [docs/reports/four-eclipsing-pairs-1.1.md](docs/reports/four-eclipsing-pairs-1.1.md) | the eclipsing-binary report, version 1.1, as published |
 | [docs/report/report.md](docs/report/report.md) | the radio report: question, method, results, limits |
 | [docs/reproducing-results.md](docs/reproducing-results.md) | the environments, the evidence packages and the commands behind each published number, radio and stellar |
