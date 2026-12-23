@@ -1,6 +1,6 @@
 # Where things stand: stellar anomaly grades and follow-up observations
 
-Written by `tools/status.py` on 23 December 2026, 19:21 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
+Written by `tools/status.py` on 23 December 2026, 19:32 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
 
 ## Gaia stars with a confirmed fade and no known reason
 
@@ -8,14 +8,14 @@ From `confidence.json` (529 stars) as `tools/gaia_fades_confidence.py` last grad
 
 | Grade | Short fades | Long fades |
 |---|---|---|
-| firm: seen to repeat | 259 | 3 |
-| firm: eclipses in TESS, the fade in one | 41 | 1 |
+| firm: seen to repeat | 254 | 3 |
+| firm: eclipses in TESS, the fade in one | 40 | 1 |
 | joint fit: eclipses in TESS at a period that needed the fade | 4 | 0 |
-| provisional: one survey | 17 | 0 |
+| provisional: one survey | 19 | 0 |
 | provisional: Gaia's orbit | 25 | 0 |
-| provisional: possible | 23 | 5 |
+| provisional: possible | 26 | 5 |
 | a companion in Gaia's window | 2 | 0 |
-| not explained | 114 | 35 |
+| not explained | 115 | 35 |
 | **all** | **485** | **44** |
 
 ## Gaia stars whose every fade was measured once
@@ -45,9 +45,9 @@ From `single.json` (351 stars, none in the group above): one measurement may be 
 
 | Grade | The fades as measured | Control: each fade moved 3 to 50 days |
 |---|---|---|
-| firm: seen to repeat | 88 | 4 |
-| provisional: one survey | 10 | 2 |
-| provisional: possible | 26 | 118 |
+| firm: seen to repeat | 84 | 4 |
+| provisional: one survey | 11 | 2 |
+| provisional: possible | 29 | 118 |
 | no period found | 105 | 105 |
 | **all** | **229** | **229** |
 
@@ -80,18 +80,18 @@ From the shared folder's `requests/` and `results/`. A request is a suggestion: 
 
 ## What this page was made from
 
-This repository's code at 77d5792 2026-12-23; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
+This repository's code at 004f8ad 2026-12-23; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
 
 | Record | Checksum (SHA-256, first 16) | Last changed (UTC) |
 |---|---|---|
-| `fades/confidence.json` | 19044f9700cf487c | 2026-12-23 17:01 |
+| `fades/confidence.json` | 6ecd4506f689d292 | 2026-12-23 19:24 |
 | `fades/ranked.json` | 4171f78f794f13f5 | 2026-12-20 12:27 |
 | `fades/single.json` | 4fac974e0e46a5a2 | 2026-12-21 08:53 |
-| `fades/confidence_single.json` | 0f52c5f7724d0594 | 2026-12-21 23:13 |
+| `fades/confidence_single.json` | 95c8d8d722b93aec | 2026-12-23 19:24 |
 | `fades/dips_alone.json` | bd1a1d51b3a51125 | 2026-12-21 19:13 |
-| `fades/confidence_alone.json` | da3094e5af4bffbb | 2026-12-21 19:15 |
-| `fades/confidence_alone_moved.json` | 5b3aa2d1341325ed | 2026-12-21 19:19 |
+| `fades/confidence_alone.json` | f3075a512ca79b5d | 2026-12-23 19:27 |
+| `fades/confidence_alone_moved.json` | 5b3aa2d1341325ed | 2026-12-23 19:31 |
 | `fades/rules.json` | a2cfbfdad814f53c | 2026-12-21 18:36 |
 | shared `observing/` (21 files, at commit 66846f2 2026-12-23) | 6394d65ec66d8c33 | 2026-12-23 04:38 |
 
-<!-- sources: {"confidence.json": "19044f9700cf487c", "confidence_alone.json": "da3094e5af4bffbb", "confidence_alone_moved.json": "5b3aa2d1341325ed", "confidence_single.json": "0f52c5f7724d0594", "dips_alone.json": "bd1a1d51b3a51125", "observing": "6394d65ec66d8c33", "ranked.json": "4171f78f794f13f5", "rules.json": "a2cfbfdad814f53c", "single.json": "4fac974e0e46a5a2"} -->
+<!-- sources: {"confidence.json": "6ecd4506f689d292", "confidence_alone.json": "f3075a512ca79b5d", "confidence_alone_moved.json": "5b3aa2d1341325ed", "confidence_single.json": "95c8d8d722b93aec", "dips_alone.json": "bd1a1d51b3a51125", "observing": "6394d65ec66d8c33", "ranked.json": "4171f78f794f13f5", "rules.json": "a2cfbfdad814f53c", "single.json": "4fac974e0e46a5a2"} -->
