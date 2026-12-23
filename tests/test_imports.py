@@ -35,6 +35,7 @@ ELSEWHERE = {
     "tools/gaia_outer_orbits.py": "the Gaia environment, through gaia_everyone.py",
     "tools/gaia_period_release.py": "the Gaia environment, through gaia_everyone.py",
     "tools/gaia_f_star_tess.py": "the Gaia environment, through gaia_north.py",
+    "tools/gaia_f_star_skymapper.py": "the Gaia environment, through gaia_ground.py",
     "tools/gaia_unlisted_catalogues.py": "the Gaia environment, through gaia_everyone.py",
     "tools/gaia_south_infrared.py": "the Gaia environment, through gaia_north.py",
     "tools/gaia_named_nss.py": "the Gaia environment, through gaia_ground.py",
