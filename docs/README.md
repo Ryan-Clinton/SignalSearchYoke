@@ -24,6 +24,7 @@ The section of ryanclinton.uk that holds them, and the wording of its front page
 | [gaia-fades.md](gaia-fades.md) | photometric dimming events: stars single in Gaia's images, in no list of variables, that faded in all three of Gaia's bands, each graded by what explains it |
 | [gaia-everyone.md](gaia-everyone.md) | a census of Gaia stars odd in two ways at once (light, motion, infrared) over the northern sky, checked against the catalogues |
 | [gaia-census.md](gaia-census.md) | the same for the stars in the recorded radio beams |
+| [outside-tools.md](outside-tools.md) | Other teams' tools (orbit refits, anomaly scores, the dipper method, Gaia's map and H-alpha, sky-tiled catalogues) run on our stars, each taken up or set aside |
 | [gaia-dr4-solutions.md](gaia-dr4-solutions.md) | Gaia DR4's orbits, accelerating paths and resolved neighbours for every star the docs name, as one table |
 | [gaia-dr4-proposal.md](gaia-dr4-proposal.md) | the proposal the stellar work began from |
 | [status.md](status.md) | the grades as they stand, the once-measured fades and their control, and the telescope's nights |
