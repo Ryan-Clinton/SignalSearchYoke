@@ -496,17 +496,18 @@ each quarter compared among themselves the forest still gave 0.55 to 0.84.
 `gaiadr4.vari_unsupervised` (Huijse and others) places each variable source by its light curve and spectra in a space learnt without
 classes. tools/gaia_unsupervised.py read every source of it in 120 random HEALPix level-5 pixels (776,570: 52,425 placed by the bright model,
 724,145 by the faint) and measured for each of our stars the mean distance to its 10 nearest in that sample, as the share of the sample
-less alone. Read after, not a test fixed first. 590 of 712 asked are in the table (map.json, local):
+less alone, a star of ours drawn into the sample not counted as its own neighbour (the first run did, for 10 stars; two medians moved by
+under 0.01). Read after, not a test fixed first. 590 of 712 asked are in the table (map.json, local):
 
 | Stars | in the map | median share of the sample less alone | over 0.99 |
 |---|---|---|---|
 | repeating | 237 | 0.974 | 67 |
-| not explained | 134 | 0.935 | 34 |
+| not explained | 134 | 0.940 | 34 |
 | eclipses in TESS | 32 | 0.982 | 13 |
 | possible | 29 | 0.973 | 8 |
 | orbit | 21 | 0.985 | 8 |
 | one survey | 18 | 0.975 | 3 |
-| Kostov and others' quadruples | 58 | 0.945 | 15 |
+| Kostov and others' quadruples | 58 | 0.948 | 15 |
 | Tzanidakis and others' ZTF dippers | 52 | 0.804 | 7 |
 | Tabby's star | 1 | 0.755 | 0 |
 

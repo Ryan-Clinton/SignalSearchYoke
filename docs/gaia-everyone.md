@@ -449,3 +449,25 @@ The south is not a telescope's sky from Britain; it is searched so that the nort
 - Orbits' errors are taken as normal.
 - No star's recording has been searched. The one-beam test it needs is
   [still being measured](multibeam.md).
+
+## The orbits held against two independent analyses of DR4 (23 December 2026)
+
+Two teams have fitted DR4's epoch astrometry afresh: OpenOrbit (arXiv:2612.30798, 4.14 million solutions, made with gaiamock's DR4 module)
+and GAMS (arXiv:2612.15890, 4,237,595 systems, with a public TAP service). Read for the stars named in these docs, by source_id:
+
+- Of the 110 named stars with a DR4 orbit, 95 are in OpenOrbit and all 95 agree in period; 15 are not in it, 1754405702747817344 (sig 216)
+  among them. 27 named stars have an OpenOrbit orbit and no DR4 solution at all, among them 4516619051963628800 (405.8 d, mass function
+  1.34 Suns) and the faders 2026846232944868480, 4280178967687009536, 1937334647716848512 and 2180487143082696448. These are leads, not
+  yet worked through.
+- **4254464831022874240** is OpenOrbit's black-hole candidate BH 28, from a joint fit of the sky path and the velocities (83.66 d, a
+  companion of 8.77 plus or minus 0.9 Suns). The table above calls it refuted: Gaia's own table marks it so, and its Gaia velocities swing by
+  6.9 plus or minus 0.8 km/s where such a companion needs about 50. The two disagree and this record does not yet say which holds; OpenOrbit's
+  follow-up of BH 28 has to be read against the velocities used here.
+- **2228172687493835392** (S6's companion of two Suns or more): gaiamock refits Gaia's orbit, 97.85 plus or minus 0.19 d, mass function 1.19
+  Suns, every flag clear, the jackknife 50 of 50, and none of 80 trials on its own times with the orbit taken out passed. But within 30
+  degrees of the north ecliptic pole DR4's orbits pile up at 98 to 100 days with almost none at 93 to 97, and 11% of those at 99 days look
+  dark against about 1% either side. This star (ecliptic latitude 64 to 85 degrees, as for 1635836292952239104 and 2254761318192990592 at
+  97.5 to 99.6 days, both shown above to swing far less than a dark companion needs) sits on that pile. Its orbit is doubtful until a ground
+  velocity measures the swing a dark companion needs (about 57 km/s).
+- **6109325588241559296**: gaiamock gives 1548.5 plus or minus 34.7 d against DR4's 1555.5 plus or minus 37, every flag clear, jackknife 32 of
+  32: sound. **1972169512563266560**: no orbit within DR4's years, as DR4's acceleration solution says.
