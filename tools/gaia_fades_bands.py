@@ -25,10 +25,13 @@ SUPPORTED, ARTEFACT, UNSURE, ALONE = "supported by all bands", "likely artefact"
 JOINT = "joint colour support"      # blue and red together, neither by itself (23 Dec 2026: before, this was "supported by all bands")
 
 
-def share(g, others, depth):
-    """(the fall in the other bands as a share of G's, its error, faint measurements, [(share, error) of blue, of red])."""
+def share(g, others, depth, only=None):
+    """(the fall in the other bands as a share of G's, its error, faint measurements, [(share, error) of blue, of red]). `only`: which measurements
+    may count as faint (the fade's own, for the fade by itself); all, if not given."""
     g = g - np.median(g)
     faint, usual, falls = g > max(0.6 * depth, 0.03), np.abs(g) < max(0.02, 0.2 * depth), []
+    if only is not None:
+        faint &= only
     for x in others:
         normal, low = x[usual & np.isfinite(x)], x[faint & np.isfinite(x)]
         if len(normal) >= 10 and len(low):
@@ -89,6 +92,12 @@ def main():
             out[star] = {"verdict": UNSURE}
         else:
             out[star] = {"share": round(got[0], 2), "error": round(got[1], 2), "faint": got[2], "verdict": verdict(*got[:2], got[3]), "blue": [round(x, 2) for x in got[3][0]], "red": [round(x, 2) for x in got[3][1]], "colours": colours(got[3])}
+        # the fade by itself (23 Dec 2026): a star's other faint measurements, an ordinary eclipse's, must not speak for an odd fade, or hide one
+        when = np.asarray(x["fade"]["mjd"], float) - 55197.0          # MJD to Gaia's own days (BJD - 2455197.5), as g_obs_time is
+        mine = np.array([np.any(np.abs(t - when) <= 0.5) for t in day[k]])
+        own = share(g[k], (blue[k], red[k]), x["fade"]["depth"], mine) if mine.any() else None
+        out[star]["this fade"] = ({"verdict": verdict(*own[:2], own[3]), "colours": colours(own[3]), "faint": own[2], "share": round(own[0], 2),
+                                   "error": round(own[1], 2)} if own else {"verdict": UNSURE, "why": "too few of the fade's own measurements in blue and red"})
     scan = with_the_scan(periods)
     out = {s: {**v, "goes with the scan": s in scan} for s, v in out.items()}
     (HERE / "bands.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
