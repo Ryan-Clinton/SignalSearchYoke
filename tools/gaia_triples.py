@@ -30,11 +30,12 @@ import numpy as np
 
 import gaia_north
 from gaia_ground import ask
+from gaia_orbit import EPOCH
 from gaia_tess import curve, mast, number
 
 HERE = gaia_north.HERE
 LIGHT_SECONDS = 499.005                 # per au
-GAIA_EPOCH = 57389.0                    # MJD of 2016.0, from which Gaia counts t_periastron
+GAIA_EPOCH = EPOCH                      # MJD of J2017.5, from which DR4 counts t_periastron (2016.0 here until 23 December 2026: the delay's phase was wrong)
 GAIA_TIME = 55197.0                     # MJD at Gaia's time 0 for eclipse reference times (BJD 2455197.5)
 BINS = 200
 ERRORS = 3

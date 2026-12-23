@@ -17,6 +17,7 @@ import json
 import numpy as np
 
 import gaia_north
+from gaia_orbit import EPOCH
 from gaia_pairs_periods import dips
 from gaia_triples import light
 
@@ -24,7 +25,7 @@ HERE = gaia_north.HERE
 STAR = "1866912508511597056"
 INNER = 3.2932
 NEAR = 0.03
-GAIA_MJD = 57389.0
+GAIA_MJD = EPOCH         # J2017.5, from which DR4 counts t_periastron (2016.0 here until 23 December 2026; no outer phase it gave was used)
 
 
 def main():
