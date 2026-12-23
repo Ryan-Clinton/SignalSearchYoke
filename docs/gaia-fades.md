@@ -491,3 +491,29 @@ go on; the 77 in the deeper three quarters are the firmer list. Read after, not 
 forest on 44 light-curve features ranked not explained above repeating with an AUC of 0.61, and Stetson's K alone 0.80; with the stars of
 each quarter compared among themselves the forest still gave 0.55 to 0.84.
 
+## Where the fades sit in Gaia DR4's own map of behaviour (23 December 2026)
+
+`gaiadr4.vari_unsupervised` (Huijse and others) places each variable source by its light curve and spectra in a space learnt without
+classes. tools/gaia_unsupervised.py read every source of it in 120 random HEALPix level-5 pixels (776,570: 52,425 placed by the bright model,
+724,145 by the faint) and measured for each of our stars the mean distance to its 10 nearest in that sample, as the share of the sample
+less alone. Read after, not a test fixed first. 590 of 712 asked are in the table (map.json, local):
+
+| Stars | in the map | median share of the sample less alone | over 0.99 |
+|---|---|---|---|
+| repeating | 237 | 0.974 | 67 |
+| not explained | 134 | 0.935 | 34 |
+| eclipses in TESS | 32 | 0.982 | 13 |
+| possible | 29 | 0.973 | 8 |
+| orbit | 21 | 0.985 | 8 |
+| one survey | 18 | 0.975 | 3 |
+| Kostov and others' quadruples | 58 | 0.945 | 15 |
+| Tzanidakis and others' ZTF dippers | 52 | 0.804 | 7 |
+| Tabby's star | 1 | 0.755 | 0 |
+
+All the fading stars sit in thin parts of the map, but the not explained less so than the eclipsing pairs, and the known dippers and
+Tabby's star least of all: being alone in this map does not pick out stars of Tabby's kind, and does not set our not explained apart.
+Their places are uncertain by 0.15 to 0.4 of a coordinate's spread (median over the coordinates), small beside the distances measured.
+Nearest Tabby's star among ours, as the share of the bright sample nearer: 4294537906682562176 (possible, 0.033), the dippers
+1084506523872363008 (0.071) and 972475707866911744 (0.111), and the not explained 4537217199692809600 (0.154), 4577588105567613440 and
+4596157894884840320. The sample's own 200 most alone in each model and the 100 nearest Tabby's star are written to sample_alone.csv as
+stars to look at; none has been checked yet.
