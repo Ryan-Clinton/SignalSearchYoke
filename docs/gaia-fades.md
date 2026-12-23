@@ -472,3 +472,22 @@ It is not in VSX, nor in Gaia's or ZTF's lists of eclipsing pairs. SIMBAD has no
   - 'Dubious' in ATLAS's variables, with ATLAS's periods and no class: 1235529638563490304 (0.50 days), 3146212188845908864 (237.9), 3444661735304090752 (379.9) and 4477377172719613312 (1.08), besides 2068318948239115008. In Kostov's unchecked list: 1235529638563490304, 1809185330553440896, 1826842250349382784, 187005388627725952, 2167162161669967360, 2213662810498997120, 4410637297932362496, 4477377172719613312, 4533195770280160768 and 461846461935073024.
   None of the 48 is in VSX, and no other table found names a kind for any of the rest; that does not make them new (18 replies were cut short, and papers are not tables).
 - The papers are to be gone through for the four above before any is called new: lists of long-period eclipsing pairs and of stars with discs, and that of 2021 for the fourth.
+
+## How deep the unexplained fades are (23 December 2026)
+
+The 529 graded stars split into quarters by the amplitude of their Gaia G curve (light-curve's `amplitude`, half the range; light-curve
+0.14.0), against their grade in fades/confidence.json:
+
+| Quarter (amplitude, mag) | not explained | repeating | stars |
+|---|---|---|---|
+| shallowest (0.026 to 0.037) | 73 | 43 | 133 |
+| second (0.037 to 0.055) | 26 | 82 | 132 |
+| third (0.055 to 0.088) | 28 | 65 | 132 |
+| deepest (0.089 to 1.467) | 23 | 67 | 132 |
+
+Half the 150 not explained (73) are in the shallowest quarter, where 55% of stars end not explained against 17 to 21% in the others. A
+shallow fade gives the period searches and the surveys less to find, so "not explained" there says first that the searches had little to
+go on; the 77 in the deeper three quarters are the firmer list. Read after, not a test fixed first. In the same comparison an isolation
+forest on 44 light-curve features ranked not explained above repeating with an AUC of 0.61, and Stetson's K alone 0.80; with the stars of
+each quarter compared among themselves the forest still gave 0.55 to 0.84.
+
