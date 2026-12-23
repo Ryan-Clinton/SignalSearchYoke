@@ -270,8 +270,8 @@ comparison](../turboseti-bliss-comparison/), [planting synthetic signals](../inj
 
 ## Further reading
 
-- [ALMITA](https://almita-radio.space): an amateur's small radio dish, and the same problem seen from the receiving
-  end, where interference from the station's own equipment is the first thing to rule out.
+- [ALMITA](https://almita-radio.space): an amateur's small radio dish, and the same problem, interference passing for
+  signal, seen from the receiving end.
 
 ## How to cite this page
 
