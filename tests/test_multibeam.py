@@ -143,5 +143,22 @@ class OneBeam(unittest.TestCase):
             self.assertTrue(18 < best["snr"] < 42, best["snr"])
 
 
+class RuleModule(unittest.TestCase):
+    def test_receiver_and_noise_copies_match_their_sources(self):
+        """multibeam_rule keeps copies so the research worker need not load the census modules."""
+        import gaia_census
+        import gaia_rank
+        import multibeam_rule
+        self.assertEqual(multibeam_rule.RECEIVER, gaia_census.RECEIVER)
+        self.assertEqual(multibeam_rule.PARKES_JY, gaia_rank.PARKES_JY)
+
+    def test_rule_module_loads_without_requests(self):
+        import subprocess
+        code = ("import sys; sys.modules['requests'] = None; sys.path[:0] = ['tools', '.']; import multibeam_rule")
+        got = subprocess.run([sys.executable, "-c", code], cwd=str(Path(__file__).resolve().parent.parent),
+                             capture_output=True, text=True)
+        self.assertEqual(got.returncode, 0, got.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
