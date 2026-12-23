@@ -41,6 +41,7 @@ ELSEWHERE = {
     "tools/gaia_unlisted_release.py": "the Gaia environment, through gaia_north.py",
     "tools/gaia_unlisted_tess.py": "the Gaia environment, through gaia_north.py",
     "tools/gaia_long_periods_dr4.py": "the Gaia environment, through gaia_north.py",
+    "tools/gaia_fade_orbit_conflicts.py": "the Gaia environment, through gaia_north.py",
     "tools/gaia_triples.py": "the Gaia environment, through gaia_north.py",
     "tools/gaia_fade_gas.py": "the Gaia environment, through gaia_widths.py",
     "tools/gaia_pairs_periods.py": "the Gaia environment, through gaia_triples.py",
