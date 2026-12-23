@@ -27,7 +27,11 @@ FOLDER = ROOT / "publish" / "drafts" / "f-star-swing"
 SOUTH = ROOT / "data" / "analysis" / "gaia_overlap" / "south"
 STAR = "6109325588241559296"
 TITLE = "An F star that faded and brightened by a quarter of a magnitude over six years: Gaia DR4 6109325588241559296"
-VERSION = "1.0"
+VERSION = "1.1"
+BEFORE = (("1.0", "2026-12-23", "First version.", "10.5281/zenodo.25548220"),)
+NOTE = ("Gaia DR4's orbit of the star's light centre (1,555 days, significance 22) added: 1.0 said Gaia gave no RUWE and left a companion unknown, "
+        "missing that DR4 fits the star's motion as an orbit, which is why it has no RUWE. TESS's light from its images, searched for a spin or spots, added.")
+EPOCH = 57936.375                         # MJD of J2017.5, from which DR4 counts t_periastron (gaia_orbit.EPOCH)
 YEARS = (2020, 2026)                      # the fixed test's measure: the median of the first year's measurements less the second's
 
 
@@ -72,6 +76,21 @@ def frozen(folder):
 
 
 MADE = {"results.json", "report.md", "SHA256SUMS.txt"}             # written by make, not frozen
+
+
+def frozen_added(folder):
+    """1.1's frozen files, written where an earlier package lacks them: Gaia DR4's orbit and masses for the star, and the TESS images' test."""
+    from gaia_ground import ask
+    if not (folder / "gaia_orbit.json").exists():
+        orbit = ask("SELECT solution_type, period, period_error, eccentricity, eccentricity_error, inclination, inclination_error, t_periastron, "
+                    "t_periastron_error, semi_major_axis, semi_major_axis_error, significance, gof, parallax, parallax_error "
+                    f"FROM gaiadr4.nss_two_body_orbit WHERE source_id={STAR}")
+        masses = ask(f"SELECT m1, m1_lower, m1_upper, m2, m2_lower, m2_upper, fluxratio, fluxratio_lower, fluxratio_upper, combination_method "
+                     f"FROM gaiadr4.nss_masses WHERE source_id={STAR}")
+        vim = ask(f"SELECT COUNT(*) AS n FROM gaiadr4.nss_vim_fl WHERE source_id={STAR}")
+        (folder / "gaia_orbit.json").write_text(json.dumps({"orbits": orbit, "masses": masses, "vim_rows": vim}, indent=1), encoding="utf-8", newline="\n")
+    if not (folder / "tess_images.json").exists():
+        shutil.copy2(SOUTH / "f_star_tess.json", folder / "tess_images.json")
 
 
 def frozen_from(earlier, folder):
@@ -158,7 +177,19 @@ def numbers(folder):
         nt, noff, _ = asassn(folder / f"asassn-{s}.csv")
         table.append({"source_id": s, "g": float(by[s]["phot_g_mean_mag"]), "bp_rp": float(by[s]["bp_rp"]), "sep_arcmin": float(by[s]["sep_arcmin"]),
                       "n_first": int((year(nt) == YEARS[0]).sum()), "n_last": int((year(nt) == YEARS[1]).sum()), "swing": control[s]})
-    return {"star": STAR, "swing": own, "control": control, "alike": len(alike), "used": len(used), "verdict": verdict, "cameras": cameras,
+    o = json.loads((folder / "gaia_orbit.json").read_text(encoding="utf-8"))
+    orbit = o["orbits"][0]
+    peri = EPOCH + float(orbit["t_periastron"])
+    period = float(orbit["period"])
+    passes = [peri + k * period for k in range(-2, 4) if 56500 < peri + k * period < 62500]
+    tess = json.loads((folder / "tess_images.json").read_text(encoding="utf-8"))
+    return {"orbit": {k: (v if k == "solution_type" else float(v)) for k, v in orbit.items() if v != ""}, "periastra_mjd": passes,
+            "light_centre_au": float(orbit["semi_major_axis"]) / float(orbit["parallax"]),
+            "masses": {k: (v if k == "combination_method" else float(v)) for k, v in o["masses"][0].items() if v != ""} if o["masses"] else None,
+            "vim_rows": int(o["vim_rows"][0]["n"]),
+            "tess_images": {"sectors": tess["sectors"], "verdict": tess["verdict"], "star": tess["stars"][STAR],
+                            "neighbour_periods": sorted(round(v["period"], 2) for k, v in tess["stars"].items() if k != STAR and v)},
+            "star": STAR, "swing": own, "control": control, "alike": len(alike), "used": len(used), "verdict": verdict, "cameras": cameras,
             "gaia_bands": bands, "colour_per_mag": slope, "bp_rp_per_g": per_g, "steady_to_2018": steady, "gaia_visits": every, "gaia_kept": len(g[0]),
             "visits_2020": visits2020, "bp_over_rp": ratio, "bp_over_rp_without_2020": without2020, "neighbours": table,
             "n_first": int((year(t) == YEARS[0]).sum()), "n_last": int((year(t) == YEARS[1]).sum()),
@@ -222,13 +253,25 @@ def text(got, commit, draft):
     brightest = min(near, key=lambda x: float(x["phot_g_mean_mag"])) if near else None
     b = got["gaia_bands"]
     late = max(b["G"], key=int)
+    m = got["masses"]
+    got["orbit_words"] = {"type": got["orbit"]["solution_type"], "masses": (
+        f"Gaia's masses (nss_masses, {m['combination_method']}) put the star at {m['m1']:.2f} Suns ({m['m1_lower']:.2f} to {m['m1_upper']:.2f}) and its companion at "
+        f"{m['m2_lower']:.2f} Suns at least" + (f" (at most {m['m2_upper']:.2f})" if 'm2_upper' in m else "") + f", with a flux ratio of {m.get('fluxratio_lower', 0):.2f} to "
+        f"{m['fluxratio_upper']:.2f} allowed." if m else "Gaia gives no masses.")}
+    ti = got["tess_images"]
+    got["tess_words"] = (f"TESS has no light curve of it from MIT's quick-look pipeline. Its light made from TESS's full images (sectors {', '.join(map(str, ti['sectors']))}; "
+                         f"`tools/gaia_f_star_tess.py`, a test fixed before the light was read, b4468bb) shows no spin or spots against its 8 neighbours: verdict "
+                         f"\"{ti['verdict']}\". Its strongest period from 0.2 to 13 days is {ti['star']['period']:.3f} days, {ti['star']['semi_amplitude'] * 1000:.1f} thousandths of a magnitude, "
+                         f"smaller than every neighbour's strongest, which are at {min(ti['neighbour_periods']):.1f} to {max(ti['neighbour_periods']):.1f} days, near TESS's own orbit; "
+                         "with much sky in TESS's pixels at G 14, spots below its noise would not show.")
     it = got["neowise_test"]
     return f"""{"**DRAFT, not published: it awaits review.**" + chr(10) + chr(10) if draft else ""}## Summary
 
 Gaia DR4 {STAR} (G {float(s['phot_g_mean_mag']):.2f}, BP−RP {float(s['bp_rp']):.2f}; about {float(s['teff']):,.0f} K and log g {float(s['logg']):.1f} by Gaia DR4, so an F star;
 parallax {float(s['parallax']):.3f} ± {float(s['parallax_error']):.3f} mas) dimmed and brightened by about a quarter of a magnitude over six years. In each of
 ASAS-SN's {len(g)} g-band cameras it was {min(first):.2f} to {max(first):.2f} mag below its usual in {YEARS[0]} and {-max(last):.2f} to {-min(last):.2f} mag above it in {YEARS[1]}. The change is specific to this source: its 8
-neighbours of like brightness and colour, measured by the same cameras, did not change so. Whether it is the F star's own light, an unresolved companion's or
+neighbours of like brightness and colour, measured by the same cameras, did not change so. Gaia DR4 finds its light centre going round an orbit of about
+{got['orbit']['period']:,.0f} days, so it most likely has a companion. Whether the swing is the F star's own light, the companion's or matter's round them, or
 something of the measurements at this one place is not known, nor is the cause. This note reports the behaviour and the tests made of it; it does not
 say what the star is doing.
 
@@ -279,16 +322,31 @@ variability flag for it is {flag(got['maiz_apellaniz_2023'], 'Var')}. Their row 
 its neighbours, and its colour. It is in no
 other list of variable or binary stars searched at its place (VizieR's every table within 2 arcseconds, 22 December 2026). SIMBAD did not answer.
 
+## A companion, in Gaia's orbit
+
+Gaia DR4 fits the motion of the star's light centre as an orbit (nss_two_body_orbit, solution type {got['orbit_words']['type']}), which is why it gives no RUWE for it: a period of
+**{got['orbit']['period']:,.0f} ± {got['orbit']['period_error']:.0f} days**, eccentricity {got['orbit']['eccentricity']:.2f} ± {got['orbit']['eccentricity_error']:.2f}, inclination {got['orbit']['inclination']:.0f} ± {got['orbit']['inclination_error']:.0f}° (so
+{180 - got['orbit']['inclination']:.0f}° from face-on, far from edge-on), and a light-centre orbit of {got['orbit']['semi_major_axis']:.3f} ± {got['orbit']['semi_major_axis_error']:.3f} mas, {got['light_centre_au']:.2f} au at its parallax; significance
+{got['orbit']['significance']:.1f}, goodness of fit {got['orbit']['gof']:.2f}. Its closest approaches fall at MJD {", ".join(f"{x:,.0f}" for x in got['periastra_mjd'])}. {got['orbit_words']['masses']}
+Gaia lists no variability-induced motion for it (nss_vim_fl: {got['vim_rows']} rows).
+
+So the star most likely has a companion on an orbit of about four years. Two cautions. Gaia's measurements end in early 2020, as the swing began, and a star
+whose light changes beside an unresolved neighbour can make its light centre move with the change; the orbit's period, near the length of Gaia's
+measurements, does not rule that out, and it is not tested here. And the swing has not been set against the orbit's phase by any test fixed beforehand:
+whether a companion, or matter round it, has to do with the swing is not known.
+
 ## What is not known
 
-TESS has no light curve of it from MIT's quick-look pipeline, so a spin or spots on a scale of days is not tested. No spectrum is known. Whether it has a
-companion close enough to be unresolved is not known ({f"Gaia DR4 gives its RUWE as {float(s['ruwe']):.2f}" if s['ruwe'] else "Gaia DR4 gives no RUWE for it"}). Each of these could favour or rule out dust, spots, or a
-companion's light.
+{got['tess_words']} No spectrum is known: velocities would test Gaia's orbit, and a spectrum through the swing would tell dust from spots or a companion's light.
+
+## What changed in {VERSION}
+
+{NOTE} Every other number is as in 1.0 (doi:{BEFORE[0][3]}), worked out from the same frozen files.
 
 ## Data and how it was made
 
 The record holds this note, the ASAS-SN measurements of the star and its 8 neighbours as read (`asassn-*.csv`), Gaia's rows and epoch photometry
-(`gaia.json`, `gaia_epochs.csv`), NEOWISE's good exposures at the star (`neowise.csv`), every exposure the infrared test read (`neowise_test_rows.json`),
+(`gaia.json`, `gaia_epochs.csv`), Gaia DR4's orbit and masses for the star (`gaia_orbit.json`), the TESS images' test (`tess_images.json`), NEOWISE's good exposures at the star (`neowise.csv`), every exposure the infrared test read (`neowise_test_rows.json`),
 AllWISE's row (`allwise.json`), the catalogue rows found at its place (`catalogues.json`), `results.json` (every number here), the figure, `SHA256SUMS.txt`
 and the source at the commit below. All of it was made by `tools/fstar_note.py` at
 commit {commit} of <https://github.com/Ryan-Clinton/SignalSearchYoke>, whose `check` works every number out again from the files.
@@ -357,6 +415,7 @@ def make():
     shutil.rmtree(FOLDER, ignore_errors=True)
     FOLDER.mkdir(parents=True)
     frozen_from(earlier, FOLDER) if earlier else frozen(FOLDER)
+    frozen_added(FOLDER)
     got = json.loads(json.dumps({"commit": commit, **numbers(FOLDER)}))
     (FOLDER / "results.json").write_text(json.dumps(got, indent=1), encoding="utf-8", newline="\n")
     figure(FOLDER, got)
@@ -366,7 +425,8 @@ def make():
     summary = f"Gaia DR4 {STAR}, an F star, dimmed and brightened by about a quarter of a magnitude from 2019 to 2026 while its neighbours held steady; the cause is not known."
     head = ["+++", f'title = "{TITLE}"', f'summary = "{summary}"', f'version = "{VERSION}"', f"date = {date.today()}", f'commit = "{commit}"', f'pdf = "{pdf}"',
             *([f'doi = "{doi}"'] if doi else []), 'based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://irsa.ipac.caltech.edu/"]', "",
-            "[[revisions]]", f'version = "{VERSION}"', f"date = {date.today()}", 'note = "First version."', f'pdf = "{pdf}"', *([f'doi = "{doi}"'] if doi else []), "+++", ""]
+            *(x for v, when, note, was in BEFORE for x in ("[[revisions]]", f'version = "{v}"', f"date = {when}", f'note = "{note}"', f'pdf = "note-v{v}.pdf"', f'doi = "{was}"', "")),
+            "[[revisions]]", f'version = "{VERSION}"', f"date = {date.today()}", f'note = "{NOTE}"', f'pdf = "{pdf}"', *([f'doi = "{doi}"'] if doi else []), "+++", ""]
     (FOLDER / "report.md").write_text("\n".join(head) + body, encoding="utf-8", newline="\n")
     report_publish.TITLE = TITLE
     plain = re.sub(r"<(https?://[^>]+)>", r"\1", body)
