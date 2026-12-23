@@ -103,7 +103,7 @@ Gaia star in a recorded beam, scored by light, motion, spectrum, place and infra
   [telescope-targets.md](telescope-targets.md). TelescopeYoke's measurements come back in `observing/results/`;
   `tools/status.py` counts what they are worth. Their times are UTC at mid-exposure: turn them into BJD (TDB) before
   refining an ephemeris.
-- **A note.** `tools/forecast_note.py` (`make`, `check`) makes a short note's package the same way: 469659419765261312's January 2027 eclipse foretold. `tools/fstar_note.py` (`make`, `check`) the same for 6109325588241559296's swing.
+- **A note.** `tools/forecast_note.py` (`make`, `check`) makes a short note's package the same way: 469659419765261312's January 2027 eclipse foretold. `tools/fstar_note.py` (`make`, `check`) the same for 6109325588241559296's swing, and `tools/pair550_note.py` (`make`, `check`) for 370895959591587712's eclipse of June 2027.
 - **A report.** `tools/eclipse_report.py` makes a whole package from a clean commit and checks it
   ([reproducing-results.md](reproducing-results.md#the-stellar-work)); where it stands is in
   [publishing.md](publishing.md).
