@@ -12,7 +12,8 @@ eclipse, and the "outer orbit" be the eclipsing one. The test, fixed 23 December
   5 times the usual unless the pass departs by as much), the days `gaia_curves.BAD_DAYS` left out.
 - **Faint**: a pass 0.1 mag or more below the star's median and over 4 times its scatter (1.4826 times the median absolute deviation).
 - **Per star**: **one event** if it has a faint pass and all of them lie within 3 days; **several** if not; **none** with no faint pass; **not read**
-  with fewer than 20 sound passes. One event means Gaia's eclipse period cannot rest on more than one eclipse.
+  with fewer than 20 sound passes. One event means Gaia caught no more than one eclipse deeper than 0.1 mag (said too strongly at
+  first: shallower passes may still carry Gaia's eclipse period).
 - **At a conjunction**, for the one-event stars: the event's middle within 3 errors of a conjunction of DR4's outer orbit (dated as
   `gaia_third_reach.reckon` dates them, with the period's, the periastron's and the argument's errors), the chance of which, were the event's time
   unrelated to the orbit, is the windows' share of the orbit (their total width over the period, at most 1). **Verdict for the group**: the count
