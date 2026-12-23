@@ -1,0 +1,5 @@
+{"name": "one beam, nothing more (a looser rule)", "record": "recovery", "kind": "seed", "viewpoint": "the project's first rule",
+ "assumption_key": "none: a known rule",
+ "idea": "Every hit the rule calls one beam, without the other beams added or the families: the rule of 19 December 2026 before the later checks. It should find more planted signals than the project's rule at the same false rate only if those checks cost real signals; docs/multibeam.md measured that they cost almost none, so no gap is expected.",
+ "assumption_broken": "the later checks are needed", "why_real": "the rule as first written", "prior_art": "docs/multibeam.md",
+ "strength_unit": "S/N a tone standing still would have, summed over the 19 spectra (multibeam_rule.plant, steady)"}

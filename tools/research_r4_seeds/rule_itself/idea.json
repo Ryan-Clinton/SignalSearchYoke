@@ -1,0 +1,5 @@
+{"name": "the project's rule against itself (a control)", "record": "recovery", "kind": "seed", "viewpoint": "the project's rule itself",
+ "assumption_key": "none: the detector is the baseline",
+ "idea": "A plain drifting tone in one beam with its sidelobe leak, and the project's own one-beam rule as the detector. Detector and baseline are the same, so the engine must show no gap: if it does, the thresholds or the arrangements are wrong.",
+ "assumption_broken": "none", "why_real": "the signal the rule is built for", "prior_art": "docs/multibeam.md",
+ "strength_unit": "S/N a tone standing still would have, summed over the 19 spectra (multibeam_rule.plant, steady)"}

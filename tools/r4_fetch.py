@@ -27,11 +27,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import multibeam  # noqa: E402
 import reading  # noqa: E402
 import searching  # noqa: E402
+from r4_split import HELD_OUT_DAYS  # noqa: E402,F401  (never fetched here)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "multibeam_blocks"
-HELD_OUT_DAYS = (58263, 58267, 58285, 58286, 58297, 58298, 58304, 58306, 58325, 58336, 58343, 58347, 58348,
-                 58648, 58657, 58658, 58661)     # fixed in the plan, 23 Dec 2026: never fetched here
 CLASSES = {"upper": 1440, "lower": 1280}
 
 

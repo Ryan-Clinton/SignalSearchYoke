@@ -1,0 +1,4 @@
+{"name": "nothing planted (a control)", "record": "recovery", "kind": "seed", "viewpoint": "the engine itself",
+ "assumption_key": "none: a control",
+ "idea": "plant() names a band in a random beam but adds nothing; the detector is the project's own rule. The engine must show no gap and no recoveries beyond chance: if it shows any, the engine or the adapter is finding something other than the signal.",
+ "assumption_broken": "none", "why_real": "it is not", "prior_art": "a null control", "strength_unit": "ignored"}
