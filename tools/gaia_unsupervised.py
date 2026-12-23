@@ -1,24 +1,31 @@
-"""Where do our stars sit in Gaia DR4's own map of behaviour? (S20, looked at after, not a test fixed first)
+"""Where do our stars sit in Gaia DR4's own map of behaviour, and which stars of it are alone? (S20, looked at after, not a test fixed first)
 
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py sample     data/analysis/gaia_overlap/unsupervised/sample.csv
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py ours       data/analysis/gaia_overlap/unsupervised/ours.csv
-    .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py map        data/analysis/gaia_overlap/unsupervised/map.json
+    .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py map        data/analysis/gaia_overlap/unsupervised/map.json, sample_alone.csv
 
 `gaiadr4.vari_unsupervised` gives each variable source the place of its light curve and spectra in an 18-dimensional space learnt without
-classes, by one of two models (VADE_BRIGHT, VADE_FAINT; places from different models are not comparable), and a two-dimensional view.
+classes (Huijse et al., arXiv:2612.03624), by one of two models (VADE_BRIGHT, G 15 and brighter; VADE_FAINT; places from different models are
+not comparable), with each coordinate's error and a two-dimensional view. It publishes no score of how odd a star is; this makes one.
 
 - **sample:** every source of the table in 120 HEALPix level-5 pixels chosen at random (seed 20261223), read by source_id ranges (a source_id
-  holds its level-12 pixel), as the crowd to measure against. A join with gaia_source's random_index timed out at the archive.
-- **ours:** the 529 short-fade stars (fades/confidence.json, with their grade), the stars of S6, and Tabby's star (KIC 8462852, Gaia DR3
-  2081900940499099136).
-- **map:** within each model, the 18 coordinates put on the sample's own scale (median and spread of each); for each star the mean distance
-  to its K nearest in the sample, and the share of the sample that is less alone than that (its own K nearest, itself left out): near 1, a
-  star few others behave like. The coordinates the models leave unused are dropped (DEAD). And, in the bright model, how near each star is to Tabby's star, as the share of the sample nearer.
+  holds its level-12 pixel), as the crowd to measure against. A join with gaia_source's random_index timed out at the archive. Each pixel is read
+  in pages ordered by source_id, so no reply is cut at the archive's row limit (50,000 for a quick query; two pixels were, at first).
+- **ours:** the 529 short-fade stars (fades/confidence.json, with their grade), the stars of S6, Tabby's star (KIC 8462852, Gaia DR3
+  2081900940499099136), and as stars of known kind, Tzanidakis and others' 81 ZTF dippers and Kostov and others' 97 TESS quadruples (19 of
+  them among our eclipsing pairs).
+- **map:** within each model, the coordinates the model uses (the unused ones, DEAD, dropped; checked: they sit within 0.005 of zero) put on the
+  sample's own scale (median and spread of each); for each star the mean distance to its K nearest in the sample (a KD-tree), and the share
+  of the sample less alone than that (each of the sample's own K nearest, itself left out): near 1, a star few others behave like. In the
+  bright model, how near each star is to Tabby's star, as the share of the sample nearer. Our stars' coordinate errors, on the same scale, are
+  kept beside it (the median over the coordinates): a star whose place is uncertain by as much as the gaps round it is not alone for sure.
+  The sample's own most alone, and those nearest Tabby's star, are written out as new stars to look at (sample_alone.csv).
 """
 import csv
 import io
 import json
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -27,33 +34,52 @@ import requests
 
 HERE = Path(__file__).resolve().parent.parent / "data" / "analysis" / "gaia_overlap" / "unsupervised"
 FADES = HERE.parent / "fades"
-TAP = "https://gea.esac.esa.int/tap-server/tap/sync"
+SERVERS = ("https://gea.esac.esa.int/tap-server/tap/sync", "https://gaia.aip.de/tap/sync")     # ESA's archive, then Potsdam's copy of it
+WAITS = (20, 60, 180, 600)
 COLUMNS = "source_id, model_name, visualization_coordinate1, visualization_coordinate2, latent_coordinates"
+FIELDS = ["source_id", "model_name", "visualization_coordinate1", "visualization_coordinate2", "latent_coordinates", "latent_coordinates_error"]
+PAGE, CAP = 40000, 50000
 PIXELS, LEVEL, SEED, K = 120, 5, 20261223, 10
-DEAD = {"VADE_BRIGHT": (1, 5, 14), "VADE_FAINT": (4, 12, 14, 17)}     # coordinates the models leave unused (Huijse et al., arXiv:2612.03624)
+DEAD = {"VADE_BRIGHT": (1, 5, 14), "VADE_FAINT": (4, 12, 14, 17)}     # coordinates the models leave unused (Huijse et al.), counted from 0
 TABBY = "2081900940499099136"
 S6 = ["6109325588241559296", "458026719880692096", "1861222084858776576", "4474736351929729024", "2228172687493835392", "1972169512563266560",
       "5828427167959562752", "2056352761339940608", "370895959591587712", "469659419765261312", "1983808186729549696"]
+TOP = 200
 
 
-def ask(query, tries=4):
-    for k in range(tries):
-        try:
-            r = requests.post(TAP, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}, timeout=600)
-            if r.ok:
-                return list(csv.DictReader(io.StringIO(r.text)))
-            why = f"{r.status_code}"
-        except requests.RequestException as e:
-            why = type(e).__name__
-        print(f"  the archive did not answer ({why}); asked again", flush=True)
-    raise SystemExit("the archive did not answer")
+def ask(query):
+    """The rows of an ADQL query, from ESA's archive or Potsdam's, waiting longer after each refusal."""
+    for wait in (*WAITS, None):
+        for server in SERVERS:
+            try:
+                r = requests.post(server, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}, timeout=600)
+                if r.ok and not r.text.lstrip().startswith("<"):
+                    return list(csv.DictReader(io.StringIO(r.text)))
+                why = f"{server.split('/')[2]} {r.status_code}"
+            except requests.RequestException as e:
+                why = f"{server.split('/')[2]} {type(e).__name__}"
+        if wait is None:
+            raise SystemExit(f"neither archive answered ({why})")
+        print(f"  no answer ({why}); asked again in {wait} s", flush=True)
+        time.sleep(wait)
 
 
 def write(path, rows):
     with open(path, "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["source_id", "model_name", "visualization_coordinate1", "visualization_coordinate2", "latent_coordinates"])
+        w = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
+
+
+def pixel(lo, hi):
+    """Every source with lo <= source_id <= hi, in pages, so that no reply is cut short."""
+    rows, start = [], lo
+    while True:
+        got = ask(f"SELECT TOP {PAGE} {COLUMNS} FROM gaiadr4.vari_unsupervised WHERE source_id BETWEEN {start} AND {hi} ORDER BY source_id")
+        rows += got
+        if len(got) < PAGE:
+            return rows
+        start = int(got[-1]["source_id"]) + 1
 
 
 def sample():
@@ -64,9 +90,11 @@ def sample():
     parts.mkdir(exist_ok=True)
 
     def one(p):
-        path = parts / f"{p}.csv"
-        if not path.exists():                      # read once, kept: a run stopped part way goes on from where it was
-            write(path, ask(f"SELECT {COLUMNS} FROM gaiadr4.vari_unsupervised WHERE source_id BETWEEN {int(p) * step} AND {(int(p) + 1) * step - 1}"))
+        path, whole = parts / f"{p}.csv", parts / f"{p}.whole"
+        kept = sum(1 for _ in open(path, encoding="utf-8")) - 1 if path.exists() else None
+        if kept is None or (not whole.exists() and kept >= CAP):          # read in pages; a part read whole before, under the cap, stands
+            write(path, pixel(int(p) * step, (int(p) + 1) * step - 1))
+            whole.touch()
         return path
     with ThreadPoolExecutor(4) as pool:
         for n, _ in enumerate(pool.map(one, pixels), 1):
@@ -77,61 +105,83 @@ def sample():
     print(f"{len(rows)} sources in the sample", flush=True)
 
 
-def ours():
-    HERE.mkdir(parents=True, exist_ok=True)
-    names = sorted(set(json.loads((FADES / "confidence.json").read_text(encoding="utf-8"))) | set(S6) | {TABBY})
-    rows = []
-    for i in range(0, len(names), 300):
-        rows += ask(f"SELECT {COLUMNS} FROM gaiadr4.vari_unsupervised WHERE source_id IN ({','.join(names[i:i + 300])})")
-    write(HERE / "ours.csv", rows)
-    print(f"{len(rows)} of {len(names)} of ours are in the map", flush=True)
-
-
-def latent(rows, model):
-    x = np.array([[float(v) for v in r["latent_coordinates"].strip("()").split(",")] for r in rows])
-    return np.delete(x, DEAD.get(model, ()), axis=1)
-
-
-def knn(points, ref, k, skip_self=False):
-    """Mean distance to the k nearest of `ref` for each point, in chunks."""
-    out = np.empty(len(points))
-    for i in range(0, len(points), 500):
-        d = np.sqrt(((points[i:i + 500, None, :] - ref[None, :, :]) ** 2).sum(-1))
-        d.sort(1)
-        out[i:i + 500] = d[:, 1:k + 1].mean(1) if skip_self else d[:, :k].mean(1)
+def known():
+    """{source_id: kind} of the stars of known kind: the ZTF dippers and Kostov's quadruples."""
+    out = {r["source_id"].strip(): "ZTF dipper" for r in csv.DictReader(open(HERE.parent / "inputs" / "tz2025_dippers.csv", encoding="utf-8"))}
+    got = requests.get("https://vizier.cfa.harvard.edu/viz-bin/asu-tsv", params={"-source": "J/ApJS/259/66", "-out.max": 1000, "-out": "Gaia"}, timeout=120)
+    out.update({x.strip(): "Kostov quadruple" for x in got.text.splitlines() if x.strip().isdigit() and len(x.strip()) > 12})
     return out
 
 
+def ours():
+    HERE.mkdir(parents=True, exist_ok=True)
+    kinds = known()
+    names = sorted(set(json.loads((FADES / "confidence.json").read_text(encoding="utf-8"))) | set(S6) | {TABBY} | set(kinds))
+    rows = []
+    for i in range(0, len(names), 300):
+        rows += ask(f"SELECT {COLUMNS}, latent_coordinates_error FROM gaiadr4.vari_unsupervised WHERE source_id IN ({','.join(names[i:i + 300])})")
+    write(HERE / "ours.csv", rows)
+    (HERE / "known.json").write_text(json.dumps(kinds, indent=1) + "\n", encoding="utf-8")
+    print(f"{len(rows)} of {len(names)} of ours are in the map: " + ", ".join(
+        f"{k} {sum(r['source_id'] in [s for s, v in kinds.items() if v == k] for r in rows)} of {list(kinds.values()).count(k)}" for k in sorted(set(kinds.values()))), flush=True)
+
+
+def vector(text):
+    return [float(v) for v in text.strip("()[]{} ").split(",")]
+
+
+def latent(rows, model, key="latent_coordinates"):
+    return np.delete(np.array([vector(r[key]) for r in rows]), DEAD.get(model, ()), axis=1)
+
+
 def chart():
+    from scipy.spatial import cKDTree
     crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
     mine = list(csv.DictReader(open(HERE / "ours.csv", encoding="utf-8")))
+    kinds = json.loads((HERE / "known.json").read_text(encoding="utf-8"))
     grade = {s: v["level"] for s, v in json.loads((FADES / "confidence.json").read_text(encoding="utf-8")).items()}
-    out = {"sample": {}, "stars": {}}
+
+    def label(s):
+        return grade.get(s) or kinds.get(s) or ("S6" if s in S6 else "Tabby's star" if s == TABBY else None)
+    out, new = {"sample": {}, "stars": {}}, []
     for model in sorted({r["model_name"] for r in crowd}):
         ref = [r for r in crowd if r["model_name"] == model]
         x = latent(ref, model)
         mid, spread = np.median(x, 0), 1.4826 * np.median(np.abs(x - np.median(x, 0)), 0)
         spread[spread == 0] = 1
         z = (x - mid) / spread
-        alone = knn(z, z, K, skip_self=True)
+        tree = cKDTree(z)
+        alone = tree.query(z, K + 1, workers=-1)[0][:, 1:].mean(1)
+        order = np.sort(alone)
         out["sample"][model] = len(ref)
         tabby = next((r for r in mine if r["source_id"] == TABBY and r["model_name"] == model), None)
         tz = (latent([tabby], model)[0] - mid) / spread if tabby else None
         from_tabby = np.sqrt(((z - tz) ** 2).sum(1)) if tabby else None
+        for i in np.argsort(-alone)[:TOP]:
+            new.append({"source_id": ref[i]["source_id"], "model": model, "why": "alone", "share less alone": round(float(np.searchsorted(order, alone[i]) / len(order)), 5)})
+        if tabby:
+            for i in np.argsort(from_tabby)[:TOP // 2]:
+                new.append({"source_id": ref[i]["source_id"], "model": model, "why": "near Tabby's star", "share less alone": round(float(from_tabby[i]), 3)})
         here = [r for r in mine if r["model_name"] == model]
         if not here:
             continue
         mz = (latent(here, model) - mid) / spread
-        for r, a, p in zip(here, knn(mz, z, K), mz):
-            row = {"model": model, "grade": grade.get(r["source_id"], "S6" if r["source_id"] in S6 else "Tabby's star" if r["source_id"] == TABBY else None),
-                   "alone": round(float(a), 3), "share of the sample less alone": round(float((alone < a).mean()), 4),
-                   "view": [round(float(r["visualization_coordinate1"]), 3), round(float(r["visualization_coordinate2"]), 3)]}
+        err = latent(here, model, "latent_coordinates_error") / spread
+        dist = tree.query(mz, K, workers=-1)[0].mean(1)
+        for r, a, p, e in zip(here, dist, mz, err):
+            row = {"model": model, "grade": label(r["source_id"]), "alone": round(float(a), 3),
+                   "share of the sample less alone": round(float(np.searchsorted(order, a) / len(order)), 4),
+                   "place uncertain by": round(float(np.median(e)), 3), "view": [round(float(r["visualization_coordinate1"]), 3), round(float(r["visualization_coordinate2"]), 3)]}
             if tabby:
                 d = float(np.sqrt(((p - tz) ** 2).sum()))
                 row["from Tabby's star"] = round(d, 3)
                 row["share of the sample nearer Tabby's star"] = round(float((from_tabby < d).mean()), 5)
             out["stars"][r["source_id"]] = row
     (HERE / "map.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    with open(HERE / "sample_alone.csv", "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["source_id", "model", "why", "share less alone"])
+        w.writeheader()
+        w.writerows(new)
     stars = out["stars"]
     print(f"sample: {out['sample']}; {len(stars)} of ours placed")
     by = {}
@@ -140,12 +190,11 @@ def chart():
     for g, v in sorted(by.items(), key=lambda a: -len(a[1])):
         print(f"  {g}: {len(v)}, median share less alone {np.median(v):.3f}, over 0.99: {sum(x > 0.99 for x in v)}")
     print("the most alone of ours:")
-    for s, v in sorted(stars.items(), key=lambda a: -a[1]["share of the sample less alone"])[:15]:
-        print(f"  {s} {v['grade']} {v['model']} {v['share of the sample less alone']}")
+    for s, v in sorted(stars.items(), key=lambda a: -a[1]["share of the sample less alone"])[:20]:
+        print(f"  {s} {v['grade']} {v['model']} {v['share of the sample less alone']} (place uncertain by {v['place uncertain by']}, alone {v['alone']})")
     far, nearer = "from Tabby's star", "share of the sample nearer Tabby's star"
-    near = sorted(((s, v) for s, v in stars.items() if far in v and s != TABBY), key=lambda a: a[1][far])[:10]
     print("ours nearest Tabby's star (share of the sample nearer):")
-    for s, v in near:
+    for s, v in sorted(((s, v) for s, v in stars.items() if far in v and s != TABBY), key=lambda a: a[1][far])[:15]:
         print(f"  {s} {v['grade']} {v[far]} {v[nearer]}")
 
 
