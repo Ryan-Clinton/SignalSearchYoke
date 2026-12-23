@@ -2,6 +2,8 @@
 
     .venv-gaia\\Scripts\\python tools/gaia_third_ground.py ephemeris     south/third_ground_ephemeris.json  (SSY_SKY=south; TESS's dips)
     python tools/gaia_third_ground.py look                               south/third_ground.json            (asassnV3 and pandas; ASAS-SN)
+    .venv-gaia\\Scripts\\python tools/gaia_third_ground.py windows       third_ground_windows.json          (the screen's sharp triples)
+    python tools/gaia_third_ground.py all                                third_ground_all.json              (asassnV3 and pandas; ASAS-SN)
 
 `gaia_third_reach.py` left an eclipse by or of the third star possible (1.5 to 2.3 errors from DR4's inclination) and dated the conjunctions
 (south/third_reach_5609723138263632256.json). The test, fixed 23 December 2026 before ASAS-SN's light of the star was read for it:
@@ -17,6 +19,18 @@
 - **Verdict**: **seen** if the windows hold a faint night and their faint nights are more than the rest of the light makes likely (binomial, by
   the share of faint nights outside the windows, p under 0.01); **not seen** otherwise, with the nights the windows hold, since few nights in a
   window leave an eclipse of a day or so unwatched.
+
+**windows** and **all**, the same for the 16 triples of both skies that `gaia_third_reach.py screen` found within 2 errors of a possible eclipse with
+DR4's inclination measured to under 1° (third_reach_screen.json), fixed 23 December 2026 before ASAS-SN's light of any of them was read for it:
+
+- **The windows** (`windows`, from DR4's orbit as `gaia_third_reach.reckon` dates the conjunctions): every conjunction from MJD 57000 to 61390, 3 of
+  its errors either side, the error from the period's, the periastron's and the argument's errors as there.
+- **The light**: as in `look`, but no inner eclipses set aside: they fall evenly in time, so they only raise the share of faint nights, which the
+  comparison takes in.
+- **Faint** as in `look`.
+- **Verdict, per star**: **seen** if its windows hold a faint night and the binomial p (as in `look`) is under 0.01 / 16; **not seen** otherwise,
+  with the nights the windows hold; a star ASAS-SN has fewer than 50 nights of is **not read**. One seen is a lead to look at, the shape of the
+  faint nights against an inner eclipse first.
 """
 import json
 import math
@@ -101,5 +115,90 @@ def look():
     print(json.dumps(out, indent=1))
 
 
+SHARP = 1.0
+TRIALS = 16
+FEWEST = 50
+
+
+def windows():
+    import gaia_ground
+    import gaia_third_reach as reach
+    screen = json.loads((HERE.parent / "third_reach_screen.json").read_text(encoding="utf-8"))
+    stars = [w for v in screen.values() for w in v["within"] if w["error"] < SHARP]
+    out = {}
+    for w in stars:
+        o = {k: float(v) for k, v in gaia_ground.ask(f"SELECT {reach.ORBIT} FROM gaiadr4.nss_two_body_orbit WHERE source_id={w['star']} "
+                                                      f"AND solution_type='Orbital'")[0].items()}
+        x = reach.reckon(w["star"], o, w["inner period"])
+        e = o["eccentricity"]
+        wins = []
+        for c in (90, 270):
+            ph = x[f"conjunction at {c}"]["phase"]
+            nu = math.radians(c - o["arg_periastron"])
+            rate = (1 - e * e) ** 1.5 / (1 + e * math.cos(nu)) ** 2 / (2 * math.pi) * o["period"]
+            first = 57936.375 + o["t_periastron"]
+            for k in range(math.floor((57000 - first) / o["period"]) - 1, math.ceil((61390 - first) / o["period"]) + 1):
+                t = first + (k + ph) * o["period"]
+                err = math.sqrt(o["t_periastron_error"] ** 2 + ((k + ph) * o["period_error"]) ** 2 + (rate * math.radians(o["arg_periastron_error"])) ** 2)
+                if 57000 <= t <= 61390:
+                    wins.append([round(t, 1), round(err, 1)])
+        out[w["star"]] = {"G": w["G"], "inner period": w["inner period"], "outer period": w["outer period"], "windows": sorted(wins)}
+    (HERE.parent / "third_ground_windows.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(len(out), "stars;", sum(len(v["windows"]) for v in out.values()), "windows")
+
+
+def nightly(star):
+    """(nights, each night's median off the usual) from ASAS-SN, or None with fewer than FEWEST nights."""
+    import pandas as pd
+    from asassnV3 import Client
+    path = HERE.parent / "ground" / f"{star}.csv"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        got = Client().star_lc(f"gaia:{star}")
+        got = getattr(got, "data", got)
+        (got.to_pandas() if hasattr(got, "to_pandas") else got).to_csv(path, index=False)
+    d = pd.read_csv(path)
+    d = d[(d.quality == 0) & (d.flux > 0)]
+    parts = [pd.DataFrame({"mjd": x.bjd - 2400000.5, "off": -2.5 * np.log10(x.flux / x.flux.median())})
+             for _, x in d.groupby(["camera", "field", "band"]) if len(x) >= LEAST]
+    if not parts:
+        return None
+    pts = pd.concat(parts)
+    g = pts.groupby(np.floor(pts.mjd)).off
+    nights = pd.DataFrame({"off": g.median(), "n": g.size()})
+    nights = nights[nights.n >= 2]
+    return nights if len(nights) >= FEWEST else None
+
+
+def every():
+    wins = json.loads((HERE.parent / "third_ground_windows.json").read_text(encoding="utf-8"))
+    out = {}
+    for star, v in wins.items():
+        try:
+            nights = nightly(star)
+        except Exception as e:                  # noqa: BLE001 (a star ASAS-SN will not give is said, not dropped)
+            out[star] = {"verdict": "not read", "note": str(e)[:80]}
+            continue
+        if nights is None:
+            out[star] = {"verdict": "not read", "note": f"fewer than {FEWEST} nights"}
+            continue
+        scatter = 1.4826 * float(np.median(np.abs(nights.off - nights.off.median())))
+        faint = (nights.off >= DEEP) & (nights.off > TIMES * scatter)
+        inwin = np.zeros(len(nights), bool)
+        for t, e in v["windows"]:
+            inwin |= (nights.index >= t - WIDE * e) & (nights.index <= t + WIDE * e)
+        rate = float(faint[~inwin].mean()) if (~inwin).any() else 0.0
+        k, n = int(faint[inwin].sum()), int(inwin.sum())
+        p = float(sum(math.comb(n, j) * rate ** j * (1 - rate) ** (n - j) for j in range(k, n + 1))) if k else 1.0
+        out[star] = {"nights": len(nights), "scatter": round(scatter, 4), "nights in the windows": n, "faint in the windows": k,
+                     "faint in the windows, nights": [[int(a), round(float(b), 3)] for a, b in nights.off[inwin & faint].items()],
+                     "faint outside": int(faint[~inwin].sum()), "share outside": round(rate, 4), "p": round(p, 5),
+                     "verdict": "seen" if k and p < P / TRIALS else "not seen"}
+        print(star, json.dumps(out[star]), flush=True)
+    tally = {x: sum(v["verdict"] == x for v in out.values()) for x in ("seen", "not seen", "not read")}
+    (HERE.parent / "third_ground_all.json").write_text(json.dumps({"tally": tally, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(tally))
+
+
 if __name__ == "__main__":
-    ephemeris() if sys.argv[1:2] == ["ephemeris"] else look()
+    {"ephemeris": ephemeris, "windows": windows, "all": every}.get(sys.argv[1] if len(sys.argv) > 1 else "", look)()
