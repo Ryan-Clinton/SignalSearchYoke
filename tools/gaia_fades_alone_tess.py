@@ -2,6 +2,8 @@
 
     .venv-gaia\\Scripts\\python tools/gaia_fades_alone_tess.py names      the stars, one per line, for the TESS steps (9 to 12) by name
     .venv-gaia\\Scripts\\python tools/gaia_fades_alone_tess.py verdict    fades/alone_tess.json
+    .venv-gaia\\Scripts\\python tools/gaia_fades_alone_tess.py run        the TESS steps by name for them (images for those MIT's light curves leave
+                                                                          out), then the verdict
 
 Of the 229 stars whose fades Gaia measured once, that no other survey measured at the time and that all of Gaia's bands support
 (`gaia_fades_confidence.py alone`), 88 repeat on the ground and TESS bore them out. This is for the other 141: 10 that rest on one survey,
@@ -19,6 +21,7 @@ How many the moved fades call explained is how many the real ones would by luck.
 explained says its fade is likely an eclipse of a pair, and which stars are luck's is not known.
 """
 import json
+import subprocess
 import sys
 from collections import Counter
 
@@ -72,9 +75,27 @@ def verdict():
             print(f"  {s} ({v['ground']}): {v['verdict']}, {v.get('why', '')} {v.get('period', '')}")
 
 
+def run():
+    def step(*args):
+        print(">>", *args[:2], flush=True)
+        subprocess.run([sys.executable, *args], check=True)
+    names = stars()
+    step("tools/gaia_tess.py", *names)
+    tess = json.loads((HERE / "tess.json").read_text(encoding="utf-8"))
+    bare = [s for s in names if s in tess and tess[s]["sectors that covered it"] and not tess[s]["watched"]]
+    print(len(bare), "covered with no light curve: from the images", flush=True)
+    if bare:
+        step("tools/gaia_tess_images.py", *bare)
+    for tool in ("gaia_tess_period.py", "gaia_tess_times.py", "gaia_tess_pixels.py"):
+        step(f"tools/{tool}", *names)
+    verdict()
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["names"]:
         print(*stars(), sep="\n")
+    elif sys.argv[1:] == ["run"]:
+        run()
     elif sys.argv[1:] == ["verdict"]:
         verdict()
     else:
