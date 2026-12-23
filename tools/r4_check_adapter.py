@@ -81,7 +81,11 @@ def trial(ad, state, plain, strength):
     changed = [j for j, (a, p) in enumerate(zip(after, plain)) if not np.array_equal(a, p)]
     t0 = time.time()
     base = ad.baseline(state, after, None, changed)
-    found = sum(any(ad.hit(it, d) for d in base) for it in items)
+    got = [any(ad.hit(it, d) for d in base) for it in items]
+    found = sum(got)
+    kinds = [k for k in _mod.KINDS for _ in range(_mod.OF_EACH)] + ["five in a row"] * 5
+    missed = [kinds[j] if j < len(kinds) else str(j) for j, g in enumerate(got) if not g]
+    print(f"missed by the baseline at {strength}: {missed}", flush=True)
     print(f"ok: {len(items)} planted, the baseline has {found} of them at strength {strength} ({time.time() - t0:.0f} s)",
           flush=True)
 
