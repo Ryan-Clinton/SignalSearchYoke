@@ -1,6 +1,7 @@
 """TESS's own period for the unlisted pairs whose Gaia period it did not bear out (S7)
 
-    .venv-gaia\\Scripts\\python tools/gaia_unlisted_tess_own.py        HERE/unlisted_tess_own.json (HERE north/, or south/ with SSY_SKY=south)
+    .venv-gaia\\Scripts\\python tools/gaia_unlisted_tess_own.py              HERE/unlisted_tess_own.json (HERE north/, or south/ with SSY_SKY=south)
+    .venv-gaia\\Scripts\\python tools/gaia_unlisted_tess_own.py scrambles    HERE/unlisted_tess_own_scrambles.json
 
 `gaia_unlisted_tess.py` found 1,802 pairs, north and south, whose TESS dips Gaia's eclipse period P does not keep; `gaia_unlisted_tess_near.py`
 (looked at after) found most of them not near it either. The test, fixed 23 December 2026 before any search below was run:
@@ -15,6 +16,14 @@
 - **Verdicts.** **Found** if a period keeps the star's dips; **none** if not. The group's false rate is the share of scrambled copies for which a
   period is found; a star's period is taken as TESS's only where the group's false rate, among stars with as many dips (8 to 11, 12 to 19, 20 or
   more), is under 5%. For each found period, its ratio to Gaia's P is given, and called **simple** if within 1% of p:q with p and q up to 3.
+
+Run 23 December 2026, the test failed as fixed: every group's false rate was over 5% (10% to 64%), so no period was taken.
+
+`scrambles`, a second test fixed after that failure and after the false rate by number of dips had been seen (so it is no longer blind to this
+data), before any of its scrambles was run: each star the first run found a period for, its dips scrambled as before 19 more times (seeds the
+source id's CRC-32 plus 1 to 19), each searched for any period that keeps them. A star's p is (1 + the scrambles that found one) / 20. **Taken** as
+TESS's period if no scramble found one (p 0.05), **not taken** otherwise. Groups by dips are not used. At p 0.05 a star whose dips hold no period is
+taken one time in 20, so the stars taken may hold false ones: at most 0.05 times the stars searched, given beside the count.
 """
 import json
 import sys
@@ -34,7 +43,7 @@ LOW, HIGH = 0.2, 50.0
 GAP = 5.0
 BATCH = 50_000
 BINS = ((8, 11), (12, 19), (20, 10**9))
-WORKERS = 6
+WORKERS = 12
 
 
 def periods(span):
@@ -46,7 +55,8 @@ def periods(span):
     return np.array(out)
 
 
-def search(times):
+def search(times, first=False):
+    """The longest period that keeps the dips, or None; with `first`, the first found (enough to say a period exists)."""
     t = np.asarray(times) - times[0]
     trials = periods(t[-1] - t[0] if len(t) > 1 else 1.0)
     best = None
@@ -63,6 +73,8 @@ def search(times):
         for i in np.flatnonzero(ok):
             if keeps(times, float(p[i, 0])):
                 best = float(p[i, 0])
+                if first:
+                    return best
     return best
 
 
@@ -94,6 +106,40 @@ def one(row):
     control = search(scrambled(times, zlib.crc32(s.encode())))
     return s, {"dips": len(times), "gaia period": gaia, "found": found, "control found": control,
                "ratio to gaia": round(found / gaia, 5) if found else None, "simple": ratio(found, gaia) if found else None}
+
+
+SCRAMBLES = 19
+
+
+def again(row):
+    s, x, found = row
+    try:
+        times = sorted(dips(gaia_triples.light(x)))
+    except Exception as e:                      # noqa: BLE001
+        return s, {"note": f"not read: {e}"[:80]}
+    base = zlib.crc32(s.encode())
+    hits = sum(search(scrambled(times, base + k), first=True) is not None for k in range(1, SCRAMBLES + 1))
+    return s, {"dips": len(times), "found": found, "scrambles with a period": hits, "p": (1 + hits) / (SCRAMBLES + 1),
+               "verdict": "taken" if hits == 0 else "not taken"}
+
+
+def scrambles():
+    first = json.loads((HERE / "unlisted_tess_own.json").read_text(encoding="utf-8"))["stars"]
+    rows = [(str(x["source_id"]), x, first[str(x["source_id"])]["found"]) for x in guc.pairs() if first.get(str(x["source_id"]), {}).get("found")]
+    print(len(rows), "stars", flush=True)
+    done = {}
+    with ProcessPoolExecutor(WORKERS, initializer=init) as pool:
+        for k, (s, v) in enumerate(pool.map(again, rows, chunksize=2)):
+            v.update({kk: first[s][kk] for kk in ("gaia period", "ratio to gaia", "simple")})
+            done[s] = v
+            if (k + 1) % 25 == 0:
+                print(f"{k + 1} of {len(rows)} stars", flush=True)
+    taken = [v for v in done.values() if v.get("verdict") == "taken"]
+    tally = {"searched": len(done), "taken": len(taken), "false expected at most": round(0.05 * len(done), 1),
+             "taken at a simple ratio to Gaia's": sum(v["simple"] is not None for v in taken),
+             "taken by dips": {f"{lo} to {hi if hi < 10**9 else 'more'}": sum(lo <= v["dips"] <= hi for v in taken) for lo, hi in BINS}}
+    (HERE / "unlisted_tess_own_scrambles.json").write_text(json.dumps({"tally": tally, "stars": done}, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(tally, indent=1))
 
 
 def init():
@@ -128,4 +174,5 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    init()
+    scrambles() if sys.argv[1:2] == ["scrambles"] else main(sys.argv[1:])
