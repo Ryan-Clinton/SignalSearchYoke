@@ -33,6 +33,7 @@ ELSEWHERE = {
     "tools/gaia_everyone.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_pairs_strange.py": "the Gaia environment, through gaia_everyone.py",
     "tools/gaia_outer_orbits.py": "the Gaia environment, through gaia_everyone.py",
+    "tools/gaia_period_release.py": "the Gaia environment, through gaia_everyone.py",
     "tools/gaia_triples.py": "the Gaia environment, through gaia_north.py",
     "tools/gaia_fade_gas.py": "the Gaia environment, through gaia_widths.py",
     "tools/gaia_pairs_periods.py": "the Gaia environment, through gaia_triples.py",
