@@ -56,14 +56,16 @@ def near(ratio):
 
 def blocks(text):
     """{catalogue: [row dicts]} from VizieR's tab-separated answer of several tables."""
-    out, name, head, lines = {}, None, None, text.splitlines()
-    for k, line in enumerate(lines):
+    out, name, head, ruled = {}, None, None, False
+    for line in text.splitlines():
         if line.startswith("#Name: "):
-            name, head = line[7:].strip(), None
+            name, head, ruled = line[7:].strip(), None, False
         elif name and not line.startswith("#") and line.strip():
             if head is None:
                 head = line.split("\t")
-            elif not set(line.strip()) <= set("- "):
+            elif not ruled:             # the units line, then the dashes under it
+                ruled = set(line.strip()) <= set("- \t")
+            else:
                 out.setdefault(name, []).append(dict(zip(head, line.split("\t"))))
     return out
 
