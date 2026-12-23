@@ -1,6 +1,8 @@
 """Can the third star of 1866912508511597056 eclipse its inner pair at all? The geometry from Gaia DR4's own orbits (S7).
 
-    .venv-gaia\\Scripts\\python tools/gaia_third_reach.py      data/analysis/gaia_overlap/north/third_reach.json
+    .venv-gaia\\Scripts\\python tools/gaia_third_reach.py                 data/analysis/gaia_overlap/north/third_reach.json
+    .venv-gaia\\Scripts\\python tools/gaia_third_reach.py STAR INNER      HERE/third_reach_STAR.json: a star DR4 gives only the light centre's
+                                                                   orbit (SSY_SKY=south for the south's 5609723138263632256, INNER 4.3094)
 
 Its outer orbit is nearly edge-on (gaia-everyone.md), so an eclipse by or of the third star every 858 days was left open, to be searched for in
 TESS (`gaia_third_eclipse.py`: none seen). Whether one can happen at all needs only the sizes, worked out here (23 December 2026) from DR4's rows:
@@ -13,6 +15,13 @@ TESS (`gaia_third_eclipse.py`: none seen). Whether one can happen at all needs o
   each, larger than stars of these masses on the main sequence, so the reach is generous. On the sky the third star passes the pair's centre at
   conjunction by its distance (from the eccentric orbit: at least a(1 - e)) times cos i. An eclipse needs that within the reach, which gives the
   least inclination for one; how many of DR4's errors that is from its inclination is the answer.
+
+**STAR INNER**, for a star DR4 has no velocities for (23 December 2026, for 5609723138263632256, the south's other edge-on triple): its masses are
+not measured, so the pair is taken as two thirds of a total of 2, 3 or 4 Suns, the third star the rest (for the light-centre orbit's period, the
+total is what matters); the reach as above, the inner separation from INNER at the pair's mass. The distance at each conjunction (where the outer
+orbit crosses the line of sight, true anomaly 90° and 270° less the argument of periastron) is worked out, not the nearest, and the date of each,
+counted from DR4's periastron (MJD 57936.375 plus t_periastron), with its error from the period's, the periastron's and the argument's errors
+added in quadrature. Which conjunction has the third star in front is not said: either could show an eclipse.
 """
 import json
 import math
@@ -71,5 +80,40 @@ def main():
     print(json.dumps(out, indent=1))
 
 
+def lone(star, inner_period):
+    here = gaia_north.HERE
+    o = {k: float(v) for k, v in gaia_ground.ask(f"SELECT period, period_error, t_periastron, t_periastron_error, eccentricity, inclination, "
+                                                  f"inclination_error, arg_periastron, arg_periastron_error FROM gaiadr4.nss_two_body_orbit "
+                                                  f"WHERE source_id={int(star)}")[0].items()}
+    e, w, off = o["eccentricity"], o["arg_periastron"], abs(90.0 - o["inclination"])
+    out = {"star": str(star), "DR4 inclination": round(o["inclination"], 2), "DR4 inclination error": round(o["inclination_error"], 3), "totals": {}}
+    for conj in (90, 270):
+        nu = math.radians(conj - w)
+        big = 2 * math.atan2(math.sqrt(1 - e) * math.sin(nu / 2), math.sqrt(1 + e) * math.cos(nu / 2))
+        phase = ((big - e * math.sin(big)) / (2 * math.pi)) % 1
+        first = 57936.375 + o["t_periastron"] + phase * o["period"]
+        dnu = math.radians(o["arg_periastron_error"])                # the argument's error moves the conjunction's anomaly by as much
+        rate = (1 - e * e) ** 1.5 / (1 + e * math.cos(nu)) ** 2 / (2 * math.pi) * o["period"]   # days per radian of true anomaly there
+        dates = []
+        for k in range(-3, 5):
+            t = first + k * o["period"]
+            err = math.sqrt(o["t_periastron_error"] ** 2 + (abs(k + phase) * o["period_error"]) ** 2 + (rate * dnu) ** 2)
+            dates.append([round(t, 1), round(err, 1)])
+        out[f"conjunction at {conj}"] = {"distance / a": round((1 - e * e) / (1 + e * math.cos(nu)), 3), "phase": round(phase, 3), "MJD and error": dates}
+    for total in (2.0, 3.0, 4.0):
+        a = size(total, o["period"])
+        reach = size(total * 2 / 3, inner_period) / 2 + 2 * RADIUS
+        row = {"outer separation, Suns' radii": round(a, 1), "reach, Suns' radii": round(reach, 2)}
+        for conj in (90, 270):
+            r = a * out[f"conjunction at {conj}"]["distance / a"]
+            most = math.degrees(math.asin(min(1.0, reach / r)))
+            row[f"at {conj}"] = {"passing, Suns' radii": round(r * math.sin(math.radians(off)), 1), "largest tilt from edge-on for an eclipse": round(most, 2),
+                                 "errors short": round((off - most) / o["inclination_error"], 1)}
+        out["totals"][f"{total:g} Suns"] = row
+    (here / f"third_reach_{star}.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    lone(sys.argv[1], float(sys.argv[2])) if len(sys.argv) > 2 else main()
