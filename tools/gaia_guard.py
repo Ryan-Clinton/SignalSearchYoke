@@ -12,6 +12,7 @@ checks of gaia_fades.py (two levels following the scan angle) still apply. Recor
 """
 import json
 import sys
+import time
 
 import numpy as np
 
@@ -44,5 +45,16 @@ def choose():
          "taken": {b: [float(s[f"light_{side}_mag_{b}"][x]) for side in ("min", "max")] for b in ("g_fov", "bp", "rp")}} for x in k]}, indent=1), encoding="utf-8")
 
 
+def curves():
+    """gaia_fades.py's curves, begun again where it stopped when ESA's file server drops the line (each star's answer is kept)."""
+    for wait in (60, 120, 300, 600, 900, 1800):
+        try:
+            return fades.curves()
+        except OSError as e:                # requests' ConnectionError is one
+            print(f"  the file server dropped the line ({type(e).__name__}); begun again in {wait} s", flush=True)
+            time.sleep(wait)
+    fades.curves()
+
+
 if __name__ == "__main__":
-    {"list": choose, "curves": fades.curves, "rank": fades.rank}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"list": choose, "curves": curves, "rank": fades.rank}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
