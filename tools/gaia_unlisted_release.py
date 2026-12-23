@@ -162,16 +162,17 @@ its own and found it, so these are absences: stars of G 10.5 to 14 are mostly to
 ASAS-3 are mostly in VSX already, which these were chosen not to be.
 
 So {v(n, none) + v(s, none):,} of the {got["pairs"]:,} have no entry in any of the nine, and {got["pairs"] - v(n, found) - v(s, found):,} none with Gaia's period.
-That a star is not in these lists does not make it new: SIMBAD did not answer at the time, and catalogues not read here may hold some. ATLAS's
-period, where it does not agree, is often of another kind of variation found in its light; it is given as ATLAS gives it.
+That a star is not in these lists does not make it new: SIMBAD did not answer at the time, and catalogues not read here may hold some. Where ATLAS's
+period does not agree, it is given as ATLAS gives it; this release does not say which is right.
 
 ## The marks
 
 Six marks were looked for (`tools/gaia_pairs_strange.py`): Gaia's orbit from velocities or motion on the sky at a period no simple ratio of the
 eclipses' ("orbit disagrees"); a path on the sky that bends ("path bent"); a companion at least as heavy as the star and too faint to see ("heavy
 dark companion"); infrared that no star of that colour has ("infrared excess"); light that does more than eclipse ("light does more"); and eclipses
-more than 50 days apart ("long period", not strange by itself, marked so the strange among them are seen). Counts over both skies: {marks}; none has the heavy dark companion. {n["with a mark"] + s["with a mark"]:,} stars have one or more. A mark is a reason to look, not a finding: for orbits from velocities,
-most that disagree were found to be faults of Gaia's eclipse fit (the project's release of 174 such stars).
+more than 50 days apart ("long period", not strange by itself, marked so the strange among them are seen). Counts over both skies: {marks}; none has the heavy dark companion. {n["with a mark"] + s["with a mark"]:,} stars have one or more. A mark is a reason to look, not a finding: of the stars whose disagreeing
+orbit came from velocities, TESS showed Gaia's eclipse period wrong for 174 of the 346 tested and the eclipses' period right for 10 (the project's release
+of those 174).
 
 ## The table
 
