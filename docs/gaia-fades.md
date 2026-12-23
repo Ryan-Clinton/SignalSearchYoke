@@ -443,6 +443,8 @@ That is not explained; a close pair within the wide one would do it, and so woul
 
 It is not in VSX, nor in Gaia's or ZTF's lists of eclipsing pairs. SIMBAD has nothing within 5 arcseconds of it. ASAS-SN also has single faint nights outside the eclipses, up to 0.25 mag. ZTF measured it within two days of ten of them and saw nothing, so those are ASAS-SN's faults. The seven since December 2025 have no ZTF measurement beside them.
 
+*Gaia DR4's non-single-star tables for every star named here* (23 December 2026) are read into one table, [gaia-dr4-solutions.md](gaia-dr4-solutions.md): 171 of the 320 stars the docs name have an orbit, an accelerating path, a velocity trend or a resolved neighbour there. A reading, not a test; each star's row is read before it is written up.
+
 ## Next
 
 - ~~The 29 short fades not searched yet wait for ASAS-SN, which gives 500 answers a day.~~ *Done 21 December 2026: all 485 are searched.*
