@@ -3,7 +3,8 @@
     .venv-gaia\\Scripts\\python tools/gaia_unlisted_catalogues.py       HERE/unlisted_catalogues.json; the answers kept in HERE/period_catalogues/
 
 HERE is `gaia_north.HERE` (north/, or south/ with SSY_SKY=south). The pairs are `gaia_pairs_strange.py`'s: single in Gaia's images, a good eclipse
-fit (ranking 0.5 or more), eclipses of 0.1 mag or more, G 10.5 to 14, not in VSX (1,718 in the north, 1,898 in the south). The rule, fixed on
+fit (ranking 0.5 or more), eclipses of 0.1 mag or more, G 10.5 to 14, not in VSX (1,694 in the north and 1,898 in the south, as strange_pairs.json
+counts them). The rule, fixed on
 23 December 2026 before any answer was read for these stars, is `gaia_period_release.py`'s (committed at ce646e4), with Gaia's eclipse period in
 place of TESS's: each star asked of its nine catalogues within 3 arcseconds through VizieR's Harvard mirror; a catalogue's period **agrees** if it is
 within 1% of Gaia's eclipse period, half it or twice it. Each star's verdict: **listed with Gaia's period** if any catalogue agrees; **listed, other
