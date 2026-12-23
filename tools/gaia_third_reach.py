@@ -1,6 +1,7 @@
 """Can the third star of 1866912508511597056 eclipse its inner pair at all? The geometry from Gaia DR4's own orbits (S7).
 
     .venv-gaia\\Scripts\\python tools/gaia_third_reach.py                 data/analysis/gaia_overlap/north/third_reach.json
+    .venv-gaia\\Scripts\\python tools/gaia_third_reach.py screen               data/analysis/gaia_overlap/third_reach_screen.json
     .venv-gaia\\Scripts\\python tools/gaia_third_reach.py STAR INNER      HERE/third_reach_STAR.json: a star DR4 gives only the light centre's
                                                                    orbit (SSY_SKY=south for the south's 5609723138263632256, INNER 4.3094)
 
@@ -34,6 +35,7 @@ RADIUS = 3.0                    # Suns, each star, generous
 SUN = 695_700.0                 # km
 AU = 149_597_870.7              # km
 DAY = 86_400.0
+NOW = 61397.0                   # MJD, 23 December 2026: the screen lists conjunctions after it
 
 
 def masses(k1, k2, period, e):
@@ -80,11 +82,19 @@ def main():
     print(json.dumps(out, indent=1))
 
 
+ORBIT = ("period, period_error, t_periastron, t_periastron_error, eccentricity, inclination, inclination_error, arg_periastron, "
+         "arg_periastron_error")
+
+
 def lone(star, inner_period):
-    here = gaia_north.HERE
-    o = {k: float(v) for k, v in gaia_ground.ask(f"SELECT period, period_error, t_periastron, t_periastron_error, eccentricity, inclination, "
-                                                  f"inclination_error, arg_periastron, arg_periastron_error FROM gaiadr4.nss_two_body_orbit "
-                                                  f"WHERE source_id={int(star)}")[0].items()}
+    o = {k: float(v) for k, v in gaia_ground.ask(f"SELECT {ORBIT} FROM gaiadr4.nss_two_body_orbit WHERE source_id={int(star)}")[0].items()}
+    out = reckon(str(star), o, inner_period)
+    (gaia_north.HERE / f"third_reach_{star}.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(out, indent=1))
+
+
+def reckon(star, o, inner_period):
+    """The conjunctions' dates and, for totals of 2, 3 and 4 Suns, how near edge-on an eclipse needs the orbit, against DR4's inclination."""
     e, w, off = o["eccentricity"], o["arg_periastron"], abs(90.0 - o["inclination"])
     out = {"star": str(star), "DR4 inclination": round(o["inclination"], 2), "DR4 inclination error": round(o["inclination_error"], 3), "totals": {}}
     for conj in (90, 270):
@@ -110,10 +120,58 @@ def lone(star, inner_period):
             row[f"at {conj}"] = {"passing, Suns' radii": round(r * math.sin(math.radians(off)), 1), "largest tilt from edge-on for an eclipse": round(most, 2),
                                  "errors short": round((off - most) / o["inclination_error"], 1)}
         out["totals"][f"{total:g} Suns"] = row
-    (here / f"third_reach_{star}.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps(out, indent=1))
+    return out
+
+
+SHARP = 1.0                     # degrees: an inclination this well measured makes "within" say something
+WITHIN = 2.0                    # errors: the screen lists stars whose best case needs the orbit no more than this nearer edge-on
+
+
+def screen():
+    """Every likely triple of both skies (outer_orbits.json), reckoned as `lone` does; those within WITHIN errors listed, best case first."""
+    base = gaia_north.HERE.parent
+    found = {}
+    for sky in ("north", "south"):
+        stars = {str(x[0]): x for x in json.loads((base / sky / "outer_orbits.json").read_text(encoding="utf-8"))}
+        ids = list(stars)
+        rows = []
+        for k in range(0, len(ids), 100):
+            rows += gaia_ground.ask(f"SELECT source_id, {ORBIT} FROM gaiadr4.nss_two_body_orbit WHERE solution_type='Orbital' "
+                                    f"AND source_id IN ({','.join(ids[k:k + 100])})")
+        out, short = [], 0
+        for r in rows:
+            if not all(r.values()):                                  # an element or its error not given: not reckoned, counted
+                short += 1
+                continue
+            o = {k: float(v) for k, v in r.items() if k != "source_id"}
+            x = reckon(r["source_id"], o, float(stars[r["source_id"]][2]))
+            best = min(v[f"at {c}"]["errors short"] for v in x["totals"].values() for c in (90, 270))
+            nxt = []
+            for c in (90, 270):
+                ph = x[f"conjunction at {c}"]["phase"]
+                k = math.ceil((NOW - 57936.375 - o["t_periastron"]) / o["period"] - ph)
+                for kk in (k, k + 1):
+                    nxt.append((round(57936.375 + o["t_periastron"] + (kk + ph) * o["period"], 1),
+                                round(math.hypot(o["t_periastron_error"], abs(kk + ph) * o["period_error"]), 1), c))
+            nxt = sorted(nxt)[:2]
+            out.append({"star": r["source_id"], "G": stars[r["source_id"]][1], "inner period": stars[r["source_id"]][2],
+                        "outer period": round(o["period"], 1), "eccentricity": round(o["eccentricity"], 3),
+                        "inclination": x["DR4 inclination"], "error": x["DR4 inclination error"], "best errors short": best,
+                        "next conjunctions, MJD and error": [[t, err] for t, err, _ in nxt]})
+        out.sort(key=lambda v: v["best errors short"])
+        found[sky] = {"orbits reckoned": len(out), "within, of inclination error under 1 degree": sum(v["best errors short"] <= WITHIN and v["error"] < SHARP for v in out), "orbits with an element or error missing": short, "not an orbit with an inclination": len(ids) - len(rows),
+                      "within": [v for v in out if v["best errors short"] <= WITHIN]}
+    (base / "third_reach_screen.json").write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
+    for sky, v in found.items():
+        print(sky, v["orbits reckoned"], "reckoned,", v["within, of inclination error under 1 degree"], "within with a sharp inclination,", v["orbits with an element or error missing"], "missing an element,",
+              v["not an orbit with an inclination"], "without an inclination,", len(v["within"]), f"within {WITHIN:g} errors")
+        for w in v["within"]:
+            print(" ", json.dumps(w))
 
 
 if __name__ == "__main__":
     import sys
-    lone(sys.argv[1], float(sys.argv[2])) if len(sys.argv) > 2 else main()
+    if sys.argv[1:2] == ["screen"]:
+        screen()
+    else:
+        lone(sys.argv[1], float(sys.argv[2])) if len(sys.argv) > 2 else main()
