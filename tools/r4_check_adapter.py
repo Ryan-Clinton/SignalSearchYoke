@@ -50,22 +50,10 @@ def main(adapter_path, block, strengths=(30.0, 300.0)):
 
     views = [pickle.loads(pickle.dumps(ad.view(state, plain, k), protocol=pickle.HIGHEST_PROTOCOL))
              for k in [None] + keys]
-    def bare(x):
-        """shape_of without the writeable flag: a view as recorded pickles read-only, a turned one as a fresh copy.
-        That tells a detector a view is unturned, which is no news of which view is the true one: the true
-        arrangement is any of the four, alike (research_adapter_r4.py)."""
-        if isinstance(x, tuple) and x and x[0] == "array":
-            return x[:3] + x[4:]
-        if isinstance(x, dict):
-            return {k: bare(v) for k, v in x.items()}
-        if isinstance(x, list):
-            return [bare(v) for v in x]
-        return x
-    first = bare(shape_of(views[0]))
+    first = shape_of(views[0])
     for k, v in zip(keys, views[1:]):
-        assert bare(shape_of(v)) == first, f"control {k!r} differs from the true arrangement: {shape_of(v)} vs {first}"
-    flags = {k: shape_of(v)["beams"][1][3] for k, v in zip([None] + keys, views)}
-    print(f"writeable after pickling, by arrangement: {flags} (says unturned, not true)", flush=True)
+        assert shape_of(v) == first, f"control {k!r} differs from the true arrangement: {shape_of(v)} vs {first}"
+    print("views alike in every arrangement, after pickling", flush=True)
 
     for k in [None] + keys:
         t0 = time.time()

@@ -89,6 +89,20 @@ class R4Adapter(unittest.TestCase):
             elsewhere = self.ad.truth([{"beam": 5, "frequency_mhz": obj["fch1"] + 3000 * obj["foff"]}])
             self.assertIsNotNone(self.ad.verify(state, plain, after, elsewhere))
 
+    def test_every_arrangement_reaches_a_detector_alike(self):
+        import pickle
+        for block in self.blocks:
+            state = self.ad.load(block)
+            plain = [np.asarray(a) for a in self.ad.arrays(state)]
+            for a in plain:
+                a.setflags(write=False)
+            flags = set()
+            for k in [None] + self.ad.controls(state):
+                v = pickle.loads(pickle.dumps(self.ad.view(state, plain, k), protocol=pickle.HIGHEST_PROTOCOL))
+                a = v["beams"][1]
+                flags.add((a.flags.writeable, a.flags.c_contiguous, a.dtype.str))
+            self.assertEqual(len(flags), 1, flags)
+
     def test_a_replaced_array_is_refused(self):
         state = self.ad.load(self.blocks[0])
         obj = self.ad.view(state, [a.copy() for a in self.ad.arrays(state)], None)
