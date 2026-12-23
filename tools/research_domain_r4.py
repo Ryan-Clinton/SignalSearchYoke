@@ -20,7 +20,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-BLOCKS = ROOT / "data" / "multibeam_blocks"
+# On WSL's own disk where the engine runs there: a 1 GB block read through /mnt/c took 86-94 s and once read short under
+# memory pressure, on WSL's disk 16 s (r4-domain-plan.md, step 1). SSY_R4_BLOCKS names another place.
+BLOCKS = Path(os.environ.get("SSY_R4_BLOCKS") or (Path.home() / "ssy-r4-blocks" if sys.platform != "win32"
+                                                   else ROOT / "data" / "multibeam_blocks"))
 sys.path.insert(0, str(HERE))
 from r4_split import HELD_OUT_DAYS  # noqa: E402
 

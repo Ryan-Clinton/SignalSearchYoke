@@ -216,3 +216,33 @@ where.
    - The worker needs the compiled search (`quick_search`, numba) in the judge's environment, or a block's baseline
      takes the plain search's time: about 105 s for 13 beams compiled, measured in step 1.
 3. The arrangement check. Then a first live cell, under common's go and the weekly stop, beside R5's cells.
+
+
+## Step 1, measured (23 December 2026)
+
+`tools/r4_fetch.py --per-class 3 --quick`, three development scans a half, one block each (cj `r4-fetch-dev3`):
+
+| Block | Usable | Fetch | Search, 13 beams compiled | Save |
+|---|---|---|---|---|
+| upper G245.12+1.41-58354_11330-004 | yes | 40 s | 105 s | 3 s |
+| upper G261.22+2.63-58373_71758-043 | yes | 27 s | 119 s | 3 s |
+| upper G51.22-2.22-58305_48775-035 | yes | 32 s | 105 s | 3 s |
+| lower G274.17+6.06-58664_26327-004 | no: beams 4, 8, 12, 13 at 2,000 hits | 29 s | 122 s | |
+| lower G19.60-3.64-58269_67442-001 | yes | 30 s | 100 s | 3 s |
+| lower G260.87+0.00-58338_07998-018 | yes | 27 s | 119 s | 3 s |
+
+Every block has 19 spectra, so a block is 1.04 GB. Each takes about 2.5 minutes to fetch and search, so 20 usable blocks
+a class take about 2 hours with spares.
+
+**Reads** (`tools/r4_readtime.py`, in WSL):
+- **Through `/mnt/c`:** one block read in 94 s, then 86 s again (about 11 MB/s). The second block then read short
+  ("could only read 992 elements"), as R5's blocks have under memory pressure; WSL had 3 GB available.
+- **On WSL's own disk:** 16.3 s and 16.8 s. Copying the block there took 84 s.
+
+**So the blocks live on WSL's disk** (`~/ssy-r4-blocks`, or `SSY_R4_BLOCKS`). Later fetches write there directly.
+- **Disk:** WSL's disk has 104 GB free, so development starts at 20 blocks a class (about 42 GB with spares), not 40.
+  It grows only with room.
+- **The baseline on one block** (`tools/r4_check_adapter.py`, upper G245.12+1.41):
+  - about 2 minutes an arrangement;
+  - no passes as recorded, nor in any of the three controls;
+  - a reference trial at strength 30 took 5 minutes, and the baseline kept 8 of its 15 planted signals.

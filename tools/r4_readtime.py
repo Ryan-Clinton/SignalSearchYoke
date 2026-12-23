@@ -31,18 +31,21 @@ def load(where):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--copy-to", type=Path, default=Path.home() / "ssy-r4-readtest")
+    ap.add_argument("--wsl-only", action="store_true", help="time only the copy on WSL's own disk")
     args = ap.parse_args()
     listing = json.loads((BLOCKS / "blocks.json").read_text(encoding="utf-8"))
     usable = [BLOCKS / r["class"] / r["name"] for r in listing if r["usable"]]
     out = {"blocks": []}
-    for where in usable:
+    for where in [] if args.wsl_only else usable:
         first, size = load(where)
         again, _ = load(where)
         out["blocks"].append({"block": where.name, "bytes": size, "mnt_c_first_s": first, "mnt_c_again_s": again})
         print(where.name, size, first, again, flush=True)
     if usable:
         copy = args.copy_to / usable[0].name
+        t0 = time.time()
         shutil.copytree(usable[0], copy, dirs_exist_ok=True)
+        out["copy_s"] = round(time.time() - t0, 1)
         try:
             first, _ = load(copy)
             again, _ = load(copy)
@@ -50,6 +53,8 @@ def main():
             print("WSL disk", first, again, flush=True)
         finally:
             shutil.rmtree(args.copy_to)
+    if args.wsl_only and (BLOCKS / "readtime.json").exists():
+        out = {**json.loads((BLOCKS / "readtime.json").read_text(encoding="utf-8")), **out, "blocks": None}
     (BLOCKS / "readtime.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
