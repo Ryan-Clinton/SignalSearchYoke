@@ -8,7 +8,9 @@
   frequency, both. Each block's true arrangement is one of the four, drawn from its name (`hidden`) and never shown.
   The control keys are relative to it ("time", "frequency", "both"), so a key means the same in every block and the
   three controls are always the other three. A view keeps the block's own frequency and time labels whatever the
-  arrangement, so nothing in it says which one it is.
+  arrangement. What a detector can tell is whether a view is turned at all (an unturned view's arrays reach it
+  read-only after pickling, a turned one's as fresh copies; and the physics, drift signs, may show it too). That says
+  nothing of which view is the true one, since the true one is any of the four alike.
 - The view is a dict: "beams" {1..13: spectra}, "fch1" and "foff" (MHz), "tsamp" (s), "tstart" (MJD), and the
   receiver's layout ("receiver": {beam: (arcminutes from the centre, degrees)}) and noise ("noise_jy").
 - A planted signal is an item {"beam", "lo", "hi"} (MHz); a detection lies on it when it names the same beam and its
