@@ -2,19 +2,19 @@
 title = "An F star that faded and brightened by a quarter of a magnitude over six years: Gaia DR4 6109325588241559296"
 summary = "Gaia DR4 6109325588241559296, an F star, dimmed and brightened by about a quarter of a magnitude from 2019 to 2026 while its neighbours held steady; the cause is not known."
 version = "1.0"
-date = 2026-12-22
-commit = "36efc43bf854"
+date = 2026-12-23
+commit = "3a3b3fa0cf6d"
 pdf = "note-v1.0.pdf"
+doi = "10.5281/zenodo.25548220"
 based_on = ["https://gea.esac.esa.int/archive/", "https://asas-sn.osu.edu/", "https://irsa.ipac.caltech.edu/"]
 
 [[revisions]]
 version = "1.0"
-date = 2026-12-22
+date = 2026-12-23
 note = "First version."
 pdf = "note-v1.0.pdf"
+doi = "10.5281/zenodo.25548220"
 +++
-**DRAFT, not published: it awaits review.**
-
 ## Summary
 
 Gaia DR4 6109325588241559296 (G 13.99, BP−RP 0.75; about 6,298 K and log g 4.0 by Gaia DR4, so an F star;
@@ -95,7 +95,7 @@ The record holds this note, the ASAS-SN measurements of the star and its 8 neigh
 (`gaia.json`, `gaia_epochs.csv`), NEOWISE's good exposures at the star (`neowise.csv`), every exposure the infrared test read (`neowise_test_rows.json`),
 AllWISE's row (`allwise.json`), the catalogue rows found at its place (`catalogues.json`), `results.json` (every number here), the figure, `SHA256SUMS.txt`
 and the source at the commit below. All of it was made by `tools/fstar_note.py` at
-commit 36efc43bf854 of <https://github.com/Ryan-Clinton/SignalSearchYoke>, whose `check` works every number out again from the files.
+commit 3a3b3fa0cf6d of <https://github.com/Ryan-Clinton/SignalSearchYoke>, whose `check` works every number out again from the files.
 
 ![The star's nights in ASAS-SN against its 8 neighbours'](f-star-swing.png)
 

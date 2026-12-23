@@ -37,6 +37,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25548218"
     description: "Note foretelling a red giant's eclipse of January 2027, 1.0, with its measurements and the source at its commit"
+  - type: doi
+    value: "10.5281/zenodo.25548220"
+    description: "Note on an F star that faded and brightened over six years, 1.0, with its measurements and the source at its commit"
 keywords:
   - SETI
   - technosignatures
@@ -89,6 +92,17 @@ references:
       name: Zenodo
     doi: "10.5281/zenodo.25548218"
     url: "https://ryanclinton.uk/astro/signalsearch/giant-january-2027/"
+  - type: report
+    title: "An F star that faded and brightened by a quarter of a magnitude over six years: Gaia DR4 6109325588241559296"
+    authors:
+      - given-names: Ryan
+        family-names: Clinton
+    version: "1.0"
+    year: 2026
+    publisher:
+      name: Zenodo
+    doi: "10.5281/zenodo.25548220"
+    url: "https://ryanclinton.uk/astro/signalsearch/f-star-swing/"
   - type: article
     title: "The Breakthrough Listen search for intelligent life: public data, formats, reduction and archiving"
     authors:
