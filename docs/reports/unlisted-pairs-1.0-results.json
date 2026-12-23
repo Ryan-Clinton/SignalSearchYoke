@@ -1,0 +1,97 @@
+{
+ "commit": "e6d7f5fb7588",
+ "pairs": 3592,
+ "north": {
+  "pairs": 1694,
+  "verdicts": {
+   "listed with Gaia's period": 152,
+   "listed, other period": 452,
+   "listed, period unavailable": 6,
+   "not found": 1084
+  },
+  "with a mark": 666,
+  "tess": {
+   "borne out": 477,
+   "not borne out": 855,
+   "not read": 1,
+   "not settled": 6,
+   "not testable": 355
+  },
+  "tess own": {
+   "passed": 280,
+   "failed": 173
+  },
+  "listed by": {
+   "VSX": 0,
+   "GCVS": 0,
+   "ASAS-SN": 130,
+   "ZTF (Chen et al. 2020)": 0,
+   "TESS EBs (Prsa et al. 2022)": 6,
+   "ATLAS (Heinze et al. 2018)": 571,
+   "WISE (Chen et al. 2018)": 0,
+   "ASAS-3": 0,
+   "CRTS (Drake et al. 2014)": 0
+  },
+  "with Gaia's period, by": {
+   "VSX": 0,
+   "GCVS": 0,
+   "ASAS-SN": 93,
+   "ZTF (Chen et al. 2020)": 0,
+   "TESS EBs (Prsa et al. 2022)": 2,
+   "ATLAS (Heinze et al. 2018)": 99,
+   "WISE (Chen et al. 2018)": 0,
+   "ASAS-3": 0,
+   "CRTS (Drake et al. 2014)": 0
+  }
+ },
+ "south": {
+  "pairs": 1898,
+  "verdicts": {
+   "listed with Gaia's period": 116,
+   "listed, other period": 195,
+   "listed, period unavailable": 6,
+   "not found": 1581
+  },
+  "with a mark": 705,
+  "tess": {
+   "borne out": 540,
+   "not borne out": 947,
+   "not read": 1,
+   "not settled": 2,
+   "not testable": 408
+  },
+  "tess own": {
+   "passed": 324,
+   "failed": 208
+  },
+  "listed by": {
+   "VSX": 0,
+   "GCVS": 0,
+   "ASAS-SN": 101,
+   "ZTF (Chen et al. 2020)": 0,
+   "TESS EBs (Prsa et al. 2022)": 10,
+   "ATLAS (Heinze et al. 2018)": 269,
+   "WISE (Chen et al. 2018)": 0,
+   "ASAS-3": 0,
+   "CRTS (Drake et al. 2014)": 0
+  },
+  "with Gaia's period, by": {
+   "VSX": 0,
+   "GCVS": 0,
+   "ASAS-SN": 74,
+   "ZTF (Chen et al. 2020)": 0,
+   "TESS EBs (Prsa et al. 2022)": 2,
+   "ATLAS (Heinze et al. 2018)": 76,
+   "WISE (Chen et al. 2018)": 0,
+   "ASAS-3": 0,
+   "CRTS (Drake et al. 2014)": 0
+  }
+ },
+ "marks": {
+  "infrared excess": 4,
+  "light does more": 51,
+  "long period": 266,
+  "orbit disagrees": 834,
+  "path bent": 382
+ }
+}

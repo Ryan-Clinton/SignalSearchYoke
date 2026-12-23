@@ -46,6 +46,12 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25573236"
     description: "Note foretelling an eclipse every 550 days for June 2027, 1.0, with its measurements and the source at its commit"
+  - type: doi
+    value: "10.5281/zenodo.25573238"
+    description: "Data release: candidate corrections to Gaia DR4 eclipsing-binary periods from TESS, 1.0, with its records and the source at its commit"
+  - type: doi
+    value: "10.5281/zenodo.25573242"
+    description: "Data release: Gaia DR4 eclipsing-binary candidates absent from VSX, with cross-matches and TESS assessments, 1.0"
 keywords:
   - SETI
   - technosignatures
@@ -120,6 +126,28 @@ references:
       name: Zenodo
     doi: "10.5281/zenodo.25573236"
     url: "https://ryanclinton.uk/astro/signalsearch/pair-550-days/"
+  - type: data
+    title: "174 candidate corrections to Gaia DR4 eclipsing-binary periods from TESS photometry"
+    authors:
+      - given-names: Ryan
+        family-names: Clinton
+    version: "1.0"
+    year: 2026
+    publisher:
+      name: Zenodo
+    doi: "10.5281/zenodo.25573238"
+    url: "https://ryanclinton.uk/astro/signalsearch/gaia-periods/"
+  - type: data
+    title: "3,592 Gaia DR4 eclipsing-binary candidates absent from VSX: catalogue cross-matches and TESS photometric assessments"
+    authors:
+      - given-names: Ryan
+        family-names: Clinton
+    version: "1.0"
+    year: 2026
+    publisher:
+      name: Zenodo
+    doi: "10.5281/zenodo.25573242"
+    url: "https://ryanclinton.uk/astro/signalsearch/unlisted-pairs/"
   - type: article
     title: "The Breakthrough Listen search for intelligent life: public data, formats, reduction and archiving"
     authors:

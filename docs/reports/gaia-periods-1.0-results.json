@@ -1,0 +1,86 @@
+{
+ "commit": "55a1f419c319",
+ "pairs": 174,
+ "by sky": {
+  "north": {
+   "pairs": 87,
+   "dips keep the orbit's period": {
+    "pairs": 68,
+    "near a simple ratio": 5
+   },
+   "eclipses timed at the orbit's period": {
+    "pairs": 19,
+    "near a simple ratio": 3
+   },
+   "ratios": {
+    "1:2": 1,
+    "1:3": 1,
+    "2:3": 3,
+    "3:2": 3
+   },
+   "catalogues": {
+    "listed with TESS's period": 3,
+    "listed, other period": 20,
+    "not found": 64
+   },
+   "listed by": {
+    "VSX": 0,
+    "GCVS": 0,
+    "ASAS-SN": 3,
+    "ZTF (Chen et al. 2020)": 0,
+    "TESS EBs (Prsa et al. 2022)": 0,
+    "ATLAS (Heinze et al. 2018)": 22,
+    "WISE (Chen et al. 2018)": 0,
+    "ASAS-3": 0,
+    "CRTS (Drake et al. 2014)": 0
+   }
+  },
+  "south": {
+   "pairs": 87,
+   "dips keep the orbit's period": {
+    "pairs": 77,
+    "near a simple ratio": 5
+   },
+   "eclipses timed at the orbit's period": {
+    "pairs": 10,
+    "near a simple ratio": 1
+   },
+   "ratios": {
+    "2:3": 1,
+    "3:1": 2,
+    "3:2": 3
+   },
+   "catalogues": {
+    "listed with TESS's period": 3,
+    "listed, other period": 6,
+    "not found": 78
+   },
+   "listed by": {
+    "VSX": 0,
+    "GCVS": 0,
+    "ASAS-SN": 0,
+    "ZTF (Chen et al. 2020)": 0,
+    "TESS EBs (Prsa et al. 2022)": 3,
+    "ATLAS (Heinze et al. 2018)": 6,
+    "WISE (Chen et al. 2018)": 0,
+    "ASAS-3": 0,
+    "CRTS (Drake et al. 2014)": 0
+   }
+  }
+ },
+ "catalogues": {
+  "listed with TESS's period": 6,
+  "listed, other period": 26,
+  "not found": 142
+ },
+ "near a simple ratio": 14,
+ "both P and 2P": 55,
+ "weakly specific": [
+  "1115360233194195840",
+  "1977861959129559936",
+  "2695544118037203328",
+  "5440106736481235328",
+  "6651830599680172160",
+  "6786929934144691328"
+ ]
+}

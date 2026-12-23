@@ -18,7 +18,9 @@ eclipse report's 1.0 and 1.1 exactly only on the computer that made them: see th
 (1.2, doi:10.5281/zenodo.25539040), and a note, [A red giant's 15-day eclipse foretold for January 2027](https://ryanclinton.uk/astro/signalsearch/giant-january-2027/)
 (1.0, doi:10.5281/zenodo.25548218), and [An F star that faded and brightened by a quarter of a magnitude over six years](https://ryanclinton.uk/astro/signalsearch/f-star-swing/)
 (1.1, doi:10.5281/zenodo.25573205), and [An eclipse every 550 days foretold for June 2027](https://ryanclinton.uk/astro/signalsearch/pair-550-days/)
-(1.0, doi:10.5281/zenodo.25573236). Cite the report a result comes from, or [CITATION.cff](CITATION.cff) for the software.
+(1.0, doi:10.5281/zenodo.25573236); and two data releases, [174 candidate corrections to Gaia DR4 eclipsing-binary periods](https://ryanclinton.uk/astro/signalsearch/gaia-periods/)
+(1.0, doi:10.5281/zenodo.25573238) and [3,592 Gaia DR4 eclipsing-binary candidates absent from VSX](https://ryanclinton.uk/astro/signalsearch/unlisted-pairs/)
+(1.0, doi:10.5281/zenodo.25573242). Cite the report a result comes from, or [CITATION.cff](CITATION.cff) for the software.
 Every document, by subject: [docs/README.md](docs/README.md). Not peer reviewed (see [How this was made](#how-this-was-made)).
 
 ![SignalSearchYoke: a row of radio dishes at sunset](docs/logo/SignalSearchYoke%20Sunset%20Array.png)
@@ -324,6 +326,8 @@ one eclipse, and 519576350012736640, whose eclipses have no measurement in their
 | [docs/reports/f-star-swing-1.0.md](docs/reports/f-star-swing-1.0.md) | the southern F star's swing, version 1.0, as published |
 | [docs/reports/f-star-swing-1.1.md](docs/reports/f-star-swing-1.1.md) | the same, version 1.1, as published |
 | [docs/reports/pair-550-days-1.0.md](docs/reports/pair-550-days-1.0.md) | the 550-day eclipse forecast, version 1.0, as published |
+| [docs/reports/gaia-periods-1.0.md](docs/reports/gaia-periods-1.0.md) | the candidate corrections to Gaia's eclipse periods, version 1.0, as published |
+| [docs/reports/unlisted-pairs-1.0.md](docs/reports/unlisted-pairs-1.0.md) | the unlisted eclipsing-binary candidates, version 1.0, as published |
 | [docs/reports/four-eclipsing-pairs-1.1.md](docs/reports/four-eclipsing-pairs-1.1.md) | the eclipsing-binary report, version 1.1, as published |
 | [docs/report/report.md](docs/report/report.md) | the radio report: question, method, results, limits |
 | [docs/reproducing-results.md](docs/reproducing-results.md) | the environments, the evidence packages and the commands behind each published number, radio and stellar |
