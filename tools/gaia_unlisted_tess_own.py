@@ -23,7 +23,8 @@ Run 23 December 2026, the test failed as fixed: every group's false rate was ove
 data), before any of its scrambles was run: each star the first run found a period for, its dips scrambled as before 19 more times (seeds the
 source id's CRC-32 plus 1 to 19), each searched for any period that keeps them. A star's p is (1 + the scrambles that found one) / 20. **Taken** as
 TESS's period if no scramble found one (p 0.05), **not taken** otherwise. Groups by dips are not used. At p 0.05 a star whose dips hold no period is
-taken one time in 20, so the stars taken may hold false ones: at most 0.05 times the stars searched, given beside the count.
+taken one time in 20, so the stars taken may hold false ones: at most 0.05 times the stars searched, given beside the count. A star whose light, read again, gives other than the first run's dips is said, not tested (a read
+of MAST's light that came back empty stopped the first try on 23 December 2026).
 """
 import json
 import sys
@@ -112,11 +113,13 @@ SCRAMBLES = 19
 
 
 def again(row):
-    s, x, found = row
+    s, x, found, before = row
     try:
         times = sorted(dips(gaia_triples.light(x)))
     except Exception as e:                      # noqa: BLE001
         return s, {"note": f"not read: {e}"[:80]}
+    if len(times) != before:                    # the light read again must give the dips the first run searched, or the star is said, not tested
+        return s, {"dips": len(times), "note": f"{len(times)} dips read again, {before} in the first run"}
     base = zlib.crc32(s.encode())
     hits = sum(search(scrambled(times, base + k), any_one=True) is not None for k in range(1, SCRAMBLES + 1))
     return s, {"dips": len(times), "found": found, "scrambles with a period": hits, "p": (1 + hits) / (SCRAMBLES + 1),
@@ -125,12 +128,12 @@ def again(row):
 
 def scrambles():
     first = json.loads((HERE / "unlisted_tess_own.json").read_text(encoding="utf-8"))["stars"]
-    rows = [(str(x["source_id"]), x, first[str(x["source_id"])]["found"]) for x in guc.pairs() if first.get(str(x["source_id"]), {}).get("found")]
+    rows = [(str(x["source_id"]), x, first[str(x["source_id"])]["found"], first[str(x["source_id"])]["dips"]) for x in guc.pairs() if first.get(str(x["source_id"]), {}).get("found")]
     print(len(rows), "stars", flush=True)
     done = {}
     with ProcessPoolExecutor(WORKERS, initializer=init) as pool:
         for k, (s, v) in enumerate(pool.map(again, rows, chunksize=2)):
-            v.update({kk: first[s][kk] for kk in ("gaia period", "ratio to gaia", "simple")})
+            v.update({kk: first[s][kk] for kk in ("found", "gaia period", "ratio to gaia", "simple")})
             done[s] = v
             if (k + 1) % 25 == 0:
                 print(f"{k + 1} of {len(rows)} stars", flush=True)
