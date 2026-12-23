@@ -22,6 +22,7 @@ REAL, FAULT = 0.7, 0.4
 UNLIKE = 4, 0.25                  # errors, and share of the fall in G, by which blue and red must differ to be called unlike
 FOLLOWS, SWINGS = 0.7, 7             # G follows the excess of blue and red light; G swings with the angle of the scan, in errors
 SUPPORTED, ARTEFACT, UNSURE, ALONE = "supported by all bands", "likely artefact", "inconclusive", "one colour alone"
+JOINT = "joint colour support"      # blue and red together, neither by itself (23 Dec 2026: before, this was "supported by all bands")
 
 
 def share(g, others, depth):
@@ -55,7 +56,11 @@ def colours(each):
 def verdict(part, error, each):
     if sum(x - 2 * e > 0 for x, e in each) == 1 and part - 2 * error > 0 and part + 2 * error >= FAULT:
         return ALONE
-    return ARTEFACT if part + 2 * error < FAULT else SUPPORTED if part - 2 * error > 0 and part + error >= REAL else UNSURE
+    if part + 2 * error < FAULT:
+        return ARTEFACT
+    if part - 2 * error > 0 and part + error >= REAL:
+        return SUPPORTED if all(x - 2 * e > 0 for x, e in each) else JOINT
+    return UNSURE
 
 
 def with_the_scan(stars):

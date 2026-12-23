@@ -46,6 +46,8 @@ SEEN = 0.005                    # of the periods taken at random may do as well
 EITHER_SIDE = 0.2               # the random periods are within this share of the one tested
 DOWN = 0.4                      # of the depth, to be called faint
 AGAINST = 0.3                   # of the good measurements in the middle of the eclipse may be normal
+LEAST_MIDDLE = 3                # good measurements in mid-eclipse that let one survey contradict by itself (23 Dec 2026: before, only the surveys pooled could)
+LOOSE = 1.0                     # TESS's timing at Gaia's dates is too loose when its three errors either side widen the eclipse by more than this times its length (23 Dec 2026)
 ECLIPSES = 3
 WORKERS = 8
 BY_HAND = {"469659419765261312": 904.63, "2005242100771710080": 1137.28, "2056352761339940608": 169.1206}       # docs/gaia-fades.md
@@ -99,6 +101,10 @@ def level(got, orbit_agrees, lined_up, repeats):
     eclipses = {0} | {n for x in sees for n in x["eclipses"]}                  # Gaia's fade is one
     middle = sum(x["in the middle"] for x in got["surveys"].values()) if got else 0
     contradicted = middle > 0 and sum(x["normal there"] for x in got["surveys"].values()) > AGAINST * middle
+    # a survey that measured the middle of the eclipses well and finds the star normal there contradicts it by itself: the others' many
+    # measurements of other eclipses do not outvote it (a missing or changed eclipse is something more, not noise)
+    contradicted = contradicted or any(x["in the middle"] >= LEAST_MIDDLE and x["normal there"] > AGAINST * x["in the middle"]
+                                       for x in (got["surveys"].values() if got else ()))
     if sees and not contradicted and ((len(sees) >= 2 and len(eclipses) >= ECLIPSES) or (orbit_agrees and len(eclipses) >= 2)):
         return "repeating"
     if sees and not contradicted and len(eclipses) >= ECLIPSES:
@@ -200,19 +206,25 @@ def tess_says(star, fade, timed, pixels, own=1.0):
             when, error = due(kind, round((at - kind["middle"]) / kind["period"]))
             miss = abs(at - when) - kind["length"] / 2 - 3 * error
             if best is None or miss < best[0]:
-                best = (miss, its.get("could be it"), kind)
+                best = (miss, its.get("could be it"), kind, min(1.0, (kind["length"] + 6 * error) / kind["period"]), 6 * error / kind["length"])
         each.append(best)
     near = max(e[0] for e in each)
+    # how often a time at random would fall in the eclipse allowed at Gaia's dates: the eclipse's length and three errors either side, over the period.
+    # The faint times of one fade share one draw of the timing, so the chance is that of the loosest, not a product
+    chance, widened = max(e[3] for e in each), max(e[4] for e in each)
     used = {id(e[2]): e[2] for e in each}.values()
     can = min(-2.5 * np.log10(1 - min((1 - 10 ** (-0.4 * float(np.median([x["depth"] for x in k["eclipses"]])))) / max(own, 0.05), 0.99)) for k in used)
     whose = [e[1] for e in each]
     rests = {"period": got["period"], "middle": got["middle"], "eclipses timed": len(got["eclipses"]), "pixels say": whose[0], "hours from the fade to an eclipse": max(round(near * 24, 1), 0),
              "depth an eclipse can give": round(float(can), 3), "Gaia's depth": fade["depth"], **({"in the other kind": True} if any(e[2] is not got for e in each) else {}),
-             "period found without the fade": bool(got.get("period found without the fade", True))}
+             "period found without the fade": bool(got.get("period found without the fade", True)), "chance of an eclipse then": round(float(chance), 4),
+             "eclipse's own share of the orbit": round(float(min(e[2]["length"] / e[2]["period"] for e in each)), 4), "timing widens the eclipse": round(float(widened), 2)}
     if any(w != [star] for w in whose):
         return "not explained", {**rests, "why": "eclipses in TESS, but its pixels do not say they are the star's"}
     if near > 0:
         return "not explained", {**rests, "why": "an eclipsing pair, but Gaia's fade is not in one of its eclipses"}
+    if widened > LOOSE:
+        return "not explained", {**rests, "why": "an eclipsing pair, but its timing at Gaia's dates is too loose to say an eclipse fell on the fade"}
     if fade["depth"] > DEPTHS * can + 0.02:
         return "not explained", {**rests, "why": "an eclipsing pair, but Gaia's fade is deeper than its eclipses can make it"}
     return ("eclipses in TESS" if rests["period found without the fade"] else "eclipses in TESS, period fitted with the fade"), rests

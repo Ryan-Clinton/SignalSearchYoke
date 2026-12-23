@@ -56,16 +56,19 @@ def one(x, full):
         except UsedUp as e:
             full.append(str(e))
             return None
-        except (Exception, SystemExit):                        # a survey that does not have the star
+        except (Exception, SystemExit):                        # no answer: kept outstanding and asked again next run (`main`'s `left`)
+            series.setdefault("not answered", []).append(name)
             continue
         if len(got[0]):
             series[name] = got
     d = pq.read_table(HERE / "curves" / f"{star}.parquet", columns=["g_mag", "g_n_obs", "bp_mag", "rp_mag"])
     g, many, blue, red = (d[c].to_numpy(zero_copy_only=False).astype(float) for c in d.column_names)
     k, deepest = np.isfinite(g) & (many >= 6), max(f["depth"] for f in x["fades"])
+    gone = series.pop("not answered", [])
     light = share(g[k], (blue[k], red[k]), deepest)
     return {"G": round(x["phot_g_mean_mag"], 2), "depth": deepest, "fades": [{"mjd": f["mjd"][0], "depth": f["depth"], **looked_for(f, series)} for f in x["fades"]],
-            "colours": colours(light[3]) if light else "not measured", "verdict": verdict(*light[:2], light[3]) if light else "inconclusive", "surveys": sorted(series)}
+            "colours": colours(light[3]) if light else "not measured", "verdict": verdict(*light[:2], light[3]) if light else "inconclusive", "surveys": sorted(series),
+            **({"not answered": gone} if gone else {})}
 
 
 def standing(v):
@@ -83,7 +86,7 @@ def main():
     stars = [x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"] if x["fades"] and not any(f["confirmed"] for f in x["fades"]) and "jumps" not in x["kind"]]
     path, full = HERE / "single.json", []
     done = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    left = [x for x in stars if done.get(x["source_id"], {}).get("rules") != RULES]
+    left = [x for x in stars if done.get(x["source_id"], {}).get("rules") != RULES or done[x["source_id"]].get("not answered")]
     with ThreadPoolExecutor(3) as pool:
         for n, (x, got) in enumerate(zip(left, pool.map(lambda x: one(x, full), left)), 1):
             if got:

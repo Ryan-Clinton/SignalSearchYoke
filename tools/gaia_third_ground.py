@@ -170,6 +170,22 @@ def nightly(star):
     return nights if len(nights) >= FEWEST else None
 
 
+def events(nights):
+    """Faint nights within 3 days of each other are one event: a fade over several nights is one finding, not several."""
+    out, last = [], None
+    for day in sorted(nights):
+        if last is None or day - last > 3:
+            out.append(day)
+        last = day
+    return out
+
+
+def inside(k, n, share):
+    """The chance that k or more of n faint events fall in windows holding `share` of the nights observed, given that n happened: conditional on the
+    events, so a star with none outside is not given a chance of zero (23 Dec 2026: before, the rate outside was put in, and none outside gave 0)."""
+    return tail(k, n, share)
+
+
 def tail(k, n, rate):
     """The binomial chance of k or more in n at the given rate: 1 less the chance of fewer, by logarithms (n up to thousands)."""
     if not k:
@@ -202,11 +218,14 @@ def every():
             inwin |= (nights.index >= t - WIDE * e) & (nights.index <= t + WIDE * e)
         rate = float(faint[~inwin].mean()) if (~inwin).any() else 0.0
         k, n = int(faint[inwin].sum()), int(inwin.sum())
-        p = tail(k, n, rate)
+        found = events(nights.index[faint])
+        hit = [d for d in found if any(abs(nights.index[inwin] - d) <= 1.5)]
+        p = inside(len(hit), len(found), n / len(nights))
         out[star] = {"nights": len(nights), "scatter": round(scatter, 4), "nights in the windows": n, "faint in the windows": k,
                      "faint in the windows, nights": [[int(a), round(float(b), 3)] for a, b in nights.off[inwin & faint].items()],
-                     "faint outside": int(faint[~inwin].sum()), "share outside": round(rate, 4), "p": round(p, 5),
-                     "verdict": "seen" if k and p < P / TRIALS else "not seen"}
+                     "faint outside": int(faint[~inwin].sum()), "share outside": round(rate, 4),
+                     "faint events": len(found), "of them in the windows": len(hit), "share of nights in the windows": round(n / len(nights), 4), "p": round(p, 5),
+                     "verdict": "seen" if hit and p < P / TRIALS else "not seen"}
         print(star, json.dumps(out[star]), flush=True)
     tally = {x: sum(v["verdict"] == x for v in out.values()) for x in ("seen", "not seen", "not read")}
     (HERE.parent / "third_ground_all.json").write_text(json.dumps({"tally": tally, "stars": out}, indent=1) + "\n", encoding="utf-8")

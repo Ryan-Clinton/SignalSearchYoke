@@ -63,7 +63,7 @@ def current(kept, x):
     """Whether a kept result still stands for star x: searched for both lengths of eclipse, from the fade ranked.json now gives it. A star
     whose fade has changed upstream (new measurements, a new ranking) is searched again: a result is kept by its rules and its fade, not by
     the star's name alone."""
-    return bool(kept) and "days" in kept and same_fade(kept.get("fade"), timed_by(x))
+    return bool(kept) and "days" in kept and same_fade(kept.get("fade"), timed_by(x)) and not kept.get("not answered")
 
 
 def same_fade(a, b):
@@ -177,7 +177,7 @@ def main(most=None):
     done = kept_by(path, RULES)
     stars = [x for x in stars if not current(done.get(x["source_id"]), x)]
 
-    full = []
+    full, failed = [], set()
 
     def asked(call, star, name):
         if name == "ASAS-SN" and full and not (OUT / "ground" / f"{star}.csv").exists():
@@ -188,8 +188,9 @@ def main(most=None):
             full.append(star)
             print(f"  {e}", flush=True)
             return None
-        except (Exception, SystemExit) as e:                    # a survey that does not have the star; the others are used, and it is said
+        except (Exception, SystemExit) as e:                    # no answer: the others are used, and the star is kept outstanding, asked again next run
             print(f"  {star}: {name}: {type(e).__name__} {e}"[:160], flush=True)
+            failed.add((star, name))
             return np.empty(0), np.empty(0)
     with ThreadPoolExecutor(1) as one, ThreadPoolExecutor(3) as three, ProcessPoolExecutor(WORKERS) as work:
         near = [one.submit(asked, lambda s=x["source_id"]: measurements(int(s)), x["source_id"], "ASAS-SN") for x in stars]
@@ -204,7 +205,8 @@ def main(most=None):
             middle, old = float(np.mean(fade["mjd"])), old if old and same_fade(old.get("fade"), fade) else None
             got = old or work.submit(search, series, middle, fade["depth"]).result()
             days = work.submit(search, series, middle, fade["depth"], DAYS).result()
-            return x, {**got, "days": days, "fade": fade, "had": [len(s[0]) for s in series]}
+            gone = sorted(n for s, n in failed if s == x["source_id"])
+            return x, {**got, "days": days, "fade": fade, "had": [len(s[0]) for s in series], **({"not answered": gone} if gone else {})}
         with ThreadPoolExecutor(WORKERS) as wait:
             for n, (x, got) in enumerate(wait.map(both, stars, near, far), 1):
                 if got:
