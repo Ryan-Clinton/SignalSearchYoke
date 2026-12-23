@@ -179,7 +179,7 @@ The [ASAS-SN search for such stars](https://arxiv.org/abs/2507.19594) took only 
 
 Gaia has 92 good velocities of it, and one it rejects, which changes nothing below. The two eclipses are 1,554 days apart, but that is not the period: with it the velocities miss by 161 (chi squared). If each star
 hides the other in turn, they miss by 80, as chance alone would. The orbit is then **2,172 +- 30 days**, with an eccentricity of 0.47. Most periods in that range would put an eclipse on a night seen normal.
-One near 2,195 days does not, and it agrees with one faint night, 12 January 2025. The next eclipse of the kind seen in April 2023 is then due about April 2029.
+One near 2,195 days does not, and it agrees with one faint night, 12 January 2025. The next eclipse of the kind seen in April 2023 is then due about April 2029. *Gaia DR4's own orbits, read 23 December 2026 after the work above ([gaia-dr4-solutions.md](gaia-dr4-solutions.md)), looked at, not tested:* DR4 fits the star's light centre with an orbit of 1,830.6 ± 112.5 days (Orbital, significance 20.1, goodness of fit 3.2), eccentricity 0.42 ± 0.06 and inclination 88.6 ± 1.7°, edge-on as eclipses need; and its velocities with one of 2,289 ± 503 days (SB1, significance 7.9, eccentricity 0.41 ± 0.15, 8.4 ± 1.1 km/s). The velocity orbit agrees with 2,172 days; the light centre's is 2.9 combined errors shorter, its eccentricity alike. nss_masses gives the seen star 1.48 Suns and the companion 0.62 to 0.90, with a flux ratio of at most 0.12. Which period is right is not settled here; the April 2029 eclipse would tell.
 
 ## The short fades: 259 of 485 are seen to repeat, and eleven more in TESS
 
