@@ -170,6 +170,19 @@ def nightly(star):
     return nights if len(nights) >= FEWEST else None
 
 
+def tail(k, n, rate):
+    """The binomial chance of k or more in n at the given rate: 1 less the chance of fewer, by logarithms (n up to thousands)."""
+    if not k:
+        return 1.0
+    if rate <= 0:
+        return 0.0
+    if rate >= 1:
+        return 1.0
+    less = sum(math.exp(math.lgamma(n + 1) - math.lgamma(j + 1) - math.lgamma(n - j + 1) + j * math.log(rate) + (n - j) * math.log1p(-rate))
+               for j in range(k))
+    return max(0.0, 1.0 - less)
+
+
 def every():
     wins = json.loads((HERE.parent / "third_ground_windows.json").read_text(encoding="utf-8"))
     out = {}
@@ -189,7 +202,7 @@ def every():
             inwin |= (nights.index >= t - WIDE * e) & (nights.index <= t + WIDE * e)
         rate = float(faint[~inwin].mean()) if (~inwin).any() else 0.0
         k, n = int(faint[inwin].sum()), int(inwin.sum())
-        p = float(sum(math.comb(n, j) * rate ** j * (1 - rate) ** (n - j) for j in range(k, n + 1))) if k else 1.0
+        p = tail(k, n, rate)
         out[star] = {"nights": len(nights), "scatter": round(scatter, 4), "nights in the windows": n, "faint in the windows": k,
                      "faint in the windows, nights": [[int(a), round(float(b), 3)] for a, b in nights.off[inwin & faint].items()],
                      "faint outside": int(faint[~inwin].sum()), "share outside": round(rate, 4), "p": round(p, 5),
