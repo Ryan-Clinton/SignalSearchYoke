@@ -51,6 +51,7 @@ def main():
         t, off = series[name]
         k = (t < SEEN[0] - 0.5) | (t > SEEN[1] + 0.5)
         series[name] = t[k], off[k]
+    series = {name: s for name, s in series.items() if len(s[0])}       # a survey with nothing left says nothing (a crash fix, the test unchanged)
     first = min(float(t.min()) for t, _ in series.values())
     last = max(float(t.max()) for t, _ in series.values())
     turns = []
