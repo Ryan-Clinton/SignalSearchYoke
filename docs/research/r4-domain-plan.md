@@ -27,7 +27,13 @@ It is stored on disk once, under `data/multibeam_blocks/SCAN-k/`, as `beamNN.npy
 channels, which beams were in place, the recording machine of each beam's half of the band, day (MJD), target, file
 addresses, sizes and server tags.
 
-- **Size:** about 1 GB a block (13 x 19 x 1,048,576 x 4 bytes); 40 blocks a class is about 80 GB. 213 GB is free.
+- **Size:** about 1 GB a block (13 x 19 x 1,048,576 x 4 bytes). Development needs two classes of 40 blocks, about
+  80 GB in all. Free on 23 Dec 2026: 192 GB on C: (`/mnt/c`), 104 GB on WSL's own disk. The gate stores nothing (see
+  below).
+- **Where:** in the project folder, `data/multibeam_blocks/` on C:, if reads from WSL over `/mnt/c` are fast enough;
+  otherwise on WSL's own disk. Reading 1 GB through `/mnt/c` (9p) is slow, and R5's workers have met ENOMEM and short
+  reads there under memory pressure (WSL has 21 GB, about 6 free while R5 runs). Step 1 times the read of a block
+  from both places, beside the fetch, and decides.
 - **Memory:** a worker holds one block, its arrangements and plants: about 3 GB, so a job of two workers reserves mem:6, not R5's mem:3.
 - **Fetch:** `multibeam.py` reads the archive's fine `.h5` files by range and keeps nothing. The adapter needs a
   separate step that writes each block once, so that the engine can fingerprint it.
@@ -38,7 +44,8 @@ addresses, sizes and server tags.
 ## Classes
 
 Two classes: **upper** and **lower** half of the band. They are recorded on different machines and carry different
-interference: blc27 and beam 12 in the upper half, the 1321.366 MHz drifters in the lower. The blocks of a class are
+interference: blc27 and beam 12 in the upper half, the 1321.366 MHz drifters in beams 11 and 13 in the lower. Both are
+from multibeam.md's "Why beam 12", read from `multibeam/again/` against `multibeam-validation.json`. The blocks of a class are
 drawn from all of the band, not blocks 11, 22 and 33 only.
 
 ## Controls: the arrangements
@@ -68,26 +75,93 @@ not assumed:
   recorded and unplanted. The as-recorded rate is the 21 of 62 scans multibeam.md measured, on the blocks read there.
 - **Where it applies:** this is done on the development scans only, before any held-out scan is fetched.
 - **If they differ:** more than the counts allow, the arrangements are changed before any model is run.
+- **What it checks:** the baseline only. The baseline is symmetric under these transforms, so its controls and its
+  as-recorded blocks agree almost by construction. A model's rule that uses time order or the sign of frequency (a
+  switch-on at a scan's start, say) can score its controls differently from real scans. The engine cannot see that.
+  The held-out gate can, since it runs the rule on real scans as recorded.
+
+**The block is the unit, not the run.** A rule that ignores time order and the sign of frequency gives nearly the same
+scores on all four arrangements, so a block's three controls are close to one run counted three times. This domain
+sets CONTROL_SPLIT to "block". `Engine.split` (engine.py, the 454d1e3 pin and v0.1.1 alike) then:
+- sets the threshold from every control run of the even blocks;
+- tests it on `r[0]`, one control run of each odd block, never more.
+
+So the runs whose false rate is measured, and whose exact Poisson bounds are given, come from different blocks, one
+each. In setting the threshold, a block's three near-copies weigh it three times. That moves the quantile that sets the
+threshold only as much as weighing each block once would, and the bounds do not rest on it. Which control comes first
+in `r[0]` is fixed by the adapter's order of the three. The planted arrangement is drawn at random, so `r[0]` is
+whichever of the other three comes first, never chosen by score.
 
 ## Development pool and held-out scans
 
 | Set | What | Use |
 |---|---|---|
-| Development | the 13 days the rules were made from, and the 62 scans already read on the other 34 days | the engine's tests; models' rules are scored here |
-| Held out | unread scans of the 34 measurement days (about 5,000), drawn by day | spent once, on the project's gate, for a rule the engine has passed |
+| Development | every scan of the 13 rule days, and of the 17 measurement days not held out (read or unread) | the engine's tests; models' rules are scored here |
+| Held out | the unread scans of the other 17 measurement days (2,100 whole scans) | spent once a scan, on the project's gate, for a rule the engine has passed |
 
-Facts to be checked by the session that holds R4:
-- **Days:** no unread day remains. 47 days in each half of the band: 13 made the rules, 34 made the measurement.
+The figures, each from the project's own records, checked 23 Dec 2026 (this session holds R4):
+- **Days:** 47 days in each half of the band hold scans of the survey's fields: `multibeam.whole_scans(1440)` and
+  `(1280)`, which read `data/analysis/gaia_overlap/recordings.json.gz`, as multibeam.md line 218 says.
+  - 13 of them made the rules: `multibeam.DEVELOPED_ON`, the same days as `days_left_out` in
+    [multibeam-validation.json](../multibeam-validation.json).
+  - The other 34 made the measurement: the validation file's 62 scans fall on 34 days, none of them a rule day.
+  - So no unread day remains.
+  - Whole scans, all 13 beams there: 3,035 on 43 days in the upper half and 3,144 on 45 days in the lower (the "43 to
+    45 days" of multibeam.md). So 30 and 32 of the 34 measurement days have one; the validation took 30 and 32 scans.
+- **Unread scans:** 4,460 whole 13-beam scans on the measurement days were not among the 62 (by half in the gate
+  section). Multibeam.md's "about 5,000" counts scans with any beams.
 - **Recurring interference:** interference returns from day to day, so a held-out scan on a day already read is worth
   less than one on a new day.
-- **The split by day:** half of the 34 days, drawn at random and fixed in this file before any block is fetched, give
+- **The split by day:** half of the 34 days (half of each half's 30 and 32 with whole scans), drawn at random and fixed in this file before any block is fetched, give
   the held-out scans. Their already-read scans move out of development, so that no rule is scored on a day it is then
   measured on.
 - **The draw:** one scan a day and half-band, as the 62 were, fixed by address, size and server tag, then its blocks
   drawn from all of the band.
-- **Spent once:** a held-out scan is fetched only when a rule reaches the gate, and is never reused for another rule.
+- **Spent once:** a held-out scan is read only when a rule reaches the gate, and is never reused for another rule.
+- **Development may fetch unread scans of development days.** Those are the 13 rule days and the half of the
+  measurement days not held out. The 13 rule days alone may not give 40 usable blocks a class once crowded blocks are
+  set aside. There is room: 799 whole 13-beam scans on the rule days in the upper half and 803 in the lower (counted 23
+  Dec 2026 by `multibeam.whole_scans`).
 
 No hand-made R4 rule spends an unread scan until this plan is agreed.
+
+## The gate, fixed before any held-out scan is read
+
+Unread whole 13-beam scans on the measurement days, counted 23 Dec 2026:
+- **Upper half:** 2,179, on 30 days, 5 to 176 a day (median 81).
+- **Lower half:** 2,281, on 32 days, 4 to 177 a day (median 82).
+
+**The held-out days, drawn 23 Dec 2026 before any fetch:** 17 of the 34 measurement days. The seed is
+`int(SHA-256("r4-held-out-days"), 16)`, by `random.Random(seed).sample(sorted days of the 62 scans, 17)`:
+
+    58263 58267 58285 58286 58297 58298 58304 58306 58325 58336 58343 58347 58348 58648 58657 58658 58661
+
+| | Upper half (1440) | Lower half (1280) |
+|---|---|---|
+| Held-out days with whole scans | 15 | 16 |
+| Unread whole scans on them (the gates' pool) | 1,028 | 1,072 |
+| Read scans of these days, moved out of development | 15 | 16 |
+| Unread whole scans on the other 17 days (development) | 1,151 | 1,209 |
+
+- **One gate spends 62 scans:** 30 in the upper half and 32 in the lower, as the measurement that failed did. That is
+  two a held-out day in each half, every held-out day in each gate. A day with fewer than two left gives what it has,
+  and the shortfall is drawn from the other days, at most four a day.
+- **Blocks:** three blocks a scan, drawn from all of the band, as `multibeam.py` now draws them for any later list.
+- **The criterion is multibeam.md's, unchanged:**
+  - at most 2 scans with a drifting pass that is neither tied nor in a beam in trouble;
+  - 90% or more of the plain, level and curved signals found at 300 kept and untied.
+- **Counting:** scans of one day share its interference, so the gate's result is reported by scan and by day. The
+  "under 10% of scans at 95%" reading holds only for scans of different days. With two a day it is weaker, and the
+  write-up says so.
+- **Successive rules:** the nth rule to reach the gate draws gate n. Its seed is `SHA-256("r4-gate-" + n)` over the
+  held-out scans not drawn by gates 1 to n-1, in each half apart. The held-out days and this rule are committed in
+  this file before the first fetch, so every later gate's scans are fixed now, whatever rule reaches them.
+- **Storage:** the gate reads its blocks by range from the archive as `multibeam.py` does, and keeps only the result.
+  It adds nothing to the disk budget.
+- **When the pool runs out:** a gate needs 30 and 32 scans. 1,028 and 1,072 give about 33 gates. No further gate is
+  drawn once either half has fewer left than its gate needs. No unread day remains in the survey, so R4
+  then stops on this survey: what passed and what failed is written up, and nothing is borrowed from development
+  days.
 
 ## Plant strengths
 
