@@ -517,3 +517,29 @@ Nearest Tabby's star among ours, as the share of the bright sample nearer: 42945
 1084506523872363008 (0.071) and 972475707866911744 (0.111), and the not explained 4537217199692809600 (0.154), 4577588105567613440 and
 4596157894884840320. The sample's own 200 most alone in each model and the 100 nearest Tabby's star are written to sample_alone.csv as
 stars to look at; none has been checked yet.
+
+## Why none of the 81 ZTF dippers is among the fades (23 December 2026)
+
+Tzanidakis and others' 81 main-sequence dippers (arXiv:2508.03964), followed through the search step by step (Gaia DR3 and DR4 read by
+source_id; the search's own rules in gaia_north.py and gaia_everyone.py):
+
+| Step | left | lost |
+|---|---|---|
+| the 81 | 81 | |
+| bright enough (G 14 in the north, 14.3 in the south) | 2 | 79 fainter (median G 16.5; 8 brighter than 15, 22 than 16) |
+| measured often enough, single images, not blended | 2 | 0 |
+| a fade in all three bands, rare among like stars | 0 | 2 |
+
+- 1864016601045841408 dipped in October 2021, after DR4's last measurement (January 2020): there was nothing for Gaia to see.
+- 2082534881979041280 Gaia did see: 3.5 to 4.2 mag faint on six passes in 2018, in G, BP and RP. It was lost three ways, each enough
+  alone: the summaries of its light that the search reads leave out the deep BP and RP points, so the guard against close doubles (a band
+  must move by COLOURS of what G did) scored it 0; VSX lists it as "RCB:"; and DR4 calls it an eclipsing pair.
+- Of the 39 dippers whose dips fell within DR4's years, Gaia measured 31 within 30 days of a dip and saw 12 of those faint (5 robust
+  spreads and 0.05 mag), among them 2020120451598884864 (0.95 mag), 2202681163252960640 (1.22) and 4319330107178019200 (1.73).
+- Had they been bright enough, 40 of the 78 found in DR4 carry a Gaia class (34 SOLARLIKE, 5 eclipsing, 1 S), and 11 would fail the test
+  for single images.
+
+So the search missed them mostly by being limited to G 14 and brighter, as it was built; but one real, deep, three-band fade was set to 0
+by reading summaries instead of the measurements, and in the north the same guard scores 0 for 2,640 single, unclassified stars that
+faded 0.3 mag or more in G, against 68 it passes (how many of those are close doubles is not known). A class from Gaia or an entry in VSX
+is also not an explanation in itself.
