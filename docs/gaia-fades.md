@@ -543,3 +543,17 @@ So the search missed them mostly by being limited to G 14 and brighter, as it wa
 by reading summaries instead of the measurements, and in the north the same guard scores 0 for 2,640 single, unclassified stars that
 faded 0.3 mag or more in G, against 68 it passes (how many of those are close doubles is not known). A class from Gaia or an entry in VSX
 is also not an explanation in itself.
+
+## Emission lines and odd spectra among the fades (23 December 2026)
+
+- **Gaia-HELIX** (Malhotra and others, J/A+A/714/A90, H-alpha from Gaia's XP spectra; 556,100 rows read from VizieR's CfA copy): three of
+  the 529 are in it, all three not explained, all marked as likely Be stars with H-alpha in emission: 518227150465461760 (about 27 sigma),
+  2015663168892179200 (given an F type, an odd fit for a Be star) and 2006817804011377280 (about 2 sigma). A Be star fades as its disc
+  changes, so these three now have a known kind to test before they count as unexplained. Emission and an eclipse can go together, so the
+  line alone does not explain any one fade.
+- **NGC 957 167** (458026719880692096) is not in HELIX; XP-TEAL (xpy-teal 1.1.5, which gives the catalogue's own values back for the three
+  above) measures its H-alpha at -0.38 plus or minus 0.11 nm, in absorption, in DR3's spectrum averaged over 34 months. No disc shows there;
+  a short spell of emission would not.
+- **Gaia's RVS spectra ranked by oddness** (Eilat Bloch, Poznanski and others; the 312,295 DR3 spectra of signal to noise over 50): nine of
+  ours are among them, all ordinary (0.29 to 0.73 of the rest ranked odder).
+

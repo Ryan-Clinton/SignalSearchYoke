@@ -17,8 +17,13 @@ not comparable), with each coordinate's error and a two-dimensional view. It pub
 - **map:** within each model, the coordinates the model uses (the unused ones, DEAD, dropped; checked: they sit within 0.005 of zero) put on the
   sample's own scale (median and spread of each); for each star the mean distance to its K nearest in the sample (a KD-tree), and the share
   of the sample less alone than that (each of the sample's own K nearest, itself left out): near 1, a star few others behave like. In the
-  bright model, how near each star is to Tabby's star, as the share of the sample nearer. Our stars' coordinate errors, on the same scale, are
-  kept beside it (the median over the coordinates): a star whose place is uncertain by as much as the gaps round it is not alone for sure.
+  bright model, how near each star is to Tabby's star, as the share of the sample nearer. A star of ours that is also in the sample is not
+  counted as its own neighbour. The coordinates' published errors, on the same scale, are kept beside it (the median over the coordinates):
+  they are the model's resolution at that place, not the noise of the measurements (Huijse and others).
+- **What the map can see:** each light curve enters folded at twice its main period, with its spectra; one or two dips barely move a star's
+  place, so being alone here speaks mostly of spectra and of steady variation, and a fading star that is not alone is not thereby shown
+  ordinary. Sources whose light follows Gaia's scan angle stay in the table unflagged (18% of the bright model, 45% of the faint); a star
+  enters only with a variability probability over 0.5 and 40 transits or more.
   The sample's own most alone, and those nearest Tabby's star, are written out as new stars to look at (sample_alone.csv).
 """
 import csv
@@ -167,11 +172,13 @@ def chart():
             continue
         mz = (latent(here, model) - mid) / spread
         err = latent(here, model, "latent_coordinates_error") / spread
-        dist = tree.query(mz, K, workers=-1)[0].mean(1)
+        near, at = tree.query(mz, K + 1, workers=-1)
+        same = np.array([[ref[j]["source_id"] == r["source_id"] if j < len(ref) else False for j in row] for r, row in zip(here, at)])
+        dist = np.array([d[~s][:K].mean() for d, s in zip(near, same)])        # a star of ours drawn into the sample is not its own neighbour
         for r, a, p, e in zip(here, dist, mz, err):
             row = {"model": model, "grade": label(r["source_id"]), "alone": round(float(a), 3),
                    "share of the sample less alone": round(float(np.searchsorted(order, a) / len(order)), 4),
-                   "place uncertain by": round(float(np.median(e)), 3), "view": [round(float(r["visualization_coordinate1"]), 3), round(float(r["visualization_coordinate2"]), 3)]}
+                   "model resolution there": round(float(np.median(e)), 3), "view": [round(float(r["visualization_coordinate1"]), 3), round(float(r["visualization_coordinate2"]), 3)]}
             if tabby:
                 d = float(np.sqrt(((p - tz) ** 2).sum()))
                 row["from Tabby's star"] = round(d, 3)
@@ -191,7 +198,7 @@ def chart():
         print(f"  {g}: {len(v)}, median share less alone {np.median(v):.3f}, over 0.99: {sum(x > 0.99 for x in v)}")
     print("the most alone of ours:")
     for s, v in sorted(stars.items(), key=lambda a: -a[1]["share of the sample less alone"])[:20]:
-        print(f"  {s} {v['grade']} {v['model']} {v['share of the sample less alone']} (place uncertain by {v['place uncertain by']}, alone {v['alone']})")
+        print(f"  {s} {v['grade']} {v['model']} {v['share of the sample less alone']} (model resolution {v['model resolution there']}, alone {v['alone']})")
     far, nearer = "from Tabby's star", "share of the sample nearer Tabby's star"
     print("ours nearest Tabby's star (share of the sample nearer):")
     for s, v in sorted(((s, v) for s, v in stars.items() if far in v and s != TABBY), key=lambda a: a[1][far])[:15]:
