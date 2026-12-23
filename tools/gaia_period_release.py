@@ -49,7 +49,7 @@ NEAR = 0.03
 RATIOS = sorted({Fraction(p, q) for p in (1, 2, 3) for q in (1, 2, 3)} - {Fraction(1)})
 WRONG = "Gaia's eclipse period wrong"
 COLUMNS = ("sky", "gaia_dr4_source_id", "ra_deg", "dec_deg", "g_mag", "bp_rp", "gaia_eclipse_period_d", "gaia_orbit_solution", "gaia_orbit_period_d",
-           "tess_test", "tess_evidence", "tess_period_d", "tess_period_other_d", "tess_period_status", "tess_dips_or_eclipses", "tess_sectors",
+           "tess_test", "tess_evidence", "tess_period_d", "tess_period_other_d", "tess_period_status", "tess_dips_or_eclipses", "tess_sectors", "tess_other_periods_keeping",
            "eclipse_to_orbit_ratio", "near_simple_ratio", "catalogue_verdict", "catalogues_listing", "catalogues_with_tess_period")
 MIRROR = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
 RADIUS = 3.0         # arcseconds
@@ -82,6 +82,16 @@ period_release.csv, results.json, report.md, the PDF
 SignalSearchYoke-source-*.zip
     The project's code at the commit named, under its own licence (LICENSE in it).
 """
+
+
+def other_periods(times, period, tries=400, seed=20261223):
+    """The share of periods from 0.5 to 2.5 times the orbit's, P and 2P left out (within 3%), that keep the dips as well: how specific the dips
+    are to P. Near 0, few periods would pass; large, the dips are too few or too close together for the test to single P out."""
+    from gaia_pairs_periods import keeps
+    rng = np.random.default_rng(seed)
+    q = rng.uniform(0.5, 2.5, tries) * period
+    q = q[(np.abs(q / period - 1) > 0.03) & (np.abs(q / (2 * period) - 1) > 0.03)]
+    return float(np.mean([keeps(times, x) for x in q]))
 
 
 def near(ratio):
@@ -179,10 +189,12 @@ def table(periods, timed, gaia, answers, sky):
             first = min(kept, key=lambda f: f["reduced chi squared"])
             periods_kept, count, sectors = [f["period"] for f in kept], first["eclipses"], timed[s].get("sectors", [])
             evidence = "period fitted from eclipse timings"
+            specific = ""
         else:
             each = p["each keeps"]
             periods_kept = [q for name, q in (("orbit", p["orbit period"]), ("twice the orbit", 2 * p["orbit period"])) if each[name]]
             count, sectors, evidence = p["dips"], p.get("sectors", []), "period supported by dips"
+            specific = round(other_periods(p["dip times"], p["orbit period"]), 3)
         one = periods_kept[0] if len(periods_kept) == 1 or not test.startswith("eclipses") else first["period"]
         other = [q for q in periods_kept if q != one]
         ratio = p["eclipse period"] / p["orbit period"]
@@ -191,7 +203,7 @@ def table(periods, timed, gaia, answers, sky):
                "gaia_orbit_solution": x["orbit_solution_type"], "gaia_orbit_period_d": round(p["orbit period"], 5),
                "tess_test": test, "tess_evidence": evidence, "tess_period_d": round(one, 5), "tess_period_other_d": round(other[0], 5) if other else "",
                "tess_period_status": "P or 2P: both keep them" if other else "unique of the orbit's P and 2P", "tess_dips_or_eclipses": count,
-               "tess_sectors": " ".join(map(str, sectors)),
+               "tess_sectors": " ".join(map(str, sectors)), "tess_other_periods_keeping": specific,
                "eclipse_to_orbit_ratio": round(ratio, 4), "near_simple_ratio": near(ratio)}
         row["catalogue_verdict"], row["catalogues_listing"], row["catalogues_with_tess_period"] = \
             judged(row, answers[s]) if answers is not None else ("not asked", "", "")
@@ -204,7 +216,8 @@ def summary(rows):
         return {"pairs": len(rows), "by sky": {sky: summary([r for r in rows if r["sky"] == sky]) for sky in sorted({r["sky"] for r in rows})},
                 "catalogues": {v: sum(r["catalogue_verdict"] == v for r in rows) for v in sorted({r["catalogue_verdict"] for r in rows})},
                 "near a simple ratio": sum(bool(r["near_simple_ratio"]) for r in rows),
-                "both P and 2P": sum(bool(r["tess_period_other_d"]) for r in rows)}
+                "both P and 2P": sum(bool(r["tess_period_other_d"]) for r in rows),
+                "weakly specific": [r["gaia_dr4_source_id"] for r in rows if r["tess_other_periods_keeping"] != "" and r["tess_other_periods_keeping"] > 0.05]}
     by = {t: [r for r in rows if r["tess_test"] == t] for t in sorted({r["tess_test"] for r in rows})}
     return {"pairs": len(rows), **{t: {"pairs": len(v), "near a simple ratio": sum(bool(r["near_simple_ratio"]) for r in v)} for t, v in by.items()},
             "ratios": {f: sum(r["near_simple_ratio"] == f for r in rows) for f in sorted({r["near_simple_ratio"] for r in rows} - {""})},
@@ -302,7 +315,10 @@ those apart (two like eclipses a turn at 2P look like one at P).
 
 **How sure.** Each row is a candidate correction supported by TESS, not a definitive period. The first test's rows are *period supported*: the dips
 fall on the orbit's period, which came from Gaia's velocities, independently of the light. The second test's are *period fitted*: the eclipses are
-timed at it. For none has it been checked in TESS's pixels that the dips are this star's and not a neighbour's (TESS's pixels are 21″ wide), nor that
+timed at it. How specific the dips are to the period is given for the first test's rows (tess_other_periods_keeping: the share of periods from
+0.5 to 2.5 times the orbit's, P and 2P aside, that keep the dips too; worked out after the review, not part of the test as fixed). For most it is 0;
+for {len(got["weakly specific"])} it is over 5%, so their dips, mostly 4 or few sectors, single the period out only weakly: {", ".join(got["weakly specific"])}.
+For none has it been checked in TESS's pixels that the dips are this star's and not a neighbour's (TESS's pixels are 21″ wide), nor that
 every eclipse due was seen; a neighbour's eclipses, or a period that is a harmonic of the true one, would pass these tests. The dip times, the sectors
 and each test's answer at every period tried are in the release, so any row can be looked at again without reading TESS afresh.
 
@@ -338,7 +354,7 @@ not read here may list some.
 g_mag; bp_rp; gaia_eclipse_period_d (from vari_eclipsing_binary's frequency); gaia_orbit_solution and gaia_orbit_period_d (nss_two_body_orbit);
 tess_test (which test decided); tess_evidence ("period supported by dips" or "period fitted from eclipse timings"); tess_period_d;
 tess_period_other_d (the other of P and 2P where both pass, else empty); tess_period_status; tess_dips_or_eclipses (the dips or eclipses it rests on);
-tess_sectors (TESS sectors read); eclipse_to_orbit_ratio; near_simple_ratio (p:q, or empty); catalogue_verdict ("listed with TESS's period",
+tess_sectors (TESS sectors read); tess_other_periods_keeping (first test only, see "How sure"); eclipse_to_orbit_ratio; near_simple_ratio (p:q, or empty); catalogue_verdict ("listed with TESS's period",
 "listed, other period", "listed, period unavailable", "not found" or "query failed or incomplete"); catalogues_listing; catalogues_with_tess_period
 (each catalogue with its period, marked "(half)" or "(twice)" where it agrees at half or twice TESS's).
 
@@ -397,8 +413,8 @@ def make(argv):
     (FOLDER / "LICENCES.txt").write_text(LICENCES, encoding="utf-8", newline="\n")
     body = text(got, rows, commit, draft)
     pdf = f"release-v{VERSION}.pdf"
-    blurb = (f"{got['pairs']} eclipsing binaries not in VSX whose Gaia DR4 eclipse period TESS shows to be wrong, with the period TESS's eclipses keep, "
-             "which is that of Gaia's own velocity orbit.")
+    blurb = (f"{got['pairs']} eclipsing binaries not in VSX whose TESS light keeps the period of Gaia DR4's own velocity orbit, or twice it, and not Gaia's eclipse period: "
+             "candidate corrections, with the evidence for each.")
     head = ["+++", f'title = "{TITLE.format(got["pairs"])}"', f'summary = "{blurb}"', f'version = "{VERSION}"', f"date = {date.today()}", f'commit = "{commit}"',
             f'pdf = "{pdf}"', *([f'doi = "{doi}"'] if doi else []),
             'based_on = ["https://gea.esac.esa.int/archive/", "https://archive.stsci.edu/hlsp/qlp", "https://vizier.cfa.harvard.edu/"]', "",
