@@ -2,6 +2,10 @@
 
     .venv-gaia\\Scripts\\python tools/gaia_period_release.py              data/analysis/gaia_overlap/north/period_release.csv and .json
     .venv-gaia\\Scripts\\python tools/gaia_period_release.py catalogues   asks the catalogues first (north/period_catalogues/, one file a star)
+    .venv-gaia\\Scripts\\python tools/gaia_period_release.py make [--draft] [--doi DOI]
+                                        publish/drafts/gaia-periods/: the table, the records it is made from, the release text, its PDF,
+                                        the source at the commit and checksums
+    .venv-gaia\\Scripts\\python tools/gaia_period_release.py check FOLDER  the table and every count made again from the folder's files alone
 
 Made from the records, nothing measured again: `north/pairs_periods.json` (`gaia_pairs_periods.py`: TESS's dips keep the orbit's period and
 not the eclipses' for 68) and `north/pairs_timed.json` (`gaia_pairs_timed.py`: of those left not settled, the eclipse fit times 19 at the
@@ -20,11 +24,17 @@ else **not found**. Only a star not found adds a period no catalogue held; a sta
 put right.
 """
 import csv
+import hashlib
 import io
 import json
+import re
+import shutil
+import subprocess
 import sys
 import time
+from datetime import date
 from fractions import Fraction
+from pathlib import Path
 
 import requests
 
@@ -47,6 +57,30 @@ CATALOGUES = {"B/vsx/vsx": ("VSX", "Period"), "B/gcvs/gcvs_cat": ("GCVS", "Perio
               "J/AJ/156/241/table4": ("ATLAS (Heinze et al. 2018)", "fp-LSper"), "J/ApJS/237/28/table2": ("WISE (Chen et al. 2018)", "Per"),
               "II/264/asas3": ("ASAS-3", "Per"), "J/ApJS/213/9/table3": ("CRTS (Drake et al. 2014)", "Per")}
 AGREE = 0.01
+ROOT = Path(__file__).resolve().parent.parent
+FOLDER = ROOT / "publish" / "drafts" / "gaia-periods"
+VERSION = "1.0"
+TITLE = "87 eclipsing binaries whose Gaia DR4 eclipse period TESS puts right"
+LICENCES = """Whose each file is, and its terms
+
+gaia.json
+    Rows of Gaia Data Release 4 for the 87 stars (gaia_source, vari_eclipsing_binary and nss_two_body_orbit): ESA/Gaia/DPAC, under CC BY-NC 3.0
+    IGO (https://www.cosmos.esa.int/web/gaia-users/license).
+
+tess_periods.json, tess_timed.json
+    Worked out here from MIT's Quick-Look Pipeline light curves from TESS (Huang and others 2020; Kunimoto and others 2021;
+    doi:10.17909/t9-r086-e880), as served by MAST. The author's, under CC BY 4.0.
+
+catalogues.json
+    Each star's answer from the nine catalogues, as VizieR's mirror at the Center for Astrophysics gave it. Not the author's: cite the
+    catalogues' papers, as the release names them.
+
+period_release.csv, results.json, report.md, the PDF
+    The author's, under CC BY 4.0.
+
+SignalSearchYoke-source-*.zip
+    The project's code at the commit named, under its own licence (LICENSE in it).
+"""
 
 
 def near(ratio):
@@ -71,7 +105,7 @@ def blocks(text):
 
 
 def ask(star):
-    """One star's answer from every catalogue, kept so it is asked once."""
+    """One star's answer from every catalogue as VizieR gave it, kept so it is asked once."""
     path = HERE / "period_catalogues" / f"{star['gaia_dr4_source_id']}.tsv"
     if not path.exists():
         params = [("-source", " ".join(CATALOGUES)), ("-c", f"{star['ra_deg']} {star['dec_deg']:+}"), ("-c.rs", RADIUS),
@@ -87,15 +121,15 @@ def ask(star):
                 time.sleep(20)
         path.parent.mkdir(exist_ok=True)
         path.write_text(r.text, encoding="utf-8")
-    return blocks(path.read_text(encoding="utf-8"))
+    return path.read_text(encoding="utf-8")
 
 
 def agrees(period, target):
     return any(abs(period - f * target) <= AGREE * f * target for f in (0.5, 1, 2))
 
 
-def judged(star):
-    found, listing, with_tess = ask(star), [], []
+def judged(star, answer):
+    found, listing, with_tess = blocks(answer), [], []
     for cat, (label, column) in CATALOGUES.items():
         got = found.get(cat)
         if not got:
@@ -112,54 +146,236 @@ def judged(star):
     return verdict, "; ".join(listing), "; ".join(with_tess)
 
 
-def rows():
-    periods = json.loads((HERE / "pairs_periods.json").read_text(encoding="utf-8"))["stars"]
-    timed = json.loads((HERE / "pairs_timed.json").read_text(encoding="utf-8"))["stars"]
-    picked = {x["source_id"]: x for x in json.loads((HERE / "picked.json").read_text(encoding="utf-8"))["stars"]}
-    chosen = [(s, "dips keep the orbit's period") for s, v in periods.items() if v["verdict"] == WRONG]
-    chosen += [(s, "eclipses timed at the orbit's period") for s, v in timed.items() if v["verdict"] == WRONG]
-    ids = np.array([int(s) for s, _ in chosen])
-    order = np.argsort(ids)
-    chosen, ids = [chosen[k] for k in order], ids[order]
-    orbit, _ = ge.joined(ids, "orbit", ("solution_type", "period"))
+def chosen(periods, timed):
+    """The 87, by Gaia number: (number, which TESS test found Gaia's eclipse period wrong)."""
+    got = [(s, "dips keep the orbit's period") for s, v in periods.items() if v["verdict"] == WRONG]
+    got += [(s, "eclipses timed at the orbit's period") for s, v in timed.items() if v["verdict"] == WRONG]
+    return sorted(got, key=lambda x: int(x[0]))
+
+
+def table(periods, timed, gaia, answers):
+    """The rows, from the two TESS records, Gaia's rows for the stars and the catalogues' answers (None where not asked)."""
     out = []
-    for k, (s, test) in enumerate(chosen):
-        x, p = picked[s], periods[s]
+    for s, test in chosen(periods, timed):
+        x, p = gaia[s], periods[s]
         tess_period, count = p["orbit period"], p["dips"]
         if test.startswith("eclipses"):
             fits = timed[s]["tried"]
             best = min((f for name, f in fits.items() if f and name in ("orbit", "twice the orbit")), key=lambda f: f["reduced chi squared"])
             tess_period, count = best["period"], best["eclipses"]
         ratio = p["eclipse period"] / p["orbit period"]
-        out.append({"gaia_dr4_source_id": s, "ra_deg": round(x["ra"], 6), "dec_deg": round(x["dec"], 6), "g_mag": round(x["phot_g_mean_mag"], 3),
-                    "bp_rp": None if x["bp_rp"] is None else round(x["bp_rp"], 3), "gaia_eclipse_period_d": round(p["eclipse period"], 5),
-                    "gaia_orbit_solution": str(orbit["solution_type"][k]), "gaia_orbit_period_d": round(p["orbit period"], 5),
-                    "tess_test": test, "tess_period_d": round(tess_period, 5), "tess_dips_or_eclipses": count,
-                    "eclipse_to_orbit_ratio": round(ratio, 4), "near_simple_ratio": near(ratio)})
+        row = {"gaia_dr4_source_id": s, "ra_deg": round(x["ra"], 6), "dec_deg": round(x["dec"], 6), "g_mag": round(x["phot_g_mean_mag"], 3),
+               "bp_rp": None if x["bp_rp"] is None else round(x["bp_rp"], 3), "gaia_eclipse_period_d": round(p["eclipse period"], 5),
+               "gaia_orbit_solution": x["orbit_solution_type"], "gaia_orbit_period_d": round(p["orbit period"], 5),
+               "tess_test": test, "tess_period_d": round(tess_period, 5), "tess_dips_or_eclipses": count,
+               "eclipse_to_orbit_ratio": round(ratio, 4), "near_simple_ratio": near(ratio)}
+        row["catalogue_verdict"], row["catalogues_listing"], row["catalogues_with_tess_period"] = \
+            judged(row, answers[s]) if answers is not None else ("not asked", "", "")
+        out.append(row)
     return out
 
 
-def main(argv):
-    ge.northern()
-    table = rows()
-    asked = "catalogues" in argv or (HERE / "period_catalogues").exists()
-    for k, star in enumerate(table):
-        star["catalogue_verdict"], star["catalogues_listing"], star["catalogues_with_tess_period"] = judged(star) if asked else ("not asked", "", "")
-        if "catalogues" in argv:
-            print(k + 1, star["gaia_dr4_source_id"], star["catalogue_verdict"], star["catalogues_listing"], flush=True)
+def summary(rows):
+    by = {t: [r for r in rows if r["tess_test"] == t] for t in sorted({r["tess_test"] for r in rows})}
+    return {"pairs": len(rows), **{t: {"pairs": len(v), "near a simple ratio": sum(bool(r["near_simple_ratio"]) for r in v)} for t, v in by.items()},
+            "ratios": {f: sum(r["near_simple_ratio"] == f for r in rows) for f in sorted({r["near_simple_ratio"] for r in rows} - {""})},
+            "catalogues": {v: sum(r["catalogue_verdict"] == v for r in rows) for v in sorted({r["catalogue_verdict"] for r in rows})},
+            "listed by": {label: sum(label in r["catalogues_listing"].split("; ") for r in rows) for label, _ in CATALOGUES.values()}}
+
+
+def as_csv(rows):
     text = io.StringIO()
     w = csv.DictWriter(text, COLUMNS, lineterminator="\n")
     w.writeheader()
-    w.writerows(table)
-    (HERE / "period_release.csv").write_text(text.getvalue(), encoding="utf-8")
-    by = {t: [r for r in table if r["tess_test"] == t] for t in sorted({r["tess_test"] for r in table})}
-    summary = {"pairs": len(table), **{t: {"pairs": len(v), "near a simple ratio": sum(bool(r["near_simple_ratio"]) for r in v)} for t, v in by.items()},
-               "ratios": {f: sum(r["near_simple_ratio"] == f for r in table) for f in sorted({r["near_simple_ratio"] for r in table} - {""})},
-               "catalogues": {v: sum(r["catalogue_verdict"] == v for r in table) for v in sorted({r["catalogue_verdict"] for r in table})},
-               "listed by": {label: sum(label in r["catalogues_listing"].split("; ") for r in table) for label, _ in CATALOGUES.values()}}
-    (HERE / "period_release.json").write_text(json.dumps({"summary": summary, "stars": table}, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps(summary, indent=1))
+    w.writerows(rows)
+    return text.getvalue()
+
+
+def held(asking):
+    """The inputs from the records already held: the two TESS records cut to the 87, Gaia's rows for them, and the catalogues' answers."""
+    ge.northern()
+    periods = json.loads((HERE / "pairs_periods.json").read_text(encoding="utf-8"))["stars"]
+    timed = json.loads((HERE / "pairs_timed.json").read_text(encoding="utf-8"))["stars"]
+    stars = [s for s, _ in chosen(periods, timed)]
+    picked = {x["source_id"]: x for x in json.loads((HERE / "picked.json").read_text(encoding="utf-8"))["stars"]}
+    orbit, _ = ge.joined(np.array([int(s) for s in stars]), "orbit", ("solution_type", "period"))
+    keep = ("source_id", "ra", "dec", "phot_g_mean_mag", "bp_rp", "parallax", "ruwe", "phot_variable_best_class", "eclipse")
+    gaia = {s: {k: picked[s][k] for k in keep} | {"orbit_solution_type": str(orbit["solution_type"][k]), "orbit_period": float(orbit["period"][k])}
+            for k, s in enumerate(stars)}
+    periods = {s: periods[s] for s in stars if s in periods and periods[s]["verdict"] == WRONG} | \
+              {s: periods[s] for s in stars if s in timed}          # the 19's own first verdicts, which give Gaia's two periods
+    timed = {s: timed[s] for s in stars if s in timed and timed[s]["verdict"] == WRONG}
+    answers = None
+    if asking or (HERE / "period_catalogues").exists():
+        answers = {}
+        for k, s in enumerate(stars):
+            answers[s] = ask({"gaia_dr4_source_id": s, "ra_deg": round(gaia[s]["ra"], 6), "dec_deg": round(gaia[s]["dec"], 6)})
+            if asking:
+                print(k + 1, s, flush=True)
+    return periods, timed, gaia, answers
+
+
+def main(argv):
+    periods, timed, gaia, answers = held("catalogues" in argv)
+    rows = table(periods, timed, gaia, answers)
+    (HERE / "period_release.csv").write_text(as_csv(rows), encoding="utf-8")
+    got = summary(rows)
+    (HERE / "period_release.json").write_text(json.dumps({"summary": got, "stars": rows}, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(got, indent=1))
+
+
+def text(got, rows, commit, draft):
+    """The release's words, every number from the table."""
+    dips, timed = got["dips keep the orbit's period"], got["eclipses timed at the orbit's period"]
+    near = [r for r in rows if r["near_simple_ratio"]]
+    known = [r for r in rows if r["catalogue_verdict"] == "listed with TESS's period"]
+    other = got["catalogues"].get("listed, other period", 0)
+    none = got["catalogues"].get("not found", 0)
+    atlas = got["listed by"]["ATLAS (Heinze et al. 2018)"]
+    ratios = ", ".join(f"{n} at {f}" for f, n in got["ratios"].items())
+    banner = "**DRAFT, not for citing: for review only.**\n\n" if draft else ""
+    cats = "; ".join(f"{label} (VizieR {cat})" for cat, (label, _) in CATALOGUES.items())
+    return f"""{banner}## What this is
+
+A table of {got["pairs"]} eclipsing binary stars for which the eclipse period in Gaia Data Release 4's catalogue of eclipsing binaries
+(vari_eclipsing_binary) is wrong, as TESS's light shows, with the period TESS's eclipses keep instead. For each, Gaia also fitted an orbit from
+the star's own velocities or from its velocities and motion on the sky together (nss_two_body_orbit), made without its light. TESS's eclipses keep
+that orbit's period, or twice it, and not Gaia's eclipse period. None of the {got["pairs"]} is in VSX, the International Variable Star Index.
+
+The {got["pairs"]} are a selected sample, and their number says nothing of how often Gaia's eclipse periods are wrong at large. They come from a search
+of Gaia's northern sky (north of declination −5°, G 10.5 to 14) for eclipsing binaries single in Gaia's images, with a good eclipse fit (global
+ranking 0.5 or more) and eclipses 0.1 mag deep or more, not in VSX, whose velocity orbit's period is not within 2% of 1/3, 1/2, 1, 2 or 3 times
+the eclipse period. TESS was asked of each such star whose orbit came from velocities.
+
+## How TESS decided
+
+Two tests, each committed to the project's repository before any TESS light was read for it:
+
+1. **Which period TESS's dips keep** (`tools/gaia_pairs_periods.py`, commit 77eafe2). Dips found in hourly medians of MIT's Quick-Look Pipeline
+   light (QLP) are folded at the orbit's period and at the eclipse period; a period keeps the dips if they fall at one or two phases of it. For
+   {dips["pairs"]} stars the orbit's period keeps them and the eclipse period does not.
+2. **Eclipses timed at each period** (`tools/gaia_pairs_timed.py`, commit 95dc035), for those the first test left unsettled. The eclipses are fitted
+   in QLP's light at the orbit's period and twice it, and at the eclipse period and twice it; a period times them if the fit holds 3 eclipses or
+   more, ends within 0.1% of where it started, and its times scatter about it within 3 times their errors. For {timed["pairs"]} more the orbit's
+   period or twice it times them and neither of the eclipse period's does.
+
+For the {dips["pairs"]} of the first test, the column tess_period_d is Gaia's orbit period, which TESS's dips bear out; it is not measured afresh.
+For the {timed["pairs"]} of the second, it is the period the eclipse fit found.
+
+## Simple ratios
+
+Gaia's eclipse period is within 3% of p/q times the orbit's (p and q 1 to 3, p/q not 1) for {len(near)} of the {got["pairs"]}: {ratios}. Those may be
+aliases of a true period in Gaia's fit. The other {got["pairs"] - len(near)} are at no simple ratio.
+
+## Other catalogues
+
+Each star was asked of nine catalogues within {RADIUS:g}″ of Gaia's position through VizieR's mirror at the Center for Astrophysics (23 December
+2026), by a rule committed before any answer was read (commit ce646e4): {cats}. A catalogue's period agrees with TESS's if it is within 1% of
+TESS's period, half it or twice it.
+
+- {none} of the {got["pairs"]} are in none of the nine.
+- {len(known)} are in ASAS-SN's catalogue with TESS's period already ({", ".join(f'{r["gaia_dr4_source_id"]} at {r["catalogues_with_tess_period"].split()[-1]} days' for r in known)}):
+  for them only Gaia's fit is put right.
+- {other} more are listed, all in ATLAS's catalogue of variable candidates ({atlas} in all), with periods that agree with neither TESS's nor Gaia's
+  but for one at half Gaia's.
+
+So for {got["pairs"] - len(known)} of the {got["pairs"]} no catalogue read held the period TESS keeps. SIMBAD did not answer at the time, and catalogues
+not read here may list some.
+
+## What it does not say
+
+- It does not say the stars are odd. A wrong period in Gaia's fit is a fault of the fit; the stars are, as far as is known, ordinary eclipsing
+  binaries.
+- It does not give Gaia's error rate: the stars were chosen because two of Gaia's periods disagreed.
+- TESS's period is the orbit's for most, and a few may be eclipsing at twice it; the eclipses' shapes are not fitted here.
+
+## The table
+
+`period_release.csv`, one row a star: gaia_dr4_source_id; ra_deg, dec_deg (Gaia's, epoch 2016.0); g_mag; bp_rp; gaia_eclipse_period_d (from
+vari_eclipsing_binary's frequency); gaia_orbit_solution and gaia_orbit_period_d (nss_two_body_orbit); tess_test (which test decided);
+tess_period_d; tess_dips_or_eclipses (the dips or eclipses it rests on); eclipse_to_orbit_ratio; near_simple_ratio (p:q, or empty);
+catalogue_verdict ("listed with TESS's period", "listed, other period" or "not found"); catalogues_listing; catalogues_with_tess_period.
+
+## Files
+
+- `period_release.csv`: the table. `results.json`: its counts.
+- `gaia.json`: Gaia DR4's rows for the {got["pairs"]} stars, as the table was made from them.
+- `tess_periods.json`, `tess_timed.json`: the two tests' records for these stars.
+- `catalogues.json`: each star's answer from the nine catalogues, as VizieR gave it.
+- `SignalSearchYoke-source-{commit[:7]}.zip`: the code at commit {commit}. `python tools/gaia_period_release.py check FOLDER` makes the table and
+  every count again from this folder's files alone.
+- `SHA256SUMS.txt`: a checksum of each file. `LICENCES.txt`: whose each file is, and its terms.
+
+Gaia data: ESA/Gaia/DPAC (CC BY-NC 3.0 IGO). TESS light: MIT's Quick-Look Pipeline (Huang and others 2020; Kunimoto and others 2021), served by
+MAST. Catalogues: as named, through VizieR (Ochsenbein and others 2000).
+"""
+
+
+def sums(folder):
+    return {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(folder.iterdir()) if f.is_file() and f.name != "SHA256SUMS.txt"}
+
+
+def from_folder(folder):
+    read = lambda name: json.loads((folder / name).read_text(encoding="utf-8"))     # noqa: E731
+    return read("tess_periods.json"), read("tess_timed.json"), read("gaia.json"), read("catalogues.json")
+
+
+def make(argv):
+    import report_publish
+    if subprocess.run(["git", "status", "--porcelain", "--", "tools"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip():
+        raise SystemExit("commit tools/ first: the release names the commit it was made with")
+    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()[:12]
+    draft = "--draft" in argv
+    doi = argv[argv.index("--doi") + 1] if "--doi" in argv else None
+    periods, timed, gaia, answers = held(False)
+    if answers is None:
+        raise SystemExit("ask the catalogues first: gaia_period_release.py catalogues")
+    shutil.rmtree(FOLDER, ignore_errors=True)
+    FOLDER.mkdir(parents=True)
+    for name, value in (("tess_periods.json", periods), ("tess_timed.json", timed), ("gaia.json", gaia), ("catalogues.json", answers)):
+        (FOLDER / name).write_text(json.dumps(value, indent=1) + "\n", encoding="utf-8", newline="\n")
+    periods, timed, gaia, answers = from_folder(FOLDER)
+    rows = table(periods, timed, gaia, answers)
+    got = summary(rows)
+    (FOLDER / "period_release.csv").write_text(as_csv(rows), encoding="utf-8", newline="\n")
+    (FOLDER / "results.json").write_text(json.dumps({"commit": commit, **got}, indent=1) + "\n", encoding="utf-8", newline="\n")
+    (FOLDER / "LICENCES.txt").write_text(LICENCES, encoding="utf-8", newline="\n")
+    body = text(got, rows, commit, draft)
+    pdf = f"release-v{VERSION}.pdf"
+    blurb = (f"{got['pairs']} eclipsing binaries not in VSX whose Gaia DR4 eclipse period TESS shows to be wrong, with the period TESS's eclipses keep, "
+             "which is that of Gaia's own velocity orbit.")
+    head = ["+++", f'title = "{TITLE}"', f'summary = "{blurb}"', f'version = "{VERSION}"', f"date = {date.today()}", f'commit = "{commit}"', f'pdf = "{pdf}"',
+            *([f'doi = "{doi}"'] if doi else []), 'based_on = ["https://gea.esac.esa.int/archive/", "https://archive.stsci.edu/hlsp/qlp", "https://vizier.cfa.harvard.edu/"]', "",
+            "[[revisions]]", f'version = "{VERSION}"', f"date = {date.today()}", 'note = "First version."', f'pdf = "{pdf}"', *([f'doi = "{doi}"'] if doi else []), "+++", ""]
+    (FOLDER / "report.md").write_text("\n".join(head) + body, encoding="utf-8", newline="\n")
+    report_publish.TITLE = TITLE
+    plain = re.sub(r"<(https?://[^>]+)>", r"\1", body)
+    report_publish.pdf(f"# {TITLE}\n\nRyan Clinton, independent researcher. Version {VERSION}, {date.today():%d %B %Y}.{f' doi:{doi}.' if doi else ''}\n\n{plain}",
+                       [], FOLDER / pdf)
+    subprocess.run(["git", "archive", "--format=zip", f"--prefix=SignalSearchYoke-source-{commit[:7]}/", "-o", str(FOLDER / f"SignalSearchYoke-source-{commit[:7]}.zip"),
+                    commit], cwd=ROOT, check=True)
+    (FOLDER / "SHA256SUMS.txt").write_text("".join(f"{h}  {n}\n" for n, h in sums(FOLDER).items()), encoding="utf-8", newline="\n")
+    print(FOLDER)
+    print(json.dumps(got, indent=1))
+
+
+def check(folder):
+    kept = dict(reversed(line.split("  ")) for line in (folder / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines())
+    if kept != sums(folder):
+        raise SystemExit("the files are not those of SHA256SUMS.txt")
+    rows = table(*from_folder(folder))
+    if as_csv(rows) != (folder / "period_release.csv").read_text(encoding="utf-8"):
+        raise SystemExit("made again, the table differs from period_release.csv")
+    results = json.loads((folder / "results.json").read_text(encoding="utf-8"))
+    if {k: v for k, v in results.items() if k != "commit"} != summary(rows):
+        raise SystemExit("made again, the counts differ from results.json")
+    print("checksums right; the table and every count came out the same")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    if sys.argv[1:2] == ["make"]:
+        make(sys.argv[2:])
+    elif sys.argv[1:2] == ["check"] and len(sys.argv) == 3:
+        check(Path(sys.argv[2]))
+    else:
+        main(sys.argv[1:])
