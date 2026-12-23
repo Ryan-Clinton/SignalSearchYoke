@@ -20,11 +20,13 @@
 """
 import json
 import math
+import os
 import sys
+from pathlib import Path
 
 import numpy as np
 
-import gaia_north
+HERE = Path(__file__).resolve().parent.parent / "data" / "analysis" / "gaia_overlap" / ("south" if os.environ.get("SSY_SKY") == "south" else "north")
 
 STAR = "5609723138263632256"
 INNER = 4.3094
@@ -37,6 +39,7 @@ P = 0.01
 
 
 def ephemeris():
+    import gaia_north
     import gaia_triples
     from gaia_pairs_periods import NEAR as KEEP
     from gaia_pairs_periods import dips
@@ -50,14 +53,14 @@ def ephemeris():
     rest = ((times[~at0] - start) / period) % 1
     out = {"period": float(period), "start": float(start), "second": float(np.median(rest)), "dips at 0": int(at0.sum()), "dips": len(times),
            "largest miss at 0, days": float(np.max(np.abs(times[at0] - (start + cycle * period))))}
-    (gaia_north.HERE / "third_ground_ephemeris.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    (HERE / "third_ground_ephemeris.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=1))
 
 
 def look():
     import pandas as pd
     from asassnV3 import Client
-    here = gaia_north.HERE
+    here = HERE
     eph = json.loads((here / "third_ground_ephemeris.json").read_text(encoding="utf-8"))
     reach = json.loads((here / f"third_reach_{STAR}.json").read_text(encoding="utf-8"))
     windows = [(t, e) for key in ("conjunction at 90", "conjunction at 270") for t, e in reach[key]["MJD and error"] if 57000 < t < 60500]
