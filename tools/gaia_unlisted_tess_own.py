@@ -55,8 +55,8 @@ def periods(span):
     return np.array(out)
 
 
-def search(times, first=False):
-    """The longest period that keeps the dips, or None; with `first`, the first found (enough to say a period exists)."""
+def search(times, any_one=False):
+    """The longest period that keeps the dips, or None; with `any_one`, the first found (enough to say a period exists)."""
     t = np.asarray(times) - times[0]
     trials = periods(t[-1] - t[0] if len(t) > 1 else 1.0)
     best = None
@@ -73,7 +73,7 @@ def search(times, first=False):
         for i in np.flatnonzero(ok):
             if keeps(times, float(p[i, 0])):
                 best = float(p[i, 0])
-                if first:
+                if any_one:
                     return best
     return best
 
@@ -118,7 +118,7 @@ def again(row):
     except Exception as e:                      # noqa: BLE001
         return s, {"note": f"not read: {e}"[:80]}
     base = zlib.crc32(s.encode())
-    hits = sum(search(scrambled(times, base + k), first=True) is not None for k in range(1, SCRAMBLES + 1))
+    hits = sum(search(scrambled(times, base + k), any_one=True) is not None for k in range(1, SCRAMBLES + 1))
     return s, {"dips": len(times), "found": found, "scrambles with a period": hits, "p": (1 + hits) / (SCRAMBLES + 1),
                "verdict": "taken" if hits == 0 else "not taken"}
 
