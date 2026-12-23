@@ -167,10 +167,10 @@ period, where it does not agree, is often of another kind of variation found in 
 
 ## The marks
 
-Five marks, each of which a few ordinary pairs earn and odd ones would more often: Gaia's orbit from velocities or motion disagreeing with the
-eclipses ("orbit disagrees"); a path on the sky that bends ("path bent"); infrared that no star of that colour has ("infrared excess"); a companion
-at least as heavy as the star and too faint to see ("heavy dark companion"); and light that does more than eclipse ("light does more"). Counts over
-both skies: {marks}. {n["with a mark"] + s["with a mark"]:,} stars have one or more. A mark is a reason to look, not a finding: for orbits from velocities,
+Six marks were looked for (`tools/gaia_pairs_strange.py`): Gaia's orbit from velocities or motion on the sky at a period no simple ratio of the
+eclipses' ("orbit disagrees"); a path on the sky that bends ("path bent"); a companion at least as heavy as the star and too faint to see ("heavy
+dark companion"); infrared that no star of that colour has ("infrared excess"); light that does more than eclipse ("light does more"); and eclipses
+more than 50 days apart ("long period", not strange by itself, marked so the strange among them are seen). Counts over both skies: {marks}; none has the heavy dark companion. {n["with a mark"] + s["with a mark"]:,} stars have one or more. A mark is a reason to look, not a finding: for orbits from velocities,
 most that disagree were found to be faults of Gaia's eclipse fit (the project's release of 174 such stars).
 
 ## The table
