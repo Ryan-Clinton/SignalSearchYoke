@@ -268,6 +268,11 @@ Related pages: [the Doppler drift search](../doppler-drift-search/), [the turboS
 comparison](../turboseti-bliss-comparison/), [planting synthetic signals](../injecting-signals/),
 [reproducing the research](../reproducing-the-research/), and [the SignalSearch front page](../).
 
+## Further reading
+
+- [ALMITA](https://almita-radio.space): an amateur's small radio dish, and the same problem seen from the receiving
+  end, where interference from the station's own equipment is the first thing to rule out.
+
 ## How to cite this page
 
 Clinton, R. (2026). Radio frequency interference (RFI) and false candidates in SETI searches: ON-OFF tests, checks and
