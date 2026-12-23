@@ -54,7 +54,7 @@ def main():
     out = {}
     for s, period in STARS.items():
         x = ask_places([s])[0]
-        sectors = sorted(int(r["sectorName"].split("-")[1]) for r in requests.get(LIST, params={"ra": x["ra"], "dec": x["dec"]}, timeout=120).json()["results"])
+        sectors = sorted(int(r["sector"]) for r in requests.get(LIST, params={"ra": x["ra"], "dec": x["dec"]}, timeout=120).json()["results"])
         near = [r for r in around(x, 1.6 * SIZE * PIXEL / 2 / 3600, "AND phot_g_mean_mag < 19") if r["phot_g_mean_mag"]]
         places = {r["source_id"]: r for r in ask_places([r["source_id"] for r in near])}
         order = sorted(near, key=lambda r: r["source_id"] != s)
