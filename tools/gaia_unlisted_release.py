@@ -31,7 +31,8 @@ FROZEN = ("pairs.json", "marks.json", "catalogues.json", "tess.json")
 TITLE = "{:,} eclipsing binaries from Gaia DR4 not in VSX, read in nine catalogues"
 COLUMNS = ("sky", "gaia_dr4_source_id", "ra_deg", "dec_deg", "g_mag", "bp_rp", "parallax_mas", "gaia_eclipse_period_d", "gaia_eclipse_reference_time",
            "primary_depth_mag", "secondary_depth_mag", "secondary_phase", "global_ranking", "model_type", "marks", "gaia_orbit_solution",
-           "gaia_orbit_period_d", "catalogue_verdict", "catalogues_listing", "catalogues_with_gaia_period", "tess_dips", "tess_verdict")
+           "gaia_orbit_period_d", "catalogue_verdict", "catalogues_listing", "catalogues_with_gaia_period", "tess_dips", "tess_verdict",
+           "tess_own_period_d", "tess_own_verdict")
 AGREEING = "with Gaia's period, by"
 KEPT = ("source_id", "ra", "dec", "phot_g_mean_mag", "bp_rp", "parallax", "eclipse")
 LICENCES = """Whose each file is, and its terms
@@ -42,7 +43,7 @@ pairs.json, marks.json
     (https://www.cosmos.esa.int/web/gaia-users/license); the marks the author's, under CC BY 4.0.
 
 tess.json
-    Each star's TESS verdict and count of dips, worked out by the author from MIT's Quick-Look Pipeline light curves of TESS's full-frame images
+    Each star's TESS verdict, count of dips and own period, worked out by the author from MIT's Quick-Look Pipeline light curves of TESS's full-frame images
     (Huang and others 2020, MAST doi:10.17909/t9-r086-e880): the verdicts the author's, under CC BY 4.0.
 
 catalogues.json
@@ -71,6 +72,10 @@ def held(sky):
     marks = {x["source_id"]: {"marks": x["marks"], "orbit": x["orbit"]} for x in json.loads((here / "strange_pairs.json").read_text(encoding="utf-8"))["stars"]}
     answers = {x["source_id"]: (here / "period_catalogues" / f"{x['source_id']}.tsv").read_text(encoding="utf-8") for x in pairs}
     tess = json.loads((here / "unlisted_tess.json").read_text(encoding="utf-8"))["stars"]
+    own = json.loads((here / "unlisted_tess_own_scrambles.json").read_text(encoding="utf-8"))["stars"]
+    for s, v in own.items():                                   # TESS's own period, for the stars its second test reached (gaia_unlisted_tess_own.py scrambles)
+        if "verdict" in v:
+            tess[s] = {**tess[s], "own period": v["found"], "own verdict": v["verdict"]}
     return pairs, {k: v for k, v in marks.items() if k in answers}, answers, {str(x["source_id"]): tess[str(x["source_id"])] for x in pairs}
 
 
@@ -92,7 +97,9 @@ def table(pairs, marks, answers, tess, sky):
                      "gaia_orbit_period_d": number(orbit.get("period"), ".4f"),
                      "catalogue_verdict": verdict.replace("TESS's period", "Gaia's period"), "catalogues_listing": listing,
                      "catalogues_with_gaia_period": agreeing, "tess_dips": tess[str(x["source_id"])].get("dips", ""),
-                     "tess_verdict": tess[str(x["source_id"])]["verdict"].split(":")[0]})
+                     "tess_verdict": tess[str(x["source_id"])]["verdict"].split(":")[0],
+                     "tess_own_period_d": number(tess[str(x["source_id"])].get("own period"), ".6f") if tess[str(x["source_id"])].get("own verdict") == "taken" else "",
+                     "tess_own_verdict": tess[str(x["source_id"])].get("own verdict", "")})
     return rows
 
 
@@ -104,6 +111,7 @@ def summary(rows):
                     "verdicts": {v: sum(r["catalogue_verdict"] == v for r in mine) for v in sorted({r["catalogue_verdict"] for r in rows})},
                     "with a mark": sum(bool(r["marks"]) for r in mine),
                     "tess": {v: sum(r["tess_verdict"] == v for r in mine) for v in sorted({r["tess_verdict"] for r in rows})},
+                    "tess own": {v: sum(r["tess_own_verdict"] == v for r in mine) for v in ("taken", "not taken")},
                     "listed by": {label: sum(label in r["catalogues_listing"].split("; ") for r in mine) for label, _ in gpr.CATALOGUES.values()},
                     "with Gaia's period, by": {label: sum(any(x.startswith(label + " ") for x in r["catalogues_with_gaia_period"].split("; ")) for r in mine)
                                                for label, _ in gpr.CATALOGUES.values()}}
@@ -194,6 +202,24 @@ So of the {tested(n) + tested(s):,} testable, Gaia's period is borne out for {t(
 stray dip, a neighbour's eclipses in TESS's large pixels, or a period off by a small part of a per cent over TESS's years fails it. It says TESS's
 dips do not keep Gaia's period exactly, not that the period is wrong, and gives no period of its own.
 
+### TESS's own period
+
+For the stars not borne out with 8 dips or more, the longest period from 0.2 to 50 days that keeps every dip was searched for blind
+(`tools/gaia_unlisted_tess_own.py`, fixed before it ran at the project's commit 5d7f9e6), against the same search on the star's dips scrambled
+once, each dip moved to a time drawn evenly within its own run of TESS light. That test failed as fixed: the scrambled dips found a period too
+often (10% to 64% by number of dips, against the 5% allowed), so no period was taken from it. A second test was fixed after that failure, and
+after the false rate by number of dips had been seen, before any of its scrambles was run (commit c8162d5): each star a period was found for has
+its dips scrambled 19 more times, and the period is **taken** as TESS's only if no scramble finds one (p 0.05). At p 0.05 a star whose dips hold
+no period is taken one time in 20, so up to that share of those searched may be false. This is not blind to the data, as the first was.
+
+| | North | South |
+|---|---|---|
+| Taken | {n["tess own"]["taken"]:,} | {s["tess own"]["taken"]:,} |
+| Not taken | {n["tess own"]["not taken"]:,} | {s["tess own"]["not taken"]:,} |
+
+A period taken is the dips' own, in TESS's 21″ pixels: it may be a neighbour's, and it may be a multiple of the star's. It is given, not judged
+against Gaia's.
+
 ## The marks
 
 Six marks were looked for (`tools/gaia_pairs_strange.py`): Gaia's orbit from velocities or motion on the sky at a period no simple ratio of the
@@ -209,14 +235,16 @@ of those 174).
 (1 / vari_eclipsing_binary's frequency); gaia_eclipse_reference_time (Gaia's, in BJD − 2455197.5); primary_depth_mag, secondary_depth_mag,
 secondary_phase, global_ranking and model_type (Gaia's); marks (separated by "; "); gaia_orbit_solution and gaia_orbit_period_d (nss_two_body_orbit,
 for the marked); catalogue_verdict ("listed with Gaia's period", "listed, other period" or "not found"); catalogues_listing; catalogues_with_gaia_period
-(each catalogue with the period it gives); tess_dips (the dips found, empty where no light was read); tess_verdict.
+(each catalogue with the period it gives); tess_dips (the dips found, empty where no light was read); tess_verdict; tess_own_period_d (TESS's
+own period, where taken); tess_own_verdict ("taken" or "not taken", empty where the second test did not reach the star).
 
 ## Files
 
 - `unlisted_pairs.csv`: the table. `results.json`: its counts.
 - `pairs.json`: Gaia DR4's rows for the stars, by sky, as the table was made from them. `marks.json`: the marked stars' marks and orbits.
 - `catalogues.json`: each star's answer from the nine catalogues, as VizieR gave it, by sky.
-- `tess.json`: each star's TESS verdict and dips, as `tools/gaia_unlisted_tess.py` gave them, by sky.
+- `tess.json`: each star's TESS verdict and dips, as `tools/gaia_unlisted_tess.py` gave them, and its own period and verdict where
+  `tools/gaia_unlisted_tess_own.py scrambles` reached it, by sky.
 - `LICENCES.txt`: whose each file is.
 - `SignalSearchYoke-source-{commit[:7]}.zip`: the code at commit {commit} of <https://github.com/Ryan-Clinton/SignalSearchYoke>.
   `python tools/gaia_unlisted_release.py check FOLDER` makes the table and every count again from this folder's files alone.

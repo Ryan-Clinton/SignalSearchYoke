@@ -129,8 +129,11 @@ def again(row):
 def scrambles():
     first = json.loads((HERE / "unlisted_tess_own.json").read_text(encoding="utf-8"))["stars"]
     rows = [(str(x["source_id"]), x, first[str(x["source_id"])]["found"], first[str(x["source_id"])]["dips"]) for x in guc.pairs() if first.get(str(x["source_id"]), {}).get("found")]
+    out = HERE / "unlisted_tess_own_scrambles.json"
+    done = {s: v for s, v in (json.loads(out.read_text(encoding="utf-8"))["stars"].items() if out.exists() else [])
+            if not v.get("note", "").startswith("not read")}   # a run MAST stopped is taken up where it was: only the unread are read again
+    rows = [r for r in rows if r[0] not in done]
     print(len(rows), "stars", flush=True)
-    done = {}
     with ProcessPoolExecutor(WORKERS, initializer=init) as pool:
         for k, (s, v) in enumerate(pool.map(again, rows, chunksize=2)):
             v.update({kk: first[s][kk] for kk in ("found", "gaia period", "ratio to gaia", "simple")})
@@ -138,10 +141,12 @@ def scrambles():
             if (k + 1) % 25 == 0:
                 print(f"{k + 1} of {len(rows)} stars", flush=True)
     taken = [v for v in done.values() if v.get("verdict") == "taken"]
-    tally = {"searched": len(done), "taken": len(taken), "false expected at most": round(0.05 * len(done), 1),
+    searched = sum("verdict" in v for v in done.values())
+    tally = {"searched": searched, "not read, or read otherwise": len(done) - searched, "taken": len(taken),
+             "false expected at most": round(0.05 * searched, 1),
              "taken at a simple ratio to Gaia's": sum(v["simple"] is not None for v in taken),
              "taken by dips": {f"{lo} to {hi if hi < 10**9 else 'more'}": sum(lo <= v["dips"] <= hi for v in taken) for lo, hi in BINS}}
-    (HERE / "unlisted_tess_own_scrambles.json").write_text(json.dumps({"tally": tally, "stars": done}, indent=1) + "\n", encoding="utf-8")
+    out.write_text(json.dumps({"tally": tally, "stars": done}, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(tally, indent=1))
 
 
