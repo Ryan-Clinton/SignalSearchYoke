@@ -356,7 +356,21 @@ The two slow fades of under 0.2 mag that Gaia never saw end, and the deep dips h
 
 *The two deep single events ASAS-SN bore out* (`gaia_rare.py period`, ZTF left out when it did not answer; looked at after, not tests): 4167210543143519744's 26 fades of 0.16 to 0.61 mag find no period within the rule (best 12.32 days, 96 against), but fold at 6.1596 days (coherence 0.94), and TESS has no light of it: most likely an eclipsing pair, untested. 6831512038272661632's 10 fades of 0.38 to 0.48 mag find none either (best 8.01 days, 135 against) and fold at 9.0624 days (0.84), but TESS's sector 92 shows no dip in its 27 days, which sits ill with eclipses every 9.06 days: not explained, and with only 10 fades in twelve years the fold is weak.
 
-The south is not a telescope's sky from Britain; it is searched so that the north's findings can be set against a sky not chosen for them. odd lights' measurements are read (above); the marks given to the north's unlisted pairs, and the north's later steps, come after.
+**The south's 1,898 unlisted pairs, marked as the north's were** (`tools/gaia_pairs_strange.py` with `SSY_SKY=south`, unchanged; `south/strange_pairs.json`, 23 December 2026). The 21,555 southern pairs in VSX are the comparison:
+
+| Mark | North: not in VSX | North: in VSX | South: not in VSX | South: in VSX |
+|---|---|---|---|---|
+| An orbit from Gaia whose period is not 1/3 to 3 times the eclipses' | 410 of 1,694 (24%) | 2,628 of 18,275 (14%) | 424 of 1,898 (22%) | 2,947 of 21,555 (14%) |
+| A bent path, significance 5 or more | 185 (11%) | 1,418 (7.8%) | 197 (10%) | 1,659 (7.7%) |
+| A heavy dark companion | 0 | 0 | 0 | 1 |
+| Infrared beyond all but 1 in 500 of like colour | 2 (0.12%) | 22 (0.12%) | 2 (0.11%) | 21 (0.10%) |
+| Light that does more than eclipse | 26 (1.5%) | 137 (0.75%) | 25 (1.3%) | 97 (0.45%) |
+| Eclipses more than 50 days apart | 123 (7.3%) | 97 (0.53%) | 143 (7.5%) | 175 (0.81%) |
+| Two marks or more | 34 | | 33 | |
+
+The south, a sky not chosen for the search, gives the north's picture again, share for share: orbits that disagree and bent paths a little commoner among the unlisted, infrared no commoner, long periods far commoner, as lists grown from short-period surveys would leave. Of the south's 33 with two marks, 25 have an orbit that disagrees and a bent path (the north's 30), 7 an orbit that disagrees and light that does more, 1 a bent path and light that does more. The orbits that disagree are 218 from the light's centre ("Orbital"), 117 SB1, 47 from both, 29 poorly constrained, 6 SB2 and 7 others, near the north's mix. 24 of the 25 whose light does more are among the stars studied for fades (`south/studied.json`), so nothing new there. The two with rare infrared are 5854509885880148096 (G 13.56, eclipses every 11.23 days, W1−W3 rare as 0.0007) and 5959127558309056128 (G 13.76, 17.06 days, 0.0007), neither with an orbit from Gaia; not yet looked at. The one heavy dark companion is in VSX. So the marks find nothing the south has that the north lacks; the north's later steps (the false-wobble test, the outer orbits put to TESS's eclipse times) are the south's next, as reasons to look and no more.
+
+The south is not a telescope's sky from Britain; it is searched so that the north's findings can be set against a sky not chosen for them.
 
 ## What this cannot say
 
