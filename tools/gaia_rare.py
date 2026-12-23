@@ -110,9 +110,10 @@ def gaia(star):
     return Time(curve[:, 0] + GAIA_MJD, format="mjd", scale="tcb").tdb.mjd, curve[:, 1] - np.median(curve[:, 1]), 1.0857 / curve[:, 3]
 
 
-def seen(star, where=None):
-    """(times of the fades, how deep, times of normal measurements, (every measurement's time, depth and error)). ASAS-SN's are by the night. All are BJD (TDB) - 2400000.5."""
-    parts = []
+def seen(star, where=None, surveys=False):
+    """(times of the fades, how deep, times of normal measurements, (every measurement's time, depth and error)). ASAS-SN's are by the night. All are BJD (TDB) - 2400000.5.
+    With `surveys`, a fifth item: each measurement's survey, in the order of the fourth."""
+    parts, names = [], []
     try:
         t, off, error = measurements(star, errors=True)
     except ValueError:                                         # no camera of ASAS-SN's has enough of it; the other surveys may
@@ -123,18 +124,22 @@ def seen(star, where=None):
         each = np.array([np.median(error[np.floor(t) == n]) for n in np.floor(at)]) / np.sqrt(many)
         k = many >= 2
         parts.append((at[k], down[k], np.hypot(each[k], 0.01), max(NIGHT, 5 * usual), 2.5 * usual))
+        names.append("ASAS-SN")
     try:
         zt = ztf(star, at=where)
     except SystemExit as why:                                  # ZTF not answering, and nothing kept from before: the other surveys go on, and it is said
         print(f"  {star}: {why}; ZTF left out", flush=True)
         zt = (np.empty(0), np.empty(0), np.empty(0))
-    for (x, y, e), least in ((gaia(star), 0.04), (zt, 0.2)):
+    for (x, y, e), least, name in ((gaia(star), 0.04, "Gaia"), (zt, 0.2, "ZTF")):
         if len(x):
             usual = max(0.004, 1.4826 * np.median(np.abs(y)))
             parts.append((x, y, np.hypot(e, usual), max(least, 8 * usual), 2.5 * usual))
+            names.append(name)
     fades = [np.concatenate(x) for x in zip(*((x[y > deep], y[y > deep]) for x, y, _, deep, _ in parts))]
     order = np.argsort(fades[0])
-    return fades[0][order], fades[1][order], np.concatenate([x[np.abs(y) < flat] for x, y, _, _, flat in parts]), tuple(np.concatenate([p[i] for p in parts]) for i in range(3))
+    every = tuple(np.concatenate([p[i] for p in parts]) for i in range(3))
+    out = fades[0][order], fades[1][order], np.concatenate([x[np.abs(y) < flat] for x, y, _, _, flat in parts]), every
+    return (*out, np.concatenate([[n] * len(p[0]) for n, p in zip(names, parts)])) if surveys else out
 
 
 def groups(fades, period, longest):

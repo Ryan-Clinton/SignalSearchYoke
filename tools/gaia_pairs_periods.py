@@ -63,10 +63,11 @@ def one(row):
     x, orbit_period = row
     period = 1 / x["eclipse"]["frequency"]
     try:
-        times = dips(light(x))
+        curves = light(x)
+        times = dips(curves)
     except Exception as e:                      # noqa: BLE001 (a star MAST will not give is said, not dropped)
         return x["source_id"], {"verdict": f"not read: {e}"[:80]}
-    out = {"eclipse period": period, "orbit period": orbit_period, "dips": len(times)}
+    out = {"eclipse period": period, "orbit period": orbit_period, "dips": len(times), "sectors": [c[0] for c in curves]}
     if len(times) < FEWEST:
         return x["source_id"], out | {"verdict": "not testable"}
     each = {name: keeps(times, p) for name, p in (("orbit", orbit_period), ("twice the orbit", 2 * orbit_period), ("eclipses", period), ("twice the eclipses", 2 * period))}

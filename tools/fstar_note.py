@@ -30,7 +30,8 @@ TITLE = "An F star that faded and brightened by a quarter of a magnitude over si
 VERSION = "1.1"
 BEFORE = (("1.0", "2026-12-23", "First version.", "10.5281/zenodo.25548220"),)
 NOTE = ("Gaia DR4's orbit of the star's light centre (1,555 days, significance 22) added: 1.0 said Gaia gave no RUWE and left a companion unknown, "
-        "missing that DR4 fits the star's motion as an orbit, which is why it has no RUWE. TESS's light from its images, searched for a spin or spots, added.")
+        "missing that DR4 fits the star's motion as an orbit, which is why it has no RUWE. TESS's light from its images, searched for a period of its own "
+        "from 0.2 to 13 days, added.")
 EPOCH = 57936.375                         # MJD of J2017.5, from which DR4 counts t_periastron (gaia_orbit.EPOCH)
 YEARS = (2020, 2026)                      # the fixed test's measure: the median of the first year's measurements less the second's
 
@@ -255,7 +256,7 @@ def text(got, commit, draft):
     late = max(b["G"], key=int)
     m = got["masses"]
     got["orbit_words"] = {"type": got["orbit"]["solution_type"], "masses": (
-        f"Gaia's masses (nss_masses, {m['combination_method']}) put the star at {m['m1']:.2f} Suns ({m['m1_lower']:.2f} to {m['m1_upper']:.2f}) and its companion at "
+        f"Gaia's masses (nss_masses, {m['combination_method']}), which rest on models of the star and are not measured by the orbit, put the star at {m['m1']:.2f} Suns ({m['m1_lower']:.2f} to {m['m1_upper']:.2f}) and its companion at "
         f"{m['m2_lower']:.2f} Suns at least" + (f" (at most {m['m2_upper']:.2f})" if 'm2_upper' in m else "") + f", with a flux ratio of {m.get('fluxratio_lower', 0):.2f} to "
         f"{m['fluxratio_upper']:.2f} allowed." if m else "Gaia gives no masses.")}
     cams = got["cameras"]
@@ -263,10 +264,12 @@ def text(got, commit, draft):
     got["orbit_words"].update(g2020=span("2020", "/g"), g2024=span("2024", "/g"), v2016=span("2016", "/V"))
     ti = got["tess_images"]
     got["tess_words"] = (f"TESS has no light curve of it from MIT's quick-look pipeline. Its light made from TESS's full images (sectors {', '.join(map(str, ti['sectors']))}; "
-                         f"`tools/gaia_f_star_tess.py`, a test fixed before the light was read, b4468bb) shows no spin or spots against its 8 neighbours: verdict "
+                         f"`tools/gaia_f_star_tess.py`, a test fixed before the light was read, b4468bb) shows no periodic change of its own between 0.2 and 13 days against its 8 neighbours: verdict "
                          f"\"{ti['verdict']}\". Its strongest period from 0.2 to 13 days is {ti['star']['period']:.3f} days, {ti['star']['semi_amplitude'] * 1000:.1f} thousandths of a magnitude, "
                          f"smaller than every neighbour's strongest, which are at {min(ti['neighbour_periods']):.1f} to {max(ti['neighbour_periods']):.1f} days, near TESS's own orbit; "
-                         "with much sky in TESS's pixels at G 14, spots below its noise would not show.")
+                         "Spots and rotation are not ruled out: with much sky in TESS's pixels at G 14 a change below its noise would not show, nor one slower than 13 days, "
+                         "one that comes and goes, or one that differs between sectors. `tess_images.json` is that test's record as it stood, its periods and verdict "
+                         "kept, not its light: `check` reads them from it and does not work them out again.")
     it = got["neowise_test"]
     return f"""{"**DRAFT, not published: it awaits review.**" + chr(10) + chr(10) if draft else ""}## Summary
 
@@ -329,16 +332,17 @@ other list of variable or binary stars searched at its place (VizieR's every tab
 
 Gaia DR4 fits the motion of the star's light centre as an orbit (nss_two_body_orbit, solution type {got['orbit_words']['type']}), which is why it gives no RUWE for it: a period of
 **{got['orbit']['period']:,.0f} ± {got['orbit']['period_error']:.0f} days**, eccentricity {got['orbit']['eccentricity']:.2f} ± {got['orbit']['eccentricity_error']:.2f}, inclination {got['orbit']['inclination']:.0f} ± {got['orbit']['inclination_error']:.0f}° (so
-{180 - got['orbit']['inclination']:.0f}° from face-on, far from edge-on), and a light-centre orbit of {got['orbit']['semi_major_axis']:.3f} ± {got['orbit']['semi_major_axis_error']:.3f} mas, {got['light_centre_au']:.2f} au at its parallax; significance
+{min(got['orbit']['inclination'], 180 - got['orbit']['inclination']):.0f}° from face-on, far from edge-on), and a light-centre orbit of {got['orbit']['semi_major_axis']:.3f} ± {got['orbit']['semi_major_axis_error']:.3f} mas, {got['light_centre_au']:.2f} au at its parallax; significance
 {got['orbit']['significance']:.1f}, goodness of fit {got['orbit']['gof']:.2f}. Its closest approaches fall at MJD {", ".join(f"{x:,.0f}" for x in got['periastra_mjd'])}. {got['orbit_words']['masses']}
 Gaia lists no variability-induced motion for it (nss_vim_fl: {got['vim_rows']} rows).
 
 So the star most likely has a companion on an orbit of about four years. Two cautions. Gaia's measurements run to early 2020, and its own light shows the
 swing already under way in them (G {b['G']['2019'][0]:+.2f} in 2019, {b['G'][late][0]:+.2f} in {late}); a star whose light changes beside an unresolved neighbour can make its light
-centre move with the change, and an orbit a little shorter than Gaia's years of measurements does not rule that out. It is not tested here. And the swing does not repeat with the orbit: one period after
+centre move with the change, and an orbit a little shorter than Gaia's years of measurements does not rule that out. It is not tested here. And the yearly medians show no plain repeat of 2020's fading one period on: one period after
 2020's faintness ({got['orbit_words']['g2020']} in the g cameras), in 2024, they are at {got['orbit_words']['g2024']}, and one period before it, in 2016, the V cameras are at
-{got['orbit_words']['v2016']}. This was looked at after the orbit was found, not tested by a rule fixed beforehand. So the swing is not the orbit's light
-repeating each turn; whether the companion, or matter round it, has to do with it is not known.
+{got['orbit_words']['v2016']}. The period is about 4.26 years, not four, and a year's median smooths over what happens within it, so a link between the
+swing and the place round the orbit is not ruled out. This was looked at after the orbit was found, not tested by a rule fixed beforehand. Whether the
+companion, or matter round it, has to do with the swing is not known.
 
 ## What is not known
 

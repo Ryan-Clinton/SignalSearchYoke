@@ -32,13 +32,17 @@ def frozen(folder):
     """Writes the measurements, the fades and Gaia's rows into the folder, as read now."""
     from gaia_ground import ask
     from gaia_rare import seen
-    fades, deep, _, (t, off, error) = seen(STAR)
+    fades, deep, _, (t, off, error), surveys = seen(STAR, surveys=True)
     fn.rows(folder / "measurements.csv", ["bjd_tdb_minus_2400000.5", "mag_below_usual", "error_mag"], zip(t, off, error))
+    (folder / "surveys.csv").write_text("survey\n" + "".join(f"{s}\n" for s in surveys), encoding="utf-8", newline="\n")   # each measurement's, in order
     fn.rows(folder / "fades.csv", ["bjd_tdb_minus_2400000.5", "mag_below_usual"], zip(fades, deep))
     source = ask(f"SELECT source_id, ra, dec, phot_g_mean_mag, bp_rp, parallax, parallax_error, teff, logg, ruwe FROM gaiadr4.gaia_source WHERE source_id={STAR}")[0]
     orbits = ask(f"SELECT solution_type, period FROM gaiadr4.nss_two_body_orbit WHERE source_id={STAR}")
     eclipsing = ask(f"SELECT frequency, global_ranking FROM gaiadr4.vari_eclipsing_binary WHERE source_id={STAR}")
-    (folder / "gaia.json").write_text(json.dumps({"source": source, "orbits": orbits, "eclipsing": eclipsing}, indent=1), encoding="utf-8", newline="\n")
+    # Gaia DR3's variability summary row, as VizieR gave it on 22 December 2026 (gaia_known.py all): DR3 listed the star as variable, with no class
+    known = json.loads((ROOT / "data" / "analysis" / "gaia_overlap" / "known.json").read_text(encoding="utf-8"))[STAR]["everywhere"]["tables"]["I/358/varisum"]
+    (folder / "gaia.json").write_text(json.dumps({"source": source, "orbits": orbits, "eclipsing": eclipsing, "dr3_vari_summary": known}, indent=1),
+                                      encoding="utf-8", newline="\n")
 
 
 def numbers(folder):
@@ -46,6 +50,7 @@ def numbers(folder):
     from gaia_eclipse import clock, from_earth
     from gaia_rare import ahead, eclipses, shape, verdicts
     t, off, error = fn.read(folder / "measurements.csv")
+    surveys = np.array((folder / "surveys.csv").read_text(encoding="utf-8").split()[1:])
     fades, _ = fn.read(folder / "fades.csv")
     gaia = json.loads((folder / "gaia.json").read_text(encoding="utf-8"))
     ra, dec = float(gaia["source"]["ra"]), float(gaia["source"]["dec"])
@@ -60,6 +65,8 @@ def numbers(folder):
         due = inside & (shape(one, t) >= one[2] / 2)
         seen.append({"which": w, "bjd": float(at), "verdict": v, "inside": int(inside.sum()), "due_half_depth": int(n),
                      "faded": int((inside & (off >= np.maximum(0.15, 4 * error))).sum()),
+                     "faded_in": sorted(set(surveys[inside & (off >= np.maximum(0.15, 4 * error))])),
+                     "measured_in": sorted(set(surveys[inside])),
                      "against": int((due & (error < one[2] / 8) & (off < one[2] / 4)).sum())})
     ahead_ = []
     for x, e in dates:
@@ -69,7 +76,7 @@ def numbers(folder):
     # how long two Suns' worth of stars, each the Sun's size, would take to pass each other at this period: a check of the eclipse's length
     a_km = (G * 2 * (best[1] * 86400) ** 2 / (4 * np.pi ** 2)) ** (1 / 3)
     speed = 2 * np.pi * a_km / (best[1] * 86400)
-    return {"star": STAR, "measurements": len(t), "nights_or_visits_faded": len(fades), "fit": fit,
+    return {"star": STAR, "measurements": len(t), "by_survey": {s: int((surveys == s).sum()) for s in sorted(set(surveys))}, "nights_or_visits_faded": len(fades), "fit": fit,
             "period_without_each_eclipse": [float(x) for x in others[:, 1]], "eclipses": seen, "ahead": ahead_,
             "apart": float(((best[0] - best[5]) % best[1]) / best[1]), "gaia": gaia,
             "two_suns": {"separation_au": float(a_km / AU_KM), "speed_km_s": float(speed), "central_crossing_days": float(4 * SUN_KM / speed / 86400)}}
@@ -114,16 +121,16 @@ measurements, every {f['period'][0]:.2f} ± {f['period'][1]:.2f} days. It is mos
 
 ## What was measured
 
-{got['measurements']} measurements from ASAS-SN (by the night), Gaia and ZTF, of which {got['nights_or_visits_faded']} are faint. Two eclipses a turn were fitted to all of them at once
+{got['measurements']} measurements ({", ".join(f"{s} {n}" for s, n in got['by_survey'].items())}; ASAS-SN's by the night), of which {got['nights_or_visits_faded']} are faint. Two eclipses a turn were fitted to all of them at once
 (`gaia_rare.fitted`): a main eclipse {2 * f['half_length'][0]:.2f} ± {2 * f['half_length'][1]:.2f} days long and {f['depth'][0]:.2f} ± {f['depth'][1]:.2f} mag deep, and a second
 {f['other_depth'][0]:.2f} ± {f['other_depth'][1]:.2f} mag deep, {got['apart']:.3f} of a turn before it, which rests on {len(seen_other)} turn seen, so is barely fixed. The errors are the
 spread of the fits made leaving out, in turn, each turn in which a main eclipse was seen, with all its measurements (a jackknife): how much the answer leans on any one
 eclipse, not an independent test. Each eclipse due in the years measured, with its measurements: within it; where the fit has it at half its depth or more; showing a fade
 (at least 0.15 mag and 4 errors below usual); and against it (where half its depth is due, an error under an eighth of the depth, and less than a quarter of the depth seen):
 
-| Eclipse | Middle (BJD TDB − 2400000.5) | Verdict | Within | Half depth due | Fade shown | Against |
-|---|---|---|---|---|---|---|
-{chr(10).join(f"| {e['which'] if e['which'] == 'main' else 'second'} | {e['bjd']:.2f} | {e['verdict']} | {e['inside']} | {e['due_half_depth']} | {e['faded']} | {e['against']} |" for e in got['eclipses'])}
+| Eclipse | Middle (BJD TDB − 2400000.5) | Verdict | Within | Half depth due | Fade shown | Against | Measured by | Faded in |
+|---|---|---|---|---|---|---|---|---|
+{chr(10).join(f"| {e['which'] if e['which'] == 'main' else 'second'} | {e['bjd']:.2f} | {e['verdict']} | {e['inside']} | {e['due_half_depth']} | {e['faded']} | {e['against']} | {', '.join(e['measured_in']) or '–'} | {', '.join(e['faded_in']) or '–'} |" for e in got['eclipses'])}
 
 None due is contradicted, but every main eclipse seen was used to find the period: none was seen that had not been. With each such turn left out, the period is
 {', '.join(f'{x:.3f}' for x in got['period_without_each_eclipse'])} days.
@@ -138,8 +145,14 @@ From the project's record (telescope-targets.md, 22 and 23 December 2026, `gaia_
 leaves every fade inside an eclipse with none contradicted. Half this period (275.0 days), the next best, has a normal measurement in the middle of an eclipse and leaves two
 fades unexplained; 183.3, 137.5 and 91.7 days leave three or four. 550 days is close to a year and a half (547.9 days), and half the eclipses fall in June, when the star is
 little measured. Fades made up on nights when it was measured and normal, as many as the real ones, gave no period free of contradiction in 250 sets put at random times
-and in 250 put at the real fades' times of year: so chance makes such a period in about 1% of tries or fewer, at 95% confidence, not never. Those sets went through the
-first search only, not the fit of the whole shape. A period twice this one, with two like eclipses a turn, is not ruled out and foretells the same dates.
+and in 250 put at the real fades' times of year. With none in 250, the chance of such a period under each of those two ways of making up fades is under
+about 1.2%, at 95% confidence, not none; that is a bound on these made-up fades, not a probability that the star is a pair. Those sets went through the
+first search only, not the fit of the whole shape. The records are the project's (telescope-targets.md), quoted here, not worked again by `check`.
+
+**The night left out, and why a fade is 0.15 mag.** ASAS-SN has the star 0.10 mag down at MJD 61247, not in an eclipse due. On the same images one of its
+20 neighbours was down as much, and their spread was 0.05 mag, where it was 0.04 or less at the real fades. Those neighbours were 0.10 mag down by a
+fault of the images on 14 of 19,937 nights, and 0.15 down on 2, so a night must be 0.15 mag down to count as a fade. That is a reason to leave the night
+out, not proof that the star did not fade then (telescope-targets.md, 23 December 2026). A period twice this one, with two like eclipses a turn, is not ruled out and foretells the same dates.
 
 ## The forecast
 
@@ -151,7 +164,9 @@ The errors assume the period stays as fitted, and the cycle count is right. The 
 
 ## Known before
 
-Gaia DR4 lists it as variable, with no eclipsing-binary solution and no orbit. It is in none of the catalogues asked at its place, within 5 arcseconds, through VizieR's
+Gaia DR3 already listed it as variable (its variability summary, Gaia Collaboration 2022, VizieR I/358/varisum, row in `gaia.json`), with every class
+flag of its specialised searches at 0, eclipsing pairs among them. Gaia DR4 lists it as variable, with no eclipsing-binary solution and no orbit. What
+this note adds is the period and the forecast, not that the star varies. It is in none of the catalogues asked at its place, within 5 arcseconds, through VizieR's
 copy at the Center for Astrophysics on 23 December 2026: VSX, the GCVS, ASAS-SN's, ZTF's (Chen and others 2020), TESS's eclipsing binaries (Prša and others 2022),
 ATLAS's (Heinze and others 2018), WISE's (Chen and others 2018), ASAS-3's, Catalina's (Drake and others 2014), the Multiple Star Catalogue (Tokovinin 2018) and the
 WDS. SIMBAD did not answer.
@@ -163,7 +178,7 @@ known. A fade that is not an eclipse, repeating by chance near this period, is u
 
 ## Data and how it was made
 
-The record holds this note, `measurements.csv` and `fades.csv` (the measurements used), `gaia.json` (Gaia's rows), `results.json` (every number here), the figure,
+The record holds this note, `measurements.csv` and `fades.csv` (the measurements used), `surveys.csv` (each measurement's survey, in order), `gaia.json` (Gaia's rows), `results.json` (every number here), the figure,
 `SHA256SUMS.txt` and the source code at the commit below. All of it was made by `tools/pair550_note.py` at commit {commit} of
 <https://github.com/Ryan-Clinton/SignalSearchYoke>, whose `check` works every number out again from the files.
 
