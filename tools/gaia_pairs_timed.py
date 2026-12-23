@@ -35,7 +35,9 @@ def times(curves, start, period, length):
     if got is None or len(got["eclipses"]) < FEWEST or abs(got["period"] / period - 1) > MOVED:
         return None
     reduced = got["chi squared"] / max(len(got["eclipses"]) - 2, 1)
-    return {"period": got["period"], "eclipses": len(got["eclipses"]), "reduced chi squared": reduced} if reduced <= SCATTER else None
+    # the eclipses' own times kept with the fit, so a release carries the evidence (the rule unchanged)
+    return {"period": got["period"], "period error": float(got["covariance"][1][1] ** 0.5), "middle": got["middle"], "eclipses": len(got["eclipses"]),
+            "reduced chi squared": reduced, "eclipse times": [{"mjd": round(x["at"], 5), "error": round(x["error"], 5)} for x in got["eclipses"]]} if reduced <= SCATTER else None
 
 
 def one(row):
@@ -56,7 +58,7 @@ def one(row):
     o = bool(tried["orbit"] or tried["twice the orbit"])
     c = bool(tried["eclipses"] or tried["twice the eclipses"])
     verdict = "Gaia's eclipse period wrong" if o and not c else "the eclipses' period holds" if c and not o else "not settled"
-    return x["source_id"], {"tried": tried, "verdict": verdict}
+    return x["source_id"], {"tried": tried, "sectors": [s for s, _, _ in sectors], "verdict": verdict}
 
 
 def main():
