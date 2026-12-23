@@ -20,6 +20,28 @@ The engine's own question is the one it asks of R5: does the model's rule find p
 baseline misses, each thresholded for the same target false rate? A rule that passes that is then put to the project's
 gate on held-out scans, once. Models never see the gate's result before they propose.
 
+## Whose planting decides (agreed with common, 23 Dec 2026)
+
+The engine has no kind in which models write only a detector: a recovery is the model's `signal.py` and its
+`detector.py`, with the gap counted on the model's own planting. So R4 uses the engine's reference planting, as
+SungrazerYoke does. No engine change is needed.
+
+| Setting | Value | Why |
+|---|---|---|
+| `REFERENCE` | `tools/research_r4_reference/signal.py`: `multibeam.plant` in one beam with each other beam's coma-lobe leak, the validation's kinds | the project's planting is the one the rule must find |
+| `REFERENCE_GATE` | `"must_gap"` | a hypothesis counts only if its detector also shows a gap on the reference planting, at its own threshold and cut |
+| `REPLICATE` | `()` | the independent version re-implements the model's own planting; the reference decides, so it is skipped (one model call less a hypothesis) |
+
+The model's own `signal.py` stays: it is a source of kinds of sky signal the baseline drops, and its gap is
+recorded. Nothing rests on it. If the models' own plantings turn out mostly noise, common will take a fixed-planting
+kind to AIResearchYoke then.
+
+The brief's wording on `signal.py`: "Plant a signal from the sky in one beam: what a transmitter at the field would
+put in the beam that points at it, with what that beam's neighbours would pick up of it through their sidelobes (at
+most the published coma lobe: 4% of its strength in an inner beam, 8% in an outer one, scaled by the beams' noise).
+Choose a kind you think the project's rule throws away. Your detector is judged on this planting and, before anything
+counts, on the project's own one-beam planting, which you do not see."
+
 ## Blocks
 
 A block is one scan's block k of 3.5 MHz (1,048,576 fine channels), with all 13 beams' spectra (about 19 spectra a beam).
@@ -65,7 +87,10 @@ The arrangements are instead four transforms applied to all 13 beams together:
 
 Interference that reaches every beam reaches them all in every arrangement, and each beam keeps its own neighbours.
 For each block, one of the four is drawn at random, hidden from the detector, and the planted signals go in that one.
-The other three are its controls. Because the planted arrangement is itself sometimes reversed or mirrored, a rule
+The other three are its controls. The engine wants each control key to mean the same thing in every block, so the
+keys are the transforms relative to the hidden one: "time", "frequency" and "both" are the block's drawn
+arrangement then reversed, mirrored, or both. The four transforms form a group, so these three are always the other
+three. The draw is seeded by the block's name, so it is the same in every run. Because the planted arrangement is itself sometimes reversed or mirrored, a rule
 cannot learn "transformed means control" from drift signs or curvature.
 
 The null they assume is the one the limit of 2 already assumes: a real scan holds no sky signal, so every unplanted
@@ -183,6 +208,11 @@ where.
 
 1. The fetch step and `data/multibeam_blocks/`, development scans only; three blocks a class first, to measure fetch
    time, search time per arrangement and memory.
-2. The adapter and domain (`tools/research_domain_r4.py`), with the engine's sandbox probes, run through the engine's
-   seeds and the baseline alone.
+2. The adapter and domain (`tools/research_domain_r4.py`, `tools/research_adapter_r4.py`), with the engine's
+   sandbox probes, run through the engine's seeds and the baseline alone.
+   - The rule's own code (the one-beam verdict, the beams added, drift, ties) moves from `tools/multibeam.py` into a
+     module of numpy, `searching` and `onoff` alone, which `multibeam.py` then imports unchanged in behaviour. Today
+     it imports `requests` and the census modules, which the worker should not load.
+   - The worker needs the compiled search (`quick_search`, numba) in the judge's environment, or a block's baseline
+     takes the plain search's time: about 105 s for 13 beams compiled, measured in step 1.
 3. The arrangement check. Then a first live cell, under common's go and the weekly stop, beside R5's cells.
