@@ -330,9 +330,9 @@ Gaia DR4 fits the motion of the star's light centre as an orbit (nss_two_body_or
 {got['orbit']['significance']:.1f}, goodness of fit {got['orbit']['gof']:.2f}. Its closest approaches fall at MJD {", ".join(f"{x:,.0f}" for x in got['periastra_mjd'])}. {got['orbit_words']['masses']}
 Gaia lists no variability-induced motion for it (nss_vim_fl: {got['vim_rows']} rows).
 
-So the star most likely has a companion on an orbit of about four years. Two cautions. Gaia's measurements end in early 2020, as the swing began, and a star
-whose light changes beside an unresolved neighbour can make its light centre move with the change; the orbit's period, near the length of Gaia's
-measurements, does not rule that out, and it is not tested here. And the swing has not been set against the orbit's phase by any test fixed beforehand:
+So the star most likely has a companion on an orbit of about four years. Two cautions. Gaia's measurements run to early 2020, and its own light shows the
+swing already under way in them (G {b['G']['2019'][0]:+.2f} in 2019, {b['G'][late][0]:+.2f} in {late}); a star whose light changes beside an unresolved neighbour can make its light
+centre move with the change, and an orbit a little shorter than Gaia's years of measurements does not rule that out. It is not tested here. And the swing has not been set against the orbit's phase by any test fixed beforehand:
 whether a companion, or matter round it, has to do with the swing is not known.
 
 ## What is not known
