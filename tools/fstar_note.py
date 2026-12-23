@@ -1,7 +1,9 @@
 """A note on 6109325588241559296, an F star whose light swung a quarter of a magnitude over six years, made whole from frozen measurements
 (docs/publishing.md, "What is to be published next", order 2).
 
-    python tools/fstar_note.py make [--doi DOI] [--draft]    publish/drafts/f-star-swing/: the note, its figure, PDF, data and checksums
+    python tools/fstar_note.py make [--doi DOI] [--draft] [--from FOLDER]    publish/drafts/f-star-swing/: the note, its figure, PDF, data and checksums;
+                                                                             --from takes the frozen files of an earlier package, checked against its
+                                                                             SHA256SUMS.txt, instead of asking the archives again
     python tools/fstar_note.py check FOLDER                  every number worked out again from the folder's files
 
 The swing was found by looking (gaia-everyone.md, 22 December 2026); the test against its neighbours was fixed and committed before they were read
@@ -67,6 +69,19 @@ def frozen(folder):
     (folder / "catalogues.json").write_text(json.dumps({"read": "VizieR (its Harvard copy), every table within 2 arcseconds, and the lists named, 22 December 2026",
                                                         "lists": {k: v for k, v in known.items() if k != "everywhere"}, "every_table": known["everywhere"]},
                                                        indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
+
+
+MADE = {"results.json", "report.md", "SHA256SUMS.txt"}             # written by make, not frozen
+
+
+def frozen_from(earlier, folder):
+    """Copies an earlier package's frozen files, refusing it if they are not those of its SHA256SUMS.txt."""
+    kept = dict(reversed(line.split("  ")) for line in (earlier / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines())
+    if kept != sums(earlier):
+        raise SystemExit(f"{earlier}: the files are not those of its SHA256SUMS.txt")
+    for f in sorted(earlier.iterdir()):
+        if f.is_file() and f.name not in MADE and f.suffix not in (".pdf", ".png", ".zip"):
+            shutil.copy2(f, folder / f.name)
 
 
 def rows(path, head, body):
@@ -336,9 +351,12 @@ def make():
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()[:12]
     draft = "--draft" in sys.argv
     doi = sys.argv[sys.argv.index("--doi") + 1] if "--doi" in sys.argv else None
+    earlier = Path(sys.argv[sys.argv.index("--from") + 1]).resolve() if "--from" in sys.argv else None
+    if earlier == FOLDER.resolve():
+        raise SystemExit("--from must name a copy: make empties publish/drafts/f-star-swing first")
     shutil.rmtree(FOLDER, ignore_errors=True)
     FOLDER.mkdir(parents=True)
-    frozen(FOLDER)
+    frozen_from(earlier, FOLDER) if earlier else frozen(FOLDER)
     got = json.loads(json.dumps({"commit": commit, **numbers(FOLDER)}))
     (FOLDER / "results.json").write_text(json.dumps(got, indent=1), encoding="utf-8", newline="\n")
     figure(FOLDER, got)
