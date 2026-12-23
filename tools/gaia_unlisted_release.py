@@ -142,6 +142,12 @@ def rows_of(inputs):
     return [r for sky in SKIES for r in table(*inputs[sky], sky)]
 
 
+def duplicates():
+    """What the scan of MAST for sectors listed twice found (gaia_tess_duplicates.py), both skies: (stars, not read, with a sector twice)."""
+    got = [json.loads((DATA / sky / "tess_duplicates.json").read_text(encoding="utf-8"))["tally"] for sky in SKIES]
+    return tuple(sum(g[k] for g in got) for k in ("stars", "not read", "with a sector listed twice"))
+
+
 def text(got, commit, draft):
     n, s = got["north"], got["south"]
     v = lambda sky, k: sky["verdicts"].get(k, 0)               # noqa: E731
@@ -153,6 +159,7 @@ def text(got, commit, draft):
                                for _, (label, _c) in gpr.CATALOGUES.items() if sky["listed by"][label])
     silent = [label for _, (label, _c) in gpr.CATALOGUES.items() if not n["listed by"][label] and not s["listed by"][label]]
     marks = ", ".join(f"{k} {c}" for k, c in got["marks"].items())
+    dup = duplicates()
     banner = "**DRAFT, not for citing: for review only.**\n\n" if draft else ""
     return f"""{banner}## What this is
 
@@ -205,7 +212,9 @@ Gaia's period P is **borne out** when P or 2P keeps the dips and none of 0.97P, 
 
 So of the {tested(n) + tested(s):,} testable, Gaia's period is borne out for {t(n, "borne out") + t(s, "borne out"):,}. "Not borne out" is strict: one
 stray dip, a neighbour's eclipses in TESS's large pixels, or a period off by a small part of a per cent over TESS's years fails it. It says TESS's
-dips do not keep Gaia's period exactly, not that the period is wrong, and gives no period of its own.
+dips do not keep Gaia's period exactly, not that the period is wrong, and gives no period of its own. A TESS sector that MAST lists twice would
+have its dips counted twice: asked again on 23 December 2026 (`tools/gaia_tess_duplicates.py`), MAST listed a sector twice for {dup[2]} of the
+{dup[0] - dup[1]:,} stars it answered for ({dup[1]} not answered), and the TESS loader now keeps one product a sector.
 
 ### A candidate period from TESS's dips, exploratory
 
