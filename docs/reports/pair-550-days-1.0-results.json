@@ -1,0 +1,355 @@
+{
+ "commit": "fe89f19bc33f",
+ "star": "370895959591587712",
+ "measurements": 5514,
+ "by_survey": {
+  "ASAS-SN": 949,
+  "Gaia": 70,
+  "ZTF": 4495
+ },
+ "nights_or_visits_faded": 19,
+ "fit": {
+  "middle": [
+   56625.45342243611,
+   0.044962300792861946
+  ],
+  "period": [
+   550.0653705602773,
+   0.018922088492242778
+  ],
+  "depth": [
+   0.6718607234888863,
+   0.060014393136008135
+  ],
+  "half_length": [
+   0.7253439301986949,
+   0.15245492203619873
+  ],
+  "flat_share": [
+   0.04561226569417975,
+   0.1253989715976547
+  ],
+  "other_middle": [
+   56925.325615274036,
+   0.7046036253966804
+  ],
+  "other_depth": [
+   0.41784169503203106,
+   0.3031861462077421
+  ],
+  "other_half_length": [
+   0.389195916208576,
+   0.19681330697570276
+  ],
+  "other_flat_share": [
+   0.5037761337815024,
+   0.3618635184577925
+  ]
+ },
+ "period_without_each_eclipse": [
+  550.0621202129582,
+  550.0645379333424,
+  550.0651571149402,
+  550.0423360010146,
+  550.0692853668993
+ ],
+ "eclipses": [
+  {
+   "which": "main",
+   "bjd": 56625.45342243611,
+   "verdict": "observed",
+   "inside": 1,
+   "due_half_depth": 1,
+   "faded": 1,
+   "faded_in": [
+    "ASAS-SN"
+   ],
+   "measured_in": [
+    "ASAS-SN"
+   ],
+   "against": 0
+  },
+  {
+   "which": "main",
+   "bjd": 57175.51879299639,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  },
+  {
+   "which": "main",
+   "bjd": 57725.58416355667,
+   "verdict": "observed",
+   "inside": 4,
+   "due_half_depth": 4,
+   "faded": 4,
+   "faded_in": [
+    "Gaia"
+   ],
+   "measured_in": [
+    "Gaia"
+   ],
+   "against": 0
+  },
+  {
+   "which": "main",
+   "bjd": 58275.64953411694,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  },
+  {
+   "which": "main",
+   "bjd": 58825.714904677225,
+   "verdict": "observed",
+   "inside": 1,
+   "due_half_depth": 0,
+   "faded": 1,
+   "faded_in": [
+    "ASAS-SN"
+   ],
+   "measured_in": [
+    "ASAS-SN"
+   ],
+   "against": 0
+  },
+  {
+   "which": "main",
+   "bjd": 59375.7802752375,
+   "verdict": "observed",
+   "inside": 10,
+   "due_half_depth": 5,
+   "faded": 5,
+   "faded_in": [
+    "ZTF"
+   ],
+   "measured_in": [
+    "ZTF"
+   ],
+   "against": 0
+  },
+  {
+   "which": "main",
+   "bjd": 59925.84564579777,
+   "verdict": "observed",
+   "inside": 1,
+   "due_half_depth": 0,
+   "faded": 1,
+   "faded_in": [
+    "ASAS-SN"
+   ],
+   "measured_in": [
+    "ASAS-SN"
+   ],
+   "against": 0
+  },
+  {
+   "which": "main",
+   "bjd": 60475.911016358055,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  },
+  {
+   "which": "main",
+   "bjd": 61025.97638691833,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  },
+  {
+   "which": "other",
+   "bjd": 56375.26024471376,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  },
+  {
+   "which": "other",
+   "bjd": 56925.325615274036,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  },
+  {
+   "which": "other",
+   "bjd": 57475.39098583431,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  },
+  {
+   "which": "other",
+   "bjd": 58025.45635639459,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  },
+  {
+   "which": "other",
+   "bjd": 58575.52172695487,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  },
+  {
+   "which": "other",
+   "bjd": 59125.58709751515,
+   "verdict": "observed",
+   "inside": 7,
+   "due_half_depth": 7,
+   "faded": 7,
+   "faded_in": [
+    "ASAS-SN",
+    "ZTF"
+   ],
+   "measured_in": [
+    "ASAS-SN",
+    "ZTF"
+   ],
+   "against": 0
+  },
+  {
+   "which": "other",
+   "bjd": 59675.65246807542,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  },
+  {
+   "which": "other",
+   "bjd": 60225.7178386357,
+   "verdict": "too little",
+   "inside": 1,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [
+    "ASAS-SN"
+   ],
+   "against": 0
+  },
+  {
+   "which": "other",
+   "bjd": 60775.78320919598,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  },
+  {
+   "which": "other",
+   "bjd": 61325.84857975625,
+   "verdict": "not measured",
+   "inside": 0,
+   "due_half_depth": 0,
+   "faded": 0,
+   "faded_in": [],
+   "measured_in": [],
+   "against": 0
+  }
+ ],
+ "ahead": [
+  {
+   "bjd": 61576.04175747861,
+   "utc_mjd": 61576.0437382504,
+   "utc": "20 Jun 2027 01:02",
+   "error_h": 5.046539292172833,
+   "begins": "19 Jun 2027 07:38",
+   "ends": "20 Jun 2027 18:27"
+  },
+  {
+   "bjd": 62126.107128038886,
+   "utc_mjd": 62126.10372982851,
+   "utc": "21 Dec 2028 02:29",
+   "error_h": 5.498203919160867,
+   "begins": "20 Dec 2028 09:04",
+   "ends": "21 Dec 2028 19:53"
+  },
+  {
+   "bjd": 62676.17249859916,
+   "utc_mjd": 62676.17415156761,
+   "utc": "24 Jun 2030 04:10",
+   "error_h": 5.950243875965295,
+   "begins": "23 Jun 2030 10:46",
+   "ends": "24 Jun 2030 21:35"
+  },
+  {
+   "bjd": 63226.23786915944,
+   "utc_mjd": 63226.23481333938,
+   "utc": "26 Dec 2031 05:38",
+   "error_h": 6.402579665205145,
+   "begins": "25 Dec 2031 12:13",
+   "ends": "26 Dec 2031 23:02"
+  }
+ ],
+ "apart": 0.45484262619098464,
+ "gaia": {
+  "source": {
+   "source_id": "370895959591587712",
+   "ra": "16.003666773556898",
+   "dec": "39.6213313943341",
+   "phot_g_mean_mag": "13.577319",
+   "bp_rp": "0.9549866",
+   "parallax": "1.1967006601279038",
+   "parallax_error": "0.011399357",
+   "teff": "5496.0034",
+   "logg": "4.093",
+   "ruwe": "1.1230007"
+  },
+  "orbits": [],
+  "eclipsing": [],
+  "dr3_vari_summary": [
+   "Gaia DR3 Part 4. Variability (Gaia Collaboration, 2022)",
+   "_r=0.014 Source=370895959591587712 RA_ICRS=16.00366329137 DE_ICRS=+39.62133347830 TimeG=2328.519092 DurG=1004.872400 Gmagmean=13.604846 TimeBP=2298.979724 DurBP=1004.696200 BPmagmean=14.004734 TimeRP=2324.648254 DurRP=1004.872400 RPmagmean=13.055282 VCR=0 VRRLyr=0 VCep=0 VPN=0 VST=0 VLPV=0 VEB=0 VRM=0 VMSO=0 VAGN=0 Vmicro=0 VCC=0"
+  ]
+ },
+ "two_suns": {
+  "separation_au": 1.6552648719823804,
+  "speed_km_s": 32.737907194092635,
+  "central_crossing_days": 0.9838238327935984
+ }
+}

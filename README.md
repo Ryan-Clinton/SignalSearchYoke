@@ -17,7 +17,8 @@ eclipse report's 1.0 and 1.1 exactly only on the computer that made them: see th
 (1.13, doi:10.5281/zenodo.24709150) and [Four eclipsing binary stars characterised with Gaia DR4 and ASAS-SN](https://ryanclinton.uk/astro/signalsearch/four-eclipsing-pairs/)
 (1.2, doi:10.5281/zenodo.25539040), and a note, [A red giant's 15-day eclipse foretold for January 2027](https://ryanclinton.uk/astro/signalsearch/giant-january-2027/)
 (1.0, doi:10.5281/zenodo.25548218), and [An F star that faded and brightened by a quarter of a magnitude over six years](https://ryanclinton.uk/astro/signalsearch/f-star-swing/)
-(1.0, doi:10.5281/zenodo.25548220). Cite the report a result comes from, or [CITATION.cff](CITATION.cff) for the software.
+(1.1, doi:10.5281/zenodo.25573205), and [An eclipse every 550 days foretold for June 2027](https://ryanclinton.uk/astro/signalsearch/pair-550-days/)
+(1.0, doi:10.5281/zenodo.25573236). Cite the report a result comes from, or [CITATION.cff](CITATION.cff) for the software.
 Every document, by subject: [docs/README.md](docs/README.md). Not peer reviewed (see [How this was made](#how-this-was-made)).
 
 ![SignalSearchYoke: a row of radio dishes at sunset](docs/logo/SignalSearchYoke%20Sunset%20Array.png)
@@ -87,8 +88,11 @@ reproducibility testing but has not been formally peer reviewed.
   (version 1.0, 23 December 2026, doi:10.5281/zenodo.25548218): Gaia DR4 469659419765261312, eclipsed every 904.6 days, foretold for
   17 January 2027, 04:30 UTC ± 18 hours, before the eclipse.
 - **A note: [An F star that faded and brightened by a quarter of a magnitude over six years](https://ryanclinton.uk/astro/signalsearch/f-star-swing/)**
-  (version 1.0, 23 December 2026, doi:10.5281/zenodo.25548220): Gaia DR4 6109325588241559296, 0.11 to 0.15 mag faint in 2020 and 0.09 to 0.12
-  bright in 2026 in all six ASAS-SN g cameras while its neighbours held steady; the cause is not known.
+  (version 1.1, 23 December 2026, doi:10.5281/zenodo.25573205; 1.0 doi:10.5281/zenodo.25548220): Gaia DR4 6109325588241559296, 0.11 to 0.15 mag faint in 2020 and 0.09 to 0.12
+  bright in 2026 in all six ASAS-SN g cameras while its neighbours held steady; Gaia DR4 fits its light centre with a 1,555-day orbit; the cause is not known.
+- **A note: [An eclipse every 550 days foretold for June 2027](https://ryanclinton.uk/astro/signalsearch/pair-550-days/)**
+  (version 1.0, 23 December 2026, doi:10.5281/zenodo.25573236): Gaia DR4 370895959591587712, five eclipses in ASAS-SN, Gaia and ZTF every 550.07 days;
+  the next foretold for 20 June 2027, 01:02 UTC ± 5 hours, before the eclipse.
 - **Stars that faded with no known reason** (photometric dimming events, [docs/gaia-fades.md](docs/gaia-fades.md)): 892 northern stars that are
   single in Gaia's images, in no list of variable stars and fainter at least once in all three of Gaia's colours.
   Of the 485 with short fades, most are eclipsing pairs found by their repeats or by TESS; the rest are graded and
@@ -318,6 +322,8 @@ one eclipse, and 519576350012736640, whose eclipses have no measurement in their
 | [docs/reports/four-eclipsing-pairs-1.2.md](docs/reports/four-eclipsing-pairs-1.2.md) | the eclipsing-binary report, version 1.2, as published |
 | [docs/reports/giant-january-2027-1.0.md](docs/reports/giant-january-2027-1.0.md) | the January 2027 eclipse forecast, version 1.0, as published |
 | [docs/reports/f-star-swing-1.0.md](docs/reports/f-star-swing-1.0.md) | the southern F star's swing, version 1.0, as published |
+| [docs/reports/f-star-swing-1.1.md](docs/reports/f-star-swing-1.1.md) | the same, version 1.1, as published |
+| [docs/reports/pair-550-days-1.0.md](docs/reports/pair-550-days-1.0.md) | the 550-day eclipse forecast, version 1.0, as published |
 | [docs/reports/four-eclipsing-pairs-1.1.md](docs/reports/four-eclipsing-pairs-1.1.md) | the eclipsing-binary report, version 1.1, as published |
 | [docs/report/report.md](docs/report/report.md) | the radio report: question, method, results, limits |
 | [docs/reproducing-results.md](docs/reproducing-results.md) | the environments, the evidence packages and the commands behind each published number, radio and stellar |

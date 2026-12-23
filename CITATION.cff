@@ -40,6 +40,12 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25548220"
     description: "Note on an F star that faded and brightened over six years, 1.0, with its measurements and the source at its commit"
+  - type: doi
+    value: "10.5281/zenodo.25573205"
+    description: "The same note, 1.1, with Gaia DR4's orbit of its light centre and TESS's light"
+  - type: doi
+    value: "10.5281/zenodo.25573236"
+    description: "Note foretelling an eclipse every 550 days for June 2027, 1.0, with its measurements and the source at its commit"
 keywords:
   - SETI
   - technosignatures
@@ -97,12 +103,23 @@ references:
     authors:
       - given-names: Ryan
         family-names: Clinton
+    version: "1.1"
+    year: 2026
+    publisher:
+      name: Zenodo
+    doi: "10.5281/zenodo.25573205"
+    url: "https://ryanclinton.uk/astro/signalsearch/f-star-swing/"
+  - type: report
+    title: "An eclipse every 550 days foretold for June 2027: Gaia DR4 370895959591587712"
+    authors:
+      - given-names: Ryan
+        family-names: Clinton
     version: "1.0"
     year: 2026
     publisher:
       name: Zenodo
-    doi: "10.5281/zenodo.25548220"
-    url: "https://ryanclinton.uk/astro/signalsearch/f-star-swing/"
+    doi: "10.5281/zenodo.25573236"
+    url: "https://ryanclinton.uk/astro/signalsearch/pair-550-days/"
   - type: article
     title: "The Breakthrough Listen search for intelligent life: public data, formats, reduction and archiving"
     authors:
