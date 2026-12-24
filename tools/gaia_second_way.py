@@ -33,7 +33,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent.parent / "data" / "analysis" / "gaia_overlap"
 OUT = HERE / "second_way"
 TREES, SEEDS, LEAST, TOP = 1000, 5, 20, 100
-DRAWN, SEED = 2000, 20261224          # the larger crowd: random stars drawn (each with up to 19 neighbours from its block), and its seed
+DRAWN, SEED = 6000, 20261224          # the larger crowd: random stars drawn (each with up to 19 neighbours from its block), and its seed
 G_CELLS, VISIT_CELLS = 5, 3          # MATCH: quantile cells of the crowd's median G and of its number of measurements
 
 
