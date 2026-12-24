@@ -600,5 +600,13 @@ The 35 put through the checks of the 529 (24 December 2026):
   found: 1940408160675871616, 990355759799459712, 3740317525792559616, 454659126226032000, 1641864365451197056, 185111853507692800, 549581098917792640, 3370095158811999104, 1802030430434305920, 3695639351835358464, 2082534881979041280, 4489783890113027200, 2007192943638217728, 2872407886289075200, 359580782352684032, 426219983094728320, 522537270412909696, 937699666908899328, 1773823490410491648, 1892906578292796672, 2785935797885990912, 3132166408841348608, 3215294332619608064, 4247816221618319360, 4514056777550675840. For 8 of the 35 one survey did not answer (1892906578292796672, 1940408160675871616, 3056480976186076288, 3215294332619608064, 3370095158811999104, 4489783890113027200, 4514056777550675840, 2082534881979041280); they are asked again on the next run. Still to come
   for the 25: the grades of gaia_fades_confidence.py (TESS, and the surveys at the fade's own moment), as for the 529.
 
+- **Graded** (gaia_guard.py grade: the dips, events, orbits, colours, repeats and grades of the 529, for the 35; supported/confidence.json):
+  18 have an explanation from the searches (9 repeating, 2 one survey, 7 possible), and 17 are not explained. Of the 17, 14 are a likely
+  artefact by gaia_fades_bands' whole-curve test, 13 of them with light that follows Gaia's scan angle. Three are supported in all bands:
+  the benchmark dipper 2082534881979041280 (4.24 mag, its light not following the scan), 990355759799459712 (G 13.9, 0.84 mag, both colours
+  faint on 8 visits, but its light follows the scan) and 426219983094728320 (G 6.9, 3.7 mag on 2 visits, following the scan; so bright a star
+  is near where Gaia's detectors fill). So of the 2,513 the guard had set aside, the one fade that survives every check is the dipper that
+  showed the loss, found again; the guard cost the search that star and, by these checks, few or none besides among stars like it.
+
 In the first period run the surveys were not asked (the environment lacked pandas), and a fault in gaia_fades_period.py then gave the
 stars asked again their search made without the surveys; put right (81ed014), the run kept as periods_without_surveys.json.

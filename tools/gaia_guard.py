@@ -6,6 +6,7 @@
     python tools/gaia_guard.py colours    each faint G visit judged in BP and RP on their own scatter, without the summaries' limits: guard/colours.json
     python tools/gaia_guard.py neighbours     for the stars whose colours support a fade, whether the stars beside them dimmed at the same moments
     python tools/gaia_guard.py periods    for the same stars, whether the fade is an eclipse that comes round (gaia_fades_period.py)
+    python tools/gaia_guard.py grade      the rest of the 529's grading for them: dips, events, orbits, colours, repeats, then the grade
 
 gaia_everyone.light_measures scores a fade 0 when BP or RP moved by less than COLOURS of what G did, read from the summaries of each band
 (their brightest, faintest and spread). Those summaries can leave out a band's deepest points: Tzanidakis and others' dipper
@@ -154,6 +155,25 @@ def periods():
     period.main()
 
 
+def grade():
+    """The grading the 529 had, for the stars of `periods`: gaia_fades_bands, _dips, _events, _orbits, _repeats and _confidence, each pointed
+    at fades/guard/supported/ (they take their folder from gaia_fades_period.HERE when imported)."""
+    import importlib
+    import os
+    os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+    here = fades.HERE / "supported"
+    steps = ["period", "bands", "dips", "events", "orbits", "alone", "repeats", "confidence"]
+    mods = {n: importlib.import_module(f"gaia_fades_{n}") for n in steps}
+    for m in mods.values():
+        m.HERE = here
+    sys.argv = sys.argv[:1]              # gaia_fades_events.py reads its workers from the command line
+    for n, run in (("dips", lambda: mods["dips"].main("")), ("events", lambda: mods["events"].main()), ("orbits", lambda: mods["orbits"].main()),
+                   ("bands", lambda: mods["bands"].main()), ("repeats", lambda: mods["repeats"].main()),        # bands' summary reads the three before it
+                   ("confidence", lambda: mods["confidence"].main(mods["confidence"].WORKERS))):
+        print(f"== {n}", flush=True)
+        run()
+
+
 ASKED = fades.swings
 
 
@@ -178,4 +198,4 @@ def swings(star):
 fades.swings = swings
 
 if __name__ == "__main__":
-    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours, "periods": periods}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours, "periods": periods, "grade": grade}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
