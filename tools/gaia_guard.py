@@ -5,6 +5,7 @@
     python tools/gaia_guard.py rank       what each did, as gaia_fades.py rank (its first pass: BP and RP merely below their medians)
     python tools/gaia_guard.py colours    each faint G visit judged in BP and RP on their own scatter, without the summaries' limits: guard/colours.json
     python tools/gaia_guard.py neighbours     for the stars whose colours support a fade, whether the stars beside them dimmed at the same moments
+    python tools/gaia_guard.py periods    for the same stars, whether the fade is an eclipse that comes round (gaia_fades_period.py)
 
 gaia_everyone.light_measures scores a fade 0 when BP or RP moved by less than COLOURS of what G did, read from the summaries of each band
 (their brightest, faintest and spread). Those summaries can leave out a band's deepest points: Tzanidakis and others' dipper
@@ -131,12 +132,26 @@ def neighbours():
                 runs[-1].append(d)
             else:
                 runs.append([d])
-        rows.append({**where[s], "fades": [{"mjd": [r[0], r[-1]], "depth": v["deepest"], "confirmed": True} for r in runs]})
-    fades.HERE = fades.HERE / "supported"
-    fades.HERE.mkdir(exist_ok=True)
-    (fades.HERE / "list.json").write_text(listed, encoding="utf-8")
-    (fades.HERE / "ranked.json").write_text(json.dumps({"stars": rows}, indent=1), encoding="utf-8")
+        made = [{"mjd": [r[0], r[-1]], "depth": v["deepest"], "confirmed": True, "stretches": [[r[0], r[-1], len(r), v["deepest"]]]} for r in runs]
+        rows.append({**where[s], "longest": round(max(r[-1] - r[0] for r in runs), 2), "fades": made})
+    here = fades.HERE / "supported"
+    (here / "curves").mkdir(parents=True, exist_ok=True)
+    for x in rows:
+        (here / "curves" / f"{x['source_id']}.parquet").write_bytes((fades.HERE / "curves" / f"{x['source_id']}.parquet").read_bytes())
+    fades.HERE = here
+    (here / "list.json").write_text(listed, encoding="utf-8")
+    (here / "ranked.json").write_text(json.dumps({"stars": rows}, indent=1), encoding="utf-8")
     fades.neighbours()
+
+
+def periods():
+    """gaia_fades_period.py's search (Gaia, ASAS-SN and ZTF: is the fade an eclipse that comes round?) for the stars of `neighbours`."""
+    import os
+
+    import gaia_fades_period as period
+    os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+    period.HERE = fades.HERE / "supported"
+    period.main()
 
 
 ASKED = fades.swings
@@ -163,4 +178,4 @@ def swings(star):
 fades.swings = swings
 
 if __name__ == "__main__":
-    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours, "periods": periods}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
