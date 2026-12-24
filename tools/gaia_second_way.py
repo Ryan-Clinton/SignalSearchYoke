@@ -2,10 +2,11 @@
 
     python tools/gaia_second_way.py crowd     a larger random crowd: DRAWN more random stars, read as gaia_inject.py reads its own (second_way/crowd/)
     python tools/gaia_second_way.py           data/analysis/gaia_overlap/second_way/second_way.json, features.parquet, and a summary
+    python tools/gaia_second_way.py look      the oddest of no known kind in ASAS-SN and ZTF: each survey's period and swing, and Gaia's signs of a double (look.json)
 
 The search's rules choose its stars; every outside ranking tried so far was run only on those (docs/outside-tools.md). Here the crowd is
-the 4,799 northern stars of gaia_inject.py's random draw (240 random stars and up to 19 neighbours each from the same block of DR4's bulk
-files), chosen without regard to any rule. For each, about 47 measures of its Gaia G curve (light-curve 0.14.0: spread, shape, variability
+gaia_inject.py's random draw of 4,799 northern stars (240 random stars and up to 19 neighbours each from the same block of DR4's bulk
+files) and a second draw made the same way (`crowd`, DRAWN random stars), chosen without regard to any rule. For each, about 47 measures of its Gaia G curve (light-curve 0.14.0: spread, shape, variability
 against its errors, time structure, a periodogram) and three of its colours; an isolation forest (coniferest 0.2.5, 1,000 trees, five
 seeds) is fitted on the crowd alone, so it learns nothing of what the rules prefer.
 
@@ -151,6 +152,47 @@ def main():
         print(r)
 
 
+PERIODS = 0.1, 1000.0                # days: the range a survey's curve is searched over
+FEW = 30                             # a survey's measurements needed for a period
+
+
+def survey(t, m):
+    """(best period in days, its power, the swing from the 5th to the 95th percentile) of one survey's curve, or None if it has too few."""
+    from astropy.timeseries import LombScargle
+    k = np.isfinite(t + m)
+    t, m = t[k], m[k]
+    if len(t) < FEW:
+        return None
+    f = np.geomspace(1 / PERIODS[1], 1 / PERIODS[0], 200000)
+    p = LombScargle(t, m).power(f)
+    b = int(np.argmax(p))
+    return {"period": round(float(1 / f[b]), 4), "power": round(float(p[b]), 3), "swing": round(float(np.percentile(m, 95) - np.percentile(m, 5)), 3), "measurements": len(t)}
+
+
+def look():
+    """The crowd's oddest of no known kind, each in ASAS-SN and ZTF and with Gaia's signs of a close double."""
+    from gaia_eclipse import measurements
+    from gaia_ground import ask
+    from gaia_rare import ztf
+    d = json.loads((OUT / "second_way.json").read_text(encoding="utf-8"))
+    stars = [r for r in d["the crowd's oddest"] if not r["VSX"] and not r["Gaia's class"]]
+    src = {r["source_id"]: r for r in ask("SELECT source_id, ra, dec, ipd_frac_multi_peak, bp_rp FROM gaiadr4.gaia_source "
+                                          "WHERE source_id IN (" + ",".join(r["source_id"] for r in stars) + ")")}
+    out = {}
+    for r in stars:
+        s = src[r["source_id"]]
+        got = {"Gaia": {k: r[k] for k in ("median G", "measurements", "amplitude", "matched rank")},
+               "double": {k: (round(float(s[k]), 3) if s[k] not in (None, "") else None) for k in ("ipd_frac_multi_peak", "bp_rp")}}
+        for name, call in (("ASAS-SN", lambda: measurements(int(r["source_id"]))), ("ZTF", lambda: ztf(r["source_id"], at=(float(s["ra"]), float(s["dec"]))))):
+            try:
+                got[name] = survey(*call()[:2])
+            except (Exception, SystemExit) as e:
+                got[name] = {"not answered": f"{type(e).__name__} {e}"[:120]}
+        out[r["source_id"]] = got
+        print(r["source_id"], json.dumps(got), flush=True)
+    (OUT / "look.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 def crowd():
     """gaia_inject.py's random draw, DRAWN stars with its seed, into second_way/crowd/curves."""
     import gaia_inject
@@ -160,4 +202,4 @@ def crowd():
 
 if __name__ == "__main__":
     import sys
-    crowd() if sys.argv[1:] == ["crowd"] else main()
+    {"crowd": crowd, "look": look}.get(sys.argv[1] if sys.argv[1:] else "", main)()

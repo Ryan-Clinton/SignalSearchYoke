@@ -659,3 +659,23 @@ a star measured badly does not count as odd. Read after, not a test fixed first.
 
 None of these has been checked yet: they go through the usual steps (neighbours, the surveys, periods, TESS) as the first list made by a
 way other than the search's rules. A random crowd of 4,793 is small; the next draw is tens of thousands.
+
+**The larger crowd (24 December 2026, the same day).** A second random draw, made the same way (`gaia_second_way.py crowd`, 2,000 random
+stars and their block neighbours), brought the crowd to 44,405 and the forest was fitted again on it. The fades read as before: all
+150 not explained above the crowd's median (median matched rank 0.804), below the 257 repeating
+(0.847; AUC 0.365). With nine times the crowd, its oddest 100 are a far smaller share of it, and only
+10 of them are of no known kind; of the 29 from the smaller crowd, only 916056536430585088 is among them again, so the first list was
+mostly the small crowd's noise. These 10 replace it as the list to check:
+
+| Star | median G | measurements | amplitude (mag) | matched rank |
+|---|---|---|---|---|
+| 573923770956361728 | 13.01 | 40 | 0.866 | 0.9994 |
+| 1871274060681540096 | 13.77 | 81 | 0.771 | 0.999 |
+| 1960475003798272000 | 13.81 | 80 | 0.786 | 0.9986 |
+| 1926486865997401600 | 12.96 | 46 | 0.882 | 0.9984 |
+| 4534593387001176320 | 13.61 | 31 | 0.54 | 0.9984 |
+| 391565330788700160 | 13.85 | 82 | 0.613 | 0.9983 |
+| 2204756491439045120 | 12.46 | 89 | 0.568 | 0.9983 |
+| 4535572845693737984 | 12.9 | 96 | 1.112 | 0.9982 |
+| 1672067297030434432 | 13.07 | 54 | 0.714 | 0.9977 |
+| 916056536430585088 | 13.98 | 44 | 0.668 | 0.9977 |
