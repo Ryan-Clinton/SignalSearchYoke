@@ -679,3 +679,11 @@ mostly the small crowd's noise. These 10 replace it as the list to check:
 | 4535572845693737984 | 12.9 | 96 | 1.112 | 0.9982 |
 | 1672067297030434432 | 13.07 | 54 | 0.714 | 0.9977 |
 | 916056536430585088 | 13.98 | 44 | 0.668 | 0.9977 |
+
+**The ten, in ASAS-SN and ZTF (24 December 2026, the same day): none is real.** `gaia_second_way.py look` read each in both surveys.
+Gaia gives them swings of 0.54 to 1.112 mag; ZTF, with 51 to 6,194 measurements each, sees all 10 steady, from the 5th to the 95th
+percentile within 0.035 to 0.062 mag (ASAS-SN has only one of them, as steady). 8 of the ten show two peaks in Gaia's own images
+(ipd_frac_multi_peak 37 to 54 per cent): Gaia measures a close pair as one star and its G jumps as the scans cross the pair. So the forest,
+fitted on every star, finds Gaia's own artefacts first, as the search's rules found them first before the guard. The crowd is now limited
+to the stars the search itself would take (single in Gaia's images, not blended), and the forest fitted again; the runs on every star are
+kept as second_way_all_stars.json and look_all_stars.json.

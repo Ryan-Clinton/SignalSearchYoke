@@ -10,6 +10,10 @@ files) and a second draw made the same way (`crowd`, DRAWN random stars), chosen
 against its errors, time structure, a periodogram) and three of its colours; an isolation forest (coniferest 0.2.5, 1,000 trees, five
 seeds) is fitted on the crowd alone, so it learns nothing of what the rules prefer.
 
+Only stars the search itself would take are in the crowd: single in Gaia's images and not blended. The first runs kept every star, and
+the crowd's oddest of no known kind were then stars swinging by half a magnitude or more in Gaia that ZTF saw steady to 0.05 mag, most of
+them with two peaks in Gaia's images (look.json, 24 December 2026).
+
 A score from a forest finds first the stars hardest to measure. So each star's score is put as its rank among the crowd's stars of like
 brightness and number of measurements (MATCH cells of G and of visits): near 1, odder than nearly all stars measured as well as it. Then:
 
@@ -46,6 +50,16 @@ def read(paths):
             if len(k) >= LEAST:
                 out[int(i)] = (cols["g_obs_time"][k], cols["g_mag"][k], 1.0857 / cols["g_flux_over_error"][k], cols["bp_mag"][k], cols["rp_mag"][k])
     return out
+
+
+def alone():
+    """The source_ids of the northern stars the search itself would take: single in Gaia's images and not blended (gaia_fades.py's rule).
+    A star Gaia sees two peaks in swings in its G as the scans cross the pair; with it in the crowd, the oddest were those (24 Dec 2026)."""
+    import gaia_everyone as every
+    every.northern()
+    t = every.table("source")
+    k = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
+    return {int(i) for i in t["source_id"][k]}
 
 
 def measures(curves):
@@ -114,6 +128,9 @@ def main():
     crowd = read(sorted(glob.glob(str(HERE / "inject" / "curves" / "*.parquet"))) + sorted(glob.glob(str(OUT / "crowd" / "curves" / "*.parquet"))))
     fades = read(sorted(glob.glob(str(HERE / "fades" / "curves" / "*.parquet"))))
     crowd = {i: c for i, c in crowd.items() if i not in fades}
+    drawn = len(crowd)
+    sound = alone()
+    crowd = {i: c for i, c in crowd.items() if i in sound}
     ci, cx, names, ce = measures(crowd)
     fi, fx, _, fe = measures(fades)
     middle = np.nanmedian(cx, axis=0)
@@ -135,7 +152,7 @@ def main():
         by.setdefault(grade.get(int(i), "listed, not graded"), []).append(float(r))
     ne, rep = np.array(by.get("not explained", [])), np.array(by.get("repeating", []))
     odd = np.argsort(-crank)[:TOP]
-    out = {"crowd": len(ci), "fades scored": len(fi), "measures": names,
+    out = {"crowd drawn": drawn, "crowd": len(ci), "fades scored": len(fi), "measures": names,
            "fades by grade, median matched rank": {g: [len(v), round(float(np.median(v)), 3)] for g, v in sorted(by.items(), key=lambda a: -len(a[1]))},
            "not explained above repeating, matched (AUC)": auc(ne, rep),
            "not explained above the crowd, matched (share over 0.5)": round(float((ne > 0.5).mean()), 3) if len(ne) else None,
