@@ -1,6 +1,7 @@
 """A second way to find odd stars, beside the search's own rules (S24, looked at after, not a test fixed first).
 
-    python tools/gaia_second_way.py       data/analysis/gaia_overlap/second_way/second_way.json, features.parquet, and a summary
+    python tools/gaia_second_way.py crowd     a larger random crowd: DRAWN more random stars, read as gaia_inject.py reads its own (second_way/crowd/)
+    python tools/gaia_second_way.py           data/analysis/gaia_overlap/second_way/second_way.json, features.parquet, and a summary
 
 The search's rules choose its stars; every outside ranking tried so far was run only on those (docs/outside-tools.md). Here the crowd is
 the 4,799 northern stars of gaia_inject.py's random draw (240 random stars and up to 19 neighbours each from the same block of DR4's bulk
@@ -24,6 +25,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent.parent / "data" / "analysis" / "gaia_overlap"
 OUT = HERE / "second_way"
 TREES, SEEDS, LEAST, TOP = 1000, 5, 20, 100
+DRAWN, SEED = 2000, 20261224          # the larger crowd: random stars drawn (each with up to 19 neighbours from its block), and its seed
 G_CELLS, VISIT_CELLS = 5, 3          # MATCH: quantile cells of the crowd's median G and of its number of measurements
 
 
@@ -108,7 +110,7 @@ def auc(pos, neg):
 def main():
     from coniferest.isoforest import IsolationForest
     OUT.mkdir(parents=True, exist_ok=True)
-    crowd = read(sorted(glob.glob(str(HERE / "inject" / "curves" / "*.parquet"))))
+    crowd = read(sorted(glob.glob(str(HERE / "inject" / "curves" / "*.parquet"))) + sorted(glob.glob(str(OUT / "crowd" / "curves" / "*.parquet"))))
     fades = read(sorted(glob.glob(str(HERE / "fades" / "curves" / "*.parquet"))))
     crowd = {i: c for i, c in crowd.items() if i not in fades}
     ci, cx, names, ce = measures(crowd)
@@ -149,5 +151,13 @@ def main():
         print(r)
 
 
+def crowd():
+    """gaia_inject.py's random draw, DRAWN stars with its seed, into second_way/crowd/curves."""
+    import gaia_inject
+    gaia_inject.HERE, gaia_inject.DRAWN = OUT / "crowd", DRAWN
+    gaia_inject.sample(SEED)
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    crowd() if sys.argv[1:] == ["crowd"] else main()
