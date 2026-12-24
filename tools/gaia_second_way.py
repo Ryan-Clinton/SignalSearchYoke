@@ -35,16 +35,21 @@ G_CELLS, VISIT_CELLS = 5, 3          # MATCH: quantile cells of the crowd's medi
 
 
 def read(paths):
-    """{source_id: (times, G, G's error, BP, RP)} of each star in the parquet files, sound measurements only."""
+    """{source_id: (times, G, G's error, BP, RP)} of each star in the parquet files, the measurements the search itself keeps: off BAD_DAYS,
+    on MIN_CCDS detectors or more, and sound (gaia_curves.py). Without this the crowd's oddest were Gaia's bad single visits (24 Dec 2026)."""
     import pyarrow.parquet as pq
+
+    from gaia_curves import BAD_DAYS, sound
     out = {}
     for f in paths:
         t = pq.read_table(f)
         ids = t["source_id"].to_numpy()
-        cols = {c: t[c].to_numpy(zero_copy_only=False).astype(float) for c in ("g_obs_time", "g_mag", "g_flux_over_error", "bp_mag", "rp_mag")}
+        cols = {c: t[c].to_numpy(zero_copy_only=False).astype(float) for c in ("g_obs_time", "g_mag", "g_n_obs", "g_flux_over_error", "bp_mag", "rp_mag")}
+        day = cols["g_obs_time"]
         for i in np.unique(ids):
-            k = (ids == i) & np.isfinite(cols["g_obs_time"] + cols["g_mag"] + cols["g_flux_over_error"]) & (cols["g_flux_over_error"] > 0)
+            k = (ids == i) & np.isfinite(day + cols["g_mag"] + cols["g_flux_over_error"]) & (cols["g_flux_over_error"] > 0) & ~((day >= BAD_DAYS[0]) & (day <= BAD_DAYS[1]))
             k = np.flatnonzero(k)
+            k = k[sound(cols["g_mag"][k], cols["g_n_obs"][k], cols["g_flux_over_error"][k])] if len(k) else k
             k = k[np.argsort(cols["g_obs_time"][k])]
             k = k[np.r_[True, np.diff(cols["g_obs_time"][k]) > 0]] if len(k) else k
             if len(k) >= LEAST:

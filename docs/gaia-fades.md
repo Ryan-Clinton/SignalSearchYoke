@@ -608,6 +608,10 @@ The 35 put through the checks of the 529 (24 December 2026):
   is near where Gaia's detectors fill). So of the 2,513 the guard had set aside, the one fade that survives every check is the dipper that
   showed the loss, found again; the guard cost the search that star and, by these checks, few or none besides among stars like it.
 
+  *Correction, 24 December 2026.* The stars a survey had not answered were asked again (`gaia_guard.py periods`). ASAS-SN has no star matched
+  to one of them and no usable measurements of three, so they stay without it. 4514056777550675840 now shows a period of 27.88 days in the
+  surveys and is repeating, not possible: 10 repeating, 2 one survey, 6 possible; the 17 not explained are unchanged.
+
 In the first period run the surveys were not asked (the environment lacked pandas), and a fault in gaia_fades_period.py then gave the
 stars asked again their search made without the surveys; put right (81ed014), the run kept as periods_without_surveys.json.
 
@@ -687,3 +691,10 @@ percentile within 0.035 to 0.062 mag (ASAS-SN has only one of them, as steady). 
 fitted on every star, finds Gaia's own artefacts first, as the search's rules found them first before the guard. The crowd is now limited
 to the stars the search itself would take (single in Gaia's images, not blended), and the forest fitted again; the runs on every star are
 kept as second_way_all_stars.json and look_all_stars.json.
+
+**On single, unblended stars only (the same day).** The crowd then holds 28,698 stars; the fades read as before (not explained above
+repeating, AUC 0.358), and 19 of the crowd's oddest 100 are of no known kind. They are as the ten: Gaia's swings of 0.409 to 2.307 mag,
+steady in ZTF (17 stars, within 0.035 to 0.09 mag) and in ASAS-SN (14, within 0.054 to 0.188 mag), the surveys' best periods near one
+day and half a day, their own sampling. The forest was reading curves that kept every visit; the search drops the visits on too few
+detectors, on the bad days and with an error far from the star's usual (gaia_curves.py's `sound`). The crowd's curves are now read the
+same way and the forest fitted again; this run is kept as second_way_single_unfiltered.json and look_single_unfiltered.json.
