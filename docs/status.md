@@ -1,6 +1,6 @@
 # Where things stand: stellar anomaly grades and follow-up observations
 
-Written by `tools/status.py` on 23 December 2026, 20:44 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
+Written by `tools/status.py` on 24 December 2026, 06:49 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
 
 ## Gaia stars with a confirmed fade and no known reason
 
@@ -66,7 +66,7 @@ From the shared folder's `requests/` and `results/`. A request is a suggestion: 
 | 1983808186729549696 | open | 2027-03-04 17:00: shallow eclipse, night of 2027-03-04 | 17 | 0 of 6 | 20 Dec 2026: good, does not count (5.9 of the 18 good minutes needed; by here) |
 | 2001993868526631680 | open | 2026-12-31 09:25: shallow eclipse | 19 | 0 of 2 | none |
 | 2179905157832275200 | open | 2027-01-02 19:19: eclipse, 0.14 mag | 8 | 0 of 3 | none |
-| 237913154949424640 | open | 2026-12-23 20:52: deeper eclipse, 0.64 mag | 59 | 0 of 3 | none |
+| 237913154949424640 | open | 2026-12-26 13:09: shallower eclipse, 0.62 mag | 58 | 0 of 3 | none |
 | 370895959591587712 | open | 2027-06-19 02:38: eclipse, 2027-06-19 to 2027-06-20 (middle 2027-06-20 01:02Z +- 5 h) | 2 | 0 of 3 | none |
 | 458026719880692096 | open | 2026-12-21 17:00: monitoring, week from 2026-12-21: one short set on any clear night | 17 | 0 of 1 | none |
 | 469659419765261312 | open | 2027-01-08 17:00: eclipse, night of 2027-01-08 | 18 | 0 of 5 | 20 Dec 2026: good, does not count (13.3 of the 18 good minutes needed; by here) |
@@ -80,7 +80,7 @@ From the shared folder's `requests/` and `results/`. A request is a suggestion: 
 
 ## What this page was made from
 
-This repository's code at 1d77439 2026-12-23; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
+This repository's code at 47fbb1d 2026-12-24; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
 
 | Record | Checksum (SHA-256, first 16) | Last changed (UTC) |
 |---|---|---|

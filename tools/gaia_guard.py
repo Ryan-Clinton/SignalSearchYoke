@@ -2,13 +2,26 @@
 
     python tools/gaia_guard.py list       the stars: single, not blended, no kind from Gaia, not in VSX, G down DEEP or more, fading score 0
     python tools/gaia_guard.py curves     every Gaia measurement of them (as gaia_fades.py curves)
-    python tools/gaia_guard.py rank       what each did, as gaia_fades.py rank: a fade counts only where BP and RP were faint at the same visit
+    python tools/gaia_guard.py rank       what each did, as gaia_fades.py rank (its first pass: BP and RP merely below their medians)
+    python tools/gaia_guard.py colours    each faint G visit judged in BP and RP on their own scatter, without the summaries' limits: guard/colours.json
 
 gaia_everyone.light_measures scores a fade 0 when BP or RP moved by less than COLOURS of what G did, read from the summaries of each band
 (their brightest, faintest and spread). Those summaries can leave out a band's deepest points: Tzanidakis and others' dipper
 2082534881979041280 was 3.5 to 4.2 mag faint in G, BP and RP on six passes in 2018 and scored 0 (docs/gaia-fades.md). Here the same stars
 are read visit by visit, with gaia_fades.py's own rules, so a fade is kept only where all three bands were faint together; the close-double
 checks of gaia_fades.py (two levels following the scan angle) still apply. Records go to fades/guard/.
+
+`colours` reads the measurements without gaia_fades.py's limit to the summaries' faintest and brightest G (which would bring the summaries
+back in), keeping only those on MIN_CCDS detectors or more, outside the days of Gaia's known fault, and with a flux error no worse than
+LOOSE times the star's usual one unless the departure is that large itself (gaia_curves.sound; the files hold no other mark of Gaia's).
+Each visit whose G is faint by the bar of gaia_fades.told is then judged in each colour on that colour's own robust scatter: support
+(faint by SIGNIFICANT spreads and 0.02 mag), against (bright by as many), consistent (between), or missing. A star's colours are
+"supported" with two or more visits where both colours support it, "against" where most faint visits have a colour against, and otherwise
+"inconclusive".
+
+Stars of known kind are kept too, marked: BENCHMARK (the dipper that showed the loss, which VSX and Gaia's class would drop) always, so
+that the re-check shows it can find what it was built for. Stars that VSX lists or Gaia classes, the stars with no score, those with a
+lowered but not zero score, fades shallower than DEEP, blended stars and the south are left for later (docs/next-work.md, S19).
 """
 import json
 import sys
@@ -19,6 +32,8 @@ import numpy as np
 import gaia_everyone as every
 import gaia_fades as fades
 
+SIGNIFICANT = 3.0   # robust spreads of a colour for its support
+BENCHMARK = ["2082534881979041280"]
 DEEP = 0.3          # magnitudes in G: far beyond any close double's usual jump of a few hundredths, and what the dipper search counted
 fades.HERE = every.OUT / "fades" / "guard"
 
@@ -37,6 +52,9 @@ def choose():
     listed = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
     count = {"scored 0, G down 0.3 mag or more, single, no kind from Gaia": len(k), "not in VSX": sum(int(i) not in listed for i in s["source_id"][k])}
     k = [x for x in k if int(s["source_id"][x]) not in listed]
+    at = {str(i): x for x, i in enumerate(s["source_id"])}
+    k += [at[b] for b in BENCHMARK if b in at and at[b] not in k]
+    count["with the benchmark"] = len(k)
     print(count, flush=True)
     fades.HERE.mkdir(parents=True, exist_ok=True)
     (fades.HERE / "list.json").write_text(json.dumps({"count": count, "stars": [
@@ -54,6 +72,46 @@ def curves():
             print(f"  the file server dropped the line ({type(e).__name__}); begun again in {wait} s", flush=True)
             time.sleep(wait)
     fades.curves()
+
+
+def colours():
+    from gaia_curves import BAD_DAYS, MIN_CCDS, sound
+    import pyarrow.parquet as pq
+    out, tally = {}, {}
+    for x in fades.stars():
+        path = fades.HERE / "curves" / f"{x['source_id']}.parquet"
+        if not path.exists():
+            continue
+        t = pq.read_table(path)
+        day, g, ccds, over, bp, rp = (t[c].to_numpy(zero_copy_only=False).astype(float) for c in fades.COLUMNS)
+        k = np.flatnonzero(np.isfinite(day + g + over) & ~((day >= BAD_DAYS[0]) & (day <= BAD_DAYS[1])) & (ccds >= MIN_CCDS))
+        k = k[sound(g[k], ccds[k], over[k])] if len(k) else k
+        k = k[np.argsort(day[k])]
+        if len(k) < 5:
+            continue
+        day, g, bp, rp = day[k], g[k], bp[k], rp[k]
+        bar = max(5 * max(x["typical"], every.FLOOR), 0.02)
+        faint = np.flatnonzero(g - np.nanmedian(g) >= bar)
+        verdict = {}
+        for name, band in (("bp", bp), ("rp", rp)):
+            off = band - np.nanmedian(band)
+            spread = 1.4826 * np.nanmedian(np.abs(off - np.nanmedian(off)))
+            least = max(SIGNIFICANT * max(spread, every.FLOOR), 0.02)
+            verdict[name] = np.where(~np.isfinite(off), "missing", np.where(off >= least, "support", np.where(off <= -least, "against", "consistent")))
+        both = [int(i) for i in faint if verdict["bp"][i] == verdict["rp"][i] == "support"]
+        against = [int(i) for i in faint if "against" in (verdict["bp"][i], verdict["rp"][i])]
+        level = "no faint visit" if not len(faint) else "supported" if len(both) >= 2 else "against" if len(against) > len(faint) / 2 else "inconclusive"
+        tally[level] = tally.get(level, 0) + 1
+        out[x["source_id"]] = {"colours": level, "faint visits": len(faint), "both colours support": len(both), "a colour against": len(against),
+                               "missing a colour": sum("missing" in (verdict["bp"][i], verdict["rp"][i]) for i in faint),
+                               "deepest": round(float((g - np.nanmedian(g)).max()), 3), "benchmark": x["source_id"] in BENCHMARK,
+                               "both colours on": [round(float(day[i] + fades.GAIA_MJD), 3) for i in both][:20]}
+    (fades.HERE / "colours.json").write_text(json.dumps({"count": tally, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    print(tally)
+    for b in BENCHMARK:
+        print("benchmark", b, out.get(b, "not read"))
+    for s, v in sorted(out.items(), key=lambda a: -a[1]["both colours support"])[:30]:
+        print(s, v["colours"], v["faint visits"], v["both colours support"], v["deepest"])
 
 
 ASKED = fades.swings
@@ -80,4 +138,4 @@ def swings(star):
 fades.swings = swings
 
 if __name__ == "__main__":
-    {"list": choose, "curves": curves, "rank": fades.rank}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()

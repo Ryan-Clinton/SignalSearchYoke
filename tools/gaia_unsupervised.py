@@ -163,10 +163,10 @@ def chart():
         tz = (latent([tabby], model)[0] - mid) / spread if tabby else None
         from_tabby = np.sqrt(((z - tz) ** 2).sum(1)) if tabby else None
         for i in np.argsort(-alone)[:TOP]:
-            new.append({"source_id": ref[i]["source_id"], "model": model, "why": "alone", "share less alone": round(float(np.searchsorted(order, alone[i]) / len(order)), 5)})
+            new.append({"source_id": ref[i]["source_id"], "model": model, "why": "alone", "share less alone": round(float(np.searchsorted(order, alone[i]) / len(order)), 5), "from Tabby's star": ""})
         if tabby:
             for i in np.argsort(from_tabby)[:TOP // 2]:
-                new.append({"source_id": ref[i]["source_id"], "model": model, "why": "near Tabby's star", "share less alone": round(float(from_tabby[i]), 3)})
+                new.append({"source_id": ref[i]["source_id"], "model": model, "why": "near Tabby's star", "share less alone": round(float(np.searchsorted(order, alone[i]) / len(order)), 5), "from Tabby's star": round(float(from_tabby[i]), 3)})
         here = [r for r in mine if r["model_name"] == model]
         if not here:
             continue
@@ -186,7 +186,7 @@ def chart():
             out["stars"][r["source_id"]] = row
     (HERE / "map.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     with open(HERE / "sample_alone.csv", "w", encoding="utf-8", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["source_id", "model", "why", "share less alone"])
+        w = csv.DictWriter(f, fieldnames=["source_id", "model", "why", "share less alone", "from Tabby's star"])
         w.writeheader()
         w.writerows(new)
     stars = out["stars"]

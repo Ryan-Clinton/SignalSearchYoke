@@ -16,7 +16,7 @@ Repository = "https://github.com/Ryan-Clinton/SignalSearchYoke"
 
 [tool.ruff]
 line-length = 120
-extend-exclude = ["data"]
+extend-exclude = ["data", "benchmarks/outside"]     # the outside-tool reviews, kept as run
 
 [tool.ruff.lint]
 select = ["E9", "F"]

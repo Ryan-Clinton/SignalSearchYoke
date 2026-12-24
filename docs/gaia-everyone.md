@@ -470,4 +470,4 @@ and GAMS (arXiv:2612.15890, 4,237,595 systems, with a public TAP service). Read 
   97.5 to 99.6 days, both shown above to swing far less than a dark companion needs) sits on that pile. Its orbit is doubtful until a ground
   velocity measures the swing a dark companion needs (about 57 km/s).
 - **6109325588241559296**: gaiamock gives 1548.5 plus or minus 34.7 d against DR4's 1555.5 plus or minus 37, every flag clear, jackknife 32 of
-  32: sound. **1972169512563266560**: no orbit within DR4's years, as DR4's acceleration solution says.
+  32: reproduced by the same pipeline OpenOrbit uses, so a check of the fit, not an independent one. **1972169512563266560**: no orbit within DR4's years, as DR4's acceleration solution says.
