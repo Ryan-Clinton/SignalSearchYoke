@@ -31,7 +31,7 @@ KEEP = ["sample", "flag", "bh_search", "bh_solid", "period_days", "sigma_period_
         "jack_frac", "scan_angle_pass", "runner_up_period", "long_period_flag", "ecl_lat", "phot_g_mean_mag"]
 GAMS_COLUMNS = "source_id, nss_solution_type, period, significance, m1, q_min, p_ms, p_tr, status"
 POLE, SHORT, LONG = 60.0, 89.0, 100.0
-AGREE = 0.02                    # periods within 2% are one orbit
+AGREE = 3.0                     # periods within 3 of their joint errors are one orbit
 session = requests.Session()
 
 
@@ -107,9 +107,24 @@ def gams(ids):
     return out
 
 
-def dr4_period(rows):
-    """The period of DR4's astrometric orbit for a star (rows as named_nss.json keeps them: [table, row] pairs), or None."""
-    return next((float(r["period"]) for t, r in rows if t == "nss_two_body_orbit" and r.get("period") and ("Orbital" in r["solution_type"] or r["solution_type"] == "AstroSpectroSB1")), None)
+def dr4_orbit(rows):
+    """(period, its error) of DR4's astrometric orbit for a star (rows as named_nss.json keeps them: [table, row] pairs), or (None, None)."""
+    return next(((float(r["period"]), float(r["period_error"] or 0)) for t, r in rows if t == "nss_two_body_orbit" and r.get("period")
+                 and ("Orbital" in r["solution_type"] or r["solution_type"] == "AstroSpectroSB1")), (None, None))
+
+
+def ecliptic_latitudes(ids):
+    """{source_id: ecliptic latitude} from Gaia DR4's positions, for the stars OpenOrbit does not give one."""
+    from astropy import units
+    from astropy.coordinates import BarycentricTrueEcliptic, SkyCoord
+
+    from gaia_ground import ask
+    out = {}
+    for k in range(0, len(ids), 200):
+        for r in ask(f"SELECT source_id, ra, dec FROM gaiadr4.gaia_source WHERE source_id IN ({', '.join(ids[k:k + 200])})"):
+            c = SkyCoord(float(r["ra"]) * units.deg, float(r["dec"]) * units.deg).transform_to(BarycentricTrueEcliptic())
+            out[r["source_id"]] = float(c.lat.deg)
+    return out
 
 
 def main():
@@ -119,21 +134,24 @@ def main():
     with ThreadPoolExecutor(6) as pool:
         oo = dict(zip(ids, pool.map(lambda s: table.find(int(s)), ids)))
     gm = gams(ids)
+    lacking = [s for s in ids if not (oo[s] or {}).get("ecl_lat") and SHORT <= (dr4_orbit(nss.get(s, []))[0] or 0) <= LONG]
+    latitude = ecliptic_latitudes(lacking) if lacking else {}
     stars, count = {}, {"named": len(ids), "in OpenOrbit": 0, "in GAMS": len(gm), "DR4 orbits": 0, "both, periods agree": 0,
                         "both, periods differ": 0, "DR4 only": 0, "OpenOrbit only": 0, "near a pole, 89 to 100 days": 0}
     for s in ids:
-        mine, theirs = dr4_period(nss.get(s, [])), oo[s]
+        (mine, error), theirs = dr4_orbit(nss.get(s, [])), oo[s]
         p = theirs and theirs.get("period_days")
         count["in OpenOrbit"] += bool(theirs)
         count["DR4 orbits"] += mine is not None
         if mine and p:
-            count["both, periods agree" if abs(p - mine) <= AGREE * mine else "both, periods differ"] += 1
+            joint = (error ** 2 + (theirs.get("sigma_period_days") or 0) ** 2) ** 0.5
+            count["both, periods agree" if abs(p - mine) <= AGREE * max(joint, 1e-6) else "both, periods differ"] += 1
         elif mine:
             count["DR4 only"] += 1
         elif p:
             count["OpenOrbit only"] += 1
         period = mine or p
-        lat = theirs.get("ecl_lat") if theirs else None
+        lat = (theirs or {}).get("ecl_lat") or latitude.get(s)
         pole = bool(period and lat is not None and SHORT <= period <= LONG and abs(lat) >= POLE)
         count["near a pole, 89 to 100 days"] += pole
         if mine or theirs or s in gm:
