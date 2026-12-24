@@ -59,6 +59,7 @@ class OpenOrbit:
         columns = fits.ColDefs([fits.Column(name=self.header[f"TTYPE{i}"], format=self.header[f"TFORM{i}"]) for i in range(1, self.header["TFIELDS"] + 1)])
         self.dtype = fits.BinTableHDU.from_columns(columns, nrows=1).data.dtype.newbyteorder(">")
         self.offset = self.dtype.fields["source_id"][1]
+        self.logical = {self.header[f"TTYPE{i}"] for i in range(1, self.header["TFIELDS"] + 1) if self.header[f"TFORM{i}"].endswith("L")}
         self.marks = np.linspace(0, self.rows - 1, 512).astype(int)
         with ThreadPoolExecutor(6) as pool:
             self.ids = list(pool.map(self.id_at, self.marks))
@@ -70,7 +71,7 @@ class OpenOrbit:
     def row(self, i):
         raw = piece(self.start + i * self.width, self.start + (i + 1) * self.width)
         r = np.frombuffer(raw, dtype=self.dtype)[0]
-        return {k: clean(r[k]) for k in KEEP if k in self.dtype.names}
+        return {k: (chr(r[k]) == "T") if k in self.logical else clean(r[k]) for k in KEEP if k in self.dtype.names}     # FITS logicals are the bytes T and F
 
     def find(self, source_id):
         j = int(np.searchsorted(self.ids, source_id))

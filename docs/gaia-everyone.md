@@ -471,3 +471,48 @@ and GAMS (arXiv:2612.15890, 4,237,595 systems, with a public TAP service). Read 
   velocity measures the swing a dark companion needs (about 57 km/s).
 - **6109325588241559296**: gaiamock gives 1548.5 plus or minus 34.7 d against DR4's 1555.5 plus or minus 37, every flag clear, jackknife 32 of
   32: reproduced by the same pipeline OpenOrbit uses, so a check of the fit, not an independent one. **1972169512563266560**: no orbit within DR4's years, as DR4's acceleration solution says.
+
+### The named stars against OpenOrbit and GAMS, all of them (24 December 2026)
+
+tools/gaia_open_orbits.py read OpenOrbit's and GAMS's rows for the 381 stars these docs name (open_orbits.json): 122 in OpenOrbit, 138 in
+GAMS. Of the 110 with a DR4 orbit, 95 are in OpenOrbit and all 95 agree within three of their joint errors (a flat 2% bar had called 15 long
+orbits, beyond DR4's span, different); 15 DR4 orbits are not in OpenOrbit. Three stars have a DR4 orbit of 89 to 100 days beyond 60 degrees
+of ecliptic latitude, on the pile Gaia's scanning may make: 1635836292952239104, 2228172687493835392 and 2254761318192990592. Among the named
+stars OpenOrbit calls only 4254464831022874240 a solid black-hole candidate (83.68 d, mass function 7.13 Suns, the jackknife and the
+scan-angle test passed).
+
+27 named stars have an OpenOrbit orbit and no DR4 orbit at all, by the light centre's swing over its error:
+
+| Star | OpenOrbit period (d) | a0 over its error | mass function (Suns) | OpenOrbit's flag | grade among the 529 |
+|---|---|---|---|---|---|
+| 5846023026176434176 | 506.5 | 147.2 | 0.281 | ok |  |
+| 2695544118037203328 | 627.8 | 86.2 | 0.199 | ok |  |
+| 1856281944758569344 | 962.9 | 85.0 | 0.024 | ok |  |
+| 2072557329368463616 | 852.0 | 78.6 | 0.026 | ok |  |
+| 999329630107395200 | 813.8 | 77.8 | 0.092 | ok |  |
+| 2181616341523879296 | 1274.3 | 65.1 | 0.016 | ok |  |
+| 959866920838036096 | 460.8 | 63.1 | 0.065 | ok |  |
+| 5828427167959562752 | 1018.2 | 61.4 | 0.018 | ok |  |
+| 5692905453520018816 | 1002.1 | 54.3 | 0.023 | ok |  |
+| 4734404577084153728 | 276.8 | 54.2 | 0.071 | ok |  |
+| 1981275049389921280 | 1455.1 | 51.5 | 0.017 | ok |  |
+| 5310112679343233792 | 1343.7 | 51.3 | 0.025 | ok |  |
+| 4585481774421353984 | 591.2 | 43.5 | 0.046 | ok | repeating |
+| 5714116987015726464 | 1175.1 | 42.9 | 0.014 | ok |  |
+| 5613548442298911616 | 1155.6 | 30.7 | 0.038 | ok |  |
+| 2026846232944868480 | 148.8 | 29.4 | 0.423 | ok |  |
+| 54679537883033984 | 2070.7 | 24.3 | 0.025 | ok |  |
+| 5341827164546291328 | 2612.7 | 22.3 | 0.027 | ok |  |
+| 4516619051963628800 | 405.8 | 18.3 | 1.338 | ok |  |
+| 1849814484218600320 | 448.5 | 15.7 | 0.078 | ok | repeating |
+| 4280178967687009536 | 959.5 | 12.5 | 0.000 | ok |  |
+| 511561739182662400 | 1756.0 | 12.1 | 0.001 | suspicious | not explained |
+| 432922468533228288 | 630.2 | 11.4 | 0.240 | ok | repeating |
+| 2180487143082696448 | 2864.7 | 8.5 | 0.008 | ok |  |
+| 1937334647716848512 | 2977.5 | 7.3 | 0.463 | ok |  |
+| 1972254518558874880 | 82.9 | 7.2 | 0.090 | ok | repeating |
+| 204904785092921216 | 1675.0 | 6.0 | 0.013 | suspicious |  |
+
+Some are among the strongest astrometric signals here (5846023026176434176 at 147 errors, 2695544118037203328 at 86, which gaia-periods
+1.0 lists for its TESS period, and 5828427167959562752 at 61, the triple of S6), so DR4 setting them aside is itself to be understood
+before either catalogue's orbit is used: a refit by the same pipeline would only give OpenOrbit's answer back.
