@@ -2,6 +2,8 @@
 
     python tools/gaia_second_way.py crowd     a larger random crowd: DRAWN more random stars, read as gaia_inject.py reads its own (second_way/crowd/)
     python tools/gaia_second_way.py           data/analysis/gaia_overlap/second_way/second_way.json, features.parquet, and a summary
+    python tools/gaia_second_way.py plant     made-up dips, fades and eclipses (gaia_inject.py's) put into HOSTS of the crowd's curves: the share
+                                              the second way would put among its oddest, by kind and depth (plant.json)
     python tools/gaia_second_way.py look      the oddest of no known kind in ASAS-SN and ZTF: each survey's period and swing, and Gaia's signs of a double (look.json)
 
 The search's rules choose its stars; every outside ranking tried so far was run only on those (docs/outside-tools.md). Here the crowd is
@@ -92,6 +94,55 @@ def measures(curves):
     return ids, x, list(ext.names) + ["bp_ipr02", "rp_ipr02", "bp_rp_corr"], extra
 
 
+def odd(forests, x):
+    """The forests' mean score, higher for odder (coniferest's is lower for odder)."""
+    return -np.mean([f.score_samples(x) for f in forests], axis=0)
+
+
+def the_crowd():
+    """The crowd's curves, single unblended stars only, and the fades' (which are left out of the crowd)."""
+    crowd = read(sorted(glob.glob(str(HERE / "inject" / "curves" / "*.parquet"))) + sorted(glob.glob(str(OUT / "crowd" / "curves" / "*.parquet"))))
+    fades = read(sorted(glob.glob(str(HERE / "fades" / "curves" / "*.parquet"))))
+    sound = alone()
+    return {i: c for i, c in crowd.items() if i not in fades and i in sound}, fades
+
+
+HOSTS, DEPTHS = 1000, (0.1, 0.3, 1.0)        # crowd stars given a made-up event, and its depths in G (mag)
+
+
+def plant(seed=11):
+    """The share of made-up events the second way would list: its matched rank at least that of the TOP-th colour-backed crowd star (the
+    last on its list), and BP and RP bearing out two faint visits or more. The forest is fitted on the crowd as it is, as in main()."""
+    import gaia_inject
+    from coniferest.isoforest import IsolationForest
+    crowd, _ = the_crowd()
+    ci, cx, _, ce = measures(crowd)
+    middle = np.nanmedian(cx, axis=0)
+    cx = np.where(np.isfinite(cx), cx, middle)
+    forests = [IsolationForest(n_trees=TREES, n_subsamples=256, random_seed=s, n_jobs=4).fit(cx) for s in range(SEEDS)]
+    cs = odd(forests, cx)
+    crank = matched(cs, ce, cs, ce)
+    backed = np.array([colours(crowd[int(i)])["colours"] == "supported" for i in ci])
+    bar = float(np.sort(crank[backed])[::-1][TOP - 1])
+    rng = np.random.default_rng(seed)
+    hosts = rng.choice(ci, HOSTS, replace=False)
+    out = {"hosts": HOSTS, "bar (matched rank)": round(bar, 4), "crowd stars over the bar and colour-backed": TOP, "found": {}}
+    for name, (colour, shape) in gaia_inject.events(rng).items():
+        for depth in DEPTHS:
+            made = {}
+            for h in hosts:
+                tm, g, e, bp, rp = crowd[int(h)]
+                f = shape(tm, tm.min(), tm.max()) * depth
+                made[int(h)] = (tm, g + f * colour["g_fov"], e, bp + f * colour["bp"], rp + f * colour["rp"])
+            mi, mx, _, me = measures(made)
+            mrank = matched(odd(forests, np.where(np.isfinite(mx), mx, middle)), me, cs, ce)
+            listed = [r >= bar and colours(made[int(i)])["colours"] == "supported" for i, r in zip(mi, mrank)]
+            out["found"].setdefault(name, {})[str(depth)] = {"listed": round(float(np.mean(listed)), 3), "over the bar": round(float(np.mean(mrank >= bar)), 3),
+                                                             "median matched rank": round(float(np.median(mrank)), 3)}
+            print(name, depth, out["found"][name][str(depth)], flush=True)
+    (OUT / "plant.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 def matched(score, extra, crowd_score, crowd_extra):
     """Each star's score as its rank among the crowd's stars in its cell of brightness and of measurements."""
     g_edges = np.quantile(crowd_extra[:, 0], np.linspace(0, 1, G_CELLS + 1)[1:-1])
@@ -141,11 +192,8 @@ def main():
     fi, fx, _, fe = measures(fades)
     middle = np.nanmedian(cx, axis=0)
     cx, fx = (np.where(np.isfinite(x), x, middle) for x in (cx, fx))
-    cs, fs = np.zeros(len(ci)), np.zeros(len(fi))
-    for seed in range(SEEDS):
-        forest = IsolationForest(n_trees=TREES, n_subsamples=256, random_seed=seed, n_jobs=4).fit(cx)
-        cs -= forest.score_samples(cx) / SEEDS                 # coniferest: lower is odder; here higher is odder
-        fs -= forest.score_samples(fx) / SEEDS
+    forests = [IsolationForest(n_trees=TREES, n_subsamples=256, random_seed=seed, n_jobs=4).fit(cx) for seed in range(SEEDS)]
+    cs, fs = odd(forests, cx), odd(forests, fx)
     crank, frank = matched(cs, ce, cs, ce), matched(fs, fe, cs, ce)
     import pyarrow as pa
     import pyarrow.parquet as pq
@@ -158,13 +206,13 @@ def main():
         by.setdefault(grade.get(int(i), "listed, not graded"), []).append(float(r))
     ne, rep = np.array(by.get("not explained", [])), np.array(by.get("repeating", []))
     backed = np.array([colours(crowd[int(i)])["colours"] == "supported" for i in ci])     # BP and RP bear out at least two of its faint visits
-    odd = [k for k in np.argsort(-crank) if backed[k]][:TOP]
+    top = [k for k in np.argsort(-crank) if backed[k]][:TOP]
     out = {"crowd drawn": drawn, "crowd": len(ci), "crowd with faint visits both colours bear out": int(backed.sum()), "fades scored": len(fi), "measures": names,
            "fades by grade, median matched rank": {g: [len(v), round(float(np.median(v)), 3)] for g, v in sorted(by.items(), key=lambda a: -len(a[1]))},
            "not explained above repeating, matched (AUC)": auc(ne, rep),
            "not explained above the crowd, matched (share over 0.5)": round(float((ne > 0.5).mean()), 3) if len(ne) else None,
            "the crowd's oddest": [{"source_id": str(ci[k]), "matched rank": round(float(crank[k]), 4), "score": round(float(cs[k]), 4),
-                                   "median G": round(float(ce[k, 0]), 2), "measurements": int(ce[k, 1]), "amplitude": round(float(cx[k, names.index("amplitude")]), 3)} for k in odd]}
+                                   "median G": round(float(ce[k, 0]), 2), "measurements": int(ce[k, 1]), "amplitude": round(float(cx[k, names.index("amplitude")]), 3)} for k in top]}
     known(out["the crowd's oddest"])
     oddest = out["the crowd's oddest"]
     out["the crowd's oddest, of no known kind"] = sum(not r["VSX"] and not r["Gaia's class"] for r in oddest)
@@ -246,4 +294,4 @@ def crowd():
 
 if __name__ == "__main__":
     import sys
-    {"crowd": crowd, "look": look}.get(sys.argv[1] if sys.argv[1:] else "", main)()
+    {"crowd": crowd, "look": look, "plant": plant}.get(sys.argv[1] if sys.argv[1:] else "", main)()

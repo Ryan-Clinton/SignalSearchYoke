@@ -712,3 +712,30 @@ So the second way has found no new star. What it shows is that a forest on Gaia'
 variables only once the rules the search learned for those faults are applied; and that, so matched, it ranks the not explained
 (AUC 0.351 above repeating) below the eclipsing pairs it finds. Its runs are kept as second_way.json and look.json, with
 the earlier runs beside them.
+
+**Could it find one? Made-up events in the crowd (24 December 2026, the same day).** `gaia_second_way.py plant` put gaia_inject.py's made-up
+events into the real curves of 1,000 random stars of the crowd, at each one's own times, and asked whether the second way would list
+them: a matched rank at least that of the last of its 100 (0.9735) and BP and RP bearing out two faint visits or more. The forest was
+fitted on the crowd as it is. The share listed, by depth in G (the grey dips read as the dusty ones, within two points):
+
+| Made-up event | 0.1 mag | 0.3 mag | 1.0 mag |
+|---|---|---|---|
+| one dip of 0.5 days, dust | 0% | 0% | 2% |
+| one dip of 2 days, dust | 0% | 1% | 3% |
+| one dip of 10 days, dust | 1% | 1% | 11% |
+| one dip of 50 days, dust | 1% | 9% | 65% |
+| one dip of 200 days, dust | 3% | 41% | 99% |
+| 4 dips of 1 to 20 days at random, of random depth up to this, dust | 0% | 1% | 16% |
+| 20 dips of 1 to 20 days at random, of random depth up to this, dust | 1% | 4% | 54% |
+| eclipses every 3 days, each a thirtieth of it long | 1% | 11% | 66% |
+| eclipses every 30 days, each a thirtieth of it long | 1% | 10% | 61% |
+| eclipses every 300 days, each a thirtieth of it long | 2% | 10% | 58% |
+| a steady fade from the first day to the last, dust | 0% | 2% | 5% |
+| one flare of 2 hours | 0% | 0% | 1% |
+
+Untouched, about one star in a hundred would be listed by chance, as the dips of half a day and two days are at every depth: Gaia
+measures a star so seldom that a short dip falls on one visit or none, and one faint visit among 70 does not make a curve odd. The second way
+sees long events, a dip of 50 days or more or many dips, and eclipses, at 0.3 mag and deeper: what a curve's whole shape shows. A steady fade
+is put over the bar (100 per cent at 1 mag) but not listed, since BP and RP are judged against the star's own median and a steady fade has
+few visits far below it. So the two ways see different things: the search's rules are made for the short single fades this cannot see, and
+this sees the long and repeated ones in stars no rule chose. Its runs found none of those of no known kind.
