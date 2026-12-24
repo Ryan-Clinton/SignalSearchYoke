@@ -576,3 +576,29 @@ The benchmark is among the 35: both colours faint on 5 of its 6 faint visits, 4.
 whether the stars beside each dimmed at the same moments, then the surveys and periods as for the 529. In the first pass, gaia_fades.py's
 rule asked only that BP and RP be below their medians, a bar a large G fade with ordinary noise in the colours can pass.
 
+The 35 put through the checks of the 529 (24 December 2026):
+
+- **Neighbours:** of their 103 fades with five or more neighbours measured at the time, none had a fifth of them half as faint
+  (supported/neighbours.json): no fault of Gaia's across the field.
+- **Periods** (gaia_fades_period.py, Gaia with ASAS-SN and ZTF; supported/periods.json): 10 have an eclipse period that the other
+  measurements bear out, so their fades are likely eclipses that come round:
+
+| Star | period (d) |
+|---|---|
+| 213529251221072768 | 437.7 |
+| 402583987785524480 | 14.277 and 314.0 |
+| 441371665639902464 | 6.746 |
+| 1790216040548161536 | 24.700 |
+| 2050083036805826560 | 26.525 |
+| 3056480976186076288 | 21.7 |
+| 3369174008588015232 | 16.709 |
+| 4245468729923874560 | 33.615 |
+| 4318906829590342016 | 5.560 and 366.9 |
+| 4604243565955888768 | 16.320 |
+
+  4318906829590342016's long period, 366.9 days, is close to a year, which a survey's seasons can make. The other 25 have no period
+  found: 1940408160675871616, 990355759799459712, 3740317525792559616, 454659126226032000, 1641864365451197056, 185111853507692800, 549581098917792640, 3370095158811999104, 1802030430434305920, 3695639351835358464, 2082534881979041280, 4489783890113027200, 2007192943638217728, 2872407886289075200, 359580782352684032, 426219983094728320, 522537270412909696, 937699666908899328, 1773823490410491648, 1892906578292796672, 2785935797885990912, 3132166408841348608, 3215294332619608064, 4247816221618319360, 4514056777550675840. For 8 of the 35 one survey did not answer (1892906578292796672, 1940408160675871616, 3056480976186076288, 3215294332619608064, 3370095158811999104, 4489783890113027200, 4514056777550675840, 2082534881979041280); they are asked again on the next run. Still to come
+  for the 25: the grades of gaia_fades_confidence.py (TESS, and the surveys at the fade's own moment), as for the 529.
+
+In the first period run the surveys were not asked (the environment lacked pandas), and a fault in gaia_fades_period.py then gave the
+stars asked again their search made without the surveys; put right (81ed014), the run kept as periods_without_surveys.json.
