@@ -4,6 +4,8 @@
                                          re-check (fades/guard/supported/confidence.json)
     python tools/gaia_elsewhere.py fold  the ZTF objects ALeRCE's light-curve classifiers call periodic or eclipsing (LEAST alerts or more): how far
                                          from the star, ALeRCE's period, and whether its alerts fold at it better than shuffled (fold.json)
+    python tools/gaia_elsewhere.py ned   NED's objects within WITHIN_NED of each not explained star: a galaxy, a radio or X-ray source, an
+                                         infrared source behind or on it (ned.json)
 
 SIMBAD, VizieR's VSX and Gaia's tables there all sit at CDS and fail together (docs/outside-tools.md, AstroMCP). These do not:
 
@@ -29,6 +31,7 @@ from gaia_fades_period import HERE
 WITHIN_TESS, WITHIN_ZTF, WITHIN_SKY = 21.0, 2.0, 10.0      # arcseconds
 EXOFOP = "https://exofop.ipac.caltech.edu/tess/download_{}.php?sort={}&output=csv"
 ALERCE = "https://api.alerce.online/ztf/v1/objects/"
+WITHIN_NED = 5.0                                            # arcseconds
 SKYBOT = "https://ssp.imcce.fr/webservices/skybot/api/conesearch.php"
 GAIA_SITE = "258"
 TRIES = 3
@@ -189,6 +192,36 @@ def fold():
     (HERE / "fold.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+def ned():
+    """NED's objects within WITHIN_NED of each not explained star; NED sits at IPAC, not CDS."""
+    import astropy.units as u
+    from astropy.coordinates import SkyCoord
+    from astroquery.ipac.ned import Ned
+    out = {}
+    for n, (s, x) in enumerate(stars().items(), 1):
+        for attempt in range(TRIES):
+            try:
+                t = Ned.query_region(SkyCoord(x["ra"], x["dec"], unit="deg"), radius=WITHIN_NED * u.arcsec)
+                out[s] = [{"name": str(r["Object Name"]), "type": str(r["Type"]) if "Type" in t.colnames else str(r["Phys Type"]),
+                           "arcsec": round(float(r["Separation"]) * 60, 2), "redshift": None if np.ma.is_masked(r["Redshift (z)"]) else float(r["Redshift (z)"])}
+                          for r in t]
+                break
+            except Exception as e:  # astroquery raises its own kinds for 'nothing there' and for a failed call
+                if "No object found" in str(e) or "no objects" in str(e).lower():
+                    out[s] = []
+                    break
+                out[s] = {"not answered": str(e)[:160]}
+        if n % 20 == 0:
+            print(f"{n} of {len(out)}", flush=True)
+    count = {"stars": len(out), "with a NED object": sum(isinstance(v, list) and bool(v) for v in out.values()),
+             "not answered": sum(isinstance(v, dict) for v in out.values())}
+    (HERE / "ned.json").write_text(json.dumps({"count": count, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    print(count)
+    for s, v in out.items():
+        if isinstance(v, list) and v:
+            print(s, json.dumps(v)[:300])
+
+
 if __name__ == "__main__":
     import sys
-    fold() if sys.argv[1:] == ["fold"] else main()
+    {"fold": fold, "ned": ned}.get((sys.argv[1:] or [""])[0], main)()

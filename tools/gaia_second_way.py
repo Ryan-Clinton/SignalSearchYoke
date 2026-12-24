@@ -266,6 +266,10 @@ def look():
     from gaia_rare import ztf
     d = json.loads((OUT / "second_way.json").read_text(encoding="utf-8"))
     stars = [r for r in d["the crowd's oddest"] if not r["VSX"] and not r["Gaia's class"]]
+    if not stars:
+        (OUT / "look.json").write_text("{}\n", encoding="utf-8")
+        print("the crowd's oddest are all of a known kind; nothing to look at")
+        return
     src = {r["source_id"]: r for r in ask("SELECT source_id, ra, dec, ipd_frac_multi_peak, bp_rp FROM gaiadr4.gaia_source "
                                           "WHERE source_id IN (" + ",".join(r["source_id"] for r in stars) + ")")}
     curves = read(sorted(glob.glob(str(HERE / "inject" / "curves" / "*.parquet"))) + sorted(glob.glob(str(OUT / "crowd" / "curves" / "*.parquet"))))

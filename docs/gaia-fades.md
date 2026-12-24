@@ -788,3 +788,24 @@ The first is a period of a day, the sampling again. The second is the benchmark 
 at 3.076 days only 1.5 per cent better than shuffled, and its deep points are one dipping season in 2018 (MJD 58207 to 58305), down to
 4.9 mag on 29 nights at every phase of the period. ALeRCE's Algol-type class is its classifier reading an irregular season, as
 Tzanidakis and others list it, a dipper. So no star's grade moves on these.
+
+**NED (the same day).** `gaia_elsewhere.py ned` asked NED, at IPAC, for its objects within 5 arcseconds of each of the 167. All answered,
+and every star has one: 162 a WISE source and 26 a 2MASS one, the star's own infrared light, mostly within half an arcsecond. Two are
+matched to BD stars (BD -00 2589 at 0.24 arcseconds for 3695639351835358464, BD +13 2698 at 4.2 for 3740317525792559616, G 10.4 and
+9.2), which are the stars themselves under older names and places. None has a galaxy, a radio or X-ray source or a redshift within 5
+arcseconds. So NED explains no fade and moves no grade.
+
+## The second way on a crowd of 103,116 (24 December 2026)
+
+The crowd was drawn again, 6,000 random blocks of the north (`gaia_second_way.py crowd`, seed 20261224) beside the earlier ones:
+159,190 stars drawn, 103,116 of them single and unblended with 20 sound visits or more, 2,996 with faint visits both colours bear out. The
+forest was fitted on the crowd alone, as before.
+
+- The fades not explained rank below the repeating ones once matched in brightness and visits (AUC 0.343, as 0.351 to 0.375 before);
+  all 150 sit above the crowd's median.
+- The crowd's oddest 100 among the colour-backed are all of a known kind: 96 are in VSX (53 EA, 14 EW, 6 E, 4 EB, 6 SR, 4 M, one each
+  RCB, SRA, ED, MISC), and the other 4 have Gaia's own class S. None is of no known kind, so nothing went to the surveys.
+
+With three and a half times the crowd, the most isolated colour-backed curves are the known eclipses and long-period stars again: no new
+star.
+
