@@ -8,6 +8,10 @@
     python tools/gaia_guard.py periods    for the same stars, whether the fade is an eclipse that comes round (gaia_fades_period.py)
     python tools/gaia_guard.py grade      the rest of the 529's grading for them: dips, events, orbits, colours, repeats, then the grade
 
+    Each step takes a second word for the stars it is about (LOSSES): zero (the default) for the stars scored 0, as above, into fades/guard/;
+    lowered for those scored above 0 but under the search's least (gaia_fades.SCORE), into fades/guard_lowered/; none for those with no
+    score, for want of gaia_everyone.MEASURED measurements in G, into fades/guard_none/.
+
 gaia_everyone.light_measures scores a fade 0 when BP or RP moved by less than COLOURS of what G did, read from the summaries of each band
 (their brightest, faintest and spread). Those summaries can leave out a band's deepest points: Tzanidakis and others' dipper
 2082534881979041280 was 3.5 to 4.2 mag faint in G, BP and RP on six passes in 2018 and scored 0 (docs/gaia-fades.md). Here the same stars
@@ -23,8 +27,7 @@ Each visit whose G is faint by the bar of gaia_fades.told is then judged in each
 "inconclusive".
 
 Stars of known kind are kept too, marked: BENCHMARK (the dipper that showed the loss, which VSX and Gaia's class would drop) always, so
-that the re-check shows it can find what it was built for. Stars that VSX lists or Gaia classes, the stars with no score, those with a
-lowered but not zero score, fades shallower than DEEP, blended stars and the south are left for later (docs/next-work.md, S19).
+that the re-check shows it can find what it was built for. Stars that VSX lists or Gaia classes, fades shallower than DEEP, blended stars and the south are left for later (docs/next-work.md, S19).
 """
 import json
 import sys
@@ -38,7 +41,9 @@ import gaia_fades as fades
 SIGNIFICANT = 3.0   # robust spreads of a colour for its support
 BENCHMARK = ["2082534881979041280"]
 DEEP = 0.3          # magnitudes in G: far beyond any close double's usual jump of a few hundredths, and what the dipper search counted
-fades.HERE = every.OUT / "fades" / "guard"
+LOSSES = {"zero": "guard", "lowered": "guard_lowered", "none": "guard_none"}
+LOSS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in LOSSES else "zero"
+fades.HERE = every.OUT / "fades" / LOSSES[LOSS]
 
 
 def choose():
@@ -51,18 +56,19 @@ def choose():
     depth = s["light_max_mag_g_fov"] - s["light_median_mag_g_fov"]
     alone = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
     kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x is True for x in light[c].tolist()]) for c in light], axis=0)
-    k = np.flatnonzero((score == 0) & (depth >= DEEP) & alone & ~kind)
+    lost = {"zero": score == 0, "lowered": (score > 0) & (score < fades.SCORE), "none": np.isnan(score)}[LOSS]
+    k = np.flatnonzero(lost & (depth >= DEEP) & alone & ~kind)
     listed = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
-    count = {"scored 0, G down 0.3 mag or more, single, no kind from Gaia": len(k), "not in VSX": sum(int(i) not in listed for i in s["source_id"][k])}
+    count = {f"score {LOSS}, G down 0.3 mag or more, single, no kind from Gaia": len(k), "not in VSX": sum(int(i) not in listed for i in s["source_id"][k])}
     k = [x for x in k if int(s["source_id"][x]) not in listed]
     at = {str(i): x for x, i in enumerate(s["source_id"])}
-    k += [at[b] for b in BENCHMARK if b in at and at[b] not in k]
+    k += [at[b] for b in BENCHMARK if LOSS == "zero" and b in at and at[b] not in k]
     count["with the benchmark"] = len(k)
     print(count, flush=True)
     fades.HERE.mkdir(parents=True, exist_ok=True)
     (fades.HERE / "list.json").write_text(json.dumps({"count": count, "stars": [
         {"source_id": str(s["source_id"][x]), **{c: None if not np.isfinite(t[c][x]) else float(t[c][x]) for c in ("ra", "dec", "phot_g_mean_mag", "bp_rp", "parallax", "parallax_error", "ruwe")},
-         "score": 0.0, "depth": round(float(depth[x]), 4), "typical": float(s["light_mad_mag_g_fov"][x]),
+         "score": None if not np.isfinite(score[x]) else round(float(score[x]), 2), "depth": round(float(depth[x]), 4), "typical": float(s["light_mad_mag_g_fov"][x]),
          "taken": {b: [float(s[f"light_{side}_mag_{b}"][x]) for side in ("min", "max")] for b in ("g_fov", "bp", "rp")}} for x in k]}, indent=1), encoding="utf-8")
 
 
