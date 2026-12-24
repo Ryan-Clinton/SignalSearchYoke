@@ -779,3 +779,12 @@ A class from ALeRCE is a classifier's guess from alert photometry, which in a cr
 go to a queue of their own: each ZTF object's light curve read and folded at ALeRCE's period, and its place set against the star's. The
 benchmark dipper, 2082534881979041280, is among them: ALeRCE calls its 519 alerts an Algol-type eclipse, which its dips of four magnitudes
 in all bands are not shown to be. TNS was not asked: its public file needs an account's key.
+
+**ALeRCE's classes, folded (the same day).** `gaia_elsewhere.py fold` read the 20 ZTF objects behind the 16 stars: every one is within 0.61
+arcseconds of its star, so they are the stars themselves, not neighbours. ALeRCE's periods are most often near a day or of 0.05 to 0.2
+days, ZTF's own sampling. 7 had enough alerts in a band to fold (the alerts brighter than ZTF's reference only, those with a
+corrected magnitude); at ALeRCE's period they fold better than 95 per cent of 200 shuffles only for 2068318948239115008 (ZTF18abaskeg, r, 1.0021 d, 0.02), 2082534881979041280 (ZTF18aboksfn, g, 3.0764 d, 0.0).
+The first is a period of a day, the sampling again. The second is the benchmark dipper: its whole ZTF curve (1,604 measurements) folds
+at 3.076 days only 1.5 per cent better than shuffled, and its deep points are one dipping season in 2018 (MJD 58207 to 58305), down to
+4.9 mag on 29 nights at every phase of the period. ALeRCE's Algol-type class is its classifier reading an irregular season, as
+Tzanidakis and others list it, a dipper. So no star's grade moves on these.

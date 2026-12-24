@@ -2,6 +2,8 @@
 
     python tools/gaia_elsewhere.py       data/analysis/gaia_overlap/fades/elsewhere.json, for the not explained of confidence.json and of the guard's
                                          re-check (fades/guard/supported/confidence.json)
+    python tools/gaia_elsewhere.py fold  the ZTF objects ALeRCE's light-curve classifiers call periodic or eclipsing (LEAST alerts or more): how far
+                                         from the star, ALeRCE's period, and whether its alerts fold at it better than shuffled (fold.json)
 
 SIMBAD, VizieR's VSX and Gaia's tables there all sit at CDS and fail together (docs/outside-tools.md, AstroMCP). These do not:
 
@@ -19,6 +21,7 @@ import json
 import math
 from concurrent.futures import ThreadPoolExecutor
 
+import numpy as np
 import requests
 
 from gaia_fades_period import HERE
@@ -144,5 +147,48 @@ def main():
             print(s, v["from"], json.dumps({k: v[k] for k in v if k != "from"})[:400])
 
 
+LEAST, SHUFFLES, BINS = 20, 200, 10
+
+
+def theta(phase, mag, bins=BINS):
+    """Stellingwerf's phase dispersion: the spread within phase bins over the whole spread; low when the curve repeats."""
+    k = np.floor(phase * bins).astype(int)
+    inside = sum(np.var(mag[k == b]) * (np.sum(k == b) - 1) for b in range(bins) if np.sum(k == b) > 1)
+    return inside / max((len(mag) - bins), 1) / np.var(mag)
+
+
+def fold():
+    d = json.loads((HERE / "elsewhere.json").read_text(encoding="utf-8"))["stars"]
+    where = {**{x["source_id"]: x for x in json.loads((HERE / "ranked.json").read_text(encoding="utf-8"))["stars"]},
+             **{x["source_id"]: x for x in json.loads((HERE / "guard" / "supported" / "ranked.json").read_text(encoding="utf-8"))["stars"]}}
+    rng, out = np.random.default_rng(5), {}
+    for s, v in d.items():
+        for o in v["ZTF alerts (ALeRCE)"]:
+            c = o["class"] or ""
+            if "lc_classifier" not in c or (o["alerts"] or 0) < LEAST or c.startswith(("SNIa", "AGN")):
+                continue
+            obj = get(ALERCE + o["oid"]).json()
+            feats = [f for f in get(ALERCE + o["oid"] + "/features").json() if f["name"] == "Multiband_period" and f["value"]]
+            period = next((f["value"] for f in feats if not f["version"].endswith("transitional")), feats[0]["value"] if feats else None)
+            det = [x for x in get(ALERCE + o["oid"] + "/detections").json() if x.get("magpsf_corr") is not None and x.get("isdiffpos") == 1]
+            x = where[s]
+            row = {"oid": o["oid"], "class": c, "arcsec from the star": round(apart(x["ra"], x["dec"], obj["meanra"], obj["meandec"]), 2), "period": period, "folded": {}}
+            for fid, band in ((1, "g"), (2, "r")):
+                t = np.array([y["mjd"] for y in det if y["fid"] == fid])
+                m = np.array([y["magpsf_corr"] for y in det if y["fid"] == fid])
+                if not period or len(t) < LEAST:
+                    continue
+                th = theta((t / period) % 1, m)
+                chance = [theta((t / period) % 1, rng.permutation(m)) for _ in range(SHUFFLES)]
+                fade = [round(float(((np.mean(f["mjd"]) / period) % 1)), 3) for f in x.get("fades", [])]
+                row["folded"][band] = {"alerts": len(t), "swing": round(float(np.percentile(m, 95) - np.percentile(m, 5)), 3), "theta": round(float(th), 3),
+                                       "share of shuffles as low": round(float(np.mean(np.array(chance) <= th)), 3), "phase of Gaia's fades": fade,
+                                       "phase of the faintest alert": round(float((t[np.argmax(m)] / period) % 1), 3)}
+            out.setdefault(s, []).append(row)
+            print(s, json.dumps(row), flush=True)
+    (HERE / "fold.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    fold() if sys.argv[1:] == ["fold"] else main()
