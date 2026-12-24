@@ -4,6 +4,7 @@
     python tools/gaia_guard.py curves     every Gaia measurement of them (as gaia_fades.py curves)
     python tools/gaia_guard.py rank       what each did, as gaia_fades.py rank (its first pass: BP and RP merely below their medians)
     python tools/gaia_guard.py colours    each faint G visit judged in BP and RP on their own scatter, without the summaries' limits: guard/colours.json
+    python tools/gaia_guard.py neighbours     for the stars whose colours support a fade, whether the stars beside them dimmed at the same moments
 
 gaia_everyone.light_measures scores a fade 0 when BP or RP moved by less than COLOURS of what G did, read from the summaries of each band
 (their brightest, faintest and spread). Those summaries can leave out a band's deepest points: Tzanidakis and others' dipper
@@ -114,6 +115,30 @@ def colours():
         print(s, v["colours"], v["faint visits"], v["both colours support"], v["deepest"])
 
 
+def neighbours():
+    """gaia_fades.py's neighbour check for the stars whose colours support a fade: each run of visits with both colours faint (visits within
+    AGAIN of one another) a fade, then whether the stars within NEAR dimmed at the same moments. Records go to fades/guard/supported/."""
+    got = json.loads((fades.HERE / "colours.json").read_text(encoding="utf-8"))["stars"]
+    listed = (fades.HERE / "list.json").read_text(encoding="utf-8")
+    where = {x["source_id"]: x for x in json.loads(listed)["stars"]}
+    rows = []
+    for s, v in got.items():
+        if v["colours"] != "supported":
+            continue
+        days, runs = v["both colours on"], []
+        for d in days:
+            if runs and d - runs[-1][-1] <= fades.AGAIN:
+                runs[-1].append(d)
+            else:
+                runs.append([d])
+        rows.append({**where[s], "fades": [{"mjd": [r[0], r[-1]], "depth": v["deepest"], "confirmed": True} for r in runs]})
+    fades.HERE = fades.HERE / "supported"
+    fades.HERE.mkdir(exist_ok=True)
+    (fades.HERE / "list.json").write_text(listed, encoding="utf-8")
+    (fades.HERE / "ranked.json").write_text(json.dumps({"stars": rows}, indent=1), encoding="utf-8")
+    fades.neighbours()
+
+
 ASKED = fades.swings
 
 
@@ -138,4 +163,4 @@ def swings(star):
 fades.swings = swings
 
 if __name__ == "__main__":
-    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()

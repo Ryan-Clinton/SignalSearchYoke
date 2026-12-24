@@ -558,3 +558,21 @@ is also not an explanation in itself.
 - **Gaia's RVS spectra ranked by oddness** (Eilat Bloch, Poznanski and others; the 312,295 DR3 spectra of signal to noise over 50): nine of
   ours are among them, all ordinary (0.29 to 0.73 of the rest ranked odder).
 
+## The stars the close-double guard set aside, judged again visit by visit (24 December 2026)
+
+tools/gaia_guard.py took the 2,640 northern stars, single and given no kind by Gaia, whose G fell 0.3 mag or more but which the guard
+scored 0, set aside the 128 in VSX, and kept Tzanidakis and others' dipper 2082534881979041280 as a benchmark it must find although VSX and
+Gaia's class would drop it (2,513 stars). Their measurements were read whole, without the summaries' limits, and each visit whose G was
+faint was judged in BP and in RP on that colour's own robust scatter (3 spreads and 0.02 mag):
+
+| Colours | stars |
+|---|---|
+| supported: both colours faint on two visits or more | 35 |
+| inconclusive | 2,014 |
+| against: on most faint visits a colour brighter | 8 |
+| no faint visit left once only sound measurements are kept | 456 |
+
+The benchmark is among the 35: both colours faint on 5 of its 6 faint visits, 4.24 mag at the deepest. The 35 are not yet checked: next,
+whether the stars beside each dimmed at the same moments, then the surveys and periods as for the 529. In the first pass, gaia_fades.py's
+rule asked only that BP and RP be below their medians, a bar a large G fade with ordinary noise in the colours can pass.
+
