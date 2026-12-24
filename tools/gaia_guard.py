@@ -56,5 +56,28 @@ def curves():
     fades.curves()
 
 
+ASKED = fades.swings
+
+
+def swings(star):
+    """gaia_fades.py's scan-angle lookup, asked again while the archive refuses, each answer kept."""
+    path = fades.HERE / "swings.json"
+    kept = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if str(star) not in kept:
+        for wait in (30, 60, 120, 300, 600, 900, 1800, None):
+            try:
+                kept[str(star)] = ASKED(star)
+                break
+            except RuntimeError as e:
+                if wait is None:
+                    raise
+                print(f"  the archive refused ({str(e)[:40]}); asked again in {wait} s", flush=True)
+                time.sleep(wait)
+        path.write_text(json.dumps(kept), encoding="utf-8")
+    return kept[str(star)]
+
+
+fades.swings = swings
+
 if __name__ == "__main__":
     {"list": choose, "curves": curves, "rank": fades.rank}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
