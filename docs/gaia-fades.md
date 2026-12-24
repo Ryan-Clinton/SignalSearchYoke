@@ -739,3 +739,43 @@ sees long events, a dip of 50 days or more or many dips, and eclipses, at 0.3 ma
 is put over the bar (100 per cent at 1 mag) but not listed, since BP and RP are judged against the star's own median and a steady fade has
 few visits far below it. So the two ways see different things: the search's rules are made for the short single fades this cannot see, and
 this sees the long and repeated ones in stars no rule chose. Its runs found none of those of no known kind.
+
+## Known elsewhere, beyond CDS (24 December 2026)
+
+tools/gaia_elsewhere.py (S27) asked services that do not sit with SIMBAD and VizieR about the 167 stars not explained (150 of the
+search, 17 of the guard's re-check). All answered.
+
+- **ExoFOP's TESS objects of interest:** 0 within a TESS pixel, of the 8,198 TOIs and community TOIs.
+- **SkyBoT, known bodies at each fade as Gaia saw it:** 1, 3374385350103930368, with 2018 CN30 at 7.6 arcseconds; at V 22.6 it is far too
+  faint to touch the star's light.
+- **ALeRCE's ZTF alerts within 2 arcseconds:** 98 have at least one. Most are a few alerts that ALeRCE's stamp classifier calls a
+  variable star, as any variable star raises. On 16 stars, objects with 20 alerts or more get a class from ALeRCE's light-curve
+  classifiers that is periodic or of an eclipse, though our period search found none in ZTF or ASAS-SN:
+
+| Star | from | ZTF object | alerts | ALeRCE's first class |
+|---|---|---|---|---|
+| 511561739182662400 | search | ZTF19achvvce | 25 | Periodic |
+| 2162001328962986112 | search | ZTF19abotuqb | 61 | LPV |
+| 2163591978703794048 | search | ZTF18acrsprj | 272 | DSCT |
+| 2027539578110053632 | search | ZTF18aayedcm | 226 | Stochastic |
+| 430961489551802752 | search | ZTF18acfmere | 348 | E |
+| 430961489551802752 | search | ZTF19abzyrqc | 443 | DSCT |
+| 430961489551802752 | search | ZTF19abhvecs | 284 | Periodic |
+| 4296875708898106880 | search | ZTF18abmanpl | 86 | Stochastic |
+| 418123797946685184 | search | ZTF19abpznph | 39 | Periodic |
+| 418123797946685184 | search | ZTF18acdlygt | 100 | Periodic |
+| 518227150465461760 | search | ZTF18acjshcb | 119 | EA |
+| 509678344484707968 | search | ZTF19aavgjwi | 72 | E |
+| 2068318948239115008 | search | ZTF18abaskeg | 314 | EA |
+| 3146212188845908864 | search | ZTF18acmscjk | 29 | Periodic |
+| 518535803993772288 | search | ZTF22aazuvvr | 49 | EA |
+| 518535803993772288 | search | ZTF18acjslwu | 56 | EA |
+| 2173856572572222080 | search | ZTF18abjpemx | 32 | EA |
+| 4522539887694904320 | search | ZTF18acczxlp | 92 | EA |
+| 3136918257577839104 | search | ZTF18adbpsyt | 50 | Periodic |
+| 2082534881979041280 | guard | ZTF18aboksfn | 519 | EA |
+
+A class from ALeRCE is a classifier's guess from alert photometry, which in a crowded field can be a neighbour's, not a period found. These
+go to a queue of their own: each ZTF object's light curve read and folded at ALeRCE's period, and its place set against the star's. The
+benchmark dipper, 2082534881979041280, is among them: ALeRCE calls its 519 alerts an Algol-type eclipse, which its dips of four magnitudes
+in all bands are not shown to be. TNS was not asked: its public file needs an account's key.
