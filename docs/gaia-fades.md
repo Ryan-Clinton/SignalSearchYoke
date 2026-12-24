@@ -809,3 +809,25 @@ forest was fitted on the crowd alone, as before.
 With three and a half times the crowd, the most isolated colour-backed curves are the known eclipses and long-period stars again: no new
 star.
 
+**A colour test for a steady fade (the same day).** Planted again against this crowd with the colour test as it was, a 1 mag steady fade
+went over the bar (0.9916) in 99 per cent of hosts but was listed in 5: BP and RP are judged against the star's own median, which a
+steady fade drags halfway down. The test now also judges each band against the median and spread of the star's first quarter of visits
+(10 at least), and a star is colour-backed if either way bears out two faint visits. 6,614 crowd stars are then colour-backed, the bar
+rises to 0.9953, and at 1 mag:
+
+| made-up event, 1 mag | listed, median only | listed, median or first visits |
+|---|---|---|
+| one dip of 50 days | 30% | 15% |
+| one dip of 200 days | 88% | 69% |
+| 20 dips of 1 to 20 days | 19% | 8% |
+| eclipses every 3, 30 or 300 days | 32 to 36% | 19 to 21% |
+| a steady fade, first day to last | 5% | 88% |
+
+At 0.3 mag and below almost nothing is listed either way. So the steady fade is seen now, at the cost of the long dips and eclipses,
+which share the longer list with the long-period variables the first visits let in. The oddest 100 under the new test: 95 in VSX (30 EA,
+22 M, 15 SR, 10 EW and others), 4 of Gaia's class S, and 1 of no known kind, 445486171290306304 (G 13.5, amplitude 0.35 mag).
+
+That star is an artefact. Its G jumps between two levels, 12.83 and 13.48 mag, visit to visit, while BP (13.29) and RP (12.15) stay flat
+to a few thousandths; its colour backing is a few stray BP and RP visits judged against its first visits' very small spread. Gaia shows
+no sign of a close double (ipd_frac_multi_peak 0), and ASAS-SN (6,286 measurements) and ZTF (1,181) see it steady, swinging 0.08 and 0.06
+mag with no period but the day's sampling. No new star.

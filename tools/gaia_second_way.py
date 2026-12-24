@@ -122,7 +122,7 @@ def plant(seed=11):
     forests = [IsolationForest(n_trees=TREES, n_subsamples=256, random_seed=s, n_jobs=4).fit(cx) for s in range(SEEDS)]
     cs = odd(forests, cx)
     crank = matched(cs, ce, cs, ce)
-    backed = np.array([colours(crowd[int(i)])["colours"] == "supported" for i in ci])
+    backed = np.array([backs(crowd[int(i)]) for i in ci])
     bar = float(np.sort(crank[backed])[::-1][TOP - 1])
     rng = np.random.default_rng(seed)
     hosts = rng.choice(ci, HOSTS, replace=False)
@@ -136,7 +136,7 @@ def plant(seed=11):
                 made[int(h)] = (tm, g + f * colour["g_fov"], e, bp + f * colour["bp"], rp + f * colour["rp"])
             mi, mx, _, me = measures(made)
             mrank = matched(odd(forests, np.where(np.isfinite(mx), mx, middle)), me, cs, ce)
-            listed = [r >= bar and colours(made[int(i)])["colours"] == "supported" for i, r in zip(mi, mrank)]
+            listed = [r >= bar and backs(made[int(i)]) for i, r in zip(mi, mrank)]
             out["found"].setdefault(name, {})[str(depth)] = {"listed": round(float(np.mean(listed)), 3), "over the bar": round(float(np.mean(mrank >= bar)), 3),
                                                              "median matched rank": round(float(np.median(mrank)), 3)}
             print(name, depth, out["found"][name][str(depth)], flush=True)
@@ -205,9 +205,9 @@ def main():
     for i, r in zip(fi, frank):
         by.setdefault(grade.get(int(i), "listed, not graded"), []).append(float(r))
     ne, rep = np.array(by.get("not explained", [])), np.array(by.get("repeating", []))
-    backed = np.array([colours(crowd[int(i)])["colours"] == "supported" for i in ci])     # BP and RP bear out at least two of its faint visits
+    backed = np.array([backs(crowd[int(i)]) for i in ci])     # BP and RP bear out at least two of its faint visits (backs)
     top = [k for k in np.argsort(-crank) if backed[k]][:TOP]
-    out = {"crowd drawn": drawn, "crowd": len(ci), "crowd with faint visits both colours bear out": int(backed.sum()), "fades scored": len(fi), "measures": names,
+    out = {"crowd drawn": drawn, "crowd": len(ci), "crowd with faint visits both colours bear out (against its median or its first visits)": int(backed.sum()), "fades scored": len(fi), "measures": names,
            "fades by grade, median matched rank": {g: [len(v), round(float(np.median(v)), 3)] for g, v in sorted(by.items(), key=lambda a: -len(a[1]))},
            "not explained above repeating, matched (AUC)": auc(ne, rep),
            "not explained above the crowd, matched (share over 0.5)": round(float((ne > 0.5).mean()), 3) if len(ne) else None,
@@ -241,22 +241,33 @@ def survey(t, m):
     return {"period": round(float(1 / f[b]), 4), "power": round(float(p[b]), 3), "swing": round(float(np.percentile(m, 95) - np.percentile(m, 5)), 3), "measurements": len(t)}
 
 
-def colours(curve):
+EARLY = 0.25          # the share of a curve's first visits that stand for the star before a steady fade, at least 10 of them
+
+
+def colours(curve, early=False):
     """gaia_guard.py's colour test on one curve: of the visits faint in G by 5 of its usual errors (0.02 mag at least), how many BP and RP
-    both bear out (each by SIGNIFICANT of its own robust spread), and how many a colour goes against."""
+    both bear out (each by SIGNIFICANT of its own robust spread), and how many a colour goes against. Each band is judged against its
+    median; with early, against the median and spread of the first EARLY of the visits, so that a steady fade, whose median lies halfway
+    down it, is judged against the star before it."""
     from gaia_everyone import FLOOR
     from gaia_guard import SIGNIFICANT
-    _, g, e, bp, rp = curve
-    faint = np.flatnonzero(g - np.nanmedian(g) >= max(5 * max(float(np.median(e)), FLOOR), 0.02))
+    t, g, e, bp, rp = curve
+    base = np.argsort(t)[:max(10, int(EARLY * len(t)))] if early else np.arange(len(t))
+    faint = np.flatnonzero(g - np.nanmedian(g[base]) >= max(5 * max(float(np.median(e)), FLOOR), 0.02))
     verdict = {}
     for name, band in (("bp", bp), ("rp", rp)):
-        off = band - np.nanmedian(band)
-        least = max(SIGNIFICANT * max(1.4826 * np.nanmedian(np.abs(off - np.nanmedian(off))), FLOOR), 0.02)
+        off = band - np.nanmedian(band[base])
+        least = max(SIGNIFICANT * max(1.4826 * np.nanmedian(np.abs(off[base] - np.nanmedian(off[base]))), FLOOR), 0.02)
         verdict[name] = np.where(~np.isfinite(off), "missing", np.where(off >= least, "support", np.where(off <= -least, "against", "consistent")))
     both = sum(verdict["bp"][i] == verdict["rp"][i] == "support" for i in faint)
     against = sum("against" in (verdict["bp"][i], verdict["rp"][i]) for i in faint)
     return {"faint visits": len(faint), "both colours support": int(both), "a colour against": int(against),
             "colours": "no faint visit" if not len(faint) else "supported" if both >= 2 else "against" if against > len(faint) / 2 else "inconclusive"}
+
+
+def backs(curve):
+    """BP and RP bear out at least two faint visits, judged against the star's median or against its first visits."""
+    return colours(curve)["colours"] == "supported" or colours(curve, early=True)["colours"] == "supported"
 
 
 def look():
@@ -277,7 +288,7 @@ def look():
     for r in stars:
         s = src[r["source_id"]]
         got = {"Gaia": {k: r[k] for k in ("median G", "measurements", "amplitude", "matched rank")},
-               "colours": colours(curves[int(r["source_id"])]),
+               "colours": colours(curves[int(r["source_id"])]), "colours against its first visits": colours(curves[int(r["source_id"])], early=True),
                "double": {k: (round(float(s[k]), 3) if s[k] not in (None, "") else None) for k in ("ipd_frac_multi_peak", "bp_rp")}}
         for name, call in (("ASAS-SN", lambda: measurements(int(r["source_id"]))), ("ZTF", lambda: ztf(r["source_id"], at=(float(s["ra"]), float(s["dec"]))))):
             try:
