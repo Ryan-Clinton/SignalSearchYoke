@@ -610,3 +610,52 @@ The 35 put through the checks of the 529 (24 December 2026):
 
 In the first period run the surveys were not asked (the environment lacked pandas), and a fault in gaia_fades_period.py then gave the
 stars asked again their search made without the surveys; put right (81ed014), the run kept as periods_without_surveys.json.
+
+## A second way in: the oddest of a random crowd, chosen by no rule (24 December 2026)
+
+tools/gaia_second_way.py (S24) measured the Gaia G curves of 4,793 northern stars drawn at random for gaia_inject.py, with no rule
+of the search applied, by 47 of light-curve 0.14.0's measures and three of their colours, and fitted an isolation forest (coniferest
+0.2.5) on them alone. Each star's score is ranked only against the crowd's stars of like brightness and number of measurements, so that
+a star measured badly does not count as odd. Read after, not a test fixed first.
+
+- **The fades, scored by a forest never shown them:** all 150 not explained rank above the crowd's median (median matched rank
+  0.806), as every fading star does; but below the eclipsing pairs (0.857 for the 257 repeating;
+  not explained above repeating with an AUC of 0.375). Matched for brightness and measurements, the
+  forest finds the deep repeating eclipses odder than the shallow single fades: it does not find our not explained for us.
+- **The crowd's own oddest 100:** most are stars of known kind, long-period variables and eclipsing pairs above all; 29 are neither in VSX
+  nor given a class by Gaia, among them stars that swing by more than a magnitude:
+
+| Star | median G | measurements | amplitude (mag) | matched rank |
+|---|---|---|---|---|
+| 1463167715615650304 | 11.96 | 117 | 1.435 | 0.997 |
+| 1871919306516885248 | 13.54 | 90 | 0.483 | 0.9941 |
+| 179106290932966400 | 10.16 | 48 | 1.517 | 0.9941 |
+| 2208205521970153856 | 13.34 | 90 | 0.621 | 0.994 |
+| 916056536430585088 | 13.98 | 44 | 0.668 | 0.9938 |
+| 2187941316517855744 | 12.23 | 85 | 0.925 | 0.9935 |
+| 1843443840834322304 | 12.7 | 101 | 0.33 | 0.9933 |
+| 1752469359690131328 | 12.03 | 45 | 0.527 | 0.9911 |
+| 1735146072960242048 | 14.79 | 37 | 0.599 | 0.9907 |
+| 204990203403777920 | 13.16 | 44 | 0.617 | 0.9906 |
+| 3968046724871047424 | 10.51 | 80 | 1.959 | 0.9898 |
+| 2798376222199803008 | 10.84 | 67 | 0.902 | 0.9881 |
+| 441267899229321856 | 13.96 | 120 | 0.272 | 0.9878 |
+| 1718141301001261952 | 13.62 | 24 | 0.465 | 0.9877 |
+| 2231557156083898752 | 12.16 | 86 | 1.043 | 0.9869 |
+| 2831483479384848000 | 11.8 | 45 | 1.045 | 0.9852 |
+| 353230857887972352 | 13.26 | 90 | 0.524 | 0.9849 |
+| 507242410833466112 | 12.93 | 110 | 0.246 | 0.9838 |
+| 2102792593443459456 | 12.79 | 89 | 0.212 | 0.9837 |
+| 1981545323081938432 | 12.32 | 102 | 0.508 | 0.9832 |
+| 591288010201752960 | 12.67 | 59 | 1.831 | 0.9831 |
+| 514472215181395840 | 13.19 | 82 | 0.316 | 0.9819 |
+| 2025089144683991552 | 13.17 | 130 | 0.635 | 0.9805 |
+| 472918990707177472 | 13.89 | 94 | 0.216 | 0.9805 |
+| 388639431566449280 | 12.11 | 86 | 0.279 | 0.9804 |
+| 4498036343352642688 | 9.38 | 95 | 1.568 | 0.9796 |
+| 1334324434811654016 | 13.41 | 91 | 0.907 | 0.9794 |
+| 407798967138403072 | 12.89 | 92 | 0.439 | 0.9789 |
+| 4295800004266730624 | 13.84 | 133 | 0.277 | 0.9787 |
+
+None of these has been checked yet: they go through the usual steps (neighbours, the surveys, periods, TESS) as the first list made by a
+way other than the search's rules. A random crowd of 4,793 is small; the next draw is tens of thousands.

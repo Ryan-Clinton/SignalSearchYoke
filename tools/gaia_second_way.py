@@ -1,0 +1,153 @@
+"""A second way to find odd stars, beside the search's own rules (S24, looked at after, not a test fixed first).
+
+    python tools/gaia_second_way.py       data/analysis/gaia_overlap/second_way/second_way.json, features.parquet, and a summary
+
+The search's rules choose its stars; every outside ranking tried so far was run only on those (docs/outside-tools.md). Here the crowd is
+the 4,799 northern stars of gaia_inject.py's random draw (240 random stars and up to 19 neighbours each from the same block of DR4's bulk
+files), chosen without regard to any rule. For each, about 47 measures of its Gaia G curve (light-curve 0.14.0: spread, shape, variability
+against its errors, time structure, a periodogram) and three of its colours; an isolation forest (coniferest 0.2.5, 1,000 trees, five
+seeds) is fitted on the crowd alone, so it learns nothing of what the rules prefer.
+
+A score from a forest finds first the stars hardest to measure. So each star's score is put as its rank among the crowd's stars of like
+brightness and number of measurements (MATCH cells of G and of visits): near 1, odder than nearly all stars measured as well as it. Then:
+
+- **the crowd's own oddest**, by that rank, as stars no rule chose, to be put through the usual checks;
+- **the 892 stars of fades/curves** (the 529 graded among them) scored by the same forest, never fitted on them: whether the not explained
+  rank above the eclipsing pairs when brightness and measurements are matched, and above the crowd at all.
+"""
+import glob
+import json
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent.parent / "data" / "analysis" / "gaia_overlap"
+OUT = HERE / "second_way"
+TREES, SEEDS, LEAST, TOP = 1000, 5, 20, 100
+G_CELLS, VISIT_CELLS = 5, 3          # MATCH: quantile cells of the crowd's median G and of its number of measurements
+
+
+def read(paths):
+    """{source_id: (times, G, G's error, BP, RP)} of each star in the parquet files, sound measurements only."""
+    import pyarrow.parquet as pq
+    out = {}
+    for f in paths:
+        t = pq.read_table(f)
+        ids = t["source_id"].to_numpy()
+        cols = {c: t[c].to_numpy(zero_copy_only=False).astype(float) for c in ("g_obs_time", "g_mag", "g_flux_over_error", "bp_mag", "rp_mag")}
+        for i in np.unique(ids):
+            k = (ids == i) & np.isfinite(cols["g_obs_time"] + cols["g_mag"] + cols["g_flux_over_error"]) & (cols["g_flux_over_error"] > 0)
+            k = np.flatnonzero(k)
+            k = k[np.argsort(cols["g_obs_time"][k])]
+            k = k[np.r_[True, np.diff(cols["g_obs_time"][k]) > 0]] if len(k) else k
+            if len(k) >= LEAST:
+                out[int(i)] = (cols["g_obs_time"][k], cols["g_mag"][k], 1.0857 / cols["g_flux_over_error"][k], cols["bp_mag"][k], cols["rp_mag"][k])
+    return out
+
+
+def measures(curves):
+    import light_curve as lc
+    every = [lc.Amplitude(), lc.AndersonDarlingNormal(), lc.BeyondNStd(1.0), lc.BeyondNStd(2.0), lc.Cusum(), lc.Eta(), lc.EtaE(), lc.ExcessVariance(),
+             lc.InterPercentileRange(0.02), lc.InterPercentileRange(0.1), lc.InterPercentileRange(0.25), lc.Kurtosis(), lc.LinearTrend(), lc.LinearFit(),
+             lc.MagnitudePercentageRatio(0.4, 0.05), lc.MagnitudePercentageRatio(0.2, 0.1), lc.MaximumSlope(), lc.MedianAbsoluteDeviation(),
+             lc.MedianBufferRangePercentage(0.1), lc.MedianBufferRangePercentage(0.2), lc.OtsuSplit(), lc.PercentAmplitude(),
+             lc.PercentDifferenceMagnitudePercentile(0.05), lc.PercentDifferenceMagnitudePercentile(0.1), lc.ReducedChi2(), lc.Skew(),
+             lc.StandardDeviation(), lc.StetsonK(),
+             lc.Periodogram(peaks=2, resolution=10.0, max_freq_factor=2.0, nyquist="average", fast=True,
+                            features=[lc.Amplitude(), lc.BeyondNStd(2.0), lc.StetsonK(), lc.Skew()])]
+    ext = lc.Extractor(*every)
+    ids = np.array(sorted(curves))
+    x = ext.many([curves[i][:3] for i in ids], sorted=True, check=False, fill_value=np.nan, n_jobs=4)
+
+    def colours(c):
+        bp, rp = c[3][np.isfinite(c[3] + c[4])], c[4][np.isfinite(c[3] + c[4])]
+        if len(bp) < 10:
+            return [np.nan] * 3
+        return [np.ptp(np.percentile(bp, [2, 98])), np.ptp(np.percentile(rp, [2, 98])), np.corrcoef(bp, rp)[0, 1]]
+    x = np.hstack([x, np.array([colours(curves[i]) for i in ids])])
+    extra = np.array([[np.median(curves[i][1]), len(curves[i][0])] for i in ids])
+    return ids, x, list(ext.names) + ["bp_ipr02", "rp_ipr02", "bp_rp_corr"], extra
+
+
+def matched(score, extra, crowd_score, crowd_extra):
+    """Each star's score as its rank among the crowd's stars in its cell of brightness and of measurements."""
+    g_edges = np.quantile(crowd_extra[:, 0], np.linspace(0, 1, G_CELLS + 1)[1:-1])
+    v_edges = np.quantile(crowd_extra[:, 1], np.linspace(0, 1, VISIT_CELLS + 1)[1:-1])
+
+    def cell(e):
+        return np.searchsorted(g_edges, e[:, 0]) * VISIT_CELLS + np.searchsorted(v_edges, e[:, 1])
+    mine, theirs = cell(extra), cell(crowd_extra)
+    out = np.empty(len(score))
+    for c in np.unique(mine):
+        ref = np.sort(crowd_score[theirs == c])
+        out[mine == c] = np.searchsorted(ref, score[mine == c]) / max(len(ref), 1)
+    return out
+
+
+def known(rows):
+    """Each row given its VSX entry and Gaia DR4's class of variable, if any: a star of a known kind is no new find."""
+    from gaia_ground import ask
+    from gaia_north import in_vsx
+    ids = [r["source_id"] for r in rows]
+    got = {r["source_id"]: r for r in ask("SELECT source_id, ra, dec, phot_variable_best_class FROM gaiadr4.gaia_source WHERE source_id IN (" + ",".join(ids) + ")")}
+    listed = in_vsx([int(i) for i in ids], [float(got[i]["ra"]) for i in ids], [float(got[i]["dec"]) for i in ids])
+    for r in rows:
+        v = listed.get(int(r["source_id"]))
+        r["VSX"] = f"{v[0]} ({v[1]})" if v else None
+        r["Gaia's class"] = got[r["source_id"]]["phot_variable_best_class"] or None
+
+
+def auc(pos, neg):
+    if not len(pos) or not len(neg):
+        return None
+    allv = np.r_[pos, neg]
+    rank = np.argsort(np.argsort(allv)) + 1
+    return round(float((rank[:len(pos)].sum() - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg))), 3)
+
+
+def main():
+    from coniferest.isoforest import IsolationForest
+    OUT.mkdir(parents=True, exist_ok=True)
+    crowd = read(sorted(glob.glob(str(HERE / "inject" / "curves" / "*.parquet"))))
+    fades = read(sorted(glob.glob(str(HERE / "fades" / "curves" / "*.parquet"))))
+    crowd = {i: c for i, c in crowd.items() if i not in fades}
+    ci, cx, names, ce = measures(crowd)
+    fi, fx, _, fe = measures(fades)
+    middle = np.nanmedian(cx, axis=0)
+    cx, fx = (np.where(np.isfinite(x), x, middle) for x in (cx, fx))
+    cs, fs = np.zeros(len(ci)), np.zeros(len(fi))
+    for seed in range(SEEDS):
+        forest = IsolationForest(n_trees=TREES, n_subsamples=256, random_seed=seed, n_jobs=4).fit(cx)
+        cs -= forest.score_samples(cx) / SEEDS                 # coniferest: lower is odder; here higher is odder
+        fs -= forest.score_samples(fx) / SEEDS
+    crank, frank = matched(cs, ce, cs, ce), matched(fs, fe, cs, ce)
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    pq.write_table(pa.table({"source_id": np.r_[ci, fi], "from": ["crowd"] * len(ci) + ["fades"] * len(fi), "score": np.r_[cs, fs],
+                             "matched rank": np.r_[crank, frank], "median G": np.r_[ce[:, 0], fe[:, 0]], "measurements": np.r_[ce[:, 1], fe[:, 1]],
+                             **{n: np.r_[cx[:, k], fx[:, k]] for k, n in enumerate(names)}}), OUT / "features.parquet")
+    grade = {int(s): v["level"] for s, v in json.loads((HERE / "fades" / "confidence.json").read_text(encoding="utf-8")).items()}
+    by = {}
+    for i, r in zip(fi, frank):
+        by.setdefault(grade.get(int(i), "listed, not graded"), []).append(float(r))
+    ne, rep = np.array(by.get("not explained", [])), np.array(by.get("repeating", []))
+    odd = np.argsort(-crank)[:TOP]
+    out = {"crowd": len(ci), "fades scored": len(fi), "measures": names,
+           "fades by grade, median matched rank": {g: [len(v), round(float(np.median(v)), 3)] for g, v in sorted(by.items(), key=lambda a: -len(a[1]))},
+           "not explained above repeating, matched (AUC)": auc(ne, rep),
+           "not explained above the crowd, matched (share over 0.5)": round(float((ne > 0.5).mean()), 3) if len(ne) else None,
+           "the crowd's oddest": [{"source_id": str(ci[k]), "matched rank": round(float(crank[k]), 4), "score": round(float(cs[k]), 4),
+                                   "median G": round(float(ce[k, 0]), 2), "measurements": int(ce[k, 1]), "amplitude": round(float(cx[k, names.index("amplitude")]), 3)} for k in odd]}
+    known(out["the crowd's oddest"])
+    oddest = out["the crowd's oddest"]
+    out["the crowd's oddest, of no known kind"] = sum(not r["VSX"] and not r["Gaia's class"] for r in oddest)
+    (OUT / "second_way.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in out.items() if k not in ("the crowd's oddest", "measures")}, indent=1))
+    new = out["the crowd's oddest, of no known kind"]
+    print(f"of the crowd's oddest {TOP}, {new} are of no known kind")
+    for r in out["the crowd's oddest"][:25]:
+        print(r)
+
+
+if __name__ == "__main__":
+    main()

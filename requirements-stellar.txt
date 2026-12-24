@@ -5,6 +5,8 @@
 astropy
 astropy-healpix
 scipy
+light-curve==0.14.0         # gaia_second_way.py (GPL-3.0, used as a library, not copied)
+coniferest==0.2.5
 pandas
 pyarrow
 fsspec
