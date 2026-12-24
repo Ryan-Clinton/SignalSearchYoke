@@ -698,3 +698,17 @@ steady in ZTF (17 stars, within 0.035 to 0.09 mag) and in ASAS-SN (14, within 0.
 day and half a day, their own sampling. The forest was reading curves that kept every visit; the search drops the visits on too few
 detectors, on the bad days and with an error far from the star's usual (gaia_curves.py's `sound`). The crowd's curves are now read the
 same way and the forest fitted again; this run is kept as second_way_single_unfiltered.json and look_single_unfiltered.json.
+
+**Visits kept as the search keeps them, and BP and RP made to bear them out (the same day).** With the crowd's visits read as gaia_curves.py
+reads them, the oddest by G alone were still 17 stars at G 12.6 to 14 steady in ZTF and ASAS-SN; none had two faint visits that both colours
+bore out. So the crowd's oddest are now chosen only among stars that do (840 of the 28,698), gaia_guard.py's test.
+Then the forest finds what it should: of the oddest 100, 90 are in VSX, 75 of them eclipsing pairs (37 of Algol type),
+6 more have a class from Gaia, and 4 are of no known kind. Two of those four are faint (G 13.6 and 13.7) and steady in ZTF and
+ASAS-SN. The other two are bright, 3225408155967879296 (G 6.3) and 1867101865032322432 (G 7.9), with swings in Gaia of 1.6 and 1.9 mag:
+TESS (QLP, sectors 5, 32 and 98, and 15, 55 and 82) sees both steady to about one per cent, with no dip its checks trust. Gaia's single
+measurements of stars that bright are not to be read as their light.
+
+So the second way has found no new star. What it shows is that a forest on Gaia's epochs finds Gaia's own faults first, and the true
+variables only once the rules the search learned for those faults are applied; and that, so matched, it ranks the not explained
+(AUC 0.351 above repeating) below the eclipsing pairs it finds. Its runs are kept as second_way.json and look.json, with
+the earlier runs beside them.

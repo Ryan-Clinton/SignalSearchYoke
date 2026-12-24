@@ -17,7 +17,8 @@ them with two peaks in Gaia's images (look.json, 24 December 2026).
 A score from a forest finds first the stars hardest to measure. So each star's score is put as its rank among the crowd's stars of like
 brightness and number of measurements (MATCH cells of G and of visits): near 1, odder than nearly all stars measured as well as it. Then:
 
-- **the crowd's own oddest**, by that rank, as stars no rule chose, to be put through the usual checks;
+- **the crowd's own oddest**, by that rank, as stars no rule chose, to be put through the usual checks: only among those whose faint visits
+  BP and RP bear out (gaia_guard.py's test), since the oddest by G alone were Gaia's noise at G 13 to 14, steady in ZTF and ASAS-SN;
 - **the 892 stars of fades/curves** (the 529 graded among them) scored by the same forest, never fitted on them: whether the not explained
   rank above the eclipsing pairs when brightness and measurements are matched, and above the crowd at all.
 """
@@ -156,8 +157,9 @@ def main():
     for i, r in zip(fi, frank):
         by.setdefault(grade.get(int(i), "listed, not graded"), []).append(float(r))
     ne, rep = np.array(by.get("not explained", [])), np.array(by.get("repeating", []))
-    odd = np.argsort(-crank)[:TOP]
-    out = {"crowd drawn": drawn, "crowd": len(ci), "fades scored": len(fi), "measures": names,
+    backed = np.array([colours(crowd[int(i)])["colours"] == "supported" for i in ci])     # BP and RP bear out at least two of its faint visits
+    odd = [k for k in np.argsort(-crank) if backed[k]][:TOP]
+    out = {"crowd drawn": drawn, "crowd": len(ci), "crowd with faint visits both colours bear out": int(backed.sum()), "fades scored": len(fi), "measures": names,
            "fades by grade, median matched rank": {g: [len(v), round(float(np.median(v)), 3)] for g, v in sorted(by.items(), key=lambda a: -len(a[1]))},
            "not explained above repeating, matched (AUC)": auc(ne, rep),
            "not explained above the crowd, matched (share over 0.5)": round(float((ne > 0.5).mean()), 3) if len(ne) else None,
@@ -191,6 +193,24 @@ def survey(t, m):
     return {"period": round(float(1 / f[b]), 4), "power": round(float(p[b]), 3), "swing": round(float(np.percentile(m, 95) - np.percentile(m, 5)), 3), "measurements": len(t)}
 
 
+def colours(curve):
+    """gaia_guard.py's colour test on one curve: of the visits faint in G by 5 of its usual errors (0.02 mag at least), how many BP and RP
+    both bear out (each by SIGNIFICANT of its own robust spread), and how many a colour goes against."""
+    from gaia_everyone import FLOOR
+    from gaia_guard import SIGNIFICANT
+    _, g, e, bp, rp = curve
+    faint = np.flatnonzero(g - np.nanmedian(g) >= max(5 * max(float(np.median(e)), FLOOR), 0.02))
+    verdict = {}
+    for name, band in (("bp", bp), ("rp", rp)):
+        off = band - np.nanmedian(band)
+        least = max(SIGNIFICANT * max(1.4826 * np.nanmedian(np.abs(off - np.nanmedian(off))), FLOOR), 0.02)
+        verdict[name] = np.where(~np.isfinite(off), "missing", np.where(off >= least, "support", np.where(off <= -least, "against", "consistent")))
+    both = sum(verdict["bp"][i] == verdict["rp"][i] == "support" for i in faint)
+    against = sum("against" in (verdict["bp"][i], verdict["rp"][i]) for i in faint)
+    return {"faint visits": len(faint), "both colours support": int(both), "a colour against": int(against),
+            "colours": "no faint visit" if not len(faint) else "supported" if both >= 2 else "against" if against > len(faint) / 2 else "inconclusive"}
+
+
 def look():
     """The crowd's oddest of no known kind, each in ASAS-SN and ZTF and with Gaia's signs of a close double."""
     from gaia_eclipse import measurements
@@ -200,10 +220,12 @@ def look():
     stars = [r for r in d["the crowd's oddest"] if not r["VSX"] and not r["Gaia's class"]]
     src = {r["source_id"]: r for r in ask("SELECT source_id, ra, dec, ipd_frac_multi_peak, bp_rp FROM gaiadr4.gaia_source "
                                           "WHERE source_id IN (" + ",".join(r["source_id"] for r in stars) + ")")}
+    curves = read(sorted(glob.glob(str(HERE / "inject" / "curves" / "*.parquet"))) + sorted(glob.glob(str(OUT / "crowd" / "curves" / "*.parquet"))))
     out = {}
     for r in stars:
         s = src[r["source_id"]]
         got = {"Gaia": {k: r[k] for k in ("median G", "measurements", "amplitude", "matched rank")},
+               "colours": colours(curves[int(r["source_id"])]),
                "double": {k: (round(float(s[k]), 3) if s[k] not in (None, "") else None) for k in ("ipd_frac_multi_peak", "bp_rp")}}
         for name, call in (("ASAS-SN", lambda: measurements(int(r["source_id"]))), ("ZTF", lambda: ztf(r["source_id"], at=(float(s["ra"]), float(s["dec"]))))):
             try:
