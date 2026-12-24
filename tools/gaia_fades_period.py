@@ -202,8 +202,9 @@ def main(most=None):
             if series[1] is None:
                 return x, None
             old = done.get(x["source_id"])
-            middle, old = float(np.mean(fade["mjd"])), old if old and same_fade(old.get("fade"), fade) else None
-            got = old or work.submit(search, series, middle, fade["depth"]).result()
+            middle = float(np.mean(fade["mjd"]))
+            old = old if old and same_fade(old.get("fade"), fade) and not old.get("not answered") else None     # a search made without a survey is made again
+            got = {k: v for k, v in (old or work.submit(search, series, middle, fade["depth"]).result()).items() if k != "not answered"}
             days = work.submit(search, series, middle, fade["depth"], DAYS).result()
             gone = sorted(n for s, n in failed if s == x["source_id"])
             return x, {**got, "days": days, "fade": fade, "had": [len(s[0]) for s in series], **({"not answered": gone} if gone else {})}
