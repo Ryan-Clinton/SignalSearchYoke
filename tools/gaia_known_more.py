@@ -2,6 +2,7 @@
 
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py        fades/known_more/known_more.json; light kept in fades/known_more/curves/
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py refit  fades/known_more/refit.json: the strictly periodic that do more, on their own period
+    .venv-gaia\\Scripts\\python tools/gaia_known_more.py eclipsing   fades/known_more/eclipsing.json: a random draw of VSX's eclipsing pairs
 
 The stars, fixed 25 December 2026 before any of their light was read: the north's single, unblended stars of no kind from Gaia whose G
 fell 0.3 mag or more and whose search score was lowered (above 0, under the search's least) by the guard against close doubles, and which
@@ -21,6 +22,14 @@ out. A star with no VSX period is **no period** (its type given), and a star Gai
 again on the period within REFIT of VSX's (STEPS trials, evenly in frequency) that leaves the least median absolute residual from the phase
 model, and judged again the same way. **A wrong period**: judged on its own period, the star no longer does more. **Does more still**: it
 does.
+
+**Eclipsing pairs, a random draw, fixed after refit.json was read (NSV 13073's leftovers its own eclipses) and before any of these stars'
+light was read (25 December 2026)** (`eclipsing`): DRAW of the north's single, unblended stars VSX lists as eclipsing (type beginning E,
+not ELL) with a period, drawn at random (seed DRAW_SEED). Each folded on its own period (as refit), candidate fades as before (borne out
+in BP and RP). A candidate is **not repeated** where at least 2 visits on other days (DAYS apart) fall within PHASE_NEAR of it in phase and
+their median residual is under 2 spreads (the star was normal there in other cycles: not its eclipse); **repeated** where they are
+fainter; **unsure** where fewer than 2 fall near. **Does more**: 2 or more candidates not repeated, on different days. **Nothing more**:
+no candidate not repeated. **One**: the rest. A star that does more is a star to look at, not a finding: no control is run with it.
 """
 import json
 import sys
@@ -142,6 +151,84 @@ def refit():
     print(json.dumps(count))
 
 
+DRAW, DRAW_SEED, PHASE_NEAR = 1000, 20261225, 0.005
+
+
+def own_period(t, g, p0):
+    trial = 1 / np.linspace(1 / (p0 * (1 + REFIT)), 1 / (p0 * (1 - REFIT)), STEPS)
+    cost = [float(np.nanmedian(np.abs(g - model((t / p) % 1, g)[0]))) for p in trial]
+    return float(trial[int(np.argmin(cost))])
+
+
+def repeats(c, period):
+    t, g, _, bp, rp = c
+    phase = (t / period) % 1
+    spread = lambda r: 1.4826 * np.nanmedian(np.abs(r - np.nanmedian(r)))          # noqa: E731
+    r = g - model(phase, g)[0]
+    s = spread(r)
+    rb, rr = bp - model(phase, bp)[0], rp - model(phase, rp)[0]
+    cand = [i for i in np.flatnonzero(r >= max(FAINTER * s, LEAST)) if rb[i] >= COLOURS * spread(rb) and rr[i] >= COLOURS * spread(rr)]
+    kinds, lone = {"not repeated": 0, "repeated": 0, "unsure": 0}, []
+    for i in cand:
+        d = np.abs(phase - phase[i])
+        near = np.flatnonzero((np.minimum(d, 1 - d) < PHASE_NEAR) & (np.abs(t - t[i]) >= DAYS))
+        kind = "unsure" if len(near) < 2 else "not repeated" if np.median(r[near]) < 2 * s else "repeated"
+        kinds[kind] += 1
+        if kind == "not repeated":
+            lone.append(float(t[i]))
+    lone.sort()
+    apart = 1 + sum(1 for a, b in zip(lone, lone[1:]) if b - a >= DAYS) if lone else 0
+    verdict = "does more" if apart >= 2 else "nothing more" if not lone else "one"
+    return {"measurements": len(t), "residual spread": round(float(s), 4), "candidates": len(cand), **kinds,
+            "not repeated, on days apart": apart, "their days": [round(x, 2) for x in lone], "verdict": verdict}
+
+
+def one_eclipsing(x):
+    try:
+        c = curve(x["source_id"])
+    except Exception as e:                       # noqa: BLE001 (said, not dropped)
+        return x | {"verdict": f"not read: {type(e).__name__} {e}"[:100]}
+    if c is None:
+        return x | {"verdict": "not read: too few measurements"}
+    p = own_period(c[0], c[1], x["VSX period"])
+    return x | {"own period": round(p, 6)} | repeats(c, p)
+
+
+def eclipsing():
+    import gaia_inject
+    import gaia_north
+    (HERE / "curves").mkdir(parents=True, exist_ok=True)
+    s, _ = gaia_inject.population()
+    t = every.table("source")
+    alone = np.flatnonzero(every.single(t) & np.array([x is not True for x in t["blended"].tolist()]))
+    listed = gaia_north.in_vsx(s["source_id"][alone], t["ra"][alone], t["dec"][alone])
+    at = {int(s["source_id"][x]): x for x in alone}
+    pool = []
+    for sid, v in sorted(listed.items()):
+        kind_, period = str(v[1]), v[2]
+        try:
+            period = float(period)
+        except (TypeError, ValueError):
+            continue
+        if kind_.startswith("E") and not kind_.startswith("ELL") and np.isfinite(period) and period > 0:
+            pool.append({"source_id": str(sid), "G": float(t["phot_g_mean_mag"][at[sid]]), "VSX name": v[0], "VSX type": kind_, "VSX period": period})
+    chosen = list(np.random.default_rng(DRAW_SEED).choice(len(pool), DRAW, replace=False))
+    stars_ = [pool[i] for i in chosen]
+    print(len(pool), "eclipsing pairs with a period;", len(stars_), "drawn", flush=True)
+    out, count = {}, {}
+    with ThreadPoolExecutor(4) as ex:
+        for n, x in enumerate(ex.map(one_eclipsing, stars_), 1):
+            out[x["source_id"]] = x
+            key = x["verdict"].split(":")[0]
+            count[key] = count.get(key, 0) + 1
+            if x["verdict"] == "does more":
+                print(x["source_id"], json.dumps(x), flush=True)
+            if n % 50 == 0:
+                print(f"{n} of {len(stars_)}: {json.dumps(count)}", flush=True)
+    (HERE / "eclipsing.json").write_text(json.dumps({"rule": "tools/gaia_known_more.py eclipsing", "pool": len(pool), "count": count, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(count))
+
+
 def main():
     (HERE / "curves").mkdir(parents=True, exist_ok=True)
     chosen = stars()
@@ -158,4 +245,4 @@ def main():
 
 
 if __name__ == "__main__":
-    {"refit": refit}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
+    {"refit": refit, "eclipsing": eclipsing}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
