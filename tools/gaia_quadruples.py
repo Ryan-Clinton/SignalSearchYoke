@@ -130,7 +130,7 @@ def related(p, q):
 
 
 def matches(p, true):
-    return any(abs(p - true * f) / (true * f) < NEAR for f in (0.5, 1.0, 2.0))
+    return true > 0 and any(abs(p - true * f) / (true * f) < NEAR for f in (0.5, 1.0, 2.0))
 
 
 def one(tic, row):
