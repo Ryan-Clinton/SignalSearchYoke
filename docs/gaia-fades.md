@@ -887,3 +887,11 @@ place in it is not to be read finely. The second half of the check, moving every
 sample as read holds no errors (the field is empty in every row, in both models), though our own stars' rows have them. Reading the
 sample again with its errors waits on Gaia's archive, which was not answering.
 
+**Within the errors (the same day).** The sample had been read without its errors by a fault of `gaia_unsupervised.py sample` (the column
+left out of the query, its heading kept), not of the archive's; read again with them (2d8b043, the same 776,570 sources), every source has
+its 18. Their median is 0.22 of the sample's spread in the bright model and 0.48 in the faint. With every coordinate of every source moved
+by its own error, five times, the top 200 kept 164 to 168 (bright) and 121 to 129 (faint) of their own; but in every draw 196 of the bright
+200 and all of the faint 200 stayed among the sample's most alone 1 per cent. So which stars are among the most alone holds; their order
+within the last per cent does not, and is not to be read. 33 bright and 126 faint stay in the most alone 0.1 per cent in every draw and on
+unscaled coordinates too: these are the ones to put through the usual checks first (steady.json).
+
