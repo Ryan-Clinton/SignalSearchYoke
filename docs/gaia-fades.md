@@ -1014,3 +1014,20 @@ semiregular (3485111531138893824). Where Gaia is right, the star is of its kind 
 eclipsing pairs (6 in ZTF, Pan-STARRS or OGLE), whose near-sinusoidal light is like a W UMa pair's, and BY Draconis stars among them (2).
 Among neither, 5872169863703305856 (G 15.2), which Gaia calls eclipsing and the map puts among galaxies, is an RRc in ASAS-SN. None is
 shown to be more than a known kind put in the wrong place by one of the two; the 484 not in VSX are untested.
+
+**Rare groups within the classes the map keeps apart (the same day).** `gaia_unsupervised.py groups` (fixed before any grouping, 144d031;
+groups.json, local): within each class mismatched 3 per cent or less, members linked nearer than the class's median distance to a
+member's 10th nearest fellow; a rare group is 10 or more joined members, under 5 per cent of the class and not its largest. Nine, each
+from 4 to 15 patches of sky, so none a single field. Looked at after (VSX within 5 arcseconds, its own entries only counted when not
+Gaia's copies):
+
+| Model, class | Members | From the class's middle | BP-RP (median) | VSX |
+|---|---|---|---|---|
+| bright, long-period | 38 | 3.4 | 5.71 | Mira 28, other long-period 6, not listed 2: Gaia's Miras, a known kind the map keeps apart |
+| bright, long-period | 78 | 3.1 | 3.47 | not listed 77, semiregular 1 |
+| bright, solar-like | 11 | 1.3 | 1.59 | rotating 2 (Gaia's), not listed 9 |
+| faint, eclipsing; AGN; RR Lyrae | 11; 15; 11 | 1.6; 1.9; 1.2 | 1.23; 1.24; 2.05 | little listed (G 19.6 to 20.3) |
+| faint, galaxy (four groups) | 13 to 23 | 1.5 to 2.6 | 1.6 to 1.8 | not listed (G 21) |
+
+The 78 red long-period stars far from the class's middle, almost none in VSX, are the one group not plainly a known kind; they are read
+in Gaia's own long-period table next. The faint groups are at G 20 to 21, where the map's places are least sure.
