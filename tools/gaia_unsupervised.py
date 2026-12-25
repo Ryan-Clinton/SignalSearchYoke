@@ -8,6 +8,7 @@
     python tools/gaia_unsupervised.py light                         unsupervised/steady_light.json: the neither's light (needs asassnV3 and pyarrow)
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py mismatch   unsupervised/mismatch.json: classed stars among another kind (S26)
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py whose      unsupervised/mismatch_vsx.json: VSX's word on the well-kept classes' mismatches
+    .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py groups     unsupervised/groups.json: rare groups within the well-kept classes (S26)
 
 `gaiadr4.vari_unsupervised` gives each variable source the place of its light curve and spectra in an 18-dimensional space learnt without
 classes (Huijse et al., arXiv:2612.03624), by one of two models (VADE_BRIGHT, G 15 and brighter; VADE_FAINT; places from different models are
@@ -406,6 +407,59 @@ def whose():
     print(json.dumps(out["count"], indent=0))
 
 
+GROUP_LEAST, GROUP_SHARE = 10, 0.05
+
+
+def groups():
+    """Rare groups within the classes the map keeps apart (S26).
+
+    Fixed 25 December 2026, before any grouping was run. Within each model, on the sample's own scale as `map`: the members of each class
+    mismatched KEPT_APART or less (mismatch.json) and of FEWEST_IN_CLASS or more. Two members are linked when nearer than the class's
+    median distance from a member to its K-th nearest fellow; a group is a set joined by links. **A rare group**: GROUP_LEAST members or
+    more, under GROUP_SHARE of the class, and not the class's largest. For each: its members, its distance from the class's median place
+    (in units of the class's median distance from it), and how many of the sample's patches of sky its members come from (one or two:
+    a field or a scanning pattern more likely than a kind of star).
+    """
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    from scipy.spatial import cKDTree
+    kind = classes()
+    kept = json.loads((HERE / "mismatch.json").read_text(encoding="utf-8"))["models"]
+    crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
+    pix = lambda sid: int(sid) // (34359738368 * 4 ** 7)          # noqa: E731 (a source_id's HEALPix level-5 pixel)
+    out = {"rule": "tools/gaia_unsupervised.py groups", "models": {}}
+    for model in sorted({r["model_name"] for r in crowd}):
+        ref = [r for r in crowd if r["model_name"] == model]
+        x = latent(ref, model)
+        mid, spread = np.median(x, 0), 1.4826 * np.median(np.abs(x - np.median(x, 0)), 0)
+        spread[spread == 0] = 1
+        z = (x - mid) / spread
+        names = np.array([kind.get(r["source_id"], "") for r in ref])
+        found = {}
+        for c, v in kept[model]["classes"].items():
+            if v["share"] > KEPT_APART:
+                continue
+            idx = np.flatnonzero(names == c)
+            zc = z[idx]
+            tree = cKDTree(zc)
+            radius = float(np.median(tree.query(zc, K + 1, workers=-1)[0][:, -1]))
+            pairs = tree.query_pairs(radius, output_type="ndarray")
+            n, label = connected_components(coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(idx), len(idx))), directed=False)
+            sizes = np.bincount(label)
+            centre = np.median(zc, 0)
+            usual = float(np.median(np.linalg.norm(zc - centre, axis=1)))
+            rare = []
+            for g in np.flatnonzero((sizes >= GROUP_LEAST) & (sizes < GROUP_SHARE * len(idx)) & (sizes < sizes.max())):
+                members = idx[label == g]
+                ids = [ref[i]["source_id"] for i in members]
+                rare.append({"members": len(ids), "from the class's middle": round(float(np.linalg.norm(np.median(z[members], 0) - centre)) / usual, 2),
+                             "patches of sky": len({pix(i) for i in ids}), "source_ids": ids})
+            found[c] = {"members": len(idx), "radius": round(radius, 3), "groups": int(n), "largest": int(sizes.max()), "rare groups": rare}
+            print(model, c, len(idx), "members;", n, "groups, largest", int(sizes.max()), ";", len(rare), "rare", flush=True)
+        out["models"][model] = found
+    (HERE / "groups.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 def steady():
     from scipy.spatial import cKDTree
     crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
@@ -508,4 +562,4 @@ def chart():
 
 
 if __name__ == "__main__":
-    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light, "mismatch": mismatch, "whose": whose}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light, "mismatch": mismatch, "whose": whose, "groups": groups}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
