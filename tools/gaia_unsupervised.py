@@ -85,7 +85,7 @@ def pixel(lo, hi):
     """Every source with lo <= source_id <= hi, in pages, so that no reply is cut short."""
     rows, start = [], lo
     while True:
-        got = ask(f"SELECT TOP {PAGE} {COLUMNS} FROM gaiadr4.vari_unsupervised WHERE source_id BETWEEN {start} AND {hi} ORDER BY source_id")
+        got = ask(f"SELECT TOP {PAGE} {COLUMNS}, latent_coordinates_error FROM gaiadr4.vari_unsupervised WHERE source_id BETWEEN {start} AND {hi} ORDER BY source_id")
         rows += got
         if len(got) < PAGE:
             return rows
@@ -100,11 +100,12 @@ def sample():
     parts.mkdir(exist_ok=True)
 
     def one(p):
-        path, whole = parts / f"{p}.csv", parts / f"{p}.whole"
+        path, whole, errors = parts / f"{p}.csv", parts / f"{p}.whole", parts / f"{p}.errors"
         kept = sum(1 for _ in open(path, encoding="utf-8")) - 1 if path.exists() else None
-        if kept is None or (not whole.exists() and kept >= CAP):          # read in pages; a part read whole before, under the cap, stands
+        if kept is None or not errors.exists() or (not whole.exists() and kept >= CAP):   # in pages; a part read before without its errors is read again
             write(path, pixel(int(p) * step, (int(p) + 1) * step - 1))
             whole.touch()
+            errors.touch()
         return path
     with ThreadPoolExecutor(4) as pool:
         for n, _ in enumerate(pool.map(one, pixels), 1):
