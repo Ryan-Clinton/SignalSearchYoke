@@ -1049,3 +1049,16 @@ angle at this level. The 159 steady most alone: 91 flagged, 84 expected from the
 78 neither: 54, 43 expected (p 0.008), the one set leaning to the scanning, as their gathering in patches of sky hinted. Of the two
 periodic stars, 4255777403058711808 (5.28 days, 0.011 mag) is flagged (7.1), and its period may be the scanning's though ASAS-SN's agrees;
 5606956011099392128 (17.43 days) is not (2.9).
+
+## Stars already in VSX that do something more: a first look (25 December 2026)
+
+`gaia_known_more.py` (S18; fixed before any light was read, d83c7f3; fades/known_more/known_more.json, local) took the 98 lowered-score
+stars of the guard's losses that VSX lists, folded each one's Gaia G on VSX's period, took out the median of each of 50 phase bins, and
+counted visits left 5 spreads (0.1 mag at least) below it outside the star's own minimum, borne out where BP and RP were faint as well.
+By the fixed verdicts: **does more 29**, one 14, nothing more 23, no period 32 (RS CVn 10, gamma Cas 6, YSO and UX Ori 6, irregular 3,
+others). **The fold is the wrong yardstick for 22 of the 29**: semiregular (13), rotating (4), RS CVn (4) and RV Tauri, irregular and
+gamma Cas stars (one each) change from cycle to cycle, so what one period leaves is their known behaviour, not more. The test speaks only
+for the 7 strictly periodic ones: RX Cas (a double-periodic variable with a disc) and KU Cyg (an eclipsing pair with a disc), whose
+changes beyond their period are known, and 195678164548926592 (EB, 82.15 days, ZTF), 1815459831096886144 (EA, NSV 13073, 20.95 days) and
+3080696650338634752 (ASAS J075236-0334.8, DCEP or miscellaneous, 49.54 days). A VSX period a little off would let the eclipses wander out
+of the bins where the model has them over Gaia's ten years and read as fades; that is tried next.
