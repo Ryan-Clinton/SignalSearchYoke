@@ -1071,3 +1071,31 @@ make them, and NSV 13073 (1815459831096886144, EA, 20.9457 days). Looked at afte
 over five years) all fall between phases 0.85 and 0.96, 2.3 days of the orbit, the length of an eclipse at that period, in bins too thinly
 measured (114 visits) for the model to dip: they are its eclipses, missed by the model, not more. **So no star of the 98 is shown to do
 more than its known kind**; the test cannot speak for the 22 that change cycle to cycle, nor for the 32 without a period.
+
+**A random 1,000 of VSX's eclipsing pairs (the same day).** `gaia_known_more.py eclipsing` (fixed before any of their light was read,
+72a1bb9; fades/known_more/eclipsing.json, local) drew 1,000 at random (seed 20261225) of the 54,187 northern single, unblended stars that VSX
+lists as eclipsing (type E, not ELL) with a period, and asked of each candidate fade whether the star was normal at that phase in other
+cycles (at least 2 visits on other days within 0.005 in phase, their median residual under 2 spreads): if so, the fade is "not repeated",
+not its eclipse. The first run: does more 26, one 46, nothing more 926, not read 2.
+
+*Correction (the same day).* The period fit was at fault, not the stars. The fit took the least median absolute residual, which the
+light outside eclipse sets, so it let the period wander within its 1 per cent: the 26 lay a median 0.43 per cent from VSX's period, the
+rest 0.22 per cent, and over Gaia's five years so wrong a period scatters the eclipses in phase, leaving them as fades not repeated. Of
+the 26, judged on VSX's own period 2 still did more, and on a period fitted by least mean squared residual 1. The fit is now the least
+mean squared residual (afc92c4), and both refit and the draw were run again on the same stars (refit_squared.json,
+eclipsing_squared.json); the first files are kept.
+
+- **Refit again**: the same count, different stars. Does more still 3: RX Cas, NSV 13073 (its eclipses, as above) and ZTF
+  J052811.28+431447.5 (195678164548926592, VSX 82.1535 days, fitted 81.7305); a wrong period 2: KU Cyg and ASAS J075236-0334.8. So for
+  these few stars the verdict turns on the period fitted. ZTF J052811's leftover fades (0.12 to 0.15 mag, MJD 57081 and 58584 on the
+  squared fit; on VSX's period, 57081, 58208 and 58718) come from 80 visits over 23 orbits, too few to model an 82-day eclipse. ASAS-SN
+  (803 nights, scatter 0.07 mag, too coarse to show the eclipse in its own fold) has it 0.30 mag faint on MJD 58208 and 0.21 and 0.17 on
+  58584, beside two of Gaia's fades; ZTF did not answer (three timeouts). A star to look at in ZTF's light, not a finding.
+- **The draw again**: nothing more 960, one 35, does more 3, not read 2. Looked at after, all three are their own eclipses:
+  Gaia DR3 3327615969450492288 (0.2441 days) and V0367 Cas (EA/SD, 3.7092 days, 2.6 mag deep) have their fades on the steep walls of
+  the eclipse, where the other cycles at the same phase lie both above and below the model (as a period that drifts, or a 50-bin model
+  of a steep wall, would make them); ASASSN-V J192408.87+323753.3 (6.5729 days) has two on its eclipse's walls and one at phase 0.205,
+  outside it, where another visit on another day is 0.18 mag faint too: a narrow second eclipse the model smooths away.
+
+**So none of the 1,000 is shown to do more than eclipse.** What the draw bounds is not measured: no fade was planted in it, and its model
+still smooths narrow eclipses and steep walls, so a star doing more within an eclipse would be missed. The other 53,187 are not read.
