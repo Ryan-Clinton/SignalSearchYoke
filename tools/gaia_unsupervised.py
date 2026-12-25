@@ -3,6 +3,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py sample     data/analysis/gaia_overlap/unsupervised/sample.csv
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py ours       data/analysis/gaia_overlap/unsupervised/ours.csv
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py map        data/analysis/gaia_overlap/unsupervised/map.json, sample_alone.csv
+    .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py steady     unsupervised/steady.json: whether the sample's most alone stay so (S26)
 
 `gaiadr4.vari_unsupervised` gives each variable source the place of its light curve and spectra in an 18-dimensional space learnt without
 classes (Huijse et al., arXiv:2612.03624), by one of two models (VADE_BRIGHT, G 15 and brighter; VADE_FAINT; places from different models are
@@ -25,6 +26,10 @@ not comparable), with each coordinate's error and a two-dimensional view. It pub
   ordinary. Sources whose light follows Gaia's scan angle stay in the table unflagged (18% of the bright model, 45% of the faint); a star
   enters only with a variability probability over 0.5 and 40 transits or more.
   The sample's own most alone, and those nearest Tabby's star, are written out as new stars to look at (sample_alone.csv).
+- **steady (S26):** the sample's TOP most alone in each model, ranked again on the coordinates as published (not put on the sample's scale),
+  and DRAWS times with every coordinate of every source moved at random by its own published error (seed 1): how many of the TOP stay in the
+  TOP, and the share of the sample less alone each first-ranked star keeps. A ranking that moves within the model's own resolution is not
+  one to read star by star.
 """
 import csv
 import io
@@ -132,11 +137,50 @@ def ours():
 
 
 def vector(text):
-    return [float(v) for v in text.strip("()[]{} ").split(",")]
+    return [float(v) if v.strip() else np.nan for v in text.strip("()[]{} ").split(",")] if text.strip("()[]{} ") else [np.nan] * WIDE
 
 
 def latent(rows, model, key="latent_coordinates"):
     return np.delete(np.array([vector(r[key]) for r in rows]), DEAD.get(model, ()), axis=1)
+
+
+DRAWS = 5
+WIDE = 18                                       # coordinates in a latent vector; an empty one is unknown in each
+
+
+def steady():
+    from scipy.spatial import cKDTree
+    crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
+    out = {}
+    rng = np.random.default_rng(1)
+
+    def ranked(z):
+        alone = cKDTree(z).query(z, K + 1, workers=-1)[0][:, 1:].mean(1)
+        return alone, np.argsort(-alone)[:TOP]
+    for model in sorted({r["model_name"] for r in crowd}):
+        ref = [r for r in crowd if r["model_name"] == model]
+        x, e = latent(ref, model), latent(ref, model, "latent_coordinates_error")
+        mid, spread = np.median(x, 0), 1.4826 * np.median(np.abs(x - np.median(x, 0)), 0)
+        spread[spread == 0] = 1
+        _, top = ranked((x - mid) / spread)
+        first = set(top.tolist())
+        _, raw = ranked(x)
+        raw = set(raw.tolist())
+        kept, shares = [], []
+        known = int(np.isfinite(e).all(1).sum())
+        for _ in range(DRAWS if known else 0):           # the sample was read without its errors (empty in every row): no draw can be made
+            alone, again = ranked((x + rng.normal(size=x.shape) * np.nan_to_num(e) - mid) / spread)
+            kept.append(len(first & set(again.tolist())))
+            order = np.sort(alone)
+            shares.append(np.searchsorted(order, alone[top]) / len(order))
+        shares = np.array(shares) if shares else np.full((1, TOP), np.nan)
+        out[model] = {"sample": len(ref), "top": TOP, "kept in the top, unscaled": len(first & raw),
+                      "sources with their errors": known, "kept in the top, each draw within the errors": kept or None,
+                      "median error over the median spread": round(float(np.nanmedian(e / spread)), 3),
+                      "stars": [{"source_id": ref[i]["source_id"], "least share less alone over the draws": None if np.isnan(shares[:, n]).all() else round(float(np.nanmin(shares[:, n])), 5),
+                                 "in the top unscaled": bool(i in raw)} for n, i in enumerate(top)]}
+        print(model, {k: v for k, v in out[model].items() if k != "stars"}, flush=True)
+    (HERE / "steady.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
 def chart():
@@ -206,4 +250,4 @@ def chart():
 
 
 if __name__ == "__main__":
-    {"sample": sample, "ours": ours, "map": chart}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"sample": sample, "ours": ours, "map": chart, "steady": steady}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()

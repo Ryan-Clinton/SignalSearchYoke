@@ -875,3 +875,13 @@ its highest, 854.5 nm; NGC 957 167's, measured the same way, is 0.92 to 0.98, in
 2010162896331826944 is an emission-line star in Gaia's own spectra, Paschen and most likely calcium in emission, and its emission held
 through the faint spell and after it. That is consistent with a Be or Herbig Be star, and it does not fit a disc lost in the faint spell.
 SIMBAD (at CDS) was still not answering, so whether it is already listed as an emission-line star is not known; it is not in VSX.
+
+## Gaia's map of behaviour: is its ranking steady? (25 December 2026)
+
+`gaia_unsupervised.py steady` (S26) ranked the sample's 200 most alone stars in each of the map's two models again on the coordinates as
+published, not put on the sample's scale. Of the 200, 164 stay in the top 200 in the bright model (52,425 sources) and 141 in the faint
+(724,145). So most of the ranking holds, but a fifth to a third of any top list rests on how the coordinates are scaled, and a star's
+place in it is not to be read finely. The second half of the check, moving every coordinate by its published error, could not be made: the
+sample as read holds no errors (the field is empty in every row, in both models), though our own stars' rows have them. Reading the
+sample again with its errors waits on Gaia's archive, which was not answering.
+
