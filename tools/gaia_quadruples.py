@@ -9,7 +9,9 @@ any of their light is read (25 December 2026):
 
 - **The light.** MIT's quick-look light (QLP) of the star's TESS number, every sector, with slow changes out (gaia_tess.curve), each sector
   less its median, in half-hour medians.
-- **First period.** Box least squares (astropy) over periods LEAST to MOST days, durations DURATIONS; the period of the highest power, P1.
+- **First period.** Box least squares (astropy, signal to noise as its power) over periods LEAST to MOST days, in RANGES each with its own
+  durations (the search needs every duration shorter than every period); the period of the highest power, P1. (Crash fix, 25 December
+  2026, before any result: one grid of durations to 0.4 days over periods from 0.3 failed on every star.)
 - **Taken out.** Every half hour within 1.5 durations of P1's eclipse, or of the point half a turn later (a secondary eclipse).
 - **Second period.** The same search on what is left. The highest of its TOP peaks that is not within NEAR of P1 times k/m (k, m = 1 to
   6, so that P1's own harmonics and aliases are not taken for a second pair) is P2.
@@ -30,7 +32,7 @@ from gaia_north import HERE
 
 MIRROR = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
 LEAST, MOST = 0.3, 60.0                          # days
-DURATIONS = (0.04, 0.06, 0.1, 0.15, 0.25, 0.4)   # days
+RANGES = (((0.3, 2.0), (0.03, 0.05, 0.08, 0.12, 0.18, 0.25)), ((2.0, 60.0), (0.06, 0.1, 0.15, 0.25, 0.4, 0.6)))   # (periods, durations), days
 TOP, NEAR = 5, 0.01
 MEASURED = 20.0                                  # days of light
 BIN = 1 / 48                                     # days
@@ -77,17 +79,20 @@ def search(t, m, keep=None):
     from astropy.timeseries import BoxLeastSquares
     flux = 10 ** (-0.4 * m)
     bls = BoxLeastSquares(t, flux)
-    periods = bls.autoperiod(DURATIONS, minimum_period=LEAST, maximum_period=MOST, frequency_factor=2.0)
-    r = bls.power(periods, DURATIONS, objective="snr")
-    order = np.argsort(-r.power)
+    found = []
+    for (lo, hi), durations in RANGES:
+        periods = bls.autoperiod(durations, minimum_period=lo, maximum_period=hi, frequency_factor=2.0)
+        r = bls.power(periods, durations, objective="snr")
+        found += zip(r.period, r.duration, r.transit_time, r.power)
+    found.sort(key=lambda x: -x[3])
     out = []
-    for i in order:
-        p = float(r.period[i])
+    for period, duration, mid, power in found:
+        p = float(period)
         if any(abs(p - q) / q < NEAR for q, *_ in out):
             continue
         if keep is not None and not keep(p):
             continue
-        out.append((p, float(r.duration[i]), float(r.transit_time[i]), float(r.power[i])))
+        out.append((p, float(duration), float(mid), float(power)))
         if len(out) == TOP:
             break
     return out
