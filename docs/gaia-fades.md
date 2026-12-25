@@ -1099,3 +1099,53 @@ eclipsing_squared.json); the first files are kept.
 
 **So none of the 1,000 is shown to do more than eclipse.** What the draw bounds is not measured: no fade was planted in it, and its model
 still smooths narrow eclipses and steep walls, so a star doing more within an eclipse would be missed. The other 53,187 are not read.
+
+## The guard's shallower losses: G down 0.2 to 0.3 mag (25 December 2026)
+
+`gaia_guard.py ... shallow` (fixed before any of their light was read, dec4970) takes the stars whose G fell 0.2 to 0.3 mag, single,
+unblended, of no kind from Gaia, through the guard's steps as before (S19's fades under 0.3 mag, the deepest band first). Each group's
+list counts VSX's stars before taking them out; in the lowered group's list the count is labelled "with the benchmark", but no benchmark is
+added in the shallow band (records in fades/guard_shallow/ and fades/guard_lowered_shallow/, local).
+
+- **Scored 0**: 968 stars, 893 not in VSX. Colours: supported 12, inconclusive 484, against 8, no faint visit 389. None of the 12 has its
+  fades shared with the stars beside it, and none a period in Gaia, ASAS-SN or ZTF (3 a long one). Graded: one survey 1, possible 4, not
+  explained 7 (4 a likely artefact by the whole-curve test, 3 supported in all bands).
+- **Scored above 0, under the search's least**: 274 stars, 47 not in VSX. Colours: supported 13, inconclusive 13, no faint visit 21. None
+  shared with the stars beside it, no period. Graded: repeating 1, possible 1, not explained 11 (all supported in all bands).
+- **TESS** (`gaia_guard.py tess`), read after, with dips counted only where both of QLP's measures have them, steady in the raw light and
+  not beside a gap. Three stars eclipse, each period fitted to TESS's dips alone and Gaia's fades then placed on it, so the fades are a
+  test of it, not part of the fit:
+  - **3447598698363169792** (G 12.4, not explained): four eclipses of 0.31 mag, 12 to 13 hours, in sectors 19, 43, 45 and 72, every
+    one within 0.08 days of a period of 46.8695 days (or twice that, the four being alike). Gaia's fade (MJD 57793.275 and 57793.451)
+    falls at phase 0.997 to 0.001: in an eclipse.
+  - **1886974094585382912** (G 13.4, one survey): eclipses of 0.44 and 0.37 mag in sectors 56 and 83, one period, 21.69166 days, its
+    second eclipse at phase 0.622 (an eccentric orbit), every one within 0.016 days. Gaia's two fades fall at phases 0.614 and 0.627: its
+    second eclipse.
+  - **2038881040553470976** (G 13.2, possible): eclipses of about 0.14 mag every 2.20698 days in sectors 14, 40, 41, 74 and 81, within
+    0.028 days; Gaia's three faint visits fall at phases 0.001, 0.030 and 0.035, inside the 4 to 5 hour eclipse. TESS's light there is only
+    20 per cent this star's, so whose eclipse it is TESS alone cannot say; Gaia's fades, in this star's own light and colours, at TESS's
+    phase, make it this star's most likely.
+
+  None of the three is in VSX. Of the rest, 1981061503615045888 has one such dip (0.14 mag, 13 hours, sector 57), not enough for a period.
+  So of the 25 with their colours behind them, 17 are not explained: 6 scored 0 (4 of them likely artefacts) and the 11 lowered.
+
+**Faint at the same moment as stars degrees away (the same day).** Several of the 11 lowered stars lie together in Cassiopeia (RA 12 to
+31 degrees, Dec 61 to 65), and pairs of them, degrees apart, were faint on the same days (MJD 56977, 57403, 58213, 58264 and 58531), which
+a fault of Gaia's own transit would do and the neighbour check (a few arcminutes) would not see. `gaia_guard.py together` (fixed after
+that was seen and before it was run, 00c2230; supported/together.json, local) asks, for each graded star, whether a star within 5 degrees
+whose Gaia light is held here (the 3,533 of the guard's five groups) was faint within 0.01 days of each of its fades, against 1,000 draws
+of as many of the star's own normal visits, so that Gaia's scanning of that patch is in both. Shared where half its fades or more are, at
+p 0.01 or less.
+
+- **Shallow**: none shared (not shared 12, unsure 13). In the Cassiopeia patch the draws' share is 0.23 to 0.52: at a third to a half of
+  any normal visit some held star near is faint, so the days seen together there are what chance gives, and the test is weak there.
+- **The deep band, set aside at 0** (the 35 graded, 24 December): 3 shared, 9 unsure, 23 not shared. The three are among the 14 already
+  a likely artefact by the whole-curve test, and this test is of another kind: **1940408160675871616** (G 8.9), faint on 8 of its 15 fade
+  visits together with 1940365314085131648, 0.4 degrees away and so on the same crossing of Gaia's field; **1802030430434305920** (G 11.1),
+  faint with 1803784391998186752 (1.6 degrees) on three transits and with 4250474497131962112 (4.3 degrees) on two; **1892906578292796672**
+  (G 13.3), its one fade (two visits) with 1898361839594760704 (3.2 degrees). The benchmark dipper 2082534881979041280 is not shared (0 of
+  5 fades), nor 426219983094728320; 990355759799459712 is unsure (0.25 against the draws' 0.50).
+- **The deep band, lowered** (5 graded): not shared 3, unsure 2 (2010162896331826944 among them, 0.45 against 0.46).
+
+So the shallow band adds 17 stars not explained to the search's list, all single and of no kind, none in VSX; 3 of the 25 are eclipsing
+pairs found by TESS, and none is shown to share its fades with stars degrees away.
