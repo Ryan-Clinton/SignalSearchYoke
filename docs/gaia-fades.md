@@ -908,3 +908,13 @@ missed have shallower second pairs (median 32.5 parts per thousand against 50) a
 the other half: how often it finds a second period in pairs that have none (a control of ordinary eclipsing pairs, TESS's own single
 pairs), or a second period would mean nothing.
 
+**Against a control (the same day).** The search always names a second period, so it means something only above what pairs with none give.
+The control, fixed before any of its light was read (d10c184; a crash fix after, 1d325d5): 100 single detached pairs drawn at random from
+Prsa and others' TESS eclipsing binaries (J/ApJS/258/16), one ephemeris, morphology under 0.5, T 13 or brighter, period 0.3 to 30 days, none
+of Kostov's. Of 96 with light, the 95th percentile of their second period's power is 0.198 (the bar; 5 over it, by construction).
+Judged by it (quadruples_judged.json), **both pairs are found in 42 of the 91 testable quadruples** (46 per cent), one in 45, neither in 4.
+So with a false second period in 1 single pair in 20, the search finds a known quadruple's second pair a little under half the time. The
+control showed one thing more: the first search found the catalogue's own period (or half or twice it) in 79 of the 96 single pairs, not
+in 17. That loss is the first period's, before any second is looked for. For the 3,592 unlisted pairs this means a second period over the
+bar would be a lead, one in twenty of them chance, and most second pairs would be missed: a search worth running for its leads, not a
+census.
