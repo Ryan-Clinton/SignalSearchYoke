@@ -1153,4 +1153,11 @@ pairs found by TESS, and none is shown to share its fades with stars degrees awa
 *Correction, the same day.* The period step for both shallow groups ran in an environment without pandas, so ASAS-SN and ZTF were not
 asked (the run's log says so star by star): "none a period in Gaia, ASAS-SN or ZTF" above is Gaia's alone, and the grades, TESS's word and
 the shared check built on it are to be read again. All four are being run again with the surveys; the first records are kept beside
-(periods_without_surveys.json and the like). TESS's three eclipsing pairs above stand on TESS's light alone.
+(periods_without_surveys.json and the like). TESS's three eclipsing pairs above stand on TESS's light alone. Run again with them: ASAS-SN and ZTF
+find, without TESS, the periods TESS gave, 21.693239 days for 1886974094585382912 and 46.868293 for 3447598698363169792, both now
+repeating; 2179802490940248832 repeating still (18.0867 days); no other period. The grades: scored 0, repeating 2, possible 1
+(2038881040553470976, TESS's diluted eclipses), not explained 9 (7 a likely artefact, 2 supported in all bands: 1966954666340194944 and
+2005653730444983040); lowered, repeating 1, not explained 12 (all supported in all bands). Four that were possible on Gaia's light alone
+(3289773978975298560, 3427711801489693312, 4034609681347010560, 1999543572504175360) are now not explained. So **21 are not explained,
+14 of them with all bands behind the fade**, not 17; the shared check is unchanged (scored 0: not shared 8, unsure 4; lowered: unsure 9,
+not shared 4), none shared.
