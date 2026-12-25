@@ -4,6 +4,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py ours       data/analysis/gaia_overlap/unsupervised/ours.csv
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py map        data/analysis/gaia_overlap/unsupervised/map.json, sample_alone.csv
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py steady     unsupervised/steady.json: whether the sample's most alone stay so (S26)
+    .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py checks     unsupervised/steady_checked.json: what the steady most alone are (S26)
 
 `gaiadr4.vari_unsupervised` gives each variable source the place of its light curve and spectra in an 18-dimensional space learnt without
 classes (Huijse et al., arXiv:2612.03624), by one of two models (VADE_BRIGHT, G 15 and brighter; VADE_FAINT; places from different models are
@@ -55,6 +56,8 @@ TABBY = "2081900940499099136"
 S6 = ["6109325588241559296", "458026719880692096", "1861222084858776576", "4474736351929729024", "2228172687493835392", "1972169512563266560",
       "5828427167959562752", "2056352761339940608", "370895959591587712", "469659419765261312", "1983808186729549696"]
 TOP = 200
+STEADY = 0.999                  # least share less alone over the draws: the top 0.1 per cent in every draw
+VSX_WITHIN = 5                  # arcseconds
 
 
 def ask(query):
@@ -147,6 +150,46 @@ def latent(rows, model, key="latent_coordinates"):
 
 DRAWS = 5
 WIDE = 18                                       # coordinates in a latent vector; an empty one is unknown in each
+
+
+def checks():
+    """The steady most alone (least share over the draws at least STEADY, and in the top unscaled): Gaia's record and class, and VSX within VSX_WITHIN".
+
+    Fixed 25 December 2026, before any of these stars' records was read: **listed** where VSX has an entry within VSX_WITHIN arcseconds;
+    **classed** where not, and Gaia DR4 gives a best class; **neither** otherwise. The neither go on to their light (ZTF, ASAS-SN, TESS).
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    import gaia_rank
+    top = json.loads((HERE / "steady.json").read_text(encoding="utf-8"))
+    stars = {x["source_id"]: model for model, v in top.items() for x in v["stars"]
+             if x["in the top unscaled"] and (x["least share less alone over the draws"] or 0) >= STEADY}
+    rows = ask("SELECT source_id, ra, dec, phot_g_mean_mag, bp_rp, parallax, ruwe, phot_variable_best_class FROM gaiadr4.gaia_source "
+               f"WHERE source_id IN ({','.join(stars)})")
+    print(len(stars), "steady stars;", len(rows), "records", flush=True)
+
+    def one(r):
+        try:
+            return r["source_id"], gaia_rank.known(r["ra"], r["dec"], within=VSX_WITHIN)
+        except Exception as e:                   # noqa: BLE001 (said, not dropped)
+            return r["source_id"], f"not read: {e}"[:100]
+    with ThreadPoolExecutor(4) as pool:
+        vsx = dict(pool.map(one, rows))
+    out, count = {}, {}
+    for r in rows:
+        v = vsx[r["source_id"]]
+        kind = "not read" if isinstance(v, str) else "listed" if v else "classed" if r["phot_variable_best_class"] else "neither"
+        out[r["source_id"]] = r | {"model": stars[r["source_id"]], "vsx": v, "kind": kind}
+        key = (stars[r["source_id"]], kind)
+        count[" ".join(key)] = count.get(" ".join(key), 0) + 1
+    classes = {}
+    for r in out.values():
+        c = r["phot_variable_best_class"] or "none"
+        classes[c] = classes.get(c, 0) + 1
+    result = {"rule": "tools/gaia_unsupervised.py checks", "steady": len(stars), "records": len(rows), "count": count,
+              "Gaia classes": dict(sorted(classes.items(), key=lambda a: -a[1])), "stars": out}
+    (HERE / "steady_checked.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in result.items() if k != "stars"}))
 
 
 def steady():
@@ -251,4 +294,4 @@ def chart():
 
 
 if __name__ == "__main__":
-    {"sample": sample, "ours": ours, "map": chart, "steady": steady}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
