@@ -1031,3 +1031,11 @@ Gaia's copies):
 
 The 78 red long-period stars far from the class's middle, almost none in VSX, are the one group not plainly a known kind; they are read
 in Gaia's own long-period table next. The faint groups are at G 20 to 21, where the map's places are least sure.
+
+**The 78 in Gaia's long-period table (the same day).** Predicted, before the table was read (5782685; a crash fix in how a list column is
+read, 58167dd; groups_lpv.json, local): the 78 hold more carbon-rich stars than the rest of their class. **The prediction fails**: none of
+the 78 is carbon-rich (oxygen-rich 52, no type 26), against 72 of the rest's 9,269 (Fisher's p 1.0). What sets them apart is how little
+they vary: median G amplitude 0.011 mag (the rest 0.034, the Miras' group 1.11), median period 70 days (the rest 126, the Miras 319),
+median_delta_wl_rp 3.9 (the rest 3.6). They are stars Gaia classes long-period that barely vary, at the quiet end of the class: whether
+that is a kind (small-amplitude red giants) or Gaia's model finding a period in noise is not settled here. The Miras' group is 37
+oxygen-rich and 1 without a type.
