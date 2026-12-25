@@ -474,15 +474,19 @@ def lpv():
     kind = classes()
     crowd = [r["source_id"] for r in csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")) if r["model_name"] == "VADE_BRIGHT"]
     members = [i for i in crowd if kind.get(i) == "LPV"]
-    rows = {}
-    for i in range(0, len(members), 300):
-        rows.update({r["source_id"]: r for r in ask("SELECT source_id, chemical_type, model_phot_frequency, model_g_amplitude, median_delta_wl_rp, score_lpv "
-                                                     f"FROM gaiadr4.vari_long_period_variable WHERE source_id IN ({','.join(members[i:i + 300])})")})
+    kept = HERE / "groups_lpv_rows.json"
+    rows = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {}
+    if not rows:
+        for i in range(0, len(members), 300):
+            rows.update({r["source_id"]: r for r in ask("SELECT source_id, chemical_type, model_phot_frequency, model_g_amplitude, median_delta_wl_rp, score_lpv "
+                                                         f"FROM gaiadr4.vari_long_period_variable WHERE source_id IN ({','.join(members[i:i + 300])})")})
+        kept.write_text(json.dumps(rows) + "\n", encoding="utf-8")
     print(len(members), "long-period members;", len(rows), "in the table", flush=True)
 
     def summary(ids):
         got = [rows[i] for i in ids if i in rows]
-        num = lambda c: [float(r[c]) for r in got if r[c] not in ("", None)]            # noqa: E731
+        first = lambda v: float(str(v).strip("()").split(",")[0])                         # noqa: E731 (a list, as frequencies are: its first, the main)
+        num = lambda c: [first(r[c]) for r in got if r[c] not in ("", None, "()")]       # noqa: E731
         types = {}
         for r in got:
             types[r["chemical_type"] or "none"] = types.get(r["chemical_type"] or "none", 0) + 1
