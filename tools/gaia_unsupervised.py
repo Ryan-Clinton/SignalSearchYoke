@@ -5,6 +5,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py map        data/analysis/gaia_overlap/unsupervised/map.json, sample_alone.csv
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py steady     unsupervised/steady.json: whether the sample's most alone stay so (S26)
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py checks     unsupervised/steady_checked.json: what the steady most alone are (S26)
+    python tools/gaia_unsupervised.py light                         unsupervised/steady_light.json: the neither's light (needs asassnV3 and pyarrow)
 
 `gaiadr4.vari_unsupervised` gives each variable source the place of its light curve and spectra in an 18-dimensional space learnt without
 classes (Huijse et al., arXiv:2612.03624), by one of two models (VADE_BRIGHT, G 15 and brighter; VADE_FAINT; places from different models are
@@ -192,6 +193,80 @@ def checks():
     print(json.dumps({k: v for k, v in result.items() if k != "stars"}))
 
 
+CROWDED = 3.0                   # a patch holding this many times the steady stars its share of the sample would give, and 3 or more
+
+
+def light():
+    """The neither of `checks`: Gaia's light, its colours, ZTF and ASAS-SN, and whether it sits in a crowded patch.
+
+    Fixed 25 December 2026, before any of these stars' light was read. Gaia DR4's epoch light from ESA's bulk files (the measurements
+    gaia_second_way.read keeps). Gaia's swing is G's 5th to 95th percentile; each survey's (ZTF, ASAS-SN) by gaia_second_way.survey.
+    **G only**: gaia_second_way.colours says a colour goes against most faint visits, by the median or by the first visits, or neither
+    test finds a faint visit both colours bear out while 5 or more are faint in G. **Borne out**: not G only, and a survey with a swing at
+    least half Gaia's. **Not borne out**: not G only, and every survey that answered swings under a quarter of Gaia's. **Unsettled**:
+    the rest (no survey answered, or between). A star in a patch with CROWDED times its expected share of steady stars is marked, not judged.
+    """
+    import pyarrow as pa
+    import pyarrow.compute
+    import pyarrow.parquet
+
+    import gaia_second_way as sw
+    from gaia_curves import blocks, bulk_folders
+    from gaia_eclipse import measurements
+    from gaia_inject import COLUMNS
+    from gaia_rare import ztf
+    d = json.loads((HERE / "steady_checked.json").read_text(encoding="utf-8"))["stars"]
+    stars = {k: v for k, v in d.items() if v["kind"] == "neither"}
+    pix = lambda sid: int(sid) // (34359738368 * 4 ** 7)          # noqa: E731 (a source_id's HEALPix level-5 pixel)
+    crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
+    crowded = set()
+    for model in {v["model"] for v in d.values()}:
+        n, k = {}, {}
+        for r in crowd:
+            if r["model_name"] == model:
+                n[pix(r["source_id"])] = n.get(pix(r["source_id"]), 0) + 1
+        for sid, v in d.items():
+            if v["model"] == model:
+                k[pix(sid)] = k.get(pix(sid), 0) + 1
+        total, kept = sum(n.values()), sum(k.values())
+        crowded |= {(model, p) for p, c in k.items() if c >= 3 and c >= CROWDED * kept * n.get(p, 0) / total}
+    folders, kept = bulk_folders(), HERE / "curves"
+    kept.mkdir(exist_ok=True)
+    out, count = {}, {}
+    for sid, v in stars.items():
+        path, why = kept / f"{sid}.parquet", None
+        try:
+            if not path.exists():
+                got = pa.concat_tables(list(blocks(int(sid), folders, COLUMNS)))
+                pa.parquet.write_table(got.filter(pa.compute.equal(got["source_id"], int(sid))), path)
+            curve = sw.read([str(path)]).get(int(sid))
+        except Exception as e:                   # noqa: BLE001 (said, not dropped)
+            curve, why = None, f"{type(e).__name__} {e}"[:120]
+        row = {"model": v["model"], "G": v["phot_g_mean_mag"], "crowded patch": (v["model"], pix(sid)) in crowded}
+        if curve is None:
+            row["verdict"] = "not read" + (f": {why}" if why else ": too few measurements")
+        else:
+            g = curve[1]
+            swing = float(np.percentile(g, 95) - np.percentile(g, 5))
+            c1, c2 = sw.colours(curve), sw.colours(curve, early=True)
+            row |= {"Gaia": {"measurements": len(g), "swing": round(swing, 3), **(sw.survey(curve[0], g) or {})}, "colours": c1, "colours against its first visits": c2}
+            for name, call in (("ZTF", lambda: ztf(sid, at=(float(v["ra"]), float(v["dec"])))), ("ASAS-SN", lambda: measurements(int(sid)))):
+                try:
+                    row[name] = sw.survey(*call()[:2])
+                except (Exception, SystemExit) as e:
+                    row[name] = {"not answered": f"{type(e).__name__} {e}"[:120]}
+            g_only = "against" in (c1["colours"], c2["colours"]) or ("supported" not in (c1["colours"], c2["colours"]) and c1["faint visits"] >= 5)
+            swings = [row[n]["swing"] for n in ("ZTF", "ASAS-SN") if row[n] and "swing" in row[n]]
+            row["verdict"] = ("G only" if g_only else "borne out" if any(x >= swing / 2 for x in swings)
+                              else "not borne out" if swings and all(x < swing / 4 for x in swings) else "unsettled")
+        out[sid] = row
+        key = row["verdict"].split(":")[0] + (" (crowded patch)" if row["crowded patch"] else "")
+        count[key] = count.get(key, 0) + 1
+        print(sid, json.dumps(row), flush=True)
+    (HERE / "steady_light.json").write_text(json.dumps({"rule": "tools/gaia_unsupervised.py light", "count": count, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(count))
+
+
 def steady():
     from scipy.spatial import cKDTree
     crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
@@ -294,4 +369,4 @@ def chart():
 
 
 if __name__ == "__main__":
-    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
