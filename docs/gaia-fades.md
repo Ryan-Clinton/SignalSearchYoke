@@ -981,3 +981,25 @@ Both are periodic variables in Gaia's light and from the ground, neither in VSX 
 "G only" is the colour test at a swing of 0.07 mag, where BP and RP cannot show it. Neither is thereby new (SIMBAD and other lists not
 asked; CDS down). The rest of the 78 are not shown to be anything but Gaia's own noise or scanning, in a map that gathers them where it
 does.
+
+**Classed stars among another kind (the same day).** `gaia_unsupervised.py mismatch` (fixed before any class was read, a58c13d, a crash
+fix after, 322a4d2; mismatch.json, local) read Gaia DR4's best class for the sample's 184,371 classed sources and, within each model and
+for classes of 50 or more, asked each one's 10 nearest classed sources in the map. A mismatch is a source none of whose 10 share its class:
+bright model 357 of 29,308 judged, faint 3,838 of 154,826; 274 and 3,086 of them among 8 or more of one other class. The share of a class
+mismatched is the map's own word on how well it keeps that class apart:
+
+| Class | Bright: in sample, share mismatched | Faint: in sample, share mismatched |
+|---|---|---|
+| solar-like | 16,407, 0.001 | 90,411, 0.001 |
+| long-period | 9,395, 0.002 | 6,228, 0.103 |
+| eclipsing | 1,723, 0.036 | 18,507, 0.019 |
+| short-timescale (S) | 1,012, 0.177 | 4,748, 0.214 |
+| young stellar object | 76, 0.487 | 1,940, 0.418 |
+| AGN, galaxy | | 16,933, 0.012; 8,348, 0.001 |
+| RS CVn | 67, 0.313 | 105, 0.724 |
+
+Most mismatches are rare classes among the commonest (S, YSO, long-period in the faint model, among solar-like): the map does not keep
+those classes apart, which says nothing of the stars. Looked at after, not fixed first: of classes mismatched 3 per cent or less, 594 stars
+live among another kind (bright 28: long-period among solar-like 14, delta Scuti among solar-like 5, solar-like among long-period 5;
+faint 566: eclipsing among solar-like 235, AGN among solar-like 116, solar-like among eclipsing 53, AGN among galaxies 50, RR Lyrae among
+eclipsing 27, and fewer of others). Either Gaia's class or the map's place is wrong for each; which, VSX is asked next.
