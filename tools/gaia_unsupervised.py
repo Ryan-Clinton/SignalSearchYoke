@@ -9,6 +9,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py mismatch   unsupervised/mismatch.json: classed stars among another kind (S26)
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py whose      unsupervised/mismatch_vsx.json: VSX's word on the well-kept classes' mismatches
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py groups     unsupervised/groups.json: rare groups within the well-kept classes (S26)
+    .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py lpv        unsupervised/groups_lpv.json: the bright long-period groups in Gaia's long-period table
 
 `gaiadr4.vari_unsupervised` gives each variable source the place of its light curve and spectra in an 18-dimensional space learnt without
 classes (Huijse et al., arXiv:2612.03624), by one of two models (VADE_BRIGHT, G 15 and brighter; VADE_FAINT; places from different models are
@@ -460,6 +461,53 @@ def groups():
     (HERE / "groups.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+def lpv():
+    """The bright model's two rare long-period groups against the rest of their class, in gaiadr4.vari_long_period_variable (S26).
+
+    Fixed 25 December 2026, after groups.json was read (the groups and their VSX types, as gaia-fades.md says) and before anything of
+    the long-period table was read. **The prediction**: the group of 78 (BP-RP 3.5, almost none in VSX) holds a larger share of
+    carbon-rich stars (chemical_type "C") than the rest of the class, by Fisher's one-sided test at 0.01; the Miras' group is given
+    beside it. Also given, the medians of each: period (1 / model_phot_frequency), G amplitude, median_delta_wl_rp, score_lpv.
+    """
+    from scipy.stats import fisher_exact
+    found = json.loads((HERE / "groups.json").read_text(encoding="utf-8"))["models"]["VADE_BRIGHT"]["LPV"]["rare groups"]
+    kind = classes()
+    crowd = [r["source_id"] for r in csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")) if r["model_name"] == "VADE_BRIGHT"]
+    members = [i for i in crowd if kind.get(i) == "LPV"]
+    rows = {}
+    for i in range(0, len(members), 300):
+        rows.update({r["source_id"]: r for r in ask("SELECT source_id, chemical_type, model_phot_frequency, model_g_amplitude, median_delta_wl_rp, score_lpv "
+                                                     f"FROM gaiadr4.vari_long_period_variable WHERE source_id IN ({','.join(members[i:i + 300])})")})
+    print(len(members), "long-period members;", len(rows), "in the table", flush=True)
+
+    def summary(ids):
+        got = [rows[i] for i in ids if i in rows]
+        num = lambda c: [float(r[c]) for r in got if r[c] not in ("", None)]            # noqa: E731
+        types = {}
+        for r in got:
+            types[r["chemical_type"] or "none"] = types.get(r["chemical_type"] or "none", 0) + 1
+        period = [1 / f for f in num("model_phot_frequency") if f > 0]
+        med = lambda v: round(float(np.median(v)), 3) if v else None                     # noqa: E731
+        return {"stars": len(ids), "in the table": len(got), "chemical type": types, "period (median, days)": med(period),
+                "G amplitude (median)": med(num("model_g_amplitude")), "median_delta_wl_rp (median)": med(num("median_delta_wl_rp")),
+                "score_lpv (median)": med(num("score_lpv"))}
+    out = {"rule": "tools/gaia_unsupervised.py lpv", "groups": {}}
+    grouped = set()
+    for g in found:
+        grouped |= set(g["source_ids"])
+    rest = [i for i in members if i not in grouped]
+    out["rest of the class"] = summary(rest)
+    for g in found:
+        mine = summary(g["source_ids"])
+        c_in = sum(rows[i]["chemical_type"] == "C" for i in g["source_ids"] if i in rows)
+        c_rest = sum(rows[i]["chemical_type"] == "C" for i in rest if i in rows)
+        n_in, n_rest = mine["in the table"], out["rest of the class"]["in the table"]
+        mine["carbon-rich against the rest (Fisher, one-sided)"] = float(fisher_exact([[c_in, n_in - c_in], [c_rest, n_rest - c_rest]], alternative="greater").pvalue)
+        out["groups"][f"{g['members']} members"] = mine
+    (HERE / "groups_lpv.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(out, indent=1))
+
+
 def steady():
     from scipy.spatial import cKDTree
     crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
@@ -562,4 +610,4 @@ def chart():
 
 
 if __name__ == "__main__":
-    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light, "mismatch": mismatch, "whose": whose, "groups": groups}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light, "mismatch": mismatch, "whose": whose, "groups": groups, "lpv": lpv}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
