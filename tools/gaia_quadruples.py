@@ -8,7 +8,9 @@ our pairs, 23 Dec 2026). Before the search is run on our own pairs, it is run on
 any of their light is read (25 December 2026):
 
 - **The light.** MIT's quick-look light (QLP) of the star's TESS number, every sector, with slow changes out (gaia_tess.curve), each sector
-  less its median, in half-hour medians.
+  less its median, in half-hour medians; of those sectors, only the longest run of consecutive ones (the most days; the later on a tie),
+  so that the search's grid stays within reach (a fix of how it runs, 25 December 2026, before any result: over years of sectors the
+  grid took more than ten minutes and 4 GB for one star).
 - **First period.** Box least squares (astropy, signal to noise as its power) over periods LEAST to MOST days, in RANGES each with its own
   durations (the search needs every duration shorter than every period); the period of the highest power, P1. (Crash fix, 25 December
   2026, before any result: one grid of durations to 0.4 days over periods from 0.3 failed on every star.)
@@ -71,6 +73,14 @@ def light(tic):
         ts.append((at + 0.5) * BIN)
         ms.append(m - np.median(m))
         sectors.append(int(row["sequence_number"]))
+    if sectors:
+        runs, start = [], 0
+        for i in range(1, len(sectors) + 1):
+            if i == len(sectors) or sectors[i] != sectors[i - 1] + 1:
+                runs.append((sum(len(x) for x in ts[start:i]), start, i))
+                start = i
+        _, a, z = max(runs)
+        ts, ms, sectors = ts[a:z], ms[a:z], sectors[a:z]
     return (np.concatenate(ts), np.concatenate(ms), sectors) if ts else (np.array([]), np.array([]), [])
 
 
