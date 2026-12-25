@@ -288,7 +288,10 @@ def classes():
                 if len(got) < PAGE:
                     break
                 start = int(got[-1]["source_id"]) + 1
-            write(path.with_suffix(".part"), rows) if rows else path.with_suffix(".part").write_text("source_id,phot_variable_best_class\n", encoding="utf-8")
+            with open(path.with_suffix(".part"), "w", encoding="utf-8", newline="") as f:          # write() keeps the sample's own columns
+                w = csv.DictWriter(f, ["source_id", "phot_variable_best_class"], extrasaction="ignore")
+                w.writeheader()
+                w.writerows(rows)
             path.with_suffix(".part").replace(path)
         return {r["source_id"]: r["phot_variable_best_class"] for r in csv.DictReader(open(path, encoding="utf-8"))}
     out = {}
