@@ -14,7 +14,9 @@ any of their light is read (25 December 2026):
 - **First period.** Box least squares (astropy, signal to noise as its power) over periods LEAST to MOST days, in RANGES each with its own
   durations (the search needs every duration shorter than every period); the period of the highest power, P1. (Crash fix, 25 December
   2026, before any result: one grid of durations to 0.4 days over periods from 0.3 failed on every star.)
-- **Taken out.** Every half hour within 1.5 durations of P1's eclipse, or of the point half a turn later (a secondary eclipse).
+- **Taken out.** Every half hour within 1.5 durations of P1's eclipse, or of the point half a turn later (a secondary eclipse), but
+  never more than WIDEST of a turn either side of each (a crash fix, 25 December 2026: where P1 is short and its eclipses long, the two
+  windows took every measurement and the second search had nothing; 10 stars, which are run again).
 - **Second period.** The same search on what is left. The highest of its TOP peaks that is not within NEAR of P1 times k/m (k, m = 1 to
   6, so that P1's own harmonics and aliases are not taken for a second pair) is P2.
 - **The verdict.** A pair is *found* when P1 or P2 is within NEAR of its period, of twice it or of half it (box searches often find half
@@ -36,6 +38,7 @@ MIRROR = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
 LEAST, MOST = 0.3, 60.0                          # days
 RANGES = (((0.3, 2.0), (0.03, 0.05, 0.08, 0.12, 0.18, 0.25)), ((2.0, 60.0), (0.06, 0.1, 0.15, 0.25, 0.4, 0.6)))   # (periods, durations), days
 TOP, NEAR = 5, 0.01
+WIDEST = 0.15                                    # of a turn, either side of each eclipse taken out
 MEASURED = 20.0                                  # days of light
 BIN = 1 / 48                                     # days
 OUT = HERE.parent / "quadruples.json"
@@ -125,7 +128,7 @@ def one(tic, row):
     first = search(t, m)[0]
     p1, dur, mid, _ = first
     phase = ((t - mid) / p1) % 1
-    width = 1.5 * dur / p1
+    width = min(1.5 * dur / p1, WIDEST)
     out = (np.minimum(phase, 1 - phase) < width) | (np.abs(phase - 0.5) < width)
     second = search(t[~out], m[~out], keep=lambda p: not related(p, p1))
     p2 = second[0][0] if second else None
