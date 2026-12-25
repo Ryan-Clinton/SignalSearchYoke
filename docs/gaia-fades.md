@@ -1003,3 +1003,14 @@ those classes apart, which says nothing of the stars. Looked at after, not fixed
 live among another kind (bright 28: long-period among solar-like 14, delta Scuti among solar-like 5, solar-like among long-period 5;
 faint 566: eclipsing among solar-like 235, AGN among solar-like 116, solar-like among eclipsing 53, AGN among galaxies 50, RR Lyrae among
 eclipsing 27, and fewer of others). Either Gaia's class or the map's place is wrong for each; which, VSX is asked next.
+
+**VSX on the 594 (the same day).** `gaia_unsupervised.py whose` (fixed before VSX was asked, 474c1bf; mismatch_vsx.json, local): VSX within
+5 arcseconds, its type put in Gaia's classes. 484 are not in VSX (all 172 AGN among solar-like stars or galaxies among them). Of the 110
+that are, 89 of VSX's entries are Gaia DR3's own classifications copied in ("Gaia DR3 ..."), which cannot judge Gaia's class, so only 21
+are an outside word: **Gaia's class right 9, the map's 8, neither 4**. Where the map is right, Gaia's class was wrong: five Gaia called
+RR Lyrae or solar-like are W UMa or Algol pairs in ZTF or the Siding Spring survey (4255397831024989056, 6207295918266883328, 3450335077864874368,
+487598707882599424, 1420059846123821312, 4531630130136249856), one long-period is spotted (6105865528227018496), one solar-like is
+semiregular (3485111531138893824). Where Gaia is right, the star is of its kind and the map put it among another: mostly RRc stars among
+eclipsing pairs (6 in ZTF, Pan-STARRS or OGLE), whose near-sinusoidal light is like a W UMa pair's, and BY Draconis stars among them (2).
+Among neither, 5872169863703305856 (G 15.2), which Gaia calls eclipsing and the map puts among galaxies, is an RRc in ASAS-SN. None is
+shown to be more than a known kind put in the wrong place by one of the two; the 484 not in VSX are untested.
