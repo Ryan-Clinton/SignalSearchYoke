@@ -1,6 +1,8 @@
 """A second set of eclipses beneath the first (S22): can a search of TESS's light find both pairs of a known quadruple?
 
-    .venv-gaia\\Scripts\\python tools/gaia_quadruples.py      data/analysis/gaia_overlap/quadruples.json
+    .venv-gaia\\Scripts\\python tools/gaia_quadruples.py           data/analysis/gaia_overlap/quadruples.json
+    .venv-gaia\\Scripts\\python tools/gaia_quadruples.py control   the same search on CONTROL single pairs: quadruples_control.json
+    .venv-gaia\\Scripts\\python tools/gaia_quadruples.py judge     the quadruples counted again against the control's bar: quadruples_judged.json
 
 Kostov and others' 97 quadruple candidates (2022, ApJS 259, 66; VizieR J/ApJS/259/66, read from VizieR's mirror at Harvard while CDS was
 down) each give two eclipse periods, pair A's and pair B's, from TESS. Gaia gives one pair of such a star and never the second (19 among
@@ -25,6 +27,16 @@ any of their light is read (25 December 2026):
 
 How many of the testable are both found is the method's reach on known quadruples; only if it is high is the search worth running on the
 3,592 unlisted pairs (S22). Looked at after: which kinds of quadruple are missed (depths, periods, sectors).
+
+**The control, fixed after the quadruples' first count (64 of 91 both found) and before any control star's light is read (25 December
+2026).** The search always names a P2, so a P2 means something only where it stands above what pairs with no second period give.
+CONTROL pairs drawn at random (seed 1) from Prsa and others' TESS eclipsing binaries (2022, ApJS 258, 16; VizieR J/ApJS/258/16, from the
+Harvard mirror): one ephemeris only (no second signal_id), morphology under 0.5 (detached, as most of Kostov's), TESS magnitude 13 or
+brighter, period 0.3 to 30 days, not among Kostov's. The same light and search, each P2's power kept. **The bar** is the 95th percentile
+of the control's P2 powers. **Judged:** a quadruple's pair is found by P2 only where P2 matches it and its power is over the bar (by P1
+as before); both found, one found and neither counted again so; and the control's own share over the bar is 5 per cent by construction,
+the false rate a second period would carry in the 3,592. Some control pairs may be quadruples no one has found; that makes the bar
+cautious, not wrong.
 """
 import json
 
@@ -42,6 +54,7 @@ WIDEST = 0.15                                    # of a turn, either side of eac
 MEASURED = 20.0                                  # days of light
 BIN = 1 / 48                                     # days
 OUT = HERE.parent / "quadruples.json"
+CONTROL, SEED = 100, 1
 
 
 def table():
@@ -132,18 +145,66 @@ def one(tic, row):
     out = (np.minimum(phase, 1 - phase) < width) | (np.abs(phase - 0.5) < width)
     second = search(t[~out], m[~out], keep=lambda p: not related(p, p1))
     p2 = second[0][0] if second else None
+    power2 = second[0][3] if second else None
     a1, b1 = matches(p1, row["A"]), matches(p1, row["B"])
     a2, b2 = (matches(p2, row["A"]), matches(p2, row["B"])) if p2 else (False, False)
     both = (a1 and b2) or (b1 and a2)
-    return {**row, "sectors": sectors, "days": round(days, 1), "P1": round(p1, 6), "P2": p2 and round(p2, 6),
+    return {**row, "sectors": sectors, "days": round(days, 1), "P1": round(p1, 6), "P2": p2 and round(p2, 6), "P2 power": power2 and round(power2, 3),
             "second's peaks": [round(x[0], 5) for x in second],
             "A found": a1 or a2, "B found": b1 or b2,
             "verdict": "both found" if both else "one found" if (a1 or a2 or b1 or b2) else "neither"}
 
 
-def main():
-    rows = table()
-    print(f"{len(rows)} quadruples with both pairs' periods", flush=True)
+def singles():
+    """{TIC: {"A", "B"}} of CONTROL single detached pairs from Prsa and others' catalogue; B, absent, set to 0 (matches nothing)."""
+    text = requests.get(MIRROR, params={"-source": "J/ApJS/258/16/tess-ebs", "-out.max": 10000, "-out": "TIC,m_TIC,Tmag,Per,Morph"}, timeout=300).text
+    rows, two = {}, set()
+    for line in text.splitlines():
+        p = line.split("\t")
+        if len(p) < 5 or not p[0].strip().isdigit():
+            continue
+        tic = str(int(p[0]))
+        if p[1].strip() == "2":
+            two.add(tic)
+        try:
+            tmag, per, morph = float(p[2]), float(p[3]), float(p[4])
+        except ValueError:
+            continue
+        if tmag <= 13 and 0.3 <= per <= 30 and morph < 0.5:
+            rows[tic] = {"tgv": "", "gaia": "", "Tmag": tmag, "A": per, "B": 0.0}
+    kostov = set(table())
+    keep = sorted(t for t in rows if t not in two and t not in kostov)
+    chosen = np.random.default_rng(SEED).choice(keep, CONTROL, replace=False)
+    print(f"{len(keep)} single detached pairs to choose from; {CONTROL} chosen", flush=True)
+    return {str(t): rows[str(t)] for t in chosen}
+
+
+def judge():
+    quads = json.loads(OUT.read_text(encoding="utf-8"))["stars"]
+    ctrl = json.loads((HERE.parent / "quadruples_control.json").read_text(encoding="utf-8"))["stars"]
+    powers = np.array([v["P2 power"] for v in ctrl.values() if v.get("P2 power") is not None])
+    bar = float(np.percentile(powers, 95))
+    count = {}
+    for v in quads.values():
+        if "P1" not in v:
+            continue
+        a1, b1 = matches(v["P1"], v["A"]), matches(v["P1"], v["B"])
+        real = v.get("P2") is not None and v["P2 power"] > bar
+        a2, b2 = (matches(v["P2"], v["A"]), matches(v["P2"], v["B"])) if real else (False, False)
+        verdict = "both found" if (a1 and b2) or (b1 and a2) else "one found" if (a1 or a2 or b1 or b2) else "neither"
+        count[verdict] = count.get(verdict, 0) + 1
+    out = {"control P2 powers": len(powers), "bar": round(bar, 3), "control over the bar": int((powers > bar).sum()), "quadruples, judged": count}
+    (HERE.parent / "quadruples_judged.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(out))
+
+
+def main(control=False):
+    global OUT
+    if control:
+        OUT = HERE.parent / "quadruples_control.json"
+    rows = singles() if control else table()
+    kind = "single pairs" if control else "quadruples with both pairs' periods"
+    print(f"{len(rows)} {kind}", flush=True)
     done = json.loads(OUT.read_text(encoding="utf-8"))["stars"] if OUT.exists() else {}
     for n, (tic, row) in enumerate(rows.items(), 1):
         if tic in done:
@@ -161,4 +222,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    {"control": lambda: main(True), "judge": judge}.get((sys.argv[1:] or [""])[0], main)()
