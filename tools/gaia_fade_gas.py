@@ -24,6 +24,14 @@ read** (`python tools/gaia_fade_gas.py control`): the same measure and the same 
 of like brightness to make 10 if the hot ones are fewer. If 2 or more of them, or a tenth, come out **deeper** at p under 0.01, the star's
 result is taken as Gaia's, not the star's. Deeper lines in the fade were not the expectation written above; a disc of gas seen edge-on (a Be
 "shell" phase) deepens the hydrogen lines while it dims the star, so the result, if the star's own, is consistent with that.
+
+**A second star, 2010162896331826944, fixed before any of its spectra is read (25 December 2026)** (`python tools/gaia_fade_gas.py
+2010162896331826944`, then `... 2010162896331826944 control`): a hot star (Gaia DR3 19,700 K) about 0.31 mag faint in G, and bluer, from the
+start of Gaia's measurements to mid-2016, back to its usual level between MJD 57600 and 57670 (gaia-fades.md, "The guard's other losses").
+The same measure, verdicts and control as above, with these dates: faint, every passage to MJD 57600; bright, every passage after MJD 57700;
+the passages between, while it rose, left out of both and of the control's counts. Its own expectation is the same as the first star's was:
+a disc of gas round a hot star fills the lines in, and a disc seen edge-on deepens them; its loss would do the opposite of either. As there,
+"no change shown" does not rule gas out. Records: widths/fade_gas_2010162896331826944.json and fade_gas_2010162896331826944_control.json.
 """
 import json
 
@@ -33,6 +41,9 @@ from gaia_widths import GRID, KEPT, spectra
 
 STAR = "458026719880692096"
 FAINT = (57113, 57540)
+SKIP = (0.0, 0.0)                                # MJD: passages left out of both sides
+NAME = "fade_gas"
+SECOND = {"STAR": "2010162896331826944", "FAINT": (0.0, 57600.0), "SKIP": (57600.0, 57700.0), "NAME": "fade_gas_2010162896331826944"}
 LINES = (866.5, 859.8, 854.6, 850.2)            # P13 to P16, nm
 HALF = 0.25                                      # nm
 FREE = ((847.6, 849.2), (851.2, 853.6), (855.6, 858.8), (860.8, 865.2), (867.6, 869.2))     # free of Paschen and calcium, nm
@@ -85,7 +96,8 @@ def control():
     for s in np.unique(d["source_id"]):
         k = d["source_id"] == s
         inside = (mjd[k] >= FAINT[0]) & (mjd[k] <= FAINT[1])
-        if s != int(STAR) and abs(np.nanmedian(d["grvs_mag"][k].astype(float)) - own) < 0.6 and inside.sum() >= 2 and (~inside).sum() >= 5:
+        outside = ~inside & ~((mjd[k] > SKIP[0]) & (mjd[k] < SKIP[1]))
+        if s != int(STAR) and abs(np.nanmedian(d["grvs_mag"][k].astype(float)) - own) < 0.6 and inside.sum() >= 2 and outside.sum() >= 5:
             ids.append(int(s))
     teff = {}
     for i in range(0, len(ids), 200):
@@ -103,7 +115,7 @@ def control():
         except Exception as e:                   # noqa: BLE001 (a star the server will not give is left out, and said)
             out[str(s)] = {"verdict": f"not read: {e}"[:80]}
             continue
-        rows = [(when[p], depth(f)) for p, (f, _) in got.items() if p in when]
+        rows = [(when[p], depth(f)) for p, (f, _) in got.items() if p in when and not SKIP[0] < when[p] < SKIP[1]]
         v = verdict(np.array([r[0] for r in rows]), np.array([r[1] for r in rows])) if rows else {"verdict": "not testable"}
         out[str(s)] = {"teff": teff.get(s), "hot": s in hot, **v}
         print(s, out[str(s)], flush=True)
@@ -111,18 +123,18 @@ def control():
     deeper = sum(v["verdict"] == "deeper" for v in tested)
     out = {"stars": out, "tested": len(tested), "deeper": deeper, "hot tested": sum(v.get("hot", False) for v in tested),
            "the star's own": not (deeper >= 2 or (tested and deeper >= len(tested) / 10))}
-    (KEPT / "fade_gas_control.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    (KEPT / f"{NAME}_control.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k != "stars"}))
 
 
 def main():
     got = spectra(STAR)
     when = dated(STAR)
-    rows = [(when[p], depth(f)) for p, (f, _) in got.items() if p in when]
+    rows = [(when[p], depth(f)) for p, (f, _) in got.items() if p in when and not SKIP[0] < when[p] < SKIP[1]]
     t = np.array([r[0] for r in rows])
     d = np.array([r[1] for r in rows])
     faint = (t >= FAINT[0]) & (t <= FAINT[1])
-    out = {"passages": len(rows), "faint": int(faint.sum()), "spectra without a date": len(got) - len(rows),
+    out = {"star": STAR, "passages": len(rows), "faint": int(faint.sum()), "spectra without a date or while it rose": len(got) - len(rows),
            "each": sorted([[round(a, 2), round(b, 4)] for a, b in rows])}
     if faint.sum() < 2 or (~faint).sum() < 5:
         out["verdict"] = "not testable"
@@ -134,10 +146,14 @@ def main():
         out |= {"faint depth": round(float(d[faint].mean()), 4), "bright depth": round(float(d[~faint].mean()), 4), "difference": round(float(seen), 4),
                 "p shallower": low, "p deeper": high,
                 "verdict": "filled in" if low < CUT else "deeper" if high < CUT else "no change shown"}
-    (KEPT / "fade_gas.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    (KEPT / f"{NAME}.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k != "each"}, indent=1))
 
 
 if __name__ == "__main__":
     import sys
-    control() if sys.argv[1:] == ["control"] else main()
+    words = sys.argv[1:]
+    if words[:1] == [SECOND["STAR"]]:
+        globals().update(SECOND)
+        words = words[1:]
+    control() if words == ["control"] else main()
