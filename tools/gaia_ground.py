@@ -38,11 +38,11 @@ SEASON = 20                     # days either way that still count as the same t
 
 
 def ask(query, waits=(20, 60, 180, 600)):
-    """Rows of an ADQL query to Gaia's archive, asked again after each wait while it answers 503 or not at all."""
+    """Rows of an ADQL query to Gaia's archive, asked again after each wait while it answers 429, 502 to 504 or not at all."""
     for wait in (*waits, None):
         try:
             reply = requests.post(TAP, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}, timeout=120)
-            if reply.status_code not in (502, 503, 504) or wait is None:
+            if reply.status_code not in (429, 502, 503, 504) or wait is None:
                 reply.raise_for_status()
                 return list(csv.DictReader(io.StringIO(reply.text)))
         except (requests.ConnectionError, requests.Timeout):
