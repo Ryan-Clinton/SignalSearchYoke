@@ -4,6 +4,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_quadruples.py control   the same search on CONTROL single pairs: quadruples_control.json
     .venv-gaia\\Scripts\\python tools/gaia_quadruples.py judge     the quadruples counted again against the control's bar: quadruples_judged.json
     .venv-gaia\\Scripts\\python tools/gaia_quadruples.py pairs     the unlisted pairs searched for a second period (SSY_SKY=south for the south): HERE/second_periods.json
+    .venv-gaia\\Scripts\\python tools/gaia_quadruples.py screen    the leads of both skies screened, the screen tried on the control and the quadruples: second_periods_screened.json
 
 Kostov and others' 97 quadruple candidates (2022, ApJS 259, 66; VizieR J/ApJS/259/66, read from VizieR's mirror at Harvard while CDS was
 down) each give two eclipse periods, pair A's and pair B's, from TESS. Gaia gives one pair of such a star and never the second (19 among
@@ -46,6 +47,13 @@ the same search. **A lead**: P1 within NEAR of Gaia's eclipse period, half it or
 power over BAR, P2 no simple ratio of P1 or of Gaia's period. **No lead**: P1 is Gaia's and P2 is not over the bar. **First not Gaia's**:
 P1 is not Gaia's period (no second period is judged). **Not testable**: under MEASURED days of light. One lead in twenty is chance, and
 most second pairs are missed (the control); a lead is a star to look at, not a quadruple found.
+
+**The screen, fixed after the north's 93 leads were seen and before the south's were screened (a few seen in its log; 25 December 2026), so not a test fixed
+first** (`screen`): many leads had P2 just outside NEAR of P1 (20.86 and 20.64 days), the same eclipses found again a little off. A lead is
+**set aside** where P2 is within SCREEN of P1 or of Gaia's period times k/m (k, m 1 to 6). Of what is left, a lead **seen once** is one
+whose P2 is more than half the light's span (at most two of its eclipses can be in it). The same screen is put on the control's P2s over
+the bar and on the known quadruples' P2s that found their second pair, so that the false rate and the reach after the screen are both
+known, not guessed. Every lead is looked up in Kostov's table by Gaia number, with Kostov's periods where it is there.
 """
 import json
 
@@ -66,6 +74,7 @@ OUT = HERE.parent / "quadruples.json"
 CONTROL, SEED = 100, 1
 BAR = 0.198                                      # the control's 95th percentile of P2's power (quadruples_judged.json)
 WORKERS = 8
+SCREEN = 0.03
 
 
 def table():
@@ -244,6 +253,49 @@ def safe(x):
         return {"verdict": f"not read: {e}"[:120]}
 
 
+def near(p, q, tol=None):
+    """p within tol (SCREEN) of q times k/m, k and m 1 to 6."""
+    tol = SCREEN if tol is None else tol
+    return any(abs(p - q * k / n) / (q * k / n) < tol for k in range(1, 7) for n in range(1, 7))
+
+
+def screen():
+    import gaia_north
+    text = requests.get(MIRROR, params={"-source": "J/ApJS/259/66/table1", "-out.max": 1000, "-out": "TIC,m_TIC,Gaia,Per"}, timeout=180).text
+    kostov = {}
+    for line in text.splitlines():
+        q = line.split("\t")
+        if len(q) >= 4 and q[2].strip().isdigit():
+            kostov.setdefault(q[2].strip(), {})[q[1].strip()] = float(q[3])
+    ctrl = json.loads((HERE.parent / "quadruples_control.json").read_text(encoding="utf-8"))["stars"]
+    false = [v for v in ctrl.values() if v.get("P2 power") is not None and v["P2 power"] > BAR]
+    false_kept = [v for v in false if not near(v["P2"], v["P1"]) and not near(v["P2"], v["A"])]
+    quads = json.loads(OUT.read_text(encoding="utf-8"))["stars"]
+    found = [v for v in quads.values() if v.get("P2") is not None and v["P2 power"] > BAR
+             and ((matches(v["P1"], v["A"]) and matches(v["P2"], v["B"])) or (matches(v["P1"], v["B"]) and matches(v["P2"], v["A"])))]
+    found_kept = [v for v in found if not near(v["P2"], v["P1"])]
+    out = {"rule": "tools/gaia_quadruples.py screen", "screen": SCREEN,
+           "control over the bar": len(false), "control kept by the screen": len(false_kept), "control with a P2": sum(v.get("P2 power") is not None for v in ctrl.values()),
+           "quadruples' second pairs found over the bar": len(found), "second pairs kept by the screen": len(found_kept), "skies": {}, "leads": {}}
+    for sky in ("north", "south"):
+        got = json.loads((gaia_north.HERE.parent / sky / "second_periods.json").read_text(encoding="utf-8"))["stars"]
+        count = {}
+        for sid, v in got.items():
+            if v["verdict"] != "lead":
+                continue
+            if near(v["P2"], v["P1"]) or near(v["P2"], v["gaia period"]):
+                kind = "set aside"
+            else:
+                kind = "seen once" if v["P2"] > v["days"] / 2 else "kept"
+                out["leads"][sid] = v | {"sky": sky, "screen": kind, "Kostov": kostov.get(sid)}
+            count[kind] = count.get(kind, 0) + 1
+        count["P1 Gaia's"] = sum(v["verdict"] in ("lead", "no lead") for v in got.values())
+        count["in Kostov"] = sum(sid in kostov for sid in got)
+        out["skies"][sky] = count
+    (HERE.parent / "second_periods_screened.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in out.items() if k != "leads"}))
+
+
 def singles():
     """{TIC: {"A", "B"}} of CONTROL single detached pairs from Prsa and others' catalogue; B, absent, set to 0 (matches nothing)."""
     text = requests.get(MIRROR, params={"-source": "J/ApJS/258/16/tess-ebs", "-out.max": 10000, "-out": "TIC,m_TIC,Tmag,Per,Morph"}, timeout=300).text
@@ -312,4 +364,4 @@ def main(control=False):
 
 if __name__ == "__main__":
     import sys
-    {"control": lambda: main(True), "judge": judge, "pairs": pairs}.get((sys.argv[1:] or [""])[0], main)()
+    {"control": lambda: main(True), "judge": judge, "pairs": pairs, "screen": screen}.get((sys.argv[1:] or [""])[0], main)()
