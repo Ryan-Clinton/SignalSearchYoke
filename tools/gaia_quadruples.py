@@ -3,6 +3,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_quadruples.py           data/analysis/gaia_overlap/quadruples.json
     .venv-gaia\\Scripts\\python tools/gaia_quadruples.py control   the same search on CONTROL single pairs: quadruples_control.json
     .venv-gaia\\Scripts\\python tools/gaia_quadruples.py judge     the quadruples counted again against the control's bar: quadruples_judged.json
+    .venv-gaia\\Scripts\\python tools/gaia_quadruples.py pairs     the unlisted pairs searched for a second period (SSY_SKY=south for the south): HERE/second_periods.json
 
 Kostov and others' 97 quadruple candidates (2022, ApJS 259, 66; VizieR J/ApJS/259/66, read from VizieR's mirror at Harvard while CDS was
 down) each give two eclipse periods, pair A's and pair B's, from TESS. Gaia gives one pair of such a star and never the second (19 among
@@ -37,6 +38,14 @@ of the control's P2 powers. **Judged:** a quadruple's pair is found by P2 only w
 as before); both found, one found and neither counted again so; and the control's own share over the bar is 5 per cent by construction,
 the false rate a second period would carry in the 3,592. Some control pairs may be quadruples no one has found; that makes the bar
 cautious, not wrong.
+
+**The unlisted pairs, fixed after the control (bar 0.198; 42 of 91 known quadruples found, 1 single pair in 20 over the bar) and before
+any of their light is searched for a second period (25 December 2026)** (`pairs`): every pair of `gaia_unlisted_catalogues.pairs()` (1,694
+north, 1,898 south), its QLP light as `gaia_triples.light` reads and keeps it, in half-hour medians, the longest run of consecutive sectors,
+the same search. **A lead**: P1 within NEAR of Gaia's eclipse period, half it or twice it (the search found the pair Gaia did), and P2's
+power over BAR, P2 no simple ratio of P1 or of Gaia's period. **No lead**: P1 is Gaia's and P2 is not over the bar. **First not Gaia's**:
+P1 is not Gaia's period (no second period is judged). **Not testable**: under MEASURED days of light. One lead in twenty is chance, and
+most second pairs are missed (the control); a lead is a star to look at, not a quadruple found.
 """
 import json
 
@@ -55,6 +64,8 @@ MEASURED = 20.0                                  # days of light
 BIN = 1 / 48                                     # days
 OUT = HERE.parent / "quadruples.json"
 CONTROL, SEED = 100, 1
+BAR = 0.198                                      # the control's 95th percentile of P2's power (quadruples_judged.json)
+WORKERS = 8
 
 
 def table():
@@ -155,6 +166,84 @@ def one(tic, row):
             "verdict": "both found" if both else "one found" if (a1 or a2 or b1 or b2) else "neither"}
 
 
+def pair(x):
+    """One unlisted pair: its light as gaia_triples keeps it, then the same search, judged as a lead or not."""
+    import gaia_triples
+    gaia = 1 / x["eclipse"]["frequency"]
+    sectors = gaia_triples.light(x)
+    ts, ms, numbers = [], [], []
+    for n, t, flat in sorted(sectors, key=lambda a: a[0]):
+        if len(t) < 50:
+            continue
+        b = np.floor(t / BIN)
+        at, first = np.unique(b, return_index=True)
+        m = np.array([np.median(v) for v in np.split(flat, first[1:])])
+        ts.append((at + 0.5) * BIN)
+        ms.append(m - np.median(m))
+        numbers.append(n)
+    if numbers:
+        runs, start = [], 0
+        for i in range(1, len(numbers) + 1):
+            if i == len(numbers) or numbers[i] != numbers[i - 1] + 1:
+                runs.append((sum(len(v) for v in ts[start:i]), start, i))
+                start = i
+        _, a, z = max(runs)
+        ts, ms, numbers = ts[a:z], ms[a:z], numbers[a:z]
+    days = float(sum(len(v) for v in ts) * BIN)
+    out = {"gaia period": round(gaia, 6), "sectors": numbers, "days": round(days, 1)}
+    if days < MEASURED:
+        return x["source_id"], out | {"verdict": "not testable"}
+    t, m = np.concatenate(ts), np.concatenate(ms)
+    p1, dur, mid, _ = search(t, m)[0]
+    if not matches(p1, gaia):
+        return x["source_id"], out | {"P1": round(p1, 6), "verdict": "first not Gaia's"}
+    phase = ((t - mid) / p1) % 1
+    width = min(1.5 * dur / p1, WIDEST)
+    cut = (np.minimum(phase, 1 - phase) < width) | (np.abs(phase - 0.5) < width)
+    second = search(t[~cut], m[~cut], keep=lambda p: not related(p, p1) and not related(p, gaia))
+    p2, power2 = (second[0][0], second[0][3]) if second else (None, None)
+    lead = power2 is not None and power2 > BAR
+    return x["source_id"], out | {"P1": round(p1, 6), "P2": p2 and round(p2, 6), "P2 power": power2 and round(power2, 3),
+                                  "verdict": "lead" if lead else "no lead"}
+
+
+def pairs():
+    import os
+    from concurrent.futures import ProcessPoolExecutor
+
+    import gaia_triples
+    import gaia_unlisted_catalogues as guc
+    os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+    gaia_triples.HERE = HERE
+    path = HERE / "second_periods.json"
+    done = json.loads(path.read_text(encoding="utf-8"))["stars"] if path.exists() else {}
+    todo = [x for x in guc.pairs() if x["source_id"] not in done]
+    print(f"{len(todo)} pairs to search, {len(done)} done before", flush=True)
+
+    def save():
+        count = {}
+        for v in done.values():
+            k = v["verdict"] if not v["verdict"].startswith("not read") else "not read"
+            count[k] = count.get(k, 0) + 1
+        path.write_text(json.dumps({"rule": "tools/gaia_quadruples.py pairs", "bar": BAR, "count": count, "stars": done}, indent=1) + "\n", encoding="utf-8")
+        return count
+    with ProcessPoolExecutor(WORKERS) as pool:
+        for n, (x, got) in enumerate(zip(todo, pool.map(safe, todo, chunksize=1)), 1):
+            done[x["source_id"]] = got
+            if got["verdict"] == "lead":
+                print("lead", x["source_id"], json.dumps(got), flush=True)
+            if n % 25 == 0:
+                print(f"{n} of {len(todo)}: {json.dumps(save())}", flush=True)
+    print(json.dumps(save()))
+
+
+def safe(x):
+    try:
+        return pair(x)[1]
+    except Exception as e:                       # noqa: BLE001 (a star MAST will not give is said, and the rest go on)
+        return {"verdict": f"not read: {e}"[:120]}
+
+
 def singles():
     """{TIC: {"A", "B"}} of CONTROL single detached pairs from Prsa and others' catalogue; B, absent, set to 0 (matches nothing)."""
     text = requests.get(MIRROR, params={"-source": "J/ApJS/258/16/tess-ebs", "-out.max": 10000, "-out": "TIC,m_TIC,Tmag,Per,Morph"}, timeout=300).text
@@ -223,4 +312,4 @@ def main(control=False):
 
 if __name__ == "__main__":
     import sys
-    {"control": lambda: main(True), "judge": judge}.get((sys.argv[1:] or [""])[0], main)()
+    {"control": lambda: main(True), "judge": judge, "pairs": pairs}.get((sys.argv[1:] or [""])[0], main)()
