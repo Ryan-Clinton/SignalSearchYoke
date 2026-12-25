@@ -865,3 +865,13 @@ for its emission-line classifier to give a class, and averaged over both states.
 consistent with a Be star whose disc was lost and rebuilt, which would brighten and redden it; it is not shown to be one. The deciding
 measurement is a spectrum: H-alpha in emission now, and how strong. Not in VSX; Gaia gives it no class. Not explained.
 
+**Its lines in Gaia's spectra (the same day).** The hydrogen-line test of NGC 957 167 was fixed for this star before any of its spectra
+was read (`gaia_fade_gas.py 2010162896331826944`, cba60a2): faint, every passage to MJD 57600; bright, every one after 57700. Its verdict:
+no change shown (28 passages, 11 faint; mean depth -0.289 faint, -0.275 bright; p 0.37 and 0.63;
+widths/fade_gas_2010162896331826944.json). Looked at after, the depths are negative: the star's light at the lines stands above the
+continuum. Its median spectrum over 29 passages, divided by the same straight line through the line-free windows, is 1.18 at P14
+(859.8 nm, with no calcium line in it), 1.19 at P17, 1.23 to 1.33 where the calcium triplet and P13, P15 and P16 meet, and 1.46 at
+its highest, 854.5 nm; NGC 957 167's, measured the same way, is 0.92 to 0.98, in absorption, as a hot star's should be. So
+2010162896331826944 is an emission-line star in Gaia's own spectra, Paschen and most likely calcium in emission, and its emission held
+through the faint spell and after it. That is consistent with a Be or Herbig Be star, and it does not fit a disc lost in the faint spell.
+SIMBAD (at CDS) was still not answering, so whether it is already listed as an emission-line star is not known; it is not in VSX.
