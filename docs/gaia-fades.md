@@ -952,3 +952,15 @@ both halves: that is 8.000 times its first (3.99263 days), past the screen's rat
 past the mask, not a second pair. **So the search shows no second pair among the unlisted pairs, and it finds the second pair of only about
 one known quadruple in seven at a false rate of one in twenty.** A better search (one that fits and removes the first pair's eclipses rather
 than masking them, and uses the full-cadence light) would be needed before this question is asked again.
+
+## What the map's steady most alone are (25 December 2026)
+
+`gaia_unsupervised.py checks` (S26; the rule fixed before any record was read, 8d030da; steady_checked.json, local) took the 159 stars that
+stay in the most alone 0.1 per cent in every draw within the errors and on unscaled coordinates (33 bright, 126 faint), and read their Gaia
+DR4 record and VSX within 5 arcseconds (VizieR's Harvard mirror). **Listed in VSX: 1. Classed by Gaia but not in VSX: 80** (bright 22,
+faint 58: long-period 19, eclipsing 14, short-timescale 13, solar-like 11, cataclysmic 9, AGN 7, others 7). **Neither: 78** (bright 11,
+faint 67; G 14.1 to 20.7 for the middle 80 per cent, median 16.9; RUWE over 1.4 for 20). Looked at after, not a test fixed first: they are
+not spread over the sample's 120 patches of sky as the sample is. The faint model's 126 crowd into a few (chi-squared p 1e-7; 11 in one
+patch where 5.7 are expected), and the bright model's 33 lean the same way (8 in one patch where 0.8 are expected, near RA 260, Dec -36;
+p 0.05). Stars alone because of where they are (a crowded field, a scanning pattern) rather than what they do would gather like that, so
+the 78 are not yet stars of no known kind: their light comes next, with the crowded patches marked.
