@@ -1062,3 +1062,12 @@ for the 7 strictly periodic ones: RX Cas (a double-periodic variable with a disc
 changes beyond their period are known, and 195678164548926592 (EB, 82.15 days, ZTF), 1815459831096886144 (EA, NSV 13073, 20.95 days) and
 3080696650338634752 (ASAS J075236-0334.8, DCEP or miscellaneous, 49.54 days). A VSX period a little off would let the eclipses wander out
 of the bins where the model has them over Gaia's ten years and read as fades; that is tried next.
+
+**On their own periods (the same day).** `gaia_known_more.py refit` (fixed before any period was fitted, aac4e13; refit.json, local) folded
+the 5 strictly periodic stars that do more on the period within 1 per cent of VSX's that fits Gaia's light best, and judged them again.
+**A wrong period: 2**: 195678164548926592 (81.54 days, 0.74 per cent short of VSX's) and ASAS J075236-0334.8 (49.34 days, 0.40 per cent
+short), each left with one fade. **Does more still: 3**, RX Cas and KU Cyg, whose fades fall at many phases, as their discs are known to
+make them, and NSV 13073 (1815459831096886144, EA, 20.9457 days). Looked at after: NSV 13073's five fades (0.12 to 0.18 mag, on four days
+over five years) all fall between phases 0.85 and 0.96, 2.3 days of the orbit, the length of an eclipse at that period, in bins too thinly
+measured (114 visits) for the model to dip: they are its eclipses, missed by the model, not more. **So no star of the 98 is shown to do
+more than its known kind**; the test cannot speak for the 22 that change cycle to cycle, nor for the 32 without a period.
