@@ -7,6 +7,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py checks     unsupervised/steady_checked.json: what the steady most alone are (S26)
     python tools/gaia_unsupervised.py light                         unsupervised/steady_light.json: the neither's light (needs asassnV3 and pyarrow)
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py mismatch   unsupervised/mismatch.json: classed stars among another kind (S26)
+    .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py whose      unsupervised/mismatch_vsx.json: VSX's word on the well-kept classes' mismatches
 
 `gaiadr4.vari_unsupervised` gives each variable source the place of its light curve and spectra in an 18-dimensional space learnt without
 classes (Huijse et al., arXiv:2612.03624), by one of two models (VADE_BRIGHT, G 15 and brighter; VADE_FAINT; places from different models are
@@ -345,6 +346,66 @@ def mismatch():
     (HERE / "mismatch.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+KEPT_APART = 0.03               # a class mismatched this share or less is one the map keeps apart
+VSX_KINDS = {"ECL": ("E", "EA", "EB", "EW"), "RR": ("RR",), "LPV": ("M", "SR", "L", "LPV", "MISC"),
+             "DSCT|SXPHE": ("DSCT", "SXPHE", "HADS"), "AGN": ("AGN", "QSO", "BLLAC", "BLAZAR"), "SOLARLIKE": ("ROT", "BY", "SOLAR"),
+             "ELL": ("ELL",), "YSO": ("YSO", "INS", "IN", "TTS", "CTTS", "WTTS", "UXOR", "FU"), "RS": ("RS",), "S": ("VAR", "S"),
+             "GALAXY": ("GAL",)}
+
+
+def vsx_kind(kind):
+    """Gaia's class a VSX type falls in, by the first that its type begins with (the longest prefix first), or the type itself."""
+    best = max(((c, p) for c, ps in VSX_KINDS.items() for p in ps if kind.upper().startswith(p)), key=lambda a: len(a[1]), default=None)
+    return best[0] if best else kind
+
+
+def whose():
+    """VSX's word on the stars of well-kept classes that live among another kind (S26, mismatch.json).
+
+    Fixed 25 December 2026, after mismatch.json was read (its 594 chosen after, as gaia-fades.md says) and before VSX was asked of any:
+    the stars among another kind whose Gaia class is mismatched KEPT_APART or less in its model. VSX within VSX_WITHIN arcseconds, its
+    type put in Gaia's classes (vsx_kind). **Gaia's class right**: VSX's type falls in it. **The map's right**: in the neighbours' class.
+    **Neither**: in another. **Not listed**: VSX has none. Where VSX is right on Gaia's class, the star is of its kind and behaves like
+    another, worth a look; where the map is, Gaia's class was wrong.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    import gaia_rank
+    d = json.loads((HERE / "mismatch.json").read_text(encoding="utf-8"))["models"]
+    stars = {a["source_id"]: a | {"model": m} for m, v in d.items() for a in v["among another kind"]
+             if v["classes"][a["Gaia class"]]["share"] <= KEPT_APART}
+    ids = sorted(stars)
+    place = {}
+    for i in range(0, len(ids), 300):
+        place.update({r["source_id"]: r for r in ask(f"SELECT source_id, ra, dec, phot_g_mean_mag FROM gaiadr4.gaia_source WHERE source_id IN ({','.join(ids[i:i + 300])})")})
+    print(len(stars), "stars;", len(place), "places", flush=True)
+
+    def one(sid):
+        try:
+            return sid, gaia_rank.known(place[sid]["ra"], place[sid]["dec"], columns="Type,Name", within=VSX_WITHIN)
+        except Exception as e:                   # noqa: BLE001 (said, not dropped)
+            return sid, f"not read: {e}"[:100]
+    with ThreadPoolExecutor(4) as pool:
+        vsx = dict(pool.map(one, [i for i in ids if i in place]))
+    count = {}
+    for sid in ids:
+        a, v = stars[sid], vsx.get(sid, "not read: no place")
+        if isinstance(v, str):
+            verdict = "not read"
+        elif not v:
+            verdict = "not listed"
+        else:
+            kind = vsx_kind(v[0].split()[0])                    # the nearest entry's type (asked first, so the first word)
+            a["VSX"], a["VSX as Gaia's class"] = v, kind
+            verdict = "Gaia's class right" if kind == a["Gaia class"] else "the map's right" if kind == a["neighbours' class"] else "neither"
+        a["verdict"], a["G"] = verdict, place.get(sid, {}).get("phot_g_mean_mag")
+        key = a["Gaia class"] + " among " + a["neighbours' class"] + ": " + verdict
+        count[key] = count.get(key, 0) + 1
+    out = {"rule": "tools/gaia_unsupervised.py whose", "count": dict(sorted(count.items())), "stars": stars}
+    (HERE / "mismatch_vsx.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(out["count"], indent=0))
+
+
 def steady():
     from scipy.spatial import cKDTree
     crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
@@ -447,4 +508,4 @@ def chart():
 
 
 if __name__ == "__main__":
-    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light, "mismatch": mismatch}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light, "mismatch": mismatch, "whose": whose}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
