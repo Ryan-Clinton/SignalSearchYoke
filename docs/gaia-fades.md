@@ -933,3 +933,22 @@ do**, by this search, which after the screen finds about a third of known quadru
 among the 46 are not ruled out, and none is shown. One of the pairs searched is in Kostov's table, 2228101077501418240 (TIC 265274458; A
 2.998, B 57.33 days): its first period was 2.998 and its second 29.22, half of B, seen once in 50 days of light. Several kept leads'
 second periods are 31 to 36 days in four sectors or 17 days in two, near TESS's orbit and its multiples, and may be the spacecraft's.
+
+**Correction (the same day): the power was not a signal-to-noise ratio.** The box search was given no errors, and astropy then takes each
+point's as 1, so the "power" in the three paragraphs above is a peak's depth over an error of 1, and grows with a star's own scatter; the
+control (median T 10.5) is brighter than the quadruples (11.5) and the unlisted pairs (median G 13.2), so the bar did not mean the same for
+each. A star's points all have the same error, so the periods the search picked stand; only the scale changes. Each power was divided by its
+star's scatter (the point-to-point spread of its half-hour light) and everything judged again as before (aa36f7a, second_periods_snr.json).
+The bar becomes a signal-to-noise ratio of 318 (5 of the 96 single pairs over it, 1 kept by the screen). **Both pairs are found in 14 of the
+91 testable quadruples**, not 42 (one in 72, neither in 5); 10 of the 14 second pairs pass the screen. Of the 1,386 unlisted pairs with
+Gaia's period first, **4 leads are kept** (1 north, 3 south) and 5 are seen once, 0.3 per cent against the control's 1 of 96. The figures
+above (42 of 91; 46 leads, 3.3 against 2.1 per cent) are kept as they were found and replaced by these.
+
+The 4 kept leads were then tried in the two halves of their light, fixed before any was looked at again (7eda62e, with the errors and empty
+halves handled as aa36f7a records; second_periods_halves.json): a lead stands where its second period's box is deeper than 3 errors in both
+halves and the two agree. 3 fail, each with no point in any box in one half (2293891287756142208, 46.2 days; 2974701294175037056, 15.6;
+5383847608408226944, 18.0). 1 stands, 5796719795220697600 (Gaia's period 3.9928 days), with a second period of 31.9395 days, 0.16 deep in
+both halves: that is 8.000 times its first (3.99263 days), past the screen's ratios of up to 6, so it is the first pair's own eclipses left
+past the mask, not a second pair. **So the search shows no second pair among the unlisted pairs, and it finds the second pair of only about
+one known quadruple in seven at a false rate of one in twenty.** A better search (one that fits and removes the first pair's eclipses rather
+than masking them, and uses the full-cadence light) would be needed before this question is asked again.
