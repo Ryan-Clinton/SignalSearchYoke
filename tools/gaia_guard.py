@@ -8,6 +8,7 @@
     python tools/gaia_guard.py periods    for the same stars, whether the fade is an eclipse that comes round (gaia_fades_period.py)
     python tools/gaia_guard.py grade      the rest of the 529's grading for them: dips, events, orbits, colours, repeats, then the grade
     python tools/gaia_guard.py tess       TESS's sectors and QLP light for the graded stars (gaia_tess.one): supported/tess.json
+    python tools/gaia_guard.py together   for the graded stars, whether stars degrees away were faint at the same moments: supported/together.json
 
     Each step takes a second word for the stars it is about (LOSSES): zero (the default) for the stars scored 0, as above, into fades/guard/;
     lowered for those scored above 0 but under the search's least (gaia_fades.SCORE), into fades/guard_lowered/; none for those with no
@@ -190,6 +191,78 @@ def grade():
         run()
 
 
+TOGETHER_DEG, SAME, DRAWS, TOGETHER_P = 5.0, 0.01, 1000, 0.01
+HELD = ("guard", "guard_lowered", "guard_none", "guard_shallow", "guard_lowered_shallow")
+
+
+def sound_visits(path, typical):
+    """(days of a star's sound G visits, which of them are faint by gaia_fades.told's bar), read as `colours` reads them."""
+    from gaia_curves import BAD_DAYS, MIN_CCDS, sound
+    import pyarrow.parquet as pq
+    t = pq.read_table(path)
+    day, g, ccds, over = (t[c].to_numpy(zero_copy_only=False).astype(float) for c in fades.COLUMNS[:4])
+    k = np.flatnonzero(np.isfinite(day + g + over) & ~((day >= BAD_DAYS[0]) & (day <= BAD_DAYS[1])) & (ccds >= MIN_CCDS))
+    k = k[sound(g[k], ccds[k], over[k])] if len(k) else k
+    if len(k) < 5:
+        return np.empty(0), np.empty(0, bool)
+    day, g = day[k] + fades.GAIA_MJD, g[k]
+    return day, g - np.nanmedian(g) >= max(5 * max(typical, every.FLOOR), 0.02)
+
+
+def together():
+    """Fixed 25 December 2026, after the shallow band's grades were read (several of its stars, degrees apart in Cassiopeia, faint on the
+    same days) and before this was run. For each graded star (supported/confidence.json): the other stars whose Gaia light is held here
+    (every folder of HELD), within TOGETHER_DEG; its **share**, the part of its fade visits (`colours`' both colours on) at which one of
+    them or more had a faint G visit within SAME days (the same transit). The control: DRAWS sets, each as many of the star's own sound
+    visits that were not faint, drawn at random (seed 1), their share found the same way, so that Gaia's scanning of that patch of sky is
+    in both. **Shared with stars degrees away** where the share is 0.5 or more and no more than TOGETHER_P of the draws reach it; **not
+    shared** where the share is 0; **unsure** otherwise. A star shared so is a fade of Gaia's, most likely, not of the star."""
+    here = fades.HERE / "supported"
+    graded = json.loads((here / "confidence.json").read_text(encoding="utf-8"))
+    col = json.loads((fades.HERE / "colours.json").read_text(encoding="utf-8"))["stars"]
+    held = []
+    for f in HELD:
+        d = every.OUT / "fades" / f
+        if (d / "list.json").exists():
+            for x in json.loads((d / "list.json").read_text(encoding="utf-8"))["stars"]:
+                if (d / "curves" / f"{x['source_id']}.parquet").exists():
+                    held.append((x["source_id"], np.radians(x["ra"]), np.radians(x["dec"]), d / "curves" / f"{x['source_id']}.parquet", x["typical"]))
+    where = {x["source_id"]: x for x in json.loads((fades.HERE / "list.json").read_text(encoding="utf-8"))["stars"]}
+    cache, out, count = {}, {}, {}
+    rng = np.random.default_rng(1)
+    for s in graded:
+        x = where[s]
+        ra, dec = np.radians(x["ra"]), np.radians(x["dec"])
+        near = [h for h in held if h[0] != s and np.degrees(np.arccos(np.clip(np.sin(dec) * np.sin(h[2]) + np.cos(dec) * np.cos(h[2]) * np.cos(ra - h[1]), -1, 1))) <= TOGETHER_DEG]
+        faint_days = []
+        for h in near:
+            if h[0] not in cache:
+                d, f = sound_visits(h[3], h[4])
+                cache[h[0]] = d[f]
+            faint_days.append(cache[h[0]])
+        others = np.sort(np.concatenate(faint_days)) if faint_days else np.empty(0)
+
+        def share(days):
+            if not len(days) or not len(others):
+                return 0.0
+            i = np.searchsorted(others, days)
+            gap = np.minimum(np.abs(others[np.clip(i, 0, len(others) - 1)] - days), np.abs(others[np.clip(i - 1, 0, len(others) - 1)] - days))
+            return float(np.mean(gap <= SAME))
+        fade = np.array(col[s]["both colours on"], float)
+        seen = share(fade)
+        day, f = sound_visits(fades.HERE / "curves" / f"{s}.parquet", x["typical"])
+        normal = day[~f]
+        draws = [share(rng.choice(normal, len(fade), replace=False)) for _ in range(DRAWS)] if len(normal) >= len(fade) > 0 else []
+        p = (1 + sum(d >= seen for d in draws)) / (1 + len(draws)) if draws else None
+        verdict = "not shared" if seen == 0 else "shared with stars degrees away" if seen >= 0.5 and p is not None and p <= TOGETHER_P else "unsure"
+        out[s] = {"grade": graded[s].get("level"), "stars held near": len(near), "fade visits": len(fade), "share": round(seen, 3),
+                  "control mean share": round(float(np.mean(draws)), 3) if draws else None, "p": None if p is None else round(p, 4), "verdict": verdict}
+        count[verdict] = count.get(verdict, 0) + 1
+        print(s, json.dumps(out[s]), flush=True)
+    (here / "together.json").write_text(json.dumps({"rule": "tools/gaia_guard.py together", "count": count, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(count))
+
+
 ASKED = fades.swings
 
 
@@ -227,4 +300,4 @@ def swings(star):
 fades.swings = swings
 
 if __name__ == "__main__":
-    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours, "periods": periods, "grade": grade, "tess": tess}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours, "periods": periods, "grade": grade, "tess": tess, "together": together}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
