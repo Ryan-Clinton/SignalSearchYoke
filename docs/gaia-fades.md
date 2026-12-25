@@ -895,3 +895,16 @@ by its own error, five times, the top 200 kept 164 to 168 (bright) and 121 to 12
 within the last per cent does not, and is not to be read. 33 bright and 126 faint stay in the most alone 0.1 per cent in every draw and on
 unscaled coordinates too: these are the ones to put through the usual checks first (steady.json).
 
+## A second set of eclipses: the search tried on known quadruples (25 December 2026)
+
+`gaia_quadruples.py` (S22), fixed before any light was read (631c6d9; three fixes of how it runs before its counted run, each committed
+first: the box search in two ranges of period, the longest run of consecutive sectors only, the eclipses taken out never wider than 0.15 of
+a turn), searched TESS's quick-look light of Kostov and others' quadruple candidates (J/ApJS/259/66, read from VizieR's mirror at Harvard
+while CDS was down) for both pairs: the strongest box period, its eclipses taken out, then the strongest period left that is no simple
+ratio of the first. Of 96 with both pairs' periods, 5 had too little light. Of the 91 testable, **both pairs found in 64** (70 per cent),
+one in 26, neither in 1 (quadruples.json). Looked at after: where one is found, the one missed is the shallower pair in 17 of 26; the
+missed have shallower second pairs (median 32.5 parts per thousand against 50) and periods further apart (median ratio 2.72 against
+1.66). This measures only how often the search finds a second pair that is there. Before it is run on the 3,592 unlisted pairs it needs
+the other half: how often it finds a second period in pairs that have none (a control of ordinary eclipsing pairs, TESS's own single
+pairs), or a second period would mean nothing.
+
