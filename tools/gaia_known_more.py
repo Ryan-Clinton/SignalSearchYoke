@@ -1,6 +1,7 @@
 """Stars already in VSX that do something more: the fade left in Gaia's light once VSX's own period is taken out (S18, its first part).
 
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py        fades/known_more/known_more.json; light kept in fades/known_more/curves/
+    .venv-gaia\\Scripts\\python tools/gaia_known_more.py refit  fades/known_more/refit.json: the strictly periodic that do more, on their own period
 
 The stars, fixed 25 December 2026 before any of their light was read: the north's single, unblended stars of no kind from Gaia whose G
 fell 0.3 mag or more and whose search score was lowered (above 0, under the search's least) by the guard against close doubles, and which
@@ -14,6 +15,12 @@ the model, its spread 1.4826 times the median absolute residual. **A residual fa
 It is **borne out** where BP's and RP's residuals, folded the same way, are each COLOURS times their own spread faint at that visit.
 **Does more**: 2 or more borne-out residual fades on different days (DAYS apart). **Nothing more**: none. **One**: one, or fades not borne
 out. A star with no VSX period is **no period** (its type given), and a star Gaia's files do not give is **not read**.
+
+**Refit, fixed after known_more.json was read (29 do more, 22 of types that change cycle to cycle) and before any period was fitted
+(25 December 2026)**: the stars that do more whose VSX type is strictly periodic (STRICT: eclipsing, Cepheid, double-periodic) are folded
+again on the period within REFIT of VSX's (STEPS trials, evenly in frequency) that leaves the least median absolute residual from the phase
+model, and judged again the same way. **A wrong period**: judged on its own period, the star no longer does more. **Does more still**: it
+does.
 """
 import json
 import sys
@@ -110,6 +117,31 @@ def one(x):
     return x | judge(c, x["VSX period"])
 
 
+STRICT = ("E", "DCEP", "CEP", "DPV", "MISC|DCEP")
+REFIT, STEPS = 0.01, 4001
+
+
+def refit():
+    d = json.loads((HERE / "known_more.json").read_text(encoding="utf-8"))["stars"]
+    chosen = {k: v for k, v in d.items() if v["verdict"] == "does more" and v["VSX type"].rstrip(":").split("/")[0].startswith(STRICT)}
+    out, count = {}, {}
+    for sid, v in chosen.items():
+        c = curve(sid)
+        t, g = c[0], c[1]
+        p0 = v["VSX period"]
+        trial = 1 / np.linspace(1 / (p0 * (1 + REFIT)), 1 / (p0 * (1 - REFIT)), STEPS)
+        cost = [float(np.nanmedian(np.abs(g - model((t / p) % 1, g)[0]))) for p in trial]
+        best = float(trial[int(np.argmin(cost))])
+        again = judge(c, best)
+        verdict = "a wrong period" if again["verdict"] != "does more" else "does more still"
+        out[sid] = {"VSX name": v["VSX name"], "VSX type": v["VSX type"], "VSX period": p0, "own period": round(best, 6),
+                    "off by": round(best / p0 - 1, 5), "judged again": again, "verdict": verdict}
+        count[verdict] = count.get(verdict, 0) + 1
+        print(sid, json.dumps(out[sid]), flush=True)
+    (HERE / "refit.json").write_text(json.dumps({"rule": "tools/gaia_known_more.py refit", "count": count, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(count))
+
+
 def main():
     (HERE / "curves").mkdir(parents=True, exist_ok=True)
     chosen = stars()
@@ -126,4 +158,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main() if len(sys.argv) < 2 else print(__doc__)
+    {"refit": refit}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
