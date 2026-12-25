@@ -108,7 +108,9 @@ def bodies(x):
 def stars():
     """The not explained, each with its place and fades, from the main search and the guard's re-check."""
     out = {}
-    for folder, source in ((HERE, "search"), (HERE / "guard" / "supported", "guard")):
+    for folder, source in ((HERE, "search"), (HERE / "guard" / "supported", "guard"), (HERE / "guard_lowered" / "supported", "guard, lowered score")):
+        if not (folder / "confidence.json").exists():
+            continue
         level = json.loads((folder / "confidence.json").read_text(encoding="utf-8"))
         for x in json.loads((folder / "ranked.json").read_text(encoding="utf-8"))["stars"]:
             if level.get(x["source_id"], {}).get("level") == "not explained":

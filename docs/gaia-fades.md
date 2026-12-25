@@ -831,3 +831,37 @@ That star is an artefact. Its G jumps between two levels, 12.83 and 13.48 mag, v
 to a few thousandths; its colour backing is a few stray BP and RP visits judged against its first visits' very small spread. Gaia shows
 no sign of a close double (ipd_frac_multi_peak 0), and ASAS-SN (6,286 measurements) and ZTF (1,181) see it steady, swinging 0.08 and 0.06
 mag with no period but the day's sampling. No new star.
+
+## The guard's other losses: a lowered score, and no score (25 December 2026)
+
+Of the north's 2,890 single, unblended stars of no kind from Gaia whose G fell 0.3 mag or more, the guard against close doubles set 2,640
+to 0 (judged again above). Of the rest, 178 have a score above 0 and 72 none (fewer than 20 measurements in G). `gaia_guard.py` now
+takes these two groups too (`lowered`, `none`), with the same steps.
+
+- **No score:** 72 stars, 68 not in VSX. In none of the 68 do BP and RP both bear out a single faint visit (47 inconclusive, 21 with
+  no faint visit), so none goes on. This loss costs nothing that the colours can see.
+- **A lowered score**, above 0 but under the search's least (10): 110 stars, 98 of them in VSX (left for S18), 12 not. 5 have colours
+  that bear out the fade, none of them shared with the stars beside them. Graded: 4303385608008103040 repeating (13.41 days, in ASAS-SN
+  and ZTF; TESS's dips 13.40 days apart in sector 54), and 4 not explained. All four have no TESS object of interest, no known body at a
+  fade and only their own WISE light in NED. TESS (`gaia_guard.py tess`) then reads them:
+  - **1908927081190798592** (G 12.4) eclipses: 0.24 mag for 4 to 5 hours in sectors 16, 56 and 83, in both of QLP's measures and level
+    either side. Its eclipses and Gaia's two fades (MJD 58123.111 and 58264.091) fit one period, 14.09673 days from MJD 58123.123,
+    every one within 0.4 hours. So it is an eclipsing pair, its fades its eclipses: graded here eclipses in TESS, with Gaia's fade in
+    an eclipse.
+  - **2133724844824871296** (G 11.8): one fade, MJD 58538, before TESS watched it; TESS's 12 sectors see it steady to about 1 per cent.
+    Not explained.
+  - **2002985009551818624** (G 13.9): one fade, MJD 57128; TESS's deeper dips are all beside gaps. Not explained.
+  - **2010162896331826944** (G 12.4): below.
+
+**2010162896331826944, a long faint spell.** Gaia found it faint not once but for its first two years: from the start of its
+measurements (late 2014) to mid-2016 the star sat about 0.31 mag faint in G (0.25 in BP, 0.32 in RP), then rose to its usual level
+between MJD 57600 and 57670 and stayed there to 2019. ASAS-SN, on its own, sees the same: 0.29 mag faint through 2015 (MJD 57178 to
+57609), back by the end of 2016. ZTF, from 2018, sees a slow fade of about 0.18 mag to 2025 and a return in 2025; ALeRCE calls its 483 and
+255 alerts stochastic. No period: the search found none in Gaia, ASAS-SN or ZTF. TESS's large dips are all beside gaps and not in both
+measures, so they are not used. The faint spell is shallower in BP than in RP: the star was bluer when faint, which is not dust's way.
+Gaia DR3 (at ESA) makes it a hot star, 19,700 K, log g 4.0, 2.7 kpc away behind 2.35 mag of extinction (parallax 0.285 mas), a reddened
+early B star; its H-alpha pseudo-equivalent width is -1.62, negative, which by DR3's definition means emission present, though too little
+for its emission-line classifier to give a class, and averaged over both states. A B star faint and bluer for two years and more is
+consistent with a Be star whose disc was lost and rebuilt, which would brighten and redden it; it is not shown to be one. The deciding
+measurement is a spectrum: H-alpha in emission now, and how strong. Not in VSX; Gaia gives it no class. Not explained.
+
