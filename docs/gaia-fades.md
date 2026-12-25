@@ -1149,3 +1149,8 @@ p 0.01 or less.
 
 So the shallow band adds 17 stars not explained to the search's list, all single and of no kind, none in VSX; 3 of the 25 are eclipsing
 pairs found by TESS, and none is shown to share its fades with stars degrees away.
+
+*Correction, the same day.* The period step for both shallow groups ran in an environment without pandas, so ASAS-SN and ZTF were not
+asked (the run's log says so star by star): "none a period in Gaia, ASAS-SN or ZTF" above is Gaia's alone, and the grades, TESS's word and
+the shared check built on it are to be read again. All four are being run again with the surveys; the first records are kept beside
+(periods_without_surveys.json and the like). TESS's three eclipsing pairs above stand on TESS's light alone.
