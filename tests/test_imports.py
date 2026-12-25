@@ -63,6 +63,7 @@ ELSEWHERE = {
     "tools/gaia_unsupervised.py": "the Gaia environment",
     "tools/gaia_open_orbits.py": "the Gaia environment",
     "tools/gaia_elsewhere.py": "the Gaia environment",
+    "tools/gaia_quadruples.py": "the Gaia environment",
     "tools/gaia_second_way.py": "the Gaia environment with light-curve and coniferest",
     "tools/gaia_guard.py": "the Gaia environment (docs/environments/gaia-windows.txt)",
     "tools/gaia_s12_timing.py": "the Gaia environment, through gaia_rare.py",
