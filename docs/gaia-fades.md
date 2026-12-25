@@ -918,3 +918,18 @@ control showed one thing more: the first search found the catalogue's own period
 in 17. That loss is the first period's, before any second is looked for. For the 3,592 unlisted pairs this means a second period over the
 bar would be a lead, one in twenty of them chance, and most second pairs would be missed: a search worth running for its leads, not a
 census.
+
+**The 3,592 unlisted pairs searched (the same day).** Fixed before any was searched (7a73565): each pair's QLP light, the longest run of
+consecutive sectors, the same search; a lead where the first period is Gaia's (or half or twice it) and the second's power is over the
+control's bar (second_periods.json in north/ and south/, local). North: 1,694 pairs, 634 with Gaia's period first, 93 leads; 881 found
+another period first, 178 had under 20 days of light, 1 was not read. South: 1,898 pairs, 752 with Gaia's period first, 109 leads; 964,
+181 and 1. Many leads were the same eclipses again, a little off (20.86 and 20.64 days), so a screen was added **after the north's leads
+were seen** (ff61384; not a test fixed first): a lead is set aside where its second period is within 3 per cent of the first's, or Gaia's,
+times k/m (k, m 1 to 6), and called seen once where its second period is over half the light's span. The same screen keeps 2 of the
+control's 5 pairs over the bar (2 of 96 single pairs) and 34 of the 42 quadruples' second pairs found (second_periods_screened.json). It
+leaves **46 leads (13 north, 33 south), and 27 more seen once**: 46 of 1,386 (3.3 per cent) against the control's 2 of 96 (2.1), Fisher's
+one-sided p 0.39; with those seen once, 73 (5.3 per cent), p 0.12. **So the unlisted pairs show no more second periods than single pairs
+do**, by this search, which after the screen finds about a third of known quadruples' second pairs (34 of 91): a few true second pairs
+among the 46 are not ruled out, and none is shown. One of the pairs searched is in Kostov's table, 2228101077501418240 (TIC 265274458; A
+2.998, B 57.33 days): its first period was 2.998 and its second 29.22, half of B, seen once in 50 days of light. Several kept leads'
+second periods are 31 to 36 days in four sectors or 17 days in two, near TESS's orbit and its multiples, and may be the spacecraft's.
