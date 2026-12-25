@@ -874,7 +874,9 @@ continuum. Its median spectrum over 29 passages, divided by the same straight li
 its highest, 854.5 nm; NGC 957 167's, measured the same way, is 0.92 to 0.98, in absorption, as a hot star's should be. So
 2010162896331826944 is an emission-line star in Gaia's own spectra, Paschen and most likely calcium in emission, and its emission held
 through the faint spell and after it. That is consistent with a Be or Herbig Be star, and it does not fit a disc lost in the faint spell.
-SIMBAD (at CDS) was still not answering, so whether it is already listed as an emission-line star is not known; it is not in VSX.
+SIMBAD (at CDS) was still not answering, so whether it is already listed as an emission-line star is not known; it is not in VSX. The control fixed with the test (`... control`, run once Gaia's archive answered again): the 20 hot stars beside it in Gaia's
+velocity files, the same dates, all "no change shown", none deeper, so the test's verdict stands; and their bright passages' mean depth is
++0.06 to +0.24, every one in absorption, where this star's is -0.28. Its emission is its own, not the measure's.
 
 ## Gaia's map of behaviour: is its ranking steady? (25 December 2026)
 
