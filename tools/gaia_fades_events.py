@@ -110,6 +110,7 @@ def main():
             path.write_text(json.dumps(done, indent=1), encoding="utf-8")
             if n % 10 == 0 or n == len(jobs):
                 print(f"{n} of {len(jobs)} stars, {sum(v['found'] for v in done.values())} of {len(done)} with a period", flush=True)
+    path.write_text(json.dumps(done, indent=1), encoding="utf-8")       # written even when no star was left to ask, for the steps after
 
 
 if __name__ == "__main__":
