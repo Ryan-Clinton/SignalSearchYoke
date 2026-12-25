@@ -6,6 +6,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py steady     unsupervised/steady.json: whether the sample's most alone stay so (S26)
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py checks     unsupervised/steady_checked.json: what the steady most alone are (S26)
     python tools/gaia_unsupervised.py light                         unsupervised/steady_light.json: the neither's light (needs asassnV3 and pyarrow)
+    .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py mismatch   unsupervised/mismatch.json: classed stars among another kind (S26)
 
 `gaiadr4.vari_unsupervised` gives each variable source the place of its light curve and spectra in an 18-dimensional space learnt without
 classes (Huijse et al., arXiv:2612.03624), by one of two models (VADE_BRIGHT, G 15 and brighter; VADE_FAINT; places from different models are
@@ -267,6 +268,80 @@ def light():
     print(json.dumps(count))
 
 
+FEWEST_IN_CLASS = 50            # a class needs this many in a model's sample to be judged
+
+
+def classes():
+    """{source_id: Gaia DR4's best class} of the sample's classed sources, read pixel by pixel (kept in sample_parts/PIXEL.classes.csv)."""
+    pixels = np.random.default_rng(SEED).choice(12 * 4 ** LEVEL, PIXELS, replace=False)
+    step = 4 ** (12 - LEVEL) * 2 ** 35
+    parts = HERE / "sample_parts"
+
+    def one(p):
+        path = parts / f"{p}.classes.csv"
+        if not path.exists():
+            rows, start, hi = [], int(p) * step, (int(p) + 1) * step - 1
+            while True:
+                got = ask(f"SELECT TOP {PAGE} source_id, phot_variable_best_class FROM gaiadr4.gaia_source WHERE source_id BETWEEN {start} AND {hi} "
+                          "AND phot_variable_best_class IS NOT NULL ORDER BY source_id")
+                rows += got
+                if len(got) < PAGE:
+                    break
+                start = int(got[-1]["source_id"]) + 1
+            write(path.with_suffix(".part"), rows) if rows else path.with_suffix(".part").write_text("source_id,phot_variable_best_class\n", encoding="utf-8")
+            path.with_suffix(".part").replace(path)
+        return {r["source_id"]: r["phot_variable_best_class"] for r in csv.DictReader(open(path, encoding="utf-8"))}
+    out = {}
+    with ThreadPoolExecutor(4) as pool:
+        for n, got in enumerate(pool.map(one, pixels), 1):
+            out.update(got)
+            if n % 10 == 0:
+                print(f"{n} of {PIXELS} pixels' classes", flush=True)
+    return out
+
+
+def mismatch():
+    """Classed stars that live among another kind in the map (S26).
+
+    Fixed 25 December 2026, before any class of the sample was read. Within each model, the sample's coordinates on the sample's own
+    scale as `map` puts them; of the sources Gaia DR4 gives a best class (classes with FEWEST_IN_CLASS or more in that model), each one's
+    K nearest classed sources. **A mismatch**: none of the K shares its class. **Among another kind**: a mismatch whose K are 8 or more
+    of one other class. Each class's share of mismatches is given; the stars among another kind are listed, with their K's class, and
+    whether VSX has them (5 arcseconds) is asked next, not here.
+    """
+    from scipy.spatial import cKDTree
+    kind = classes()
+    crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
+    out = {"rule": "tools/gaia_unsupervised.py mismatch", "classed in the sample": 0, "models": {}}
+    for model in sorted({r["model_name"] for r in crowd}):
+        ref = [r for r in crowd if r["model_name"] == model]
+        x = latent(ref, model)
+        mid, spread = np.median(x, 0), 1.4826 * np.median(np.abs(x - np.median(x, 0)), 0)
+        spread[spread == 0] = 1
+        z = (x - mid) / spread
+        names = np.array([kind.get(r["source_id"], "") for r in ref])
+        sizes = {c: int((names == c).sum()) for c in set(names) if c}
+        judged = np.flatnonzero(np.isin(names, [c for c, n in sizes.items() if n >= FEWEST_IN_CLASS]))
+        out["classed in the sample"] += int((names != "").sum())
+        near = cKDTree(z[judged]).query(z[judged], K + 1, workers=-1)[1][:, 1:]
+        per, among = {}, []
+        for row, i in enumerate(judged):
+            mine, theirs = names[i], names[judged[near[row]]]
+            miss = not (theirs == mine).any()
+            c = per.setdefault(mine, {"in the sample": sizes[mine], "mismatches": 0})
+            c["mismatches"] += int(miss)
+            if miss:
+                values, counts = np.unique(theirs, return_counts=True)
+                if counts.max() >= 8:
+                    among.append({"source_id": ref[i]["source_id"], "Gaia class": mine, "neighbours' class": str(values[counts.argmax()]), "of K": int(counts.max())})
+        for c in per.values():
+            c["share"] = round(c["mismatches"] / c["in the sample"], 3)
+        out["models"][model] = {"sample": len(ref), "classed": int((names != "").sum()), "judged": len(judged),
+                                "classes": dict(sorted(per.items(), key=lambda a: -a[1]["in the sample"])), "among another kind": among}
+        print(model, len(judged), "judged;", sum(c["mismatches"] for c in per.values()), "mismatches;", len(among), "among another kind", flush=True)
+    (HERE / "mismatch.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 def steady():
     from scipy.spatial import cKDTree
     crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
@@ -369,4 +444,4 @@ def chart():
 
 
 if __name__ == "__main__":
-    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light, "mismatch": mismatch}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
