@@ -10,6 +10,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py whose      unsupervised/mismatch_vsx.json: VSX's word on the well-kept classes' mismatches
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py groups     unsupervised/groups.json: rare groups within the well-kept classes (S26)
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py lpv        unsupervised/groups_lpv.json: the bright long-period groups in Gaia's long-period table
+    .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py scan       unsupervised/scan.json: whose light follows the scan angle (S26)
 
 `gaiadr4.vari_unsupervised` gives each variable source the place of its light curve and spectra in an 18-dimensional space learnt without
 classes (Huijse et al., arXiv:2612.03624), by one of two models (VADE_BRIGHT, G 15 and brighter; VADE_FAINT; places from different models are
@@ -512,6 +513,56 @@ def lpv():
     print(json.dumps(out, indent=1))
 
 
+SCAN_SIG, CROWD_DRAW = 5.0, 2000
+
+
+def scan():
+    """Whose light follows Gaia's scan angle, from gaiadr4.spurious_signal (S26).
+
+    Fixed 25 December 2026, before anything of spurious_signal was read. **Flagged**: phot_g_scanangle_sig24 SCAN_SIG or more (G's
+    variation with the scan angle's second and fourth harmonics, in units of its error); a source not in the table is not flagged.
+    **The prediction**: the bright long-period group of 78 (groups_lpv.json: median amplitude 0.011 mag) is flagged more often than the rest
+    of its class, by Fisher's one-sided test at 0.01. Given beside it, not predicted: the Miras' group, the 159 steady most alone and their
+    78 neither, the two periodic stars, against CROWD_DRAW of the sample drawn at random (seed 1) in each model.
+    """
+    from scipy.stats import fisher_exact
+    found = json.loads((HERE / "groups.json").read_text(encoding="utf-8"))["models"]["VADE_BRIGHT"]["LPV"]["rare groups"]
+    kind = classes()
+    crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
+    bright = [r["source_id"] for r in crowd if r["model_name"] == "VADE_BRIGHT"]
+    rng = np.random.default_rng(1)
+    draw = {m: list(rng.choice([r["source_id"] for r in crowd if r["model_name"] == m], CROWD_DRAW, replace=False)) for m in ("VADE_BRIGHT", "VADE_FAINT")}
+    checked = json.loads((HERE / "steady_checked.json").read_text(encoding="utf-8"))["stars"]
+    sets = {"long-period, rest of the class": [i for i in bright if kind.get(i) == "LPV" and not any(i in g["source_ids"] for g in found)]}
+    for g in found:
+        sets[f"long-period group of {g['members']}"] = g["source_ids"]
+    sets |= {"steady most alone": list(checked), "steady most alone, neither": [k for k, v in checked.items() if v["kind"] == "neither"],
+             "the two periodic": ["5606956011099392128", "4255777403058711808"],
+             "sample drawn, bright": draw["VADE_BRIGHT"], "sample drawn, faint": draw["VADE_FAINT"]}
+    ids = sorted({i for v in sets.values() for i in v})
+    kept = HERE / "scan_rows.json"
+    sig = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {}
+    if not sig:
+        for i in range(0, len(ids), 300):
+            sig.update({r["source_id"]: r["phot_g_scanangle_sig24"] for r in ask("SELECT source_id, phot_g_scanangle_sig24 FROM gaiadr4.spurious_signal "
+                                                                                  f"WHERE source_id IN ({','.join(ids[i:i + 300])})")})
+            if (i // 300) % 10 == 0:
+                print(f"{i + 300} of {len(ids)} asked", flush=True)
+        kept.write_text(json.dumps(sig) + "\n", encoding="utf-8")
+    flagged = lambda i: sig.get(i) not in (None, "") and float(sig[i]) >= SCAN_SIG                    # noqa: E731
+    out = {"rule": "tools/gaia_unsupervised.py scan", "sets": {}}
+    for name, v in sets.items():
+        out["sets"][name] = {"stars": len(v), "in the table": sum(i in sig for i in v), "flagged": sum(flagged(i) for i in v),
+                             "share flagged": round(sum(flagged(i) for i in v) / len(v), 3) if v else None}
+    rest = sets["long-period, rest of the class"]
+    for g in found:
+        mine = sets[f"long-period group of {g['members']}"]
+        a, b = sum(flagged(i) for i in mine), sum(flagged(i) for i in rest)
+        out["sets"][f"long-period group of {g['members']}"]["against the rest (Fisher, one-sided)"] = float(fisher_exact([[a, len(mine) - a], [b, len(rest) - b]], alternative="greater").pvalue)
+    (HERE / "scan.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(out, indent=1))
+
+
 def steady():
     from scipy.spatial import cKDTree
     crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
@@ -614,4 +665,4 @@ def chart():
 
 
 if __name__ == "__main__":
-    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light, "mismatch": mismatch, "whose": whose, "groups": groups, "lpv": lpv}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light, "mismatch": mismatch, "whose": whose, "groups": groups, "lpv": lpv, "scan": scan}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
