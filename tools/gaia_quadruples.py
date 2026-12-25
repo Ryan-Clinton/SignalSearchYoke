@@ -5,7 +5,8 @@
     .venv-gaia\\Scripts\\python tools/gaia_quadruples.py judge     the quadruples counted again against the control's bar: quadruples_judged.json
     .venv-gaia\\Scripts\\python tools/gaia_quadruples.py pairs     the unlisted pairs searched for a second period (SSY_SKY=south for the south): HERE/second_periods.json
     .venv-gaia\\Scripts\\python tools/gaia_quadruples.py screen    the leads of both skies screened, the screen tried on the control and the quadruples: second_periods_screened.json
-    .venv-gaia\\Scripts\\python tools/gaia_quadruples.py halves    the screen's kept leads, their second dips in each half of their light: second_periods_halves.json
+    .venv-gaia\\Scripts\\python tools/gaia_quadruples.py snr       every power made a signal-to-noise ratio, all judged again: second_periods_snr.json
+    .venv-gaia\\Scripts\\python tools/gaia_quadruples.py halves    the kept leads (by snr), their second dips in each half of their light: second_periods_halves.json
 
 Kostov and others' 97 quadruple candidates (2022, ApJS 259, 66; VizieR J/ApJS/259/66, read from VizieR's mirror at Harvard while CDS was
 down) each give two eclipse periods, pair A's and pair B's, from TESS. Gaia gives one pair of such a star and never the second (19 among
@@ -59,9 +60,20 @@ known, not guessed. Every lead is looked up in Kostov's table by Gaia number, wi
 **Halves, fixed after the screen (46 kept: 3.3 per cent against the control's 2.1, no excess) and before any lead's light is looked at
 again (25 December 2026)** (`halves`): each kept lead's light as `pair` reads it, the first pair's eclipses taken out as there. The second
 period's box (its duration from its range's, and its middle) is fitted to all the light left; the light is cut at its middle time, and the
-box's depth is measured in each half with that period, duration and middle (astropy's compute_stats). **Stands**: the depth is over 3 times
+box's depth is measured in each half with that period, duration and middle (astropy's compute_stats; a half with no point in any box
+shows no dip). **Stands**: the depth is over 3 times
 its error in both halves, and the two depths differ by under 3 times their combined error. **Fails**: either half shows no dip over 3
 errors, or they differ. TESS's orbit (13.7 days) times k/m, k and m 1 to 3, within SCREEN, is noted, not judged.
+
+**A correction, found as halves first ran (25 December 2026): the power is not a signal-to-noise ratio.** The box search was given no
+errors, and astropy then takes every point's as 1, so "snr" was each peak's depth over an error of 1: it grows with a star's own scatter,
+and the unlisted pairs (median G 13.2) are fainter than the control (median T 10.5). Every point of a star has the same error, so the
+periods, durations and middles the search picked do not change, only the power's scale: **SNR = power / scatter**, the scatter the star's
+flux's point-to-point spread (1.4826 times the median absolute difference of successive half-hour points, over the square root of 2), from
+the same light. `snr` measures it for every star and judges all again as before: the bar the control's 95th percentile of SNR, the
+quadruples counted against it, the unlisted pairs' leads (Gaia's period first, SNR over the bar), the same screen, the same comparison.
+The first judging (quadruples_judged.json, second_periods_screened.json) is kept and reported beside it. `halves` gives each point that
+scatter as its error and takes its leads from `snr`.
 """
 import json
 
@@ -312,6 +324,89 @@ def screen():
 TESS_ORBIT = 13.7
 
 
+def scatter(m):
+    """A star's flux's point-to-point spread: 1.4826 times the median absolute difference of successive points, over the root of 2."""
+    d = np.diff(10 ** (-0.4 * np.asarray(m)))
+    return float(1.4826 * np.median(np.abs(d - np.median(d))) / np.sqrt(2)) if len(d) > 2 else float("nan")
+
+
+def scatter_of(job):
+    """(key, scatter) of one star: a quadruple or control pair by its TIC, or an unlisted pair from its sky."""
+    from pathlib import Path
+
+    import gaia_triples
+    try:
+        if job["kind"] == "tic":
+            return job["key"], scatter(light(job["tic"])[1])
+        gaia_triples.HERE = Path(job["here"])
+        return job["key"], scatter(binned(job["star"])[1])
+    except Exception as e:                       # noqa: BLE001 (said, and the rest go on)
+        return job["key"], f"not read: {e}"[:120]
+
+
+def snr():
+    import os
+    from concurrent.futures import ProcessPoolExecutor
+
+    import gaia_north
+    os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+    quads = json.loads(OUT.read_text(encoding="utf-8"))["stars"]
+    ctrl = json.loads((HERE.parent / "quadruples_control.json").read_text(encoding="utf-8"))["stars"]
+    jobs = [{"kind": "tic", "key": f"q{tic}", "tic": tic} for tic, v in quads.items() if v.get("P2 power") is not None]
+    jobs += [{"kind": "tic", "key": f"c{tic}", "tic": tic} for tic, v in ctrl.items() if v.get("P2 power") is not None]
+    skies = {}
+    for sky in ("north", "south"):
+        here = gaia_north.HERE.parent / sky
+        skies[sky] = json.loads((here / "second_periods.json").read_text(encoding="utf-8"))["stars"]
+        picked = {x["source_id"]: x for x in json.loads((here / "picked.json").read_text(encoding="utf-8"))["stars"]}
+        jobs += [{"kind": "pair", "key": f"{sky[0]}{sid}", "star": picked[sid], "here": str(here)}
+                 for sid, v in skies[sky].items() if v.get("P2 power") is not None]
+    print(len(jobs), "stars to measure", flush=True)
+    sigma = {}
+    with ProcessPoolExecutor(WORKERS) as pool:
+        for n, (key, got) in enumerate(pool.map(scatter_of, jobs, chunksize=4), 1):
+            sigma[key] = got
+            if n % 200 == 0:
+                print(f"{n} of {len(jobs)}", flush=True)
+    ok = lambda key: isinstance(sigma.get(key), float) and sigma[key] > 0          # noqa: E731
+    ratio = lambda v, key: v["P2 power"] / sigma[key]                              # noqa: E731
+    cs = np.array([ratio(v, f"c{tic}") for tic, v in ctrl.items() if v.get("P2 power") is not None and ok(f"c{tic}")])
+    bar = float(np.percentile(cs, 95))
+    count = {}
+    for tic, v in quads.items():
+        if "P1" not in v:
+            continue
+        a1, b1 = matches(v["P1"], v["A"]), matches(v["P1"], v["B"])
+        real = v.get("P2") is not None and ok(f"q{tic}") and ratio(v, f"q{tic}") > bar
+        a2, b2 = (matches(v["P2"], v["A"]), matches(v["P2"], v["B"])) if real else (False, False)
+        verdict = "both found" if (a1 and b2) or (b1 and a2) else "one found" if (a1 or a2 or b1 or b2) else "neither"
+        count[verdict] = count.get(verdict, 0) + 1
+    false = [v for tic, v in ctrl.items() if v.get("P2 power") is not None and ok(f"c{tic}") and ratio(v, f"c{tic}") > bar]
+    found = [v for tic, v in quads.items() if v.get("P2") is not None and ok(f"q{tic}") and ratio(v, f"q{tic}") > bar
+             and ((matches(v["P1"], v["A"]) and matches(v["P2"], v["B"])) or (matches(v["P1"], v["B"]) and matches(v["P2"], v["A"])))]
+    out = {"rule": "tools/gaia_quadruples.py snr", "bar (SNR)": round(bar, 2), "control with an SNR": len(cs), "control over the bar": len(false),
+           "control kept by the screen": sum(not near(v["P2"], v["P1"]) and not near(v["P2"], v["A"]) for v in false),
+           "quadruples, judged": count, "quadruples' second pairs found over the bar": len(found),
+           "second pairs kept by the screen": sum(not near(v["P2"], v["P1"]) for v in found), "skies": {}, "leads": {},
+           "not read": sorted(k for k, v in sigma.items() if not isinstance(v, float))}
+    for sky, got in skies.items():
+        c = {"P1 Gaia's": 0}
+        for sid, v in got.items():
+            if v["verdict"] not in ("lead", "no lead") or not ok(f"{sky[0]}{sid}"):
+                continue
+            c["P1 Gaia's"] += 1
+            z = ratio(v, f"{sky[0]}{sid}")
+            if z <= bar:
+                continue
+            kind = "set aside" if near(v["P2"], v["P1"]) or near(v["P2"], v["gaia period"]) else "seen once" if v["P2"] > v["days"] / 2 else "kept"
+            c[kind] = c.get(kind, 0) + 1
+            if kind != "set aside":
+                out["leads"][sid] = v | {"sky": sky, "SNR": round(z, 2), "scatter": sigma[f"{sky[0]}{sid}"], "screen": kind}
+        out["skies"][sky] = c
+    (HERE.parent / "second_periods_snr.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in out.items() if k != "leads"}))
+
+
 def half(x):
     """One kept lead: its second period's box depth in each half of its light, P1's eclipses taken out."""
     from astropy.timeseries import BoxLeastSquares
@@ -324,17 +419,23 @@ def half(x):
     p2 = x["P2"]
     durations = next(d for (lo, hi), d in RANGES if lo <= p2 <= hi or (lo, hi) == RANGES[-1][0])
     durations = [d for d in durations if d < p2] or [min(durations)]
-    r = BoxLeastSquares(t, flux).power([p2], durations, objective="snr")
+    dy = np.full(len(t), x["scatter"])
+    r = BoxLeastSquares(t, flux, dy).power([p2], durations, objective="snr")
     d2, t0 = float(r.duration[0]), float(r.transit_time[0])
     middle = float(np.median(t))
-    depths = []
+    depths, inside = [], []
+    boxed = np.abs((t - t0 + 0.5 * p2) % p2 - 0.5 * p2) < 0.5 * d2
     for side in (t < middle, t >= middle):
-        stats = BoxLeastSquares(t[side], flux[side]).compute_stats(p2, d2, t0)
+        inside.append(int((boxed & side).sum()))
+        if not inside[-1]:
+            depths.append((float("nan"), float("nan")))           # no point in any box: this half shows no dip
+            continue
+        stats = BoxLeastSquares(t[side], flux[side], dy[side]).compute_stats(p2, d2, t0)
         depths.append((float(stats["depth"][0]), float(stats["depth"][1])))
     (a, ea), (b, eb) = depths
     shows = all(d > 3 * e for d, e in depths)
     agree = abs(a - b) < 3 * np.hypot(ea, eb)
-    return {"P1": round(float(p1), 6), "P2": p2, "duration": d2, "depths (flux, error)": [[round(a, 6), round(ea, 6)], [round(b, 6), round(eb, 6)]],
+    return {"P1": round(float(p1), 6), "P2": p2, "duration": d2, "points in a box (each half)": inside, "depths (flux, error)": [[round(a, 6), round(ea, 6)], [round(b, 6), round(eb, 6)]],
             "near TESS's orbit": any(abs(p2 - TESS_ORBIT * k / n) / (TESS_ORBIT * k / n) < SCREEN for k in range(1, 4) for n in range(1, 4)),
             "verdict": "stands" if shows and agree else "fails"}
 
@@ -354,12 +455,12 @@ def halves():
     import gaia_triples
     import gaia_unlisted_catalogues as guc
     os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
-    leads = json.loads((HERE.parent / "second_periods_screened.json").read_text(encoding="utf-8"))["leads"]
+    leads = json.loads((HERE.parent / "second_periods_snr.json").read_text(encoding="utf-8"))["leads"]
     jobs = []
     for sky in ("north", "south"):
         guc.HERE = gaia_triples.HERE = gaia_north.HERE.parent / sky
         stars = {x["source_id"]: x for x in json.loads((guc.HERE / "picked.json").read_text(encoding="utf-8"))["stars"]}
-        jobs += [{"sid": sid, "sky": sky, "P2": v["P2"], "star": stars[sid], "here": str(guc.HERE)}
+        jobs += [{"sid": sid, "sky": sky, "P2": v["P2"], "scatter": v["scatter"], "star": stars[sid], "here": str(guc.HERE)}
                  for sid, v in leads.items() if v["sky"] == sky and v["screen"] == "kept"]
     print(len(jobs), "kept leads", flush=True)
     done = {}
@@ -452,4 +553,4 @@ def main(control=False):
 
 if __name__ == "__main__":
     import sys
-    {"control": lambda: main(True), "judge": judge, "pairs": pairs, "screen": screen, "halves": halves}.get((sys.argv[1:] or [""])[0], main)()
+    {"control": lambda: main(True), "judge": judge, "pairs": pairs, "screen": screen, "snr": snr, "halves": halves}.get((sys.argv[1:] or [""])[0], main)()
