@@ -964,3 +964,20 @@ not spread over the sample's 120 patches of sky as the sample is. The faint mode
 patch where 5.7 are expected), and the bright model's 33 lean the same way (8 in one patch where 0.8 are expected, near RA 260, Dec -36;
 p 0.05). Stars alone because of where they are (a crowded field, a scanning pattern) rather than what they do would gather like that, so
 the 78 are not yet stars of no known kind: their light comes next, with the crowded patches marked.
+
+**Their light (the same day).** `gaia_unsupervised.py light` (fixed before any was read, 723f565; steady_light.json, local) read the 78's
+Gaia DR4 light, its colours, ZTF and ASAS-SN. By the fixed verdicts: G only 34 (6 in a crowded patch), borne out 25 (4), unsettled 17 (3),
+not borne out 2. **The verdict "borne out" does not mean what it was meant to**: it asked for a survey's 5th-to-95th-percentile swing to
+be half Gaia's or more, and for faint stars ASAS-SN's and ZTF's own noise is larger than Gaia's whole swing (Gaia 0.01 to 0.1 mag, ASAS-SN
+0.06 to 0.38); their best periods are mostly a day, the Moon's 29.5 days or a year. So the 25 are not shown to vary as Gaia says. Looked
+at after: where Gaia's best period and a survey's agree (within 1 per cent, or half or twice), away from those aliases, there are two:
+
+| Gaia DR4 | G | BP-RP | Period, Gaia (power) | Period, ASAS-SN (power) | Gaia's swing | Fixed verdict |
+|---|---|---|---|---|---|---|
+| 5606956011099392128 | 9.8 | 0.60 | 17.4338 d (0.94) | 17.437 d (0.36) | 0.066 mag | G only (33 faint visits, no colour test either way) |
+| 4255777403058711808 | 12.5 | 0.85 | 5.2773 d (0.92) | 5.2773 d (0.03) | 0.011 mag | borne out |
+
+Both are periodic variables in Gaia's light and from the ground, neither in VSX within 5 arcseconds nor classed by Gaia; the first's
+"G only" is the colour test at a swing of 0.07 mag, where BP and RP cannot show it. Neither is thereby new (SIMBAD and other lists not
+asked; CDS down). The rest of the 78 are not shown to be anything but Gaia's own noise or scanning, in a map that gathers them where it
+does.
