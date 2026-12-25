@@ -3,6 +3,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py        fades/known_more/known_more.json; light kept in fades/known_more/curves/
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py refit  fades/known_more/refit.json: the strictly periodic that do more, on their own period
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py eclipsing   fades/known_more/eclipsing.json: a random draw of VSX's eclipsing pairs
+    (since the correction below, refit and eclipsing write refit_squared.json and eclipsing_squared.json)
 
 The stars, fixed 25 December 2026 before any of their light was read: the north's single, unblended stars of no kind from Gaia whose G
 fell 0.3 mag or more and whose search score was lowered (above 0, under the search's least) by the guard against close doubles, and which
@@ -30,6 +31,13 @@ in BP and RP). A candidate is **not repeated** where at least 2 visits on other 
 their median residual is under 2 spreads (the star was normal there in other cycles: not its eclipse); **repeated** where they are
 fainter; **unsure** where fewer than 2 fall near. **Does more**: 2 or more candidates not repeated, on different days. **Nothing more**:
 no candidate not repeated. **One**: the rest. A star that does more is a star to look at, not a finding: no control is run with it.
+
+**Correction, 25 December 2026, after eclipsing.json was read (26 do more)**: the period fit above was faulty. The least median absolute
+residual is set by the light outside eclipse, so it let the period wander within REFIT (the 26 that did more lay a median 0.43% from VSX's,
+the rest 0.22%), and over Gaia's five years a period that far off scatters the eclipses in phase, leaving them as fades not repeated. Of the
+26, judged on VSX's own period 2 still did more, and on a period fitted by least mean squared residual 1. The fit is now the least mean
+squared residual (`own_period`, for refit and eclipsing alike), and both are run again on the same stars (`refit_squared.json`,
+`eclipsing_squared.json`); the first files are kept as they were.
 """
 import json
 import sys
@@ -138,16 +146,14 @@ def refit():
         c = curve(sid)
         t, g = c[0], c[1]
         p0 = v["VSX period"]
-        trial = 1 / np.linspace(1 / (p0 * (1 + REFIT)), 1 / (p0 * (1 - REFIT)), STEPS)
-        cost = [float(np.nanmedian(np.abs(g - model((t / p) % 1, g)[0]))) for p in trial]
-        best = float(trial[int(np.argmin(cost))])
+        best = own_period(t, g, p0)
         again = judge(c, best)
         verdict = "a wrong period" if again["verdict"] != "does more" else "does more still"
         out[sid] = {"VSX name": v["VSX name"], "VSX type": v["VSX type"], "VSX period": p0, "own period": round(best, 6),
                     "off by": round(best / p0 - 1, 5), "judged again": again, "verdict": verdict}
         count[verdict] = count.get(verdict, 0) + 1
         print(sid, json.dumps(out[sid]), flush=True)
-    (HERE / "refit.json").write_text(json.dumps({"rule": "tools/gaia_known_more.py refit", "count": count, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    (HERE / "refit_squared.json").write_text(json.dumps({"rule": "tools/gaia_known_more.py refit (least squares, corrected)", "count": count, "stars": out}, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(count))
 
 
@@ -156,7 +162,7 @@ DRAW, DRAW_SEED, PHASE_NEAR = 1000, 20261225, 0.005
 
 def own_period(t, g, p0):
     trial = 1 / np.linspace(1 / (p0 * (1 + REFIT)), 1 / (p0 * (1 - REFIT)), STEPS)
-    cost = [float(np.nanmedian(np.abs(g - model((t / p) % 1, g)[0]))) for p in trial]
+    cost = [float(np.nanmean((g - model((t / p) % 1, g)[0]) ** 2)) for p in trial]
     return float(trial[int(np.argmin(cost))])
 
 
@@ -225,7 +231,7 @@ def eclipsing():
                 print(x["source_id"], json.dumps(x), flush=True)
             if n % 50 == 0:
                 print(f"{n} of {len(stars_)}: {json.dumps(count)}", flush=True)
-    (HERE / "eclipsing.json").write_text(json.dumps({"rule": "tools/gaia_known_more.py eclipsing", "pool": len(pool), "count": count, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    (HERE / "eclipsing_squared.json").write_text(json.dumps({"rule": "tools/gaia_known_more.py eclipsing (least squares, corrected)", "pool": len(pool), "count": count, "stars": out}, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(count))
 
 
