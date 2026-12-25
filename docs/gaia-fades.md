@@ -1039,3 +1039,13 @@ they vary: median G amplitude 0.011 mag (the rest 0.034, the Miras' group 1.11),
 median_delta_wl_rp 3.9 (the rest 3.6). They are stars Gaia classes long-period that barely vary, at the quiet end of the class: whether
 that is a kind (small-amplitude red giants) or Gaia's model finding a period in noise is not settled here. The Miras' group is 37
 oxygen-rich and 1 without a type.
+
+**Whose light follows the scan angle (the same day).** `gaia_unsupervised.py scan` (fixed before the table was read, a85cc1f; scan.json,
+local): flagged where Gaia DR4's spurious_signal gives phot_g_scanangle_sig24 of 5 or more. Predicted: the 78 quiet long-period stars are
+flagged more often than the rest of their class. **The prediction fails**: 14 of 78 (0.18) against 1,753 of 9,279 (0.19), Fisher's p 0.63;
+the Miras' group 4 of 38. So the 78's small swings are not shown to be the scanning; they stay the quiet end of the class. Given beside
+it: 2,000 drawn from the sample are flagged 0.28 (bright) and 0.60 (faint), so in the faint model most variable sources follow the scan
+angle at this level. The 159 steady most alone: 91 flagged, 84 expected from their models' shares (binomial p 0.17, looked at after); their
+78 neither: 54, 43 expected (p 0.008), the one set leaning to the scanning, as their gathering in patches of sky hinted. Of the two
+periodic stars, 4255777403058711808 (5.28 days, 0.011 mag) is flagged (7.1), and its period may be the scanning's though ASAS-SN's agrees;
+5606956011099392128 (17.43 days) is not (2.9).
