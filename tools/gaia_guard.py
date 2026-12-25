@@ -13,6 +13,11 @@
     lowered for those scored above 0 but under the search's least (gaia_fades.SCORE), into fades/guard_lowered/; none for those with no
     score, for want of gaia_everyone.MEASURED measurements in G, into fades/guard_none/.
 
+    A third word, shallow, takes instead the fades from SHALLOW to DEEP (G down 0.2 to 0.3 mag), into the same folder's name with _shallow
+    after it (fades/guard_shallow/, fades/guard_lowered_shallow/), without the benchmark (fixed 25 December 2026, before any of their light
+    was read: 968 stars scored 0 and 274 lowered, single, unblended, of no kind from Gaia, before VSX is taken out; S19's fades under 0.3 mag,
+    the deepest band first, as the dipper search counted and as a close double's usual jump of a few hundredths is still far below).
+
 gaia_everyone.light_measures scores a fade 0 when BP or RP moved by less than COLOURS of what G did, read from the summaries of each band
 (their brightest, faintest and spread). Those summaries can leave out a band's deepest points: Tzanidakis and others' dipper
 2082534881979041280 was 3.5 to 4.2 mag faint in G, BP and RP on six passes in 2018 and scored 0 (docs/gaia-fades.md). Here the same stars
@@ -44,7 +49,9 @@ BENCHMARK = ["2082534881979041280"]
 DEEP = 0.3          # magnitudes in G: far beyond any close double's usual jump of a few hundredths, and what the dipper search counted
 LOSSES = {"zero": "guard", "lowered": "guard_lowered", "none": "guard_none"}
 LOSS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in LOSSES else "zero"
-fades.HERE = every.OUT / "fades" / LOSSES[LOSS]
+SHALLOW = 0.2       # magnitudes in G: the shallow band's floor
+BAND = "shallow" if len(sys.argv) > 3 and sys.argv[3] == "shallow" else "deep"
+fades.HERE = every.OUT / "fades" / (LOSSES[LOSS] + ("_shallow" if BAND == "shallow" else ""))
 
 
 def choose():
@@ -58,12 +65,14 @@ def choose():
     alone = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
     kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x is True for x in light[c].tolist()]) for c in light], axis=0)
     lost = {"zero": score == 0, "lowered": (score > 0) & (score < fades.SCORE), "none": np.isnan(score)}[LOSS]
-    k = np.flatnonzero(lost & (depth >= DEEP) & alone & ~kind)
+    within = (depth >= SHALLOW) & (depth < DEEP) if BAND == "shallow" else depth >= DEEP
+    k = np.flatnonzero(lost & within & alone & ~kind)
     listed = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
-    count = {f"score {LOSS}, G down 0.3 mag or more, single, no kind from Gaia": len(k), "not in VSX": sum(int(i) not in listed for i in s["source_id"][k])}
+    told = f"G down {SHALLOW} to {DEEP} mag" if BAND == "shallow" else f"G down {DEEP} mag or more"
+    count = {f"score {LOSS}, {told}, single, no kind from Gaia": len(k), "not in VSX": sum(int(i) not in listed for i in s["source_id"][k])}
     k = [x for x in k if int(s["source_id"][x]) not in listed]
     at = {str(i): x for x, i in enumerate(s["source_id"])}
-    k += [at[b] for b in BENCHMARK if LOSS == "zero" and b in at and at[b] not in k]
+    k += [at[b] for b in BENCHMARK if LOSS == "zero" and BAND == "deep" and b in at and at[b] not in k]
     count["with the benchmark"] = len(k)
     print(count, flush=True)
     fades.HERE.mkdir(parents=True, exist_ok=True)
