@@ -4,6 +4,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py refit  fades/known_more/refit.json: the strictly periodic that do more, on their own period
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py eclipsing   fades/known_more/eclipsing.json: a random draw of VSX's eclipsing pairs
     (since the correction below, refit and eclipsing write refit_squared.json and eclipsing_squared.json)
+    .venv-gaia\\Scripts\\python tools/gaia_known_more.py local  fades/known_more/local.json: the same draw, a local model and planted fades
 
 The stars, fixed 25 December 2026 before any of their light was read: the north's single, unblended stars of no kind from Gaia whose G
 fell 0.3 mag or more and whose search score was lowered (above 0, under the search's least) by the guard against close doubles, and which
@@ -38,6 +39,21 @@ the rest 0.22%), and over Gaia's five years a period that far off scatters the e
 26, judged on VSX's own period 2 still did more, and on a period fitted by least mean squared residual 1. The fit is now the least mean
 squared residual (`own_period`, for refit and eclipsing alike), and both are run again on the same stars (`refit_squared.json`,
 `eclipsing_squared.json`); the first files are kept as they were.
+
+**A local model and planted fades, fixed 26 December 2026 after eclipsing_squared.json was read (does more 3, all their own eclipses: two
+on steep walls, one a narrow second eclipse the 50-bin model smooths away) and before this was run** (`local`): the same 1,000 stars on the
+same own periods (eclipsing_squared.json's), their light as kept on disk. Each visit's model is the median G of the NEAR visits on other
+days (DAYS apart) nearest it in phase, so a narrow eclipse or a steep wall is followed as finely as the visits allow. A candidate fade: G
+FAINTER times the residual spread (as before) and LEAST at least below its model, BP and RP each COLOURS times their own spread below their
+local models. It **counts** where those NEAR visits agree with each other (their G range under half the candidate's residual) and lie
+within WIDE in phase; otherwise it is **on a wall** (other cycles at that phase disagree, or none lie near). **Does more**: counted fades
+on 2 or more days apart; **one**: one; **nothing more**: none counted. Then **planted fades**: in each star, for each DEPTHS, two fades of
+that depth in G, BP and RP alike over every visit within HALF of two visit times drawn at random (seed PLANT_SEED) at least 2 DAYS apart, the
+model and test run again; **found** where the star then does more with both planted days among its counted days. The share found at each
+depth, over all the stars read and over those planted outside their own eclipse (the local model within LEAST of the star's median at
+both), is what the draw could have found: a star with nothing more is bounded only to that. (WIDE was 0.01 as first written; a check on two
+stars' planted fades, before the run, showed their NEAR visits lie a median 0.03 of an orbit away, so no fade could count: set to 0.05,
+the range of the NEAR visits doing the work against walls.)
 """
 import json
 import sys
@@ -235,6 +251,87 @@ def eclipsing():
     print(json.dumps(count))
 
 
+NEAR, WIDE, HALF, PLANT_SEED, DEPTHS = 7, 0.05, 0.5, 20261226, (0.1, 0.2, 0.3)
+
+
+def local_model(t, m, phase):
+    """Each visit's model, from the NEAR visits on other days nearest it in phase: (model, their range, their widest phase distance)."""
+    fit, rng, far = np.full(len(m), np.nan), np.full(len(m), np.nan), np.full(len(m), np.nan)
+    ok = np.isfinite(m)
+    for i in range(len(m)):
+        d = np.abs(phase - phase[i])
+        d = np.minimum(d, 1 - d)
+        k = np.flatnonzero(ok & (np.abs(t - t[i]) >= DAYS))
+        if len(k) < NEAR:
+            continue
+        k = k[np.argsort(d[k])[:NEAR]]
+        fit[i], rng[i], far[i] = np.median(m[k]), np.ptp(m[k]), d[k].max()
+    return fit, rng, far
+
+
+def local_judge(t, g, bp, rp, period):
+    phase = (t / period) % 1
+    spread = lambda r: 1.4826 * np.nanmedian(np.abs(r - np.nanmedian(r)))          # noqa: E731
+    fg, rng, far = local_model(t, g, phase)
+    r = g - fg
+    s = spread(r)
+    rb, rr = bp - local_model(t, bp, phase)[0], rp - local_model(t, rp, phase)[0]
+    cand = [i for i in np.flatnonzero(r >= max(FAINTER * s, LEAST)) if rb[i] >= COLOURS * spread(rb) and rr[i] >= COLOURS * spread(rr)]
+    counted = sorted(float(t[i]) for i in cand if rng[i] < r[i] / 2 and far[i] <= WIDE)
+    apart = 1 + sum(1 for a, b in zip(counted, counted[1:]) if b - a >= DAYS) if counted else 0
+    verdict = "does more" if apart >= 2 else "one" if counted else "nothing more"
+    return {"residual spread": round(float(s), 4), "candidates": len(cand), "counted": len(counted), "on a wall": len(cand) - len(counted),
+            "counted, on days apart": apart, "their days": [round(x, 2) for x in counted], "verdict": verdict}, fg
+
+
+def one_local(x):
+    sid, p = x["source_id"], x.get("own period")
+    if not p:
+        return {"source_id": sid, "verdict": "not read"}
+    c = curve(sid)
+    if c is None:
+        return {"source_id": sid, "verdict": "not read"}
+    t, g, _, bp, rp = (np.asarray(v, float) for v in c)
+    out, fg = local_judge(t, g, bp, rp, p)
+    out = {"source_id": sid, "own period": p} | out
+    rng = np.random.default_rng([PLANT_SEED, int(sid) % 2**32])
+    planted = {}
+    for depth in DEPTHS:
+        for _ in range(50):
+            a, b = rng.choice(t, 2, replace=False)
+            if abs(a - b) >= 2 * DAYS:
+                break
+        hit = (np.abs(t - a) <= HALF) | (np.abs(t - b) <= HALF)
+        got, _ = local_judge(t, g + depth * hit, bp + depth * hit, rp + depth * hit, p)
+        days = got["their days"]
+        found = got["verdict"] == "does more" and all(any(abs(d - x0) <= HALF for d in days) for x0 in (a, b))
+        outside = bool(all(abs(fg[np.argmin(np.abs(t - x0))] - np.nanmedian(g)) < LEAST for x0 in (a, b)))
+        planted[str(depth)] = {"found": found, "outside eclipse": outside}
+    return out | {"planted": planted}
+
+
+def local():
+    d = json.loads((HERE / "eclipsing_squared.json").read_text(encoding="utf-8"))["stars"]
+    out, count = {}, {}
+    with ThreadPoolExecutor(4) as ex:
+        for n, x in enumerate(ex.map(one_local, d.values()), 1):
+            out[x["source_id"]] = x
+            count[x["verdict"]] = count.get(x["verdict"], 0) + 1
+            if x["verdict"] == "does more":
+                print(x["source_id"], json.dumps(x), flush=True)
+            if n % 50 == 0:
+                print(f"{n} of {len(d)}: {json.dumps(count)}", flush=True)
+    read = [v for v in out.values() if "planted" in v]
+    found = {}
+    for depth in map(str, DEPTHS):
+        alls = [v["planted"][depth] for v in read]
+        outs = [p for p in alls if p["outside eclipse"]]
+        found[depth] = {"found of all read": f"{sum(p['found'] for p in alls)} of {len(alls)}",
+                        "found of those outside eclipse": f"{sum(p['found'] for p in outs)} of {len(outs)}"}
+    (HERE / "local.json").write_text(json.dumps({"rule": "tools/gaia_known_more.py local", "count": count, "planted": found, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(count), json.dumps(found))
+
+
 def main():
     (HERE / "curves").mkdir(parents=True, exist_ok=True)
     chosen = stars()
@@ -251,4 +348,4 @@ def main():
 
 
 if __name__ == "__main__":
-    {"refit": refit, "eclipsing": eclipsing}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
+    {"refit": refit, "eclipsing": eclipsing, "local": local}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
