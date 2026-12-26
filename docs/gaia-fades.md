@@ -1414,7 +1414,11 @@ cannot tell which is the companion in front; t_periastron counted from J2017.5, 
   within 10 days by chance 1 per cent. 2167162161669967360 (134.9 days, inclination 87 degrees), six fades 0.8 to 8.5 days from
   conjunction, chance 0.018; 1944876713370991232 (78.2 days, inclination 83 degrees), chance 0.032. Fifteen stars were tested, so one at
   1 per cent is what chance gives now and then; what counts for these three is that their orbits are near edge-on, as eclipses need. The
-  reading to test next is eclipses on the astrometric period, each fade folded on it with the ground light.
+  reading to test next is eclipses on the astrometric period, each fade folded on it with the ground light. *Tested the same day:*
+  within half a day of each foretold conjunction ZTF has 5 to 15 points per star in g and r, none more than 0.02 mag faint, against
+  Gaia's fades of 0.1 to 0.3 mag (ASAS-SN g one point of 0.11 for 2167162161669967360, alone). An eclipse of Gaia's depth lasting hours
+  would very likely have caught some of them, so the ground does not bear out eclipses at conjunction for these three; the match of
+  their fades to conjunction stands as chance until a fade is seen there again.
 - 1861222084858776576 (G 9.6, 604 days, wobble 100 times its error) and seven others not explained with sound orbits have no fade times in
   `events.json` to test.
 
