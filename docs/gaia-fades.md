@@ -1139,6 +1139,15 @@ So the dimming is seen by two surveys apart, at times neither shares, and is not
 irregularly by up to a quarter of a magnitude, and Gaia DR3's eclipsing class doubtful. Not explained by the searches so far; not a finding.
 Its blend at Gaia's resolution, its spectrum and the catalogues of irregular and young stars are not checked (SIMBAD, at CDS, not answering).
 
+*Correction, 26 December 2026, the same day:* the above is wrong. SIMBAD did not answer (CDS and its Harvard copy), but VizieR's Harvard
+copy did, every table within 2 arcseconds (`gaia_known.everywhere`, as the reports use): the ASAS-SN catalogue of variable stars (II/366)
+lists the star as ASASSN-V J022144.46+543150.3, an eclipsing pair (EB) of period 3.3350 days and 0.25 mag; ATLAS's first catalogue (J/AJ/156/241)
+gives 3.3355 days. Gaia DR3's 10.411 days, the period VSX carries, is wrong, and only it, half and twice it were tried here. Folded on 3.3350457
+days from ASAS-SN's epoch, Gaia's six fades fall at phases 0.974 and 0.023 (one eclipse) and 0.388 to 0.435 (the other), ZTF's faint
+measurements at 0.987 to 0.017 and 0.423, and ZTF's own fold shows both eclipses (0.21 and 0.25 mag), as does ASAS-SN's. **An eccentric
+eclipsing pair on a period VSX has wrong; explained.** It is the third star of the local draw whose "does more" is its own eclipses, and the
+catalogues of variable stars are now asked for every flagged star before any other looking.
+
 **The other strictly periodic stars, a draw (26 December 2026).** `gaia_known_more.py periodic` (fixed before it was run, 6e288e3; record
 `known_more/periodic.json`): 1,000 of the north's 21,221 single, unblended stars VSX lists as pulsing to a clock with a period (drawn: delta
 Scuti 773, of them 31 high-amplitude and 13 DSCTC; RR Lyrae 180; Cepheids 24 classical, 6 type II, 2 anomalous and 6 of no subtype;
