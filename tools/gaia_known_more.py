@@ -5,6 +5,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py eclipsing   fades/known_more/eclipsing.json: a random draw of VSX's eclipsing pairs
     (since the correction below, refit and eclipsing write refit_squared.json and eclipsing_squared.json)
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py local  fades/known_more/local.json: the same draw, a local model and planted fades
+    .venv-gaia\\Scripts\\python tools/gaia_known_more.py periodic  fades/known_more/periodic.json: a draw of VSX's other strictly periodic stars
     sky env: python tools/gaia_known_more.py look SID RA DEC SECTORS   fades/known_more/look_SID.json: a flagged star's TESS light from the
     images, sector by sector (SECTORS as 18,58,85; the dips as gaia_tess finds them, in the light with slow changes out)
 
@@ -56,6 +57,12 @@ depth, over all the stars read and over those planted outside their own eclipse 
 both), is what the draw could have found: a star with nothing more is bounded only to that. (WIDE was 0.01 as first written; a check on two
 stars' planted fades, before the run, showed their NEAR visits lie a median 0.03 of an orbit away, so no fade could count: set to 0.05,
 the range of the NEAR visits doing the work against walls.)
+
+**The other strictly periodic stars, a random draw, fixed 26 December 2026 after local.json was read and before any of these stars' light
+was read** (`periodic`): DRAW of the north's single, unblended stars VSX lists with a period and a type, its first part before any ":" "/"
+"+" or "|", among PERIODIC (RR Lyrae, delta Scuti, Cepheids, beta Cephei: stars that pulse to a clock; spotted, semiregular and eclipsing
+stars left out), drawn at random (seed PERIODIC_SEED). Each folded on its own period (`own_period`, least squares within REFIT of VSX's),
+judged with the local model and the planted fades exactly as `local`. What it finds is a star to look at, as before.
 """
 import json
 import sys
@@ -359,6 +366,69 @@ def look():
     (HERE / f"look_{sid}.json").write_text(json.dumps({"rule": "tools/gaia_known_more.py look", "ra": ra, "dec": dec, "sectors": out}, indent=1) + "\n", encoding="utf-8")
 
 
+PERIODIC = ("RRAB", "RRC", "RRD", "RR", "DSCT", "DSCTC", "HADS", "DCEP", "DCEPS", "CEP", "CW", "CWA", "CWB", "ACEP", "BCEP", "BCEPS")
+PERIODIC_SEED = 20261227
+
+
+def one_periodic(x):
+    try:
+        c = curve(x["source_id"])
+    except Exception as e:                       # noqa: BLE001 (said, not dropped)
+        return {"source_id": x["source_id"], "verdict": f"not read: {type(e).__name__}"}
+    if c is None:
+        return {"source_id": x["source_id"], "verdict": "not read"}
+    return x | one_local(x | {"own period": round(own_period(np.asarray(c[0], float), np.asarray(c[1], float), x["VSX period"]), 6)})
+
+
+def periodic():
+    import re
+
+    import gaia_inject
+    import gaia_north
+    (HERE / "curves").mkdir(parents=True, exist_ok=True)
+    s, _ = gaia_inject.population()
+    t = every.table("source")
+    alone = np.flatnonzero(every.single(t) & np.array([x is not True for x in t["blended"].tolist()]))
+    listed = gaia_north.in_vsx(s["source_id"][alone], t["ra"][alone], t["dec"][alone])
+    at = {int(s["source_id"][x]): x for x in alone}
+    pool = []
+    for sid, v in sorted(listed.items()):
+        try:
+            period = float(v[2])
+        except (TypeError, ValueError):
+            continue
+        first = re.split(r"[:/+|]", str(v[1]))[0]
+        if first in PERIODIC and np.isfinite(period) and period > 0:
+            pool.append({"source_id": str(sid), "G": float(t["phot_g_mean_mag"][at[sid]]), "VSX name": v[0], "VSX type": str(v[1]), "VSX period": period})
+    chosen = np.random.default_rng(PERIODIC_SEED).choice(len(pool), min(DRAW, len(pool)), replace=False)
+    stars_ = [pool[i] for i in chosen]
+    print(len(pool), "strictly periodic stars with a period;", len(stars_), "drawn", flush=True)
+    out, count = {}, {}
+    with ThreadPoolExecutor(4) as ex:
+        for n, x in enumerate(ex.map(one_periodic, stars_), 1):
+            out[x["source_id"]] = x
+            key = x["verdict"].split(":")[0]
+            count[key] = count.get(key, 0) + 1
+            if x["verdict"] == "does more":
+                print(x["source_id"], json.dumps(x), flush=True)
+            if n % 50 == 0:
+                print(f"{n} of {len(stars_)}: {json.dumps(count)}", flush=True)
+    read = [v for v in out.values() if "planted" in v]
+    found = {}
+    for depth in map(str, DEPTHS):
+        alls = [v["planted"][depth] for v in read]
+        outs = [p for p in alls if p["outside eclipse"]]
+        found[depth] = {"found of all read": f"{sum(p['found'] for p in alls)} of {len(alls)}",
+                        "found of those outside their own minimum": f"{sum(p['found'] for p in outs)} of {len(outs)}"}
+    kinds = {}
+    for x in stars_:
+        k = re.split(r"[:/+|]", x["VSX type"])[0]
+        kinds[k] = kinds.get(k, 0) + 1
+    (HERE / "periodic.json").write_text(json.dumps({"rule": "tools/gaia_known_more.py periodic", "pool": len(pool), "types drawn": kinds, "count": count,
+                                                     "planted": found, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(count), json.dumps(found))
+
+
 def main():
     (HERE / "curves").mkdir(parents=True, exist_ok=True)
     chosen = stars()
@@ -375,4 +445,4 @@ def main():
 
 
 if __name__ == "__main__":
-    {"refit": refit, "eclipsing": eclipsing, "local": local, "look": look}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
+    {"refit": refit, "eclipsing": eclipsing, "local": local, "look": look, "periodic": periodic}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
