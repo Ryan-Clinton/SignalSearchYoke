@@ -27,7 +27,7 @@ the private repository `common`), checks each against its own view of the sky, a
 | 13 | 1854638896424423680 | 21h 13m 57.6s, +32° 07′ 11″ | 13.8 | Little: the same | 18 January 2027, 18:08 to 02:51 | Asked for, if a night is free |
 | **20** | 3327364494827054976 | 06h 27m 05.2s, +09° 33′ 59″ | 13.2 | **Fading now** by 0.12 mag since mid-2025: how deep it goes, when it returns, and its colour while faint (a Be star's disc, or dust) | One short set a week | Asked for |
 | 18 | 3741328389295644288 | 13h 45m 20.7s, +15° 17′ 56″ | 14.0 | A timing of either eclipse (0.19 or 0.13 mag, 4 h), testing its period of 34.700 days and the second eclipse's phase | 7 March 2027, about 21:15 to 01:15 (every 34.7 days, two kinds; the request lists them to June) | Asked for |
-| 19 | 1345818076534104192 | 17h 39m 54.1s, +41° 53′ 08″ | 13.1 | Its period: 732.96 days or an odd fraction of it; a 0.11 mag, 13 h eclipse, or steady light, on a night foretold by one fraction tells which | 28 February 2027, about 16:40 to 05:40 (a third or a ninth); others in January to May in the request | Asked for |
+| 19 | 1345818076534104192 | 17h 39m 54.1s, +41° 53′ 08″ | 13.1 | One eclipse seen, which settles its period at 146.592 days (a fifth of 732.96, and OpenOrbit's astrometric 146.15 ± 0.45) | 18 April 2027, about 13:20 to 02:20; then 12 September 2027 | Asked for |
 | 4 | 237913154949424640 | 03h 26m 34.4s, +42° 00′ 14″ | 13.4 | Nothing for science: a first trial with a known answer, 0.62 mag, 7.2 h | 31 December 2026, 21:44 to 04:54 | Asked for, as a trial |
 | 2 | 2273739850960152832 | 21h 14m 45.6s, +73° 27′ 43″ | 13.4 | Nothing: TESS has 81 of its eclipses | | Dropped |
 | 3 | 523649593913651072 | 00h 53m 34.7s, +62° 45′ 40″ | 12.2 | Nothing: TESS has seven of each kind | | Dropped |
@@ -56,7 +56,7 @@ Two searches of TESS's images by program had picked out many of these before: **
 | 11 | Orange star, 5,100 K (LAMOST), 430 parsecs | Gaia DR4: orbit of 52.54 ± 0.14 days. Kostov's unchecked list | That it eclipses; 52.6712 days | What the companion is |
 | 20 | Star of G 13.2, BP−RP 0.8 | Gaia-HELIX: H-alpha emission, "Be?"; ATLAS long-period fit 1,087 days | Faded 0.05 to 0.11 mag in Gaia 2014 to 2016, less in ASAS-SN V; steady 2018 to mid-2025; fading again since | Its depth and colour now |
 | 18 | Star of G 14.0 | Kostov's unchecked list of stars that might eclipse; no period anywhere | Eclipses timed across Gaia, ZTF, TESS and ASAS-SN: 34.700 days, two kinds at phases 0 and 0.4625 | The second eclipse's phase over more orbits |
-| 19 | Star of G 13.1 | Kostov's unchecked list only | Two TESS eclipses 732.96 days apart and Gaia's three cycles before | Which period |
+| 19 | Star of G 13.1 | Kostov's unchecked list only; OpenOrbit: an orbit of 146.15 ± 0.45 days, inclination 97.5° | Two TESS eclipses 732.96 days apart and Gaia's three cycles before, all at the astrometric orbit's conjunction | An eclipse seen at 146.59 days |
 | 12 | Hot star, about 9,700 K, 2,100 parsecs | IJspeert: candidate, with wrong periods (24.47 and 374 days) | 46.7505 days | Little |
 | 13 | Yellow star, 5,300 K, 1,500 parsecs | Kostov's unchecked list | That it eclipses; 41.2809 days | Little |
 | 4 | Yellow-white star, 6,325 K (LAMOST), 1,300 parsecs | **Known:** ASAS-SN, ASASSN-V J032634.44+420014.3, 5.3556 days; Gaia DR4 5.3569 | Nothing. The half period first given here was wrong | Nothing |

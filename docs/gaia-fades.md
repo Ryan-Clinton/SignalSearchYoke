@@ -1394,3 +1394,28 @@ long (48 to 933 days): 2080526417828081792 closest, Gaia faint 2.7 days after ZT
 2031835816744481664, 2510135366326521728 and 3432947847659764352 18 to 78 days from Gaia's faint visits within slow dips of 0.11 to 0.20
 mag; 3106347539359161344 only by a window of 933 days. The search adds a ground second opinion of slow fades here; for dips shorter than
 ten days its score keeps too few to tell anything by their absence.
+
+## Orbits beside odd light: OpenOrbit's whole catalogue against the fade lists (26 December 2026)
+
+S25's first step, needing no archive: OpenOrbit v2.4 read whole (`gaia_open_orbits.py get`, 5,214,430,080 bytes, 4,141,690 orbits) and
+every star of the fade lists held against it (`gaia_orbit_light.py`, records `fades/openorbit_ours.json` and
+`fades/openorbit_conjunctions.json`). Of 7,752 stars on the lists, 346 have an OpenOrbit row and 301 pass all its tests (flag_bits 0);
+23 of those are graded not explained, 66 repeating, 20 orbit. A companion passing in front with a disc or dust would dim the star near
+conjunction, which the orbit foretells (true anomaly plus the argument of periastron at 90 or 270 degrees; both counted, as astrometry
+cannot tell which is the companion in front; t_periastron counted from J2017.5, checked on Gaia BH3).
+
+- **1345818076534104192 (S19's 733 day pair) has an astrometric orbit of 146.15 ± 0.45 days, inclination 97.5 degrees**, and 732.959 / 5 =
+  146.592 days lies 1.0 sigma from it. All three eclipses (Gaia 2016, TESS 2022 and 2024) fall 4 to 13 days after the same conjunction,
+  drifting as the 0.44 day shorter period would. So the eclipse period is most likely 146.592 days: the fifth that TESS's sectors could
+  not test, now carried by an independent measurement. Its telescope request asks for the eclipse of 18 April 2027
+  ([telescope-targets.md](telescope-targets.md), number 19); an eclipse that night settles it.
+- **Fades at conjunction among the 15 not explained with fade times:** 3454163607415385216 (254.0 days, e 0.89, inclination 104 degrees):
+  its fade of 2017 (two visits of one night) 0.6 to 0.9 days from a conjunction and its later fade 10.2 days from one; two events both
+  within 10 days by chance 1 per cent. 2167162161669967360 (134.9 days, inclination 87 degrees), six fades 0.8 to 8.5 days from
+  conjunction, chance 0.018; 1944876713370991232 (78.2 days, inclination 83 degrees), chance 0.032. Fifteen stars were tested, so one at
+  1 per cent is what chance gives now and then; what counts for these three is that their orbits are near edge-on, as eclipses need. The
+  reading to test next is eclipses on the astrometric period, each fade folded on it with the ground light.
+- 1861222084858776576 (G 9.6, 604 days, wobble 100 times its error) and seven others not explained with sound orbits have no fade times in
+  `events.json` to test.
+
+DR4's own solutions against OpenOrbit's for the whole population, S25's second step, needs DR4's orbit table read whole.
