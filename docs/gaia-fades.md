@@ -1292,3 +1292,45 @@ learnt on, so the order is a suggestion). Third, the dates: `gaia_fade_times.py`
 the sky fade together (`fades/fade_times.json`). Being named in a list is not an explanation of the fade: the next step is each star's
 light in TESS and the ground surveys, in that order, the listed kind and period held against it. Gaia-HELIX, new to the lists, is being
 asked for all 81.
+
+**The 81 looked at one by one (26 December 2026).** In the triage's order: the top 30 and two stars with dips in TESS fully (Gaia's
+visits and colours, TESS's quick-look light, TESS from the images for seven stars with no quick-look light, `fades/known_more/look_*.json`,
+ASAS-SN and ZTF from the copies kept under `ground/`), the other 49 from the records already held. Record `fades/s19_81_look.json`. As a
+control on the ground light, 334 other stars' first ASAS-SN season against 2016 to 2019 gave a median offset of 0.000 mag, the 90th
+percentile 0.011, none above 0.08, so the early fades seen on the ground are not an offset of the survey.
+
+| Reading | Stars |
+|---|---|
+| eclipsing, timed across Gaia, TESS and the ground | 2 |
+| consistent with a named kind | 3 |
+| fade seen on the ground too | 31 (16 of them with a listed kind held against them; 4 weak) |
+| artefact likely | 32 |
+| nothing more found | 13 |
+
+- **3741328389295644288 is consistent with an eccentric eclipsing pair of 34.700 days**, two eclipses an orbit: TESS's one dip (0.193 mag,
+  4 hours, sector 23) and a ZTF eclipse fall at phase 0.000; Gaia's two fades (0.119 and 0.128 mag) and three ZTF eclipses at 0.461 to
+  0.464 (rechecked here from the dates). ASAS-SN, not used to find it, has 13 of its 28 points within 0.06 days of either eclipse more than
+  0.06 mag faint and sits flat away from them. Sector 50's predicted eclipse fell in a gap. The guard's own period search had its best at
+  34.6989 days and did not pass it. It is in Kostov and others' unchecked list of stars that might eclipse; no list gives it a period.
+- **1345818076534104192 is consistent with an eclipsing pair whose period is 732.96 days or a third, fifth or seventh of it**: two
+  12-to-13-hour eclipses of 0.113 and 0.116 mag in TESS sectors 53 and 80, 732.959 days apart, and Gaia's 0.111 mag fade with its
+  egress 0.18 days later at exactly three cycles before (2.9999). Half the period is ruled out by ZTF steady where its eclipse would be; a
+  third, fifth or seventh is not tested. The four other dips TESS's step listed are 0.01 mag dips in sector 79. Also in Kostov's
+  unchecked list only.
+- **A named kind:** 4262301119113035136, the known 89.278 day variable, its three deepest Gaia fades within 0.01 of one phase;
+  2163580605629385600, a classical Be candidate, with a 0.337 day variation of 0.02 to 0.03 mag in TESS; 512110979600661504, an IPHAS
+  H-alpha emitter, dimming 0.15 to 0.2 mag on the ground in 2022.
+- **Seen on the ground too:** most dim for weeks to months in ASAS-SN or ZTF as well, often less deeply. Among those with no kind listed,
+  2080526417828081792 dims 0.10 to 0.16 mag in ZTF on the same nights as Gaia's fades, for 10 to 15 days about every 31 to 32 days in most
+  seasons: consistent with a quasi-periodic variable (spots, or a semi-regular), named in no list. The fade on the ground says the light
+  is the star's; it does not say what the star is.
+- **Artefact likely:** in 30 of the 32 BP and RP fell 2 to 10 times as far as G on the fade visits, with the ground flat. A fade of the star's
+  own light puts G between BP and RP. That rule is this look's, not one fixed beforehand, and the guard had read these bands as
+  supporting the fade, so they are set aside, not settled. Two more drift about 0.1 mag in Gaia that ZTF and ASAS-SN do not see on the same
+  dates; one has visits whose G, BP and RP disagree. All but a few of the 32 were low in the triage's order.
+- **Nothing more found:** mostly one or two single visits with no ground night near them; 1003458811667651712 shows no dip in three TESS
+  sectors from the images.
+
+So of the 81, 2 are eclipsing pairs newly timed and 3 are consistent with a kind already listed. 31 are fades of the star's own light seen
+again on the ground, still to be told apart by kind, 32 are likely artefacts, and 13 stand with nothing more found. In sector 18, dips
+at MJD 58791.1 to 58791.3 in three far-apart stars were taken as a fault of that sector.
