@@ -32,16 +32,15 @@ import re
 import shutil
 import subprocess
 import sys
-import time
 from datetime import date
 from fractions import Fraction
 from pathlib import Path
 
-import requests
 
 import numpy as np
 
 import gaia_everyone as ge
+import catalogues
 import gaia_north
 
 HERE = gaia_north.HERE
@@ -121,17 +120,9 @@ def ask(star):
     if not path.exists():
         params = [("-source", " ".join(CATALOGUES)), ("-c", f"{star['ra_deg']} {star['dec_deg']:+}"), ("-c.rs", RADIUS),
                   ("-out.add", "_r"), ("-out.max", 50), ("-out", "_r"), *[("-out", c) for c in sorted({c for _, c in CATALOGUES.values()})]]
-        for attempt in range(4):
-            try:
-                r = requests.get(MIRROR, params=params, timeout=90)
-                r.raise_for_status()
-                break
-            except requests.RequestException:
-                if attempt == 3:
-                    raise
-                time.sleep(20)
+        text, _ = catalogues.vizier(params, timeout=(20, 90))          # every copy of VizieR in turn (catalogues.py)
         path.parent.mkdir(exist_ok=True)
-        path.write_text(r.text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8")
     return path.read_text(encoding="utf-8")
 
 

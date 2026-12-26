@@ -18,17 +18,14 @@ itself here; they are too few, and too alike, for a significance.
 A repeat is looked for by Lomb and Scargle's method (astropy), beside the
 strongest the nights' own spacing would make out of nothing.
 """
-import csv
-import io
 import json
-import time
 from pathlib import Path
 
 import numpy as np
-import requests
+
+import catalogues
 
 OUT = Path(__file__).resolve().parent.parent / "data" / "analysis" / "gaia_overlap"
-TAP = "https://gea.esac.esa.int/tap-server/tap/sync"
 PEERS = 12
 ERROR = 0.15
 LEAST = 60                      # good measurements of one camera, field and band
@@ -38,29 +35,28 @@ SEASON = 20                     # days either way that still count as the same t
 
 
 def ask(query, waits=(20, 60, 180, 600)):
-    """Rows of an ADQL query to Gaia's archive, asked again after each wait while it answers 429, 502 to 504 or not at all."""
-    for wait in (*waits, None):
-        try:
-            reply = requests.post(TAP, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}, timeout=120)
-            if reply.status_code not in (429, 502, 503, 504) or wait is None:
-                reply.raise_for_status()
-                return list(csv.DictReader(io.StringIO(reply.text)))
-        except (requests.ConnectionError, requests.Timeout):
-            if wait is None:
-                raise
-        print(f"Gaia's archive did not answer; asked again in {wait} s", flush=True)
-        time.sleep(wait)
+    """Rows of an ADQL query of Gaia DR4, from ESA's archive or Potsdam's copy (`catalogues.gaia`), every route asked again after each wait."""
+    return catalogues.gaia(query.replace("gaiadr4.gaia_source", "{gaia_source}"), waits=waits)[0]
 
 
-def around(star, degrees, more=""):
+def around(star, degrees, more="", dr3=False):
+    """Gaia's stars within `degrees`, nearest first. `dr3`: a caller needing only their G may have them from DR3 (ESA, Potsdam, GAVO) when
+    no copy of DR4 answers; the rows then carry route "... (DR3)" and DR3's numbers."""
     here = f"POINT('ICRS',{star['ra']},{star['dec']})"
-    return ask(f"SELECT TOP 500 source_id, phot_g_mean_mag, DISTANCE(POINT('ICRS',ra,dec),{here}) AS sep FROM gaiadr4.gaia_source "
-               f"WHERE CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{star['ra']},{star['dec']},{degrees}))=1 {more} ORDER BY sep")
+    query = (f"SELECT TOP 500 source_id, phot_g_mean_mag, DISTANCE(POINT('ICRS',ra,dec),{here}) AS sep FROM {{gaia_source}} "
+             f"WHERE CONTAINS(POINT('ICRS',ra,dec),CIRCLE('ICRS',{star['ra']},{star['dec']},{degrees}))=1 {more} ORDER BY sep")
+    rows, route = catalogues.gaia(query, dr3=query if dr3 else None)
+    return [r | {"route": route} for r in rows]
 
 
 def share(star, arcsec):
-    light = {r["source_id"]: 10 ** (-0.4 * float(r["phot_g_mean_mag"])) for r in around(star, arcsec / 3600) if r["phot_g_mean_mag"]}
-    return round(light[star["source_id"]] / sum(light.values()), 2)
+    """The star's share of the G light within `arcsec`; from DR3 where DR4 did not answer, the star then the nearest within 1 arcsecond."""
+    rows = [r for r in around(star, arcsec / 3600, dr3=True) if r["phot_g_mean_mag"]]
+    light = {r["source_id"]: 10 ** (-0.4 * float(r["phot_g_mean_mag"])) for r in rows}
+    own = star["source_id"] if str(star["source_id"]) in light else rows[0]["source_id"] if rows and float(rows[0]["sep"]) * 3600 < 1 else None
+    if own is None:
+        raise KeyError(f"{star['source_id']} not among Gaia's stars at its place")
+    return round(light[str(own)] / sum(light.values()), 2)
 
 
 class UsedUp(SystemExit):

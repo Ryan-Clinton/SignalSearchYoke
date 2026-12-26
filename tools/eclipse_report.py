@@ -136,26 +136,17 @@ def freeze_from(old, folder):
 
 def freeze_earlier(folder):
     """Copies into the folder the rows of the earlier catalogues that list the three shorter pairs, every column as VizieR gives it, read the first time."""
-    import requests
-    from gaia_known import VIZIER
+    import catalogues
     if not EARLY.exists():
         stars = json.loads((folder / "gaia.json").read_text(encoding="utf-8"))["stars"]
         parts = []
         for star in TIC:
             row = stars[star]["gaia"]
             for table, what in EARLIER.items():
-                for server in VIZIER:
-                    try:
-                        r = requests.get(f"{server}/viz-bin/asu-tsv", params={"-source": table, "-c": f"{float(row['ra']):.6f} {float(row['dec']):+.6f}", "-c.rs": 5,
-                                                                              "-out.all": "", "-out.add": "_r", "-sort": "_r"}, timeout=120)
-                    except requests.RequestException:
-                        continue
-                    if r.ok and "#INFO\tQUERY_STATUS=\"ERROR" not in r.text:
-                        lines = [x for x in r.text.splitlines() if x and x[0] != "#"]
-                        parts.append(f"# Gaia DR4 {star} (TIC {TIC[star]}), within 5 arcseconds, in {table}: {what}\n" + ("\n".join(lines) if len(lines) > 3 else "(no row)"))
-                        break
-                else:
-                    raise SystemExit(f"VizieR gave no answer for {star} in {table}")
+                text, _ = catalogues.vizier({"-source": table, "-c": f"{float(row['ra']):.6f} {float(row['dec']):+.6f}", "-c.rs": 5,
+                                             "-out.all": "", "-out.add": "_r", "-sort": "_r"})
+                lines = [x for x in text.splitlines() if x and x[0] != "#"]
+                parts.append(f"# Gaia DR4 {star} (TIC {TIC[star]}), within 5 arcseconds, in {table}: {what}\n" + ("\n".join(lines) if len(lines) > 3 else "(no row)"))
         EARLY.write_text("\n\n".join(parts) + "\n", encoding="utf-8", newline="\n")
     shutil.copy2(EARLY, folder / "earlier_catalogues.tsv")
 

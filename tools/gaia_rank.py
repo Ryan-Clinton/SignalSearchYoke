@@ -43,8 +43,6 @@ from the receiver's published noise, the star's distance and its place in the
 beam. The search loses some signals above that, so it is a best case.
 """
 import collections
-import csv
-import io
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -54,9 +52,8 @@ import requests
 
 from gaia_curves import BAD_DAYS, DEEP, FLOOR, GAIA_MJD, OUT, blocks, bulk_folders, sound
 from gaia_overlap import fetch, unit
+import catalogues
 
-TAP = "https://gea.esac.esa.int/tap-server/tap/sync"
-VIZIER = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
 EACH = 25
 DOUBLE = 1.5
 LIKE = 0.5                      # mag either side for stars of like brightness
@@ -75,11 +72,8 @@ METRES_KPC = 3.0857e19
 
 
 def ask(query):
-    for k in range(3):
-        reply = requests.post(TAP, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}, timeout=120)
-        if reply.ok:
-            return list(csv.DictReader(io.StringIO(reply.text)))
-    raise SystemExit(f"Gaia archive: {reply.status_code} {reply.text[-300:]}")
+    """Rows of a DR4 query, from ESA's archive or Potsdam's copy (catalogues.gaia)."""
+    return catalogues.gaia(query)[0]
 
 
 def listed(ids, table, columns):
@@ -220,10 +214,8 @@ def study(source_id, folders, at=None):
 
 def known(ra, dec, catalogue="B/vsx/vsx", columns="Name,Type,Period", within=3):
     """A catalogue's entries within some arcseconds; VSX's, the variable stars, unless told otherwise."""
-    reply = requests.get(VIZIER, params={"-source": catalogue, "-c": f"{float(ra):.6f}{float(dec):+.6f}", "-c.rs": within,
-                                         "-out": columns}, timeout=90)
-    reply.raise_for_status()
-    return [" ".join(x.split()) for x in reply.text.splitlines() if x and x[0] != "#"][3:]
+    text, _ = catalogues.vizier({"-source": catalogue, "-c": f"{float(ra):.6f}{float(dec):+.6f}", "-c.rs": within, "-out": columns}, timeout=(20, 90))
+    return [" ".join(x.split()) for x in text.splitlines() if x and x[0] != "#"][3:]
 
 
 def ogle_lists():

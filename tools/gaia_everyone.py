@@ -34,7 +34,8 @@ from astropy import units
 from astropy_healpix import HEALPix
 from scipy.spatial import cKDTree
 
-from gaia_census import OTHERS, OUT, TAP, half_width, run_list
+import catalogues
+from gaia_census import OTHERS, OUT, half_width, run_list
 from gaia_overlap import unit
 from gaia_rank import COLOURS, known
 
@@ -118,18 +119,22 @@ class TooLong(Exception):
 
 
 def ask(query):
+    """A DR4 query's table, from ESA's archive or Potsdam's copy (catalogues.GAIA_DR4, each in turn), asked again after a pause."""
+    why = []
     for k in range(6):
-        try:
-            reply = requests.post(TAP, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}, timeout=600)
-            if reply.ok and not reply.text.lstrip().startswith("<"):
-                return pyarrow.csv.read_csv(io.BytesIO(reply.content))
-            if reply.status_code == 408:
-                raise TooLong(query[:200])
-            why = f"{reply.status_code} {reply.text[-300:]}"
-        except requests.RequestException as e:
-            why = repr(e)
+        for name, url, _ in catalogues.GAIA_DR4:
+            try:
+                reply = requests.post(url, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}, timeout=600)
+                if reply.ok and not reply.text.lstrip().startswith("<"):
+                    catalogues.ANSWERED["Gaia DR4"] = name
+                    return pyarrow.csv.read_csv(io.BytesIO(reply.content))
+                if reply.status_code == 408:
+                    raise TooLong(query[:200])
+                why.append(f"{name} {reply.status_code}")
+            except requests.RequestException as e:
+                why.append(f"{name} {type(e).__name__}")
         time.sleep(5 * 2 ** k)
-    raise RuntimeError(why)
+    raise catalogues.Unanswered("Gaia DR4", [w.split(" ", 1) for w in why])
 
 
 def whole(select, pixels, ask=ask):

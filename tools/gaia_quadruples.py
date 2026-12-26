@@ -78,12 +78,11 @@ scatter as its error and takes its leads from `snr`.
 import json
 
 import numpy as np
-import requests
 
 import gaia_tess as tess
+import catalogues
 from gaia_north import HERE
 
-MIRROR = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
 LEAST, MOST = 0.3, 60.0                          # days
 RANGES = (((0.3, 2.0), (0.03, 0.05, 0.08, 0.12, 0.18, 0.25)), ((2.0, 60.0), (0.06, 0.1, 0.15, 0.25, 0.4, 0.6)))   # (periods, durations), days
 TOP, NEAR = 5, 0.01
@@ -99,7 +98,7 @@ SCREEN = 0.03
 
 def table():
     """{TIC: {"tgv", "gaia", "A", "B"}} from Kostov and others' table 1: each pair's period."""
-    text = requests.get(MIRROR, params={"-source": "J/ApJS/259/66/table1", "-out.max": 1000, "-out": "TIC,m_TIC,TGV,Gaia,Tmag,Per,DepP"}, timeout=180).text
+    text = catalogues.vizier({"-source": "J/ApJS/259/66/table1", "-out.max": 1000, "-out": "TIC,m_TIC,TGV,Gaia,Tmag,Per,DepP"}, timeout=(20, 180))[0]
     out = {}
     for line in text.splitlines():
         p = line.split("\t")
@@ -286,7 +285,7 @@ def near(p, q, tol=None):
 
 def screen():
     import gaia_north
-    text = requests.get(MIRROR, params={"-source": "J/ApJS/259/66/table1", "-out.max": 1000, "-out": "TIC,m_TIC,Gaia,Per"}, timeout=180).text
+    text = catalogues.vizier({"-source": "J/ApJS/259/66/table1", "-out.max": 1000, "-out": "TIC,m_TIC,Gaia,Per"}, timeout=(20, 180))[0]
     kostov = {}
     for line in text.splitlines():
         q = line.split("\t")
@@ -487,7 +486,7 @@ def half_in(x):
 
 def singles():
     """{TIC: {"A", "B"}} of CONTROL single detached pairs from Prsa and others' catalogue; B, absent, set to 0 (matches nothing)."""
-    text = requests.get(MIRROR, params={"-source": "J/ApJS/258/16/tess-ebs", "-out.max": 10000, "-out": "TIC,m_TIC,Tmag,Per,Morph"}, timeout=300).text
+    text = catalogues.vizier({"-source": "J/ApJS/258/16/tess-ebs", "-out.max": 10000, "-out": "TIC,m_TIC,Tmag,Per,Morph"}, timeout=(20, 300))[0]
     rows, two = {}, set()
     for line in text.splitlines():
         p = line.split("\t")

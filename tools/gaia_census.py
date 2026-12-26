@@ -28,7 +28,6 @@ import collections
 import csv
 import gzip
 import hashlib
-import io
 import json
 import re
 import sys
@@ -39,11 +38,12 @@ from pathlib import Path
 import numpy as np
 import requests
 
+import catalogues
+
 from gaia_overlap import COMMONS, GAIA_MJD, SPAN, fetch, unit
 
 OUT = Path(__file__).resolve().parent.parent / "data" / "analysis" / "gaia_overlap"
 API = "http://seti.berkeley.edu/opendata/api/query-files"
-TAP = "https://gea.esac.esa.int/tap-server/tap/sync"
 RUN_LIST = ("https://zenodo.org/api/records/25324447/files/15_runlist_classes_v1.csv/content",
             "f83de6b19917e5d3cc4c938a0c2a93f1691b8d1e4c510fe1871f8ca505f27de8")
 CORRECTIONS = (f"https://raw.githubusercontent.com/torlakciksahin/seticommons/{COMMONS}"
@@ -151,9 +151,7 @@ def stars():
     parts = [ids[i:i + PART] for i in range(0, len(ids), PART)]
 
     def part(p):
-        query = f"SELECT {', '.join(COLUMNS)} FROM gaiadr4.gaia_source WHERE source_id IN ({','.join(p)})"
-        form = {"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}
-        return list(csv.DictReader(io.StringIO(ask(lambda: requests.post(TAP, data=form, timeout=120)).text)))
+        return catalogues.gaia(f"SELECT {', '.join(COLUMNS)} FROM {{gaia_source}} WHERE source_id IN ({','.join(p)})")[0]     # ESA, then Potsdam
 
     found = []
     with ThreadPoolExecutor(THREADS) as pool:

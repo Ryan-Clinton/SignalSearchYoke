@@ -15,21 +15,18 @@ rows were read:
   point-like where Spitzer does not cover the star or has no match.
 """
 import json
-import urllib.parse
-import urllib.request
 
 import numpy as np
 
 import gaia_north
+import catalogues
 
 HERE = gaia_north.HERE.parent / "south"
 STARS = {"5854509885880148096": (214.33495, -61.69423, True), "5959127558309056128": (262.48252, -42.18875, False)}
-MIRROR = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
 
 
 def rows(table, ra, dec, radius, columns):
-    query = urllib.parse.urlencode({"-source": table, "-c": f"{ra} {dec}", "-c.rs": radius, "-out": columns, "-out.add": "_r", "-sort": "_r"})
-    text = urllib.request.urlopen(f"{MIRROR}?{query}", timeout=120).read().decode("utf-8", "replace")
+    text, _ = catalogues.vizier({"-source": table, "-c": f"{ra} {dec}", "-c.rs": radius, "-out": columns, "-out.add": "_r", "-sort": "_r"})
     lines = [x for x in text.splitlines() if x and not x.startswith("#")]
     if len(lines) < 3:
         return [], text

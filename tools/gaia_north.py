@@ -21,13 +21,12 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import pyarrow as pa
 import pyarrow.parquet
-import requests
 from astropy_healpix import HEALPix
 from scipy.spatial import cKDTree
 
 from gaia_everyone import LIGHT, MEASURED, PIXEL, PEAKS, LOPSIDED, SOURCE, ask, cells, light, light_measures, rarity
 from gaia_overlap import OUT, unit
-from gaia_rank import VIZIER
+import catalogues
 
 SOUTH = os.environ.get("SSY_SKY") == "south"
 HERE = OUT / ("south" if SOUTH else "north")
@@ -55,12 +54,10 @@ def vsx():
         path = HERE / "vsx_whole" / f"{hour:02d}.json"
         if path.exists():
             return
-        reply = requests.get(VIZIER, params={"-source": "B/vsx/vsx", "RAJ2000": f"{hour * 15}..{hour * 15 + 15}", "DEJ2000": f"<{SOUTHERNMOST + 0.5}" if SOUTH else f">{SOUTHERNMOST - 0.5}",
-                                             "-out": "RAJ2000,DEJ2000,Name,Type,Period,max", "-out.max": "unlimited"}, timeout=900)
-        reply.raise_for_status()
-        rows = [line.split("\t") for line in reply.text.splitlines() if line and line[0] != "#"]
-        if not reply.text.endswith("\n\n"):                                              # VizieR ends a whole answer with a blank line
-            raise RuntimeError(f"hour {hour}: the answer was cut short")
+        text, _ = catalogues.vizier({"-source": "B/vsx/vsx", "RAJ2000": f"{hour * 15}..{hour * 15 + 15}", "DEJ2000": f"<{SOUTHERNMOST + 0.5}" if SOUTH else f">{SOUTHERNMOST - 0.5}",
+                                     "-out": "RAJ2000,DEJ2000,Name,Type,Period,max", "-out.max": "unlimited"}, timeout=(20, 900),
+                                    check=lambda t: t.endswith("\n\n"))         # VizieR ends a whole answer with a blank line; one cut short is asked of the next copy
+        rows = [line.split("\t") for line in text.splitlines() if line and line[0] != "#"]
         rows = [[x.strip() for x in r] for r in rows[3:]]
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps([[float(r[0]), float(r[1]), *r[2:]] for r in rows]), encoding="utf-8")

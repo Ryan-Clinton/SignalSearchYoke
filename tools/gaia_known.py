@@ -17,10 +17,12 @@ from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
+import catalogues
+from catalogues import failed  # noqa: F401 (others import it from here)
 from gaia_ground import OUT, ask
 
-SIMBAD = ("https://simbad.cds.unistra.fr", "https://simbad.cfa.harvard.edu")
-VIZIER = ("https://vizier.cds.unistra.fr", "https://vizier.cfa.harvard.edu")
+SIMBAD = catalogues.SIMBAD      # every copy CDS's page lists (catalogues.py), asked in turn; the one that answered is kept with each lookup
+VIZIER = catalogues.VIZIER
 WITHIN = 5                      # arcseconds
 ROWS = 20                       # asked for at most
 # the table, what it is, and a star in it
@@ -34,16 +36,10 @@ TABLES = {"B/vsx/vsx": ("AAVSO's variable star index", (291.36629, 42.78436)),
 ALGOL = (47.04221, 40.95567)
 
 
-def failed(text):
-    """Whether a VizieR reply says the query did not go through, though the page came back."""
-    return bool(re.search(r"QUERY_STATUS\s*=\s*\"?(ERROR|OVERFLOW)", text, re.I) or re.search(r"^#\+\+\+|^#\*\*\*", text, re.M)
-                or re.search(r"^#INFO\s+Error", text, re.M | re.I))
-
-
 def vizier(server, table, place):
     """The rows there, nearest first, each with its distance in arcseconds first, or None for no answer."""
     r = requests.get(f"{server}/viz-bin/asu-tsv", params={"-source": table, "-c": f"{place[0]:.6f} {place[1]:+.6f}", "-c.rs": WITHIN, "-out.max": ROWS,
-                                                          "-out.add": "_r", "-sort": "_r"}, timeout=120)
+                                                          "-out.add": "_r", "-sort": "_r"}, timeout=(20, 120))
     if not r.ok or "#INFO" not in r.text or failed(r.text):
         return None
     return [" ".join(x.split()) for x in r.text.splitlines() if x and x[0] != "#"][3:]
@@ -57,7 +53,7 @@ def result(rows):
 
 def simbad(server, _, place):
     r = requests.get(f"{server}/simbad/sim-coo", params={"Coord": f"{place[0]:.6f} {place[1]:+.6f}", "CooFrame": "ICRS", "Radius": WITHIN, "Radius.unit": "arcsec",
-                                                         "output.format": "ASCII"}, timeout=120)
+                                                         "output.format": "ASCII"}, timeout=(20, 120))
     if not r.ok:
         return None
     rows = [" ".join(x.split("---")[:2]).strip() for x in r.text.splitlines() if x.startswith("Object ")]
@@ -89,21 +85,24 @@ def look(call, servers, table, known, places):
 
 
 def everywhere(place):
-    """({table: [title, its row]} of every table VizieR has with the star in it, whether the reply was whole)."""
-    best, whole = "", False
-    for _ in range(3):
+    """({table: [title, its row]} of every table VizieR has with the star in it, whether the reply was whole, the copy that gave it): each
+    copy in turn, three times round, until one gives a whole reply."""
+    best, whole, by = "", False, None
+    for server in (*VIZIER, *VIZIER, *VIZIER):
         text = ""
         try:
-            with requests.get(f"{VIZIER[1]}/viz-bin/asu-tsv", params={"-source": "", "-c": f"{place[0]:.6f} {place[1]:+.6f}", "-c.rs": 2, "-out.max": 1,
+            with requests.get(f"{server}/viz-bin/asu-tsv", params={"-source": "", "-c": f"{place[0]:.6f} {place[1]:+.6f}", "-c.rs": 2, "-out.max": 1,
                                                                       "-out.add": "_r", "-sort": "_r"}, timeout=(20, 60), stream=True) as r:
                 for some in r.iter_content(8192):
                     text += some.decode("utf-8", "replace")
-            best, whole = text, r.ok and not failed(text)       # one row a table, the nearest: it says only which tables have a star within 2 arcseconds
+            if r.ok and "#RESOURCE" in text and (not failed(text) or len(text) > len(best)):
+                best, whole, by = text, not failed(text), server   # one row a table, the nearest: it says only which tables have a star within 2 arcseconds
             if whole:
                 break
         except requests.RequestException:
-            best = max(best, text, key=len)
-    return tables(best), whole
+            if len(text) > len(best):
+                best, by = text, server
+    return tables(best), whole, by
 
 
 def tables(text):
@@ -136,9 +135,9 @@ def main(names):
                 continue                                       # an earlier answer is worth more than none
             kept.setdefault(s, {})[name] = got[s] | {"asked": now, "place": [round(v, 6) for v in p], "within": WITHIN}
         if wide:
-            got, whole = everywhere(p)
+            got, whole, by = everywhere(p)
             if got and (whole or not kept[s].get("everywhere", {}).get("whole")):
-                kept[s]["everywhere"] = {"whole": whole, "tables": got, "asked": now}
+                kept[s]["everywhere"] = {"whole": whole, "tables": got, "asked": now, "server": by}
             print(f"{s}: in {len(got)} of VizieR's tables{'' if whole else ', the reply cut short'}")
         print(s + ": " + "; ".join(f"{n} {g[s]['result']}" + (f" ({g[s]['rows'][0][:70]})" if g[s]["rows"] else "") for n, g in lists.items()))
     path.write_text(json.dumps(kept, indent=1, ensure_ascii=False), encoding="utf-8")

@@ -39,19 +39,16 @@ not comparable), with each coordinate's error and a two-dimensional view. It pub
   one to read star by star.
 """
 import csv
-import io
 import json
 import sys
-import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
-import requests
+import catalogues
 
 HERE = Path(__file__).resolve().parent.parent / "data" / "analysis" / "gaia_overlap" / "unsupervised"
 FADES = HERE.parent / "fades"
-SERVERS = ("https://gea.esac.esa.int/tap-server/tap/sync", "https://gaia.aip.de/tap/sync")     # ESA's archive, then Potsdam's copy of it
 WAITS = (20, 60, 180, 600)
 COLUMNS = "source_id, model_name, visualization_coordinate1, visualization_coordinate2, latent_coordinates"
 FIELDS = ["source_id", "model_name", "visualization_coordinate1", "visualization_coordinate2", "latent_coordinates", "latent_coordinates_error"]
@@ -67,20 +64,8 @@ VSX_WITHIN = 5                  # arcseconds
 
 
 def ask(query):
-    """The rows of an ADQL query, from ESA's archive or Potsdam's, waiting longer after each refusal."""
-    for wait in (*WAITS, None):
-        for server in SERVERS:
-            try:
-                r = requests.post(server, data={"REQUEST": "doQuery", "LANG": "ADQL", "FORMAT": "csv", "QUERY": query}, timeout=600)
-                if r.ok and not r.text.lstrip().startswith("<"):
-                    return list(csv.DictReader(io.StringIO(r.text)))
-                why = f"{server.split('/')[2]} {r.status_code}"
-            except requests.RequestException as e:
-                why = f"{server.split('/')[2]} {type(e).__name__}"
-        if wait is None:
-            raise SystemExit(f"neither archive answered ({why})")
-        print(f"  no answer ({why}); asked again in {wait} s", flush=True)
-        time.sleep(wait)
+    """The rows of an ADQL query, from ESA's archive or Potsdam's (catalogues.gaia), every route asked again after each wait."""
+    return catalogues.gaia(query, timeout=600, waits=WAITS)[0]
 
 
 def write(path, rows):
@@ -128,8 +113,8 @@ def sample():
 def known():
     """{source_id: kind} of the stars of known kind: the ZTF dippers and Kostov's quadruples."""
     out = {r["source_id"].strip(): "ZTF dipper" for r in csv.DictReader(open(HERE.parent / "inputs" / "tz2025_dippers.csv", encoding="utf-8"))}
-    got = requests.get("https://vizier.cfa.harvard.edu/viz-bin/asu-tsv", params={"-source": "J/ApJS/259/66", "-out.max": 1000, "-out": "Gaia"}, timeout=120)
-    out.update({x.strip(): "Kostov quadruple" for x in got.text.splitlines() if x.strip().isdigit() and len(x.strip()) > 12})
+    text, _ = catalogues.vizier({"-source": "J/ApJS/259/66", "-out.max": 1000, "-out": "Gaia"})
+    out.update({x.strip(): "Kostov quadruple" for x in text.splitlines() if x.strip().isdigit() and len(x.strip()) > 12})
     return out
 
 

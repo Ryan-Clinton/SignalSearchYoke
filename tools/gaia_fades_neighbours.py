@@ -16,16 +16,14 @@ as a group. Each star's own neighbours are said whatever the test gives.
 """
 import collections
 import json
-import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
-import requests
 from scipy.stats import fisher_exact
 
 from gaia_fades_period import HERE
+import catalogues
 
-VIZIER = "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
 RADIUS = 6.0                    # arcseconds read
 WINDOW = 3.5                    # arcseconds: the long side of the BP and RP windows
 SHARE = 0.10                    # of the star's G light
@@ -36,22 +34,17 @@ def cone(ra, dec):
     """[(arcseconds, source, G, BP-RP, excess factor)] within RADIUS, nearest first, or None when the server gave no answer."""
     params = {"-source": "I/355/gaiadr3", "-c": f"{ra} {dec:+}", "-c.rs": RADIUS, "-out": "Source,Gmag,BP-RP,E(BP/RP)", "-out.add": "_r",
               "-sort": "_r", "-out.max": 200}
-    for wait in (5, 20, 60, None):
-        try:
-            got = requests.get(VIZIER, params=params, timeout=120)
-            if got.ok:
-                rows = []
-                for line in got.text.splitlines():
-                    p = line.split("\t")
-                    if line.startswith("#") or len(p) < 5 or not p[0].strip() or not p[0].strip()[0].isdigit():
-                        continue
-                    rows.append((float(p[0]), int(p[1]), *(float(x) if x.strip() else None for x in p[2:5])))
-                return rows
-        except requests.RequestException:
-            pass
-        if wait is None:
-            return None
-        time.sleep(wait)
+    try:
+        text, _ = catalogues.vizier(params, waits=(5, 20, 60))        # Harvard's and IDIA's copies hold DR3; the others say so and are passed by
+    except catalogues.Unanswered:
+        return None
+    rows = []
+    for line in text.splitlines():
+        p = line.split("\t")
+        if line.startswith("#") or len(p) < 5 or not p[0].strip() or not p[0].strip()[0].isdigit():
+            continue
+        rows.append((float(p[0]), int(p[1]), *(float(x) if x.strip() else None for x in p[2:5])))
+    return rows
 
 
 def corrected(c, x, g):
