@@ -1342,3 +1342,42 @@ at MJD 58791.1 to 58791.3 in three far-apart stars were taken as a fault of that
 nm; the last found only in the spectrum's second derivative, the first in the triage's order). Ten of the 13 are among the 31 seen on the
 ground too. Be stars fade as their discs change, so for these a Be star's fade is a named kind to hold against the light; it is not yet
 the explanation.
+
+**The 31 seen on the ground too, told apart by kind (26 December 2026).** From the whole of each star's ASAS-SN and ZTF light, not only
+the nights near Gaia's fade: trend, amplitude, scatter against the errors, a periodogram with a false-alarm level from shuffled
+magnitudes and the daily, yearly and lunar aliases marked, the shape of the dimmings, ZTF's g against r while faint, and the place on
+Gaia's colour-brightness diagram (record `fades/s19_31_kinds.json`; extinction not corrected, so "hot" rests on the reddening). The
+readings are "consistent with", not classes proved:
+
+| Kind | Stars |
+|---|---|
+| Be-like (fades of a hot emission-line star) | 9 |
+| quasi-periodic, spotted | 6 |
+| semi-regular or irregular giant | 4 |
+| dust-like dimmer | 2 |
+| single event | 4 |
+| unclear | 6 |
+
+- **2080526417828081792 is a giant varying every 31.27 days, not the Moon's month**: ZTF g and r peak at 31.27 days above all 500
+  shuffled runs, ASAS-SN's separate cameras give 31.33 days with nothing at 29.53, folded on the lunar month its light is flat, and its
+  faintest light keeps one phase in five of eight seasons. Consistent with a semi-regular pulsation or spots on a turning giant
+  (absolute G about 0.1, about 5 kiloparsecs). The same ZTF field does hold a lunar signal, in another star.
+- **Be-like:** 426276264348003456 fits best, fading and turning bluer together (g against r 0.84), as a Be star's disc going would make
+  it; with it 200851091882354688, 3429204251084846976, 2167962155149347712, 1978498610732122880, 3327364494827054976, 466562920141852416
+  and 3432947847659764352 (all H-alpha in Gaia-HELIX) and 2012984758571017344 (an IPHAS emitter).
+- **3327364494827054976 is fading now**: steady at 13.58 in ASAS-SN g from 2018 to mid-2025 (rechecked here, quarter by quarter), 0.04
+  mag down by late 2025 and 0.12 mag down by late 2026, still falling. Across 282 other stars the same late-2026 offset has a median of
+  0.001 mag and 0.7 per cent exceed 0.05, so it is not the camera. Only ASAS-SN covers 2026. It is asked of the telescope, once a week
+  ([telescope-targets.md](telescope-targets.md), number 20). 1981234642336522368 and 1978498610732122880 dim a little in late 2026 too.
+- **Still like the kind searched for:** the two dust-like dimmers, 2071808183999059072 (a hot luminous star, dimming in 2016 and in 2022 to
+  2023 with dips inside each, redder when fainter at 1.31 against dust's 1.45) and 2018380611879572480 (a slow 0.1 mag fade from 2015 to
+  2021 and a return since, at dust's colour, which a reddened giant's own change would give as well); the four single events; and the six
+  unclear. Of these **2031835816744481664 is the deepest and the most like Tabby's star**: irregular dimmings in 2017, 2018 to 2019 and 2020
+  to 2021, and 0.18 to 0.21 mag in September and October 2025, seen by ASAS-SN and ZTF (rechecked here: ASAS-SN g 13.09 in early 2025,
+  13.25 in mid-2025, 13.15 since). The 2025 dimming is grey (g and r both 0.13), which small-grained dust does not give; a Be star's
+  changes, or a dipper behind large grains or thick clumps, would. It is a WISE young-star candidate with strong H-alpha in HELIX (4
+  nm), so a young star's dimming is the first kind to test, not a new one.
+
+Data notes: ASAS-SN g carries a 29.5 day signal in several stars, the camera's and used in no class; ZTF's seasons sit at their own zero
+points, so a step between seasons is not taken as a colour change; colour could not be tested for 17 of the 31; ASAS-SN's change from V
+to g in 2018 falls inside some slow changes; three stars of G 10 to 11 are near ASAS-SN's saturation.
