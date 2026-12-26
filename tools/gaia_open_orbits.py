@@ -1,6 +1,8 @@
 """Every star the docs name, held against two independent fits of DR4's epoch astrometry (S21).
 
     .venv-gaia\\Scripts\\python tools/gaia_open_orbits.py       data/analysis/gaia_overlap/open_orbits.json, and a table on stdout
+    .venv-gaia\\Scripts\\python tools/gaia_open_orbits.py get   the whole catalogue to data/catalogues/openorbit/ (5.2 GB), for S25's
+                                                          comparison over the whole population; resumes where a break left it
 
 - **OpenOrbit** (arXiv:2612.30798; 4.14 million orbits fitted afresh with gaiamock's DR4 module: a jackknife, a scan-angle test, a runner-up
   period): its catalogue, OpenOrbit_v2.4.fits (5.2 GB, sorted by source_id), is read row by row by HTTP range requests, never whole.
@@ -16,6 +18,9 @@ A reading, not a test.
 import csv
 import io
 import json
+import sys
+import time
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -128,6 +133,36 @@ def ecliptic_latitudes(ids):
     return out
 
 
+SIZE = 5_214_430_080            # OpenOrbit_v2.4.fits, bytes
+WHOLE = Path(__file__).resolve().parent.parent / "data" / "catalogues" / "openorbit" / "OpenOrbit_v2.4.fits"
+
+
+def get(tries=40):
+    """The whole catalogue, read in one stream from where the copy held ends; after a break, again in a minute."""
+    WHOLE.parent.mkdir(parents=True, exist_ok=True)
+    for _ in range(tries):
+        have = WHOLE.stat().st_size if WHOLE.exists() else 0
+        if have >= SIZE:
+            break
+        try:
+            with session.get(BOX, headers={"Range": f"bytes={have}-"}, stream=True, timeout=(30, 300)) as r:
+                r.raise_for_status()
+                with WHOLE.open("ab") as f:
+                    last = time.time()
+                    for chunk in r.iter_content(1 << 22):
+                        f.write(chunk)
+                        if time.time() - last > 60:
+                            print(f"{f.tell() / 1e9:.2f} of {SIZE / 1e9:.2f} GB", flush=True)
+                            last = time.time()
+        except requests.RequestException as e:
+            print(f"a break at {WHOLE.stat().st_size / 1e9:.2f} GB ({type(e).__name__}); again in 60 s", flush=True)
+            time.sleep(60)
+    size = WHOLE.stat().st_size
+    print(f"{size} bytes" + ("" if size == SIZE else f", not the {SIZE} expected"))
+    if size != SIZE:
+        sys.exit(1)
+
+
 def main():
     ids = named()
     nss = json.loads(NSS.read_text(encoding="utf-8"))["rows"]
@@ -170,4 +205,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    get() if sys.argv[1:] == ["get"] else main()
