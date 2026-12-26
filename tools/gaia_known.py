@@ -32,7 +32,9 @@ TABLES = {"B/vsx/vsx": ("AAVSO's variable star index", (291.36629, 42.78436)),
           "J/AJ/156/241/table4": ("ATLAS's variable stars, 2018; many are only 'dubious'", (297.19081, 22.55313)),
           "J/ApJS/279/50/table3": ("Kostov and others, 2025: new eclipsing pairs in TESS, checked, with periods", (243.496472, -41.192966)),
           "J/ApJS/279/50/table2": ("the same: 900,000 stars a program thought might eclipse, unchecked, no periods", (297.190847, 22.553215)),
-          "J/A+A/691/A242/obaf-eb1": ("IJspeert and others, 2024: eclipsing pairs picked out by program in TESS", (332.946205, 56.684653))}
+          "J/A+A/691/A242/obaf-eb1": ("IJspeert and others, 2024: eclipsing pairs picked out by program in TESS", (332.946205, 56.684653)),
+          "J/A+A/714/A90/ghelix": ("Gaia-HELIX, 2026: H-alpha emission found in Gaia's XP spectra (Be stars, young stars, others)",
+                                   (27.795810, 64.764324))}
 ALGOL = (47.04221, 40.95567)
 
 

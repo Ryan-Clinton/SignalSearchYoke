@@ -25,3 +25,32 @@ ground velocity or another survey's light gives.
 Scored against our own grades, a ranking that finds "not explained" stars may only be finding the stars hardest to measure: half the not
 explained are the shallowest fades. The rankings are still to be tested on held-out stars matched in brightness, depth, visits and
 precision, and on planted unusual behaviour; and they have so far been run only on stars our search had already chosen.
+
+## What the reviews recommended, and where it stands (26 December 2026)
+
+The reports in [benchmarks/outside](../benchmarks/outside/README.md) each end with recommendations. Each one is listed here with what
+became of it, so that a tool reviewed is not taken for a tool used.
+
+| Report | Recommendation | Where it stands |
+|---|---|---|
+| orbits | gaiamock's refits for every star whose orbit carries a claim (S21) | done for the named stars; a known-answer test on Gaia BH3 begun 26 Dec 2026 |
+| orbits | OpenOrbit and GAMS against DR4 for the whole population | S25, proposed |
+| orbits | pyGaiafits and ESA's BH3 notebook not taken up as tools | as set aside above; pyGaiafits fits without velocities, and it is its pre-release reader and its stack that keep it out |
+| anomaly | PineForest, told the grades, as an order to look at stars in | built 26 Dec 2026 (`gaia_triage.py`): held out, PineForest 0.64 against a plain forest's 0.54, and 0.71 against 0.67 within cells of like brightness, depth and visits; amplitude alone, smallest first, scores 0.70 unmatched but 0.54 matched; first used on S19's 81 stars |
+| anomaly | Astronomaly's distance guard; planted dips to check the order does not push the new down | to do with S19's planted fades |
+| anomaly | Astromer 2 and the other learnt representations on ZTF, ASAS-SN and TESS curves (tried so far only on Gaia's sparse visits) | to do, S24 |
+| anomaly | an isolation forest over VSX's eclipsing pairs, for odd members of known kinds | S18 drew 1,000 of them by another rule; the forest is still to do |
+| anomaly | PineForest's order set beside Gaia's map of behaviour | to do, S26 |
+| dippers | reopen the stars zeroed for no fade in all bands, from the epochs | done 24 Dec 2026 (the guard's `colours` step) |
+| dippers | a Gaia class or a VSX entry is not an explanation by itself | S18, started |
+| dippers | fades on the same dates across the sky (their footnote 7) | built 26 Dec 2026 (`gaia_fade_times.py`): no flagged date in the main list or the lowered shallower guard; three six-hour spins in the shallower guard, the first consistent with stars along one scan; one star there rests only on one; none of S19's 81 has a faint visit on a flagged date |
+| dippers | their ZTF deviation and score on our ZTF points; the g-r slope during a fade; their symmetry score; skew-shaped planted dips over depth and length | to do, S19 |
+| dippers | go fainter than G 14 for dwarfs | to do, S19 |
+| lsdb | LSDB and the hosted HATS catalogues for population-scale reads | to be used for S25 |
+| spectra | the map's self-match, scan-angle flag, wording, absent stars, neighbours' classes, view errors, unscaled check | done in `gaia_unsupervised.py` (24 to 25 Dec 2026) |
+| spectra | Gaia-HELIX in the known-kind lists | done 26 Dec 2026: `gaia_known.py` asks it for every star |
+| spectra | XP-TEAL per star for new not explained | to do, as stars come |
+
+GaiaUnlimited (gaiaunlimited.readthedocs.io, read 26 Dec 2026) gives Gaia DR3's selection functions, the chance that a star is in the
+catalogue or a subsample of it; no DR4 version is released. The search's stars are bright enough for that chance to be near one, and what
+the search misses among catalogued stars is measured by planting fades (S19), so it is not taken up.
