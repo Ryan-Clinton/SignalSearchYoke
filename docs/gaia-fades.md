@@ -1139,6 +1139,15 @@ So the dimming is seen by two surveys apart, at times neither shares, and is not
 irregularly by up to a quarter of a magnitude, and Gaia DR3's eclipsing class doubtful. Not explained by the searches so far; not a finding.
 Its blend at Gaia's resolution, its spectrum and the catalogues of irregular and young stars are not checked (SIMBAD, at CDS, not answering).
 
+**The other strictly periodic stars, a draw (26 December 2026).** `gaia_known_more.py periodic` (fixed before it was run, 6e288e3; record
+`known_more/periodic.json`): 1,000 of the north's 21,221 single, unblended stars VSX lists as pulsing to a clock with a period (drawn: delta
+Scuti 773, of them 31 high-amplitude and 13 DSCTC; RR Lyrae 180; Cepheids 24 classical, 6 type II, 2 anomalous and 6 of no subtype;
+beta Cephei 9), each on its own period, judged with the local model as above. **Does more 0**, one 3, nothing more 996, not read 1. The three
+with one fade each are V0517 Peg (RRAB with the Blazhko effect, whose cycles change in height), Gaia DR3 2028204542117976192 (RRC) and WISE
+J202736.4+182416 (RRAB). Planted fades found: at 0.1 mag in 232 of 999, at 0.2 mag in 616 and at 0.3 mag in 609 (outside the star's own
+minimum 226 of 914, 591 of 923, 574 of 922): more than among the eclipsing pairs, as a short period fills the phase with visits. So none of
+these 1,000 is shown to do more than pulse; a two-visit fade of 0.2 mag or deeper is bounded in about three in five.
+
 ## The guard's shallower losses: G down 0.2 to 0.3 mag (25 December 2026)
 
 `gaia_guard.py ... shallow` (fixed before any of their light was read, dec4970) takes the stars whose G fell 0.2 to 0.3 mag, single,
