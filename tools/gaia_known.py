@@ -19,7 +19,7 @@ import requests
 
 import catalogues
 from catalogues import failed  # noqa: F401 (others import it from here)
-from gaia_ground import OUT, ask
+from gaia_ground import OUT
 
 SIMBAD = catalogues.SIMBAD      # every copy CDS's page lists (catalogues.py), asked in turn; the one that answered is kept with each lookup
 VIZIER = catalogues.VIZIER
@@ -123,7 +123,10 @@ def main(names):
     places = {n.split(":")[0]: tuple(float(v) for v in n.split(":")[1:]) for n in names}
     need = [s for s, p in places.items() if not p]
     if need:
-        for r in ask(f"SELECT source_id, ra, dec FROM gaiadr4.gaia_source WHERE source_id IN ({','.join(need)})"):
+        query = f"SELECT source_id, ra, dec FROM {{gaia_source}} WHERE source_id IN ({','.join(need)})"
+        rows, route = catalogues.gaia(query, dr3=query)        # a place within 5 arcseconds: DR3's serves when no copy of DR4 answers
+        print(f"places from Gaia, {route}", flush=True)
+        for r in rows:
             places[r["source_id"]] = float(r["ra"]), float(r["dec"])
     lists = {"SIMBAD": look(simbad, SIMBAD, None, ALGOL, places)} | {t: look(vizier, VIZIER, t, known, places) for t, (_, known) in TABLES.items()}
     path = OUT / "known.json"
