@@ -2,6 +2,8 @@
 
     python tools/gaia_orbit_light.py      fades/openorbit_ours.json and fades/openorbit_conjunctions.json, read from the local copy that
                                           `gaia_open_orbits.py get` makes (data/catalogues/openorbit/OpenOrbit_v2.4.fits)
+    python tools/gaia_orbit_light.py whole  DR4's own astrometric orbits for every northern star brighter than G 14 (north/orbit, kept by
+                                          `gaia_everyone.py fetch north`) against OpenOrbit's: north/openorbit_vs_dr4.json
 
 OpenOrbit (arXiv:2612.30798) refits every DR4 epoch-astrometry orbit with gaiamock's DR4 module; flag_bits 0 is an orbit that passes all
 its tests. A companion that passes in front of the star, with a disc or dust about it, would dim the star near conjunction, which the
@@ -13,6 +15,12 @@ Gaia BH3: 57936.4 + 242.0 = MJD 58178.4, the paper's 58176.5 within its error).
 For each graded "not explained" star with a sound orbit and fade times (fades/events.json), the median distance of its fades from the
 nearest conjunction, in parts of the period, against DRAWS sets of as many times drawn evenly over the same span. Fades of one night are
 not independent, so a small chance here is a reason to look, not a result.
+
+`whole`: for each star with an astrometric orbit from DR4 (Orbital, AstroSpectroSB1, OrbitalAlternative, OrbitalPoorlyConstrained; the
+first of these kinds a star has) and each with a sound OpenOrbit orbit: the two agree when their periods lie within AGREE of their joint
+errors or 2 per cent; otherwise they differ, and a ratio within 2 per cent of a whole number or its inverse (2 to 5) is marked as a
+harmonic. A star with an eclipsing solution in DR4 and a sound OpenOrbit orbit of another period is listed apart: the eclipses and the
+wobble may be two orbits, a triple. Two fitting methods on the same measurements, not an independent check.
 """
 import json
 from collections import Counter
@@ -24,6 +32,9 @@ ROOT = Path(__file__).resolve().parent.parent
 FADES = ROOT / "data" / "analysis" / "gaia_overlap" / "fades"
 CATALOGUE = ROOT / "data" / "catalogues" / "openorbit" / "OpenOrbit_v2.4.fits"
 REF = 57936.375                   # J2017.5 as MJD
+NORTH = ROOT / "data" / "analysis" / "gaia_overlap" / "north"
+ASTROMETRIC = ("Orbital", "AstroSpectroSB1", "OrbitalAlternative", "OrbitalPoorlyConstrained")
+AGREE = 3.0
 DRAWS, SEED = 2000, 20261226
 
 
@@ -93,5 +104,68 @@ def main():
               f"chance {v['chance']:.3f}")
 
 
+def harmonic(ratio):
+    """The whole number n (2 to 5) with ratio within 2 per cent of n or 1/n, else None."""
+    for n in range(2, 6):
+        if abs(ratio / n - 1) < 0.02 or abs(ratio * n - 1) < 0.02:
+            return n
+    return None
+
+
+def whole():
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from astropy.io import fits
+    t = pa.concat_tables([pq.read_table(f, columns=["source_id", "solution_type", "period", "period_error"])
+                          for f in sorted((NORTH / "orbit").glob("*.parquet"))], promote_options="permissive").to_pydict()
+    dr4, eclipsing = {}, {}
+    rank = {k: n for n, k in enumerate(ASTROMETRIC)}
+    for s, kind, p, e in zip(t["source_id"], t["solution_type"], t["period"], t["period_error"]):
+        if p is None:
+            continue
+        if kind in rank and (s not in dr4 or rank[kind] < rank[dr4[s][0]]):
+            dr4[s] = (kind, p, e or 0.0)
+        elif kind.startswith("Eclipsing"):
+            eclipsing[s] = p
+    data = fits.open(CATALOGUE, memmap=True)[1].data
+    sid = np.asarray(data["source_id"])
+    flag = np.asarray(data["flag_bits"])
+    period = np.asarray(data["period_days"], float)
+    error = np.asarray(data["sigma_period_days"], float)
+    wanted = np.array(sorted(set(dr4) | set(eclipsing)), dtype=np.int64)
+    at = np.searchsorted(sid, wanted)
+    there = (at < len(sid)) & (sid[np.minimum(at, len(sid) - 1)] == wanted)
+    oo = {int(s): (int(flag[i]), float(period[i]), float(error[i])) for s, i in zip(wanted[there], at[there])}
+    count = Counter()
+    differ, triples, oo_only = [], [], []
+    for s, (kind, p, e) in dr4.items():
+        mine = oo.get(s)
+        if not mine or mine[0] != 0:
+            count["DR4 only (no sound OpenOrbit orbit)"] += 1
+            continue
+        q, eq = mine[1], mine[2]
+        if abs(p - q) <= max(AGREE * (e ** 2 + eq ** 2) ** 0.5, 0.02 * p):
+            count["agree"] += 1
+        else:
+            n = harmonic(p / q)
+            count["differ, harmonic" if n else "differ"] += 1
+            differ.append({"source_id": str(s), "DR4 kind": kind, "DR4 period": p, "DR4 error": e, "OpenOrbit period": q,
+                           "OpenOrbit error": eq, "harmonic": n})
+    for s, (f, q, eq) in oo.items():
+        if f == 0 and s not in dr4:
+            if s in eclipsing:
+                ratio = q / eclipsing[s]
+                (oo_only if harmonic(ratio) or abs(ratio - 1) < 0.02 else triples).append(
+                    {"source_id": str(s), "OpenOrbit period": q, "OpenOrbit error": eq, "eclipse period": eclipsing[s], "ratio": ratio})
+                count["sound OpenOrbit orbit, DR4 eclipsing only" + ("" if harmonic(ratio) or abs(ratio - 1) < 0.02 else ", another period")] += 1
+            else:
+                count["sound OpenOrbit orbit, nothing from DR4"] += 1
+    out = {"count": dict(count), "differ": differ, "eclipses and another wobble": sorted(triples, key=lambda x: -x["ratio"]),
+           "eclipses and the same wobble": oo_only}
+    (NORTH / "openorbit_vs_dr4.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(out["count"], indent=1))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    whole() if sys.argv[1:] == ["whole"] else main()

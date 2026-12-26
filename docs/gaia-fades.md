@@ -1418,4 +1418,20 @@ cannot tell which is the companion in front; t_periastron counted from J2017.5, 
 - 1861222084858776576 (G 9.6, 604 days, wobble 100 times its error) and seven others not explained with sound orbits have no fade times in
   `events.json` to test.
 
-DR4's own solutions against OpenOrbit's for the whole population, S25's second step, needs DR4's orbit table read whole.
+**DR4 against OpenOrbit for every northern star brighter than G 14** (`gaia_orbit_light.py whole`, record `north/openorbit_vs_dr4.json`;
+DR4's solutions as `gaia_everyone.py fetch north` kept them, 2,634,943 rows). Each star's DR4 astrometric orbit (Orbital, AstroSpectroSB1,
+OrbitalAlternative, OrbitalPoorlyConstrained) against OpenOrbit's sound one:
+
+| | Stars |
+|---|---|
+| periods agree (3 joint errors or 2 per cent) | 1,457,405 |
+| a DR4 orbit, no sound OpenOrbit orbit | 522,003 |
+| periods differ | 565 (26 by a ratio of 2 to 5) |
+| an eclipsing solution only in DR4, and a sound OpenOrbit orbit of another period | 367 |
+| the same, the periods alike or in a whole ratio | 7 |
+
+Agreement is two fitting methods on the same measurements, not an independent check; the 565 that differ are where one of them has
+gone wrong or the star holds more than one orbit. The 367 hold eclipses of a short period (a tenth of them under 250 times shorter than
+the wobble, half under 1,300 times, many contact pairs of 0.2 to 0.4 days) and a wobble of years: consistent with a third star on a wide
+orbit about an eclipsing pair, which the eclipse timings would show as light-travel delays. Both lists are still to be checked against
+VSX, the lists of triples and the fade lists.
