@@ -1101,6 +1101,28 @@ eclipsing_squared.json); the first files are kept.
 **So none of the 1,000 is shown to do more than eclipse.** What the draw bounds is not measured: no fade was planted in it, and its model
 still smooths narrow eclipses and steep walls, so a star doing more within an eclipse would be missed. The other 53,187 are not read.
 
+**A local model and planted fades (26 December 2026).** `gaia_known_more.py local` (fixed before it was run, 20bddd8; record
+`known_more/local.json`) reads the same 1,000 on the same periods with each visit's model taken from the 7 visits on other days nearest it in
+phase, a fade counting only where those 7 agree (their range under half its depth) and lie within 0.05 of an orbit. Nothing more 967, one 25,
+does more 6, not read 2. Of the first three, V0367 Cas and ASASSN-V J192408 drop to nothing more and one; Gaia DR3 3327615969450492288 still
+does more, its fades again on the walls of its 0.63 mag eclipse (where the 7 disagree by 0.13 to 0.15 mag, which a 0.5 mag fade still
+passes). The other five, looked at after:
+
+- Gaia DR3 1895990296093487104 (81.149 days) and Gaia DR3 4587661590583117440 (24.516 days): fades as deep as the curve's own deepest
+  (0.49 to 0.51 and 0.35 mag) at single phases, the other cycles 0.008 to 0.027 of an orbit away normal: consistent with eclipses
+  narrower than Gaia's visits are spaced, which no model from the other cycles can follow.
+- PMAK V70 (EA+ROT, 5.556 days): two fades of 0.10 and 0.14 mag; a spotted star changes from cycle to cycle.
+- ASASSN-V J212725.21+491747.2 (EA, 3.040 days): fades of 0.22 and 0.24 mag five years apart, at phases 0.804 and 0.990.
+- Gaia DR3 455854398443737728 (Gaia's own eclipsing class, 10.394 days, G 14.0): six fades of 0.13 to 0.27 mag on five days at phases
+  0.05 to 0.90, where the other cycles agree within 0.04 mag. Not shaped like an eclipse missed; a star to look at in TESS, ASAS-SN and
+  ZTF, not a finding.
+
+**What the draw could find.** Two fades planted in each star's G, BP and RP alike, at two random visits a day or more apart: found at
+0.1 mag in 164 of 998, at 0.2 mag in 499 and at 0.3 mag in 501 (outside the star's eclipse 159 of 880, 465 of 879, 451 of 884). It stops
+near half because half the stars have too few visits for the rule: with about 50 visits their 7 nearest lie more than 0.05 of an orbit
+away, or disagree (at times because one is the other planted fade). Looked at after, on the misses; the rule is not changed. So the draw's
+"nothing more" bounds a two-visit fade of 0.2 mag or deeper in about half these stars, and a 0.1 mag one in about a sixth.
+
 ## The guard's shallower losses: G down 0.2 to 0.3 mag (25 December 2026)
 
 `gaia_guard.py ... shallow` (fixed before any of their light was read, dec4970) takes the stars whose G fell 0.2 to 0.3 mag, single,
