@@ -878,6 +878,13 @@ SIMBAD (at CDS) was still not answering, so whether it is already listed as an e
 velocity files, the same dates, all "no change shown", none deeper, so the test's verdict stands; and their bright passages' mean depth is
 +0.06 to +0.24, every one in absorption, where this star's is -0.28. Its emission is its own, not the measure's.
 
+*Correction, 26 December 2026:* the lists were not out of reach. Asked through every copy of VizieR and SIMBAD (`gaia_known.py all`, now
+through `catalogues.py`; record `known.json`), SIMBAD gave no answer at CDS, Harvard or IDIA, but VizieR's IDIA copy answered (37 tables,
+the reply cut short): 2010162896331826944 is in none of VSX, ASAS-SN's, ZTF's or Kostov's lists or IJspeert's eclipsing pairs; ATLAS's
+first catalogue lists it (J346.2343+57.6475), and LAMOST took two spectra of it (low resolution, 2 December 2014; medium resolution, 18
+November 2019), whose class these tables do not give. No list of emission-line or Be stars among the 37 has it; with the reply cut short,
+that is not a "not listed".
+
 ## Gaia's map of behaviour: is its ranking steady? (25 December 2026)
 
 `gaia_unsupervised.py steady` (S26) ranked the sample's 200 most alone stars in each of the map's two models again on the coordinates as
@@ -981,6 +988,13 @@ Both are periodic variables in Gaia's light and from the ground, neither in VSX 
 "G only" is the colour test at a swing of 0.07 mag, where BP and RP cannot show it. Neither is thereby new (SIMBAD and other lists not
 asked; CDS down). The rest of the 78 are not shown to be anything but Gaia's own noise or scanning, in a map that gathers them where it
 does.
+
+*Correction, 26 December 2026:* the lists were within reach through VizieR's Harvard copy (`gaia_known.py all`, record `known.json`;
+SIMBAD itself gave no answer at CDS, Harvard or IDIA). 5606956011099392128 is a known emission-line star: Wray 15-18 in Wray's 1966 list
+of H-alpha emission objects in the southern Milky Way (III/277), "em" in Skiff's catalogue of spectral types, B9e in Ge and others' 2024
+OB stars, and a WISE young-star candidate (Marton and others 2016); none of the lists of variables (VSX, ASAS-SN, ZTF, ATLAS) has it or its
+17.43 days. 4255777403058711808 is a known variable: ATLAS's first catalogue (Heinze and others 2018) gives 5.284266 days, 0.13 per cent
+from Gaia's 5.2773, and Vioque and others' search for Herbig Ae/Be and Be stars gives it 0.11 and 0.15 (other 0.73).
 
 **Classed stars among another kind (the same day).** `gaia_unsupervised.py mismatch` (fixed before any class was read, a58c13d, a crash
 fix after, 322a4d2; mismatch.json, local) read Gaia DR4's best class for the sample's 184,371 classed sources and, within each model and
