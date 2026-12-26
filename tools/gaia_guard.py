@@ -275,10 +275,15 @@ def tess():
     here = fades.HERE / "supported"
     graded = json.loads((here / "confidence.json").read_text(encoding="utf-8"))
     where = {x["source_id"]: x for x in json.loads((fades.HERE / "list.json").read_text(encoding="utf-8"))["stars"]}
-    out = {}
+    kept = here / "tess_kept.json"            # each star's answer as it comes, so a refused archive costs only the star it refused
+    out = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {}
     for s in graded:
+        if s in out:
+            continue
         out[s] = {"grade": graded[s].get("level"), **gaia_tess.one(where[s])[1]}
+        kept.write_text(json.dumps(out), encoding="utf-8")
         print(s, json.dumps(out[s])[:300], flush=True)
+    out = {s: out[s] for s in graded}
     (here / "tess.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
