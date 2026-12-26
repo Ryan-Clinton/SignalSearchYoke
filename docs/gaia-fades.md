@@ -1266,3 +1266,29 @@ So **105 are not explained in this band, 84 with all bands behind the fade, 3 of
 deeper bands gave (21 at 0.2 to 0.3 mag). At 0.1 to 0.2 mag Gaia's own scatter, blends the guard lowered for, and small variations weigh
 more, and the together check is weak where the share in its own draws is high. These are a list to sort, not leads: TESS's quick-look light
 covers 63 of the 83, and their curves have not yet been looked at one by one.
+
+**The 81 not shared, before any looking (26 December 2026).** First, the lists. Every list in `gaia_known.py`, then every table of
+VizieR's copies (`gaia_known.py all`, record `known.json`, the kinds drawn out into `fades/known_s19_81.json`). SIMBAD gave no answer
+for any of the 81 at CDS, Harvard or IDIA. VizieR's copies answered for 77, in full for 74; 4 had no answer (256146077099229952,
+416531876905460992, 2741880600344871808, 3832682614263806720). Several tables that name a star are the samples a team searched, not the
+stars it found (Green and others' ellipsoidal scores, IJspeert and others' OBAF and OBA tables, Mowlavi and others' DR2 table, Xu and
+others' LAMOST-ZTF table). Each is counted only where its own flag puts the star among the found (a score above 0, a dataset flag).
+Counted so, **32 of the 81 are named in a list of kinds or periods, and 49 in none**:
+
+- 14 are in ATLAS's first catalogue of variables, with fit periods of 23 to 1,376 days; one, 4262301119113035136, is in Gaia's cross-match
+  of known variables at the same 89.278 days. ATLAS's long fit periods are fits to slow changes and not shown to repeat.
+- 3 are in ZTF's periodic catalogue, two of them at 0.998 and 1.001 days, the length of a day, which is the alias of nightly sampling more
+  often than a period.
+- 2 in ASAS-SN's catalogue (1845479865787531136, also a WISE young-star candidate; 2235677816425568256, also in ATLAS at 770 days).
+- 3 are H-alpha emitters in IPHAS; two of those (426276264348003456, 2163580605629385600) are also classical Be candidates in Vioque and
+  others' search and in Mei and others' Herbig and Be stars. These have a named kind that fades.
+- 10 are WISE young-star candidates (Marton and others 2016), 4 young stars in Kerr and others' groups, 2 in KELT's variables, 2 with flares
+  in TESS, and 3 ellipsoidal in Green and others' TESS list.
+
+Second, an order to look at them in: `gaia_triage.py`'s PineForest, told the grades already given, puts 4512803643566213504 first (also in
+ZTF's periodic list at 1.0009 days), then 1981411835509844480, 2235677816425568256, 4373309943317788288 and 1979994698143907584
+(`fades/triage_s19.json`; held out, 0.71 within cells of like brightness, depth and visits, but the 81 are deeper than most of the stars it
+learnt on, so the order is a suggestion). Third, the dates: `gaia_fade_times.py` finds no fade of theirs on a date when stars far apart on
+the sky fade together (`fades/fade_times.json`). Being named in a list is not an explanation of the fade: the next step is each star's
+light in TESS and the ground surveys, in that order, the listed kind and period held against it. Gaia-HELIX, new to the lists, is being
+asked for all 81.
