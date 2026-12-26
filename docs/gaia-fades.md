@@ -1381,3 +1381,16 @@ readings are "consistent with", not classes proved:
 Data notes: ASAS-SN g carries a 29.5 day signal in several stars, the camera's and used in no class; ZTF's seasons sit at their own zero
 points, so a step between seasons is not taken as a colour change; colour could not be tested for 17 of the 31; ASAS-SN's change from V
 to g in 2018 falls inside some slow changes; three stars of G 10 to 11 are near ASAS-SN's saturation.
+
+**Tzanidakis and others' ZTF dip search on our own light (26 December 2026).** `gaia_ztf_dips.py`, record `fades/ztf_dips.json`; the
+paper's steps (their equations 1 and 2, sections III.2 to III.6) with the choices where it is vague written in the tool. Only 367 of the
+529 graded stars and 35 of the 81 have the 50 points in each of g and r it needs; most of the rest are brighter than G 12.5, where ZTF
+saturates, and IRSA holds no ZTF light at all for two fainter ones (asked again). Planted skew-normal dips of 0.05 to 0.3 mag at real
+times in real light are found as an r peak 87 per cent of the time, borne out in g 56 per cent, and kept by the paper's score 36 per cent:
+3 to 18 per cent when shorter than 10 days, 30 to 57 per cent at 10 to 30 days. The not explained have less dip-like ZTF light than the
+explained (score AUC 0.36, skewness 0.20, against shuffled grades under 1 in 2,000), as the explained are mostly eclipsing pairs; some
+grades rest on ground dips already, so the two are not independent. Of the 81, five have a kept ZTF dip at a Gaia faint visit, every one
+long (48 to 933 days): 2080526417828081792 closest, Gaia faint 2.7 days after ZTF's lowest, which is its 31-day cycle seen in both;
+2031835816744481664, 2510135366326521728 and 3432947847659764352 18 to 78 days from Gaia's faint visits within slow dips of 0.11 to 0.20
+mag; 3106347539359161344 only by a window of 933 days. The search adds a ground second opinion of slow fades here; for dips shorter than
+ten days its score keeps too few to tell anything by their absence.

@@ -44,7 +44,8 @@ became of it, so that a tool reviewed is not taken for a tool used.
 | dippers | reopen the stars zeroed for no fade in all bands, from the epochs | done 24 Dec 2026 (the guard's `colours` step) |
 | dippers | a Gaia class or a VSX entry is not an explanation by itself | S18, started |
 | dippers | fades on the same dates across the sky (their footnote 7) | built 26 Dec 2026 (`gaia_fade_times.py`): no flagged date in the main list or the lowered shallower guard; three six-hour spins in the shallower guard, the first consistent with stars along one scan; one star there rests only on one; none of S19's 81 has a faint visit on a flagged date |
-| dippers | their ZTF deviation and score on our ZTF points; the g-r slope during a fade; their symmetry score; skew-shaped planted dips over depth and length | to do, S19 |
+| dippers | their ZTF deviation and score on our ZTF points, with skew-shaped planted dips over depth and length | built 26 Dec 2026 (`gaia_ztf_dips.py`): planted dips of 0.05 to 0.3 mag kept by their score 3 to 18 per cent when shorter than 10 days, 30 to 57 per cent at 10 to 30 days; the not explained have less dip-like ZTF light than the explained (score AUC 0.36), the explained being mostly eclipsing pairs |
+| dippers | the g-r slope during a fade; their symmetry score | to do, S19 |
 | dippers | go fainter than G 14 for dwarfs | to do, S19 |
 | lsdb | LSDB and the hosted HATS catalogues for population-scale reads | to be used for S25 |
 | spectra | the map's self-match, scan-angle flag, wording, absent stars, neighbours' classes, view errors, unscaled check | done in `gaia_unsupervised.py` (24 to 25 Dec 2026) |
