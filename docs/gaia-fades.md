@@ -1334,3 +1334,11 @@ percentile 0.011, none above 0.08, so the early fades seen on the ground are not
 So of the 81, 2 are eclipsing pairs newly timed and 3 are consistent with a kind already listed. 31 are fades of the star's own light seen
 again on the ground, still to be told apart by kind, 32 are likely artefacts, and 13 stand with nothing more found. In sector 18, dips
 at MJD 58791.1 to 58791.3 in three far-apart stars were taken as a fault of that sector.
+
+**Gaia-HELIX for the 81 (26 December 2026).** Asked through VizieR's copies (`gaia_known.py`, record `known.json`), HELIX answered for all
+81: 13 are H-alpha emission candidates labelled "Be?", the rest not listed. They are 200851091882354688, 426276264348003456,
+466562920141852416, 512110979600661504, 1978498610732122880, 2031835816744481664, 2167962155149347712, 3106347539359161344,
+3327364494827054976, 3429204251084846976, 3432947847659764352, 4319240011618476544 and 4512803643566213504 (equivalent widths 1.1 to 4.3
+nm; the last found only in the spectrum's second derivative, the first in the triage's order). Ten of the 13 are among the 31 seen on the
+ground too. Be stars fade as their discs change, so for these a Be star's fade is a named kind to hold against the light; it is not yet
+the explanation.
