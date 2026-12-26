@@ -4,6 +4,8 @@
                                           `gaia_open_orbits.py get` makes (data/catalogues/openorbit/OpenOrbit_v2.4.fits)
     python tools/gaia_orbit_light.py whole  DR4's own astrometric orbits for every northern star brighter than G 14 (north/orbit, kept by
                                           `gaia_everyone.py fetch north`) against OpenOrbit's: north/openorbit_vs_dr4.json
+    python tools/gaia_orbit_light.py vsx  those that differ and the eclipsing pairs with another wobble, against the whole of VSX (north/
+                                          vsx_whole, within 3 arcseconds of OpenOrbit's place) and the fade lists: north/openorbit_vs_dr4_vsx.json
 
 OpenOrbit (arXiv:2612.30798) refits every DR4 epoch-astrometry orbit with gaiamock's DR4 module; flag_bits 0 is an orbit that passes all
 its tests. A companion that passes in front of the star, with a disc or dust about it, would dim the star near conjunction, which the
@@ -166,6 +168,32 @@ def whole():
     print(json.dumps(out["count"], indent=1))
 
 
+def vsx():
+    from astropy.coordinates import SkyCoord, match_coordinates_sky
+    import astropy.units as u
+    from astropy.io import fits
+    o = json.loads((NORTH / "openorbit_vs_dr4.json").read_text(encoding="utf-8"))
+    groups = {"eclipses and another wobble": {int(x["source_id"]): x for x in o["eclipses and another wobble"]},
+              "differ": {int(x["source_id"]): x for x in o["differ"]}}
+    want = np.array(sorted(set().union(*groups.values())), dtype=np.int64)
+    data = fits.open(CATALOGUE, memmap=True)[1].data
+    sid = np.asarray(data["source_id"])
+    at = np.searchsorted(sid, want)
+    ra, dec = np.asarray(data["ra"], float)[at], np.asarray(data["dec"], float)[at]
+    table = [x for f in sorted((NORTH / "vsx_whole").glob("*.json")) for x in json.loads(f.read_text(encoding="utf-8"))]
+    near, apart, _ = match_coordinates_sky(SkyCoord(ra * u.deg, dec * u.deg),
+                                           SkyCoord([x[0] for x in table] * u.deg, [x[1] for x in table] * u.deg))
+    listed = {int(s): table[k] for s, k, d in zip(want, near, apart.arcsec) if d < 3}
+    lists, _ = ours()
+    out = {}
+    for name, group in groups.items():
+        kinds = Counter(str(listed[s][3]) for s in group if s in listed)
+        print(f"{name}: {len(group)}, in VSX {sum(s in listed for s in group)}, on the fade lists {sum(s in lists for s in group)};",
+              kinds.most_common(8))
+        out[name] = {str(s): {**v, "VSX": listed.get(s), "on the fade lists": sorted(lists.get(s, []))} for s, v in group.items()}
+    (NORTH / "openorbit_vs_dr4_vsx.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     import sys
-    whole() if sys.argv[1:] == ["whole"] else main()
+    {"whole": whole, "vsx": vsx}.get((sys.argv[1:] or [""])[0], main)()

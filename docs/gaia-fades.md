@@ -1433,5 +1433,9 @@ OrbitalAlternative, OrbitalPoorlyConstrained) against OpenOrbit's sound one:
 Agreement is two fitting methods on the same measurements, not an independent check; the 565 that differ are where one of them has
 gone wrong or the star holds more than one orbit. The 367 hold eclipses of a short period (a tenth of them under 250 times shorter than
 the wobble, half under 1,300 times, many contact pairs of 0.2 to 0.4 days) and a wobble of years: consistent with a third star on a wide
-orbit about an eclipsing pair, which the eclipse timings would show as light-travel delays. Both lists are still to be checked against
-VSX, the lists of triples and the fade lists.
+orbit about an eclipsing pair, which the eclipse timings would show as light-travel delays. Against the whole of VSX (`gaia_orbit_light.py
+vsx`, within 3 arcseconds of OpenOrbit's place; record `north/openorbit_vs_dr4_vsx.json`): 341 of the 367 are known eclipsing variables
+(140 EW, 97 E, 64 EA), whose wobble VSX does not record, and 26 are not in VSX; of the 565 that differ, 112 are in VSX, 70 of them as
+spotted turning stars (ROT), where light moving across the star can move its light centre and so bend or make an astrometric orbit,
+the first thing to test there. None of either list is on the fade lists. Still to check: the lists of known triples and of eclipse
+timing changes.
