@@ -1218,3 +1218,37 @@ repeating; 2179802490940248832 repeating still (18.0867 days); no other period. 
 (3289773978975298560, 3427711801489693312, 4034609681347010560, 1999543572504175360) are now not explained. So **21 are not explained,
 14 of them with all bands behind the fade**, not 17; the shared check is unchanged (scored 0: not shared 8, unsure 4; lowered: unsure 9,
 not shared 4), none shared.
+
+## The guard's fades of 0.1 to 0.2 mag (26 December 2026)
+
+`gaia_guard.py ... shallower` (fixed before any of their light was read, abaacfc) takes the single, unblended stars of no kind from Gaia
+whose G fell 0.1 to 0.2 mag through the guard's steps, the surveys asked in the sky environment. Records under `fades/guard_shallower/` and
+`fades/guard_lowered_shallower/`; the TESS periods below are looked at after, in each folder's `supported/tess_fits.json`. ("With the
+benchmark" in the lists' counts is a label only: the dipper is not among these stars.)
+
+- **Scored 0 by the guard**: 2,520, of them 2,301 not in VSX. Colours behind a faint visit: 26. Grades: not explained 10 (7 a likely
+  artefact, 2 inconclusive, 1 supported in all bands), repeating 9, possible 5, one survey 2. TESS:
+  - 2067466556153628928 (one survey, G 11.1): 17 dips of 0.09 to 0.10 mag keep 7.844 days, 8 of 0.03 to 0.04 mag fall at phase 0.59 to
+    0.64: an eccentric eclipsing pair, Gaia's fade (MJD 58198.78 to 58198.86) at phase 0.996 to 0.005, in its eclipse.
+  - 394426947239108352 (possible, G 13.1): four dips of 0.32 to 0.37 mag, too few to fix a period (the longest keeping them is 33.664
+    days, where Gaia's fade at MJD 58365.46 to 58365.54 falls at phase 0.008 to 0.010; 25.246 days kept them too). An eclipsing pair,
+    its period open. ATLAS lists it only as "dubious".
+- **Lowered by the guard**: 2,637, of them 1,026 not in VSX. Colours behind a faint visit: 119. Grades: not explained 95 (supported in all
+  bands 83, inconclusive 4, likely artefact 4, one colour alone 4), repeating 13, possible 8, one survey 2, an orbit 1. TESS:
+  - 430724888399133056 (one survey, G 11.8): 25 dips of 0.13 to 0.23 mag keep 8.16835 days, the second eclipse at phase 0.686 to 0.696;
+    Gaia's fades at 0.688 and 0.709, in it or at its edge.
+  - 2034089776897152256 (possible, G 13.0; the star 0.49 of TESS's light there): 29 dips, most 0.07 to 0.08 mag, keep 4.18245 days;
+    Gaia's four fades at phase 0.999 to 0.020, in the eclipse. Gaia's blue and red did not see its fades.
+  - 4310625720283649536 (possible, G 13.5): six dips keep 7.54445 days, the second eclipse at 0.451 to 0.459; Gaia's five fades at 0.006
+    to 0.035 and 0.472 to 0.496. Six dips leave the period less sure.
+
+  None of these five is in ASAS-SN's, ATLAS's or ZTF's lists of variables or in VSX within 3 arcseconds (through VizieR's Harvard copy,
+  `catalogues.py`), apart from ATLAS's "dubious"; not thereby new.
+- **Shared with stars degrees away** (`together`): scored 0, not shared 14, unsure 12; lowered, not shared 55, unsure 60, shared 4
+  (29136100358651136, 370280645395919104, 3119262329919739008, 3426463890152372224, all not explained, so likely artefacts). Of the 83
+  lowered stars not explained with all bands behind the fade, 3 are shared, 47 unsure and 33 not shared.
+
+So **105 are not explained in this band, 84 with all bands behind the fade, 3 of those shared with distant stars**: far more than the
+deeper bands gave (21 at 0.2 to 0.3 mag). At 0.1 to 0.2 mag Gaia's own scatter, blends the guard lowered for, and small variations weigh
+more, and the together check is weak where the share in its own draws is high. These are a list to sort, not leads: TESS's quick-look light
+covers 63 of the 83, and their curves have not yet been looked at one by one.
