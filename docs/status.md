@@ -1,6 +1,6 @@
 # Where things stand: stellar anomaly grades and follow-up observations
 
-Written by `tools/status.py` on 26 December 2026, 20:21 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
+Written by `tools/status.py` on 26 December 2026, 20:22 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
 
 ## Gaia stars with a confirmed fade and no known reason
 
@@ -59,6 +59,7 @@ From the shared folder's `requests/` and `results/`. A request is a suggestion: 
 
 | Star (Gaia DR4) | Request | Next event | Events listed ahead | Nights of usual brightness | Runs measured |
 |---|---|---|---|---|---|
+| 1345818076534104192 | open | 2027-01-15 06:36: eclipse | 8 | 0 of 2 | none |
 | 1827796970057388416 | open | 2027-01-07 11:26: shallower eclipse, 0.32 mag | 37 | 0 of 3 | none |
 | 1854638896424423680 | open | 2027-01-18 18:08: eclipse, 0.12 mag | 9 | 0 of 3 | none |
 | 1924613916658248448 | open | 2026-12-29 14:54: eclipse, 0.15 mag | 7 | at most 1 of 3 | 20 Dec 2026: good, counts (19.5 good minutes of 18 needed; comparability not judged here; by here) |
@@ -68,6 +69,7 @@ From the shared folder's `requests/` and `results/`. A request is a suggestion: 
 | 2179905157832275200 | open | 2027-01-02 19:19: eclipse, 0.14 mag | 8 | 0 of 3 | none |
 | 237913154949424640 | open | 2026-12-29 05:26: deeper eclipse, 0.64 mag | 57 | 0 of 3 | none |
 | 370895959591587712 | open | 2027-06-19 02:38: eclipse, 2027-06-19 to 2027-06-20 (middle 2027-06-20 01:02Z +- 5 h) | 2 | 0 of 3 | none |
+| 3741328389295644288 | open | 2027-01-13 12:56: eclipse | 10 | 0 of 2 | none |
 | 458026719880692096 | open | 2026-12-21 17:00: monitoring, week from 2026-12-21: one short set on any clear night | 17 | 0 of 1 | none |
 | 469659419765261312 | open | 2027-01-08 17:00: eclipse, night of 2027-01-08 | 18 | 0 of 5 | 20 Dec 2026: good, does not count (13.3 of the 18 good minutes needed; by here) |
 | 541445365706540288 | open | 2027-01-10 23:08: eclipse, 0.50 mag, if the period is 87.53 d | 7 | 0 of 2 | none |
@@ -80,7 +82,7 @@ From the shared folder's `requests/` and `results/`. A request is a suggestion: 
 
 ## What this page was made from
 
-This repository's code at 557dcb4 2026-12-26; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
+This repository's code at 89cb581 2026-12-26; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
 
 | Record | Checksum (SHA-256, first 16) | Last changed (UTC) |
 |---|---|---|
@@ -92,6 +94,6 @@ This repository's code at 557dcb4 2026-12-26; the search rules in force (`fades/
 | `fades/confidence_alone.json` | f3075a512ca79b5d | 2026-12-23 19:27 |
 | `fades/confidence_alone_moved.json` | 5b3aa2d1341325ed | 2026-12-23 19:31 |
 | `fades/rules.json` | a2cfbfdad814f53c | 2026-12-21 18:36 |
-| shared `observing/` (21 files, at commit 3796f90 2026-12-26) | 6394d65ec66d8c33 | 2026-12-23 04:38 |
+| shared `observing/` (23 files, at commit 3796f90 2026-12-26) | 29c29acd9946526c | 2026-12-26 20:22 |
 
-<!-- sources: {"confidence.json": "6ecd4506f689d292", "confidence_alone.json": "f3075a512ca79b5d", "confidence_alone_moved.json": "5b3aa2d1341325ed", "confidence_single.json": "95c8d8d722b93aec", "dips_alone.json": "bd1a1d51b3a51125", "observing": "6394d65ec66d8c33", "ranked.json": "4171f78f794f13f5", "rules.json": "a2cfbfdad814f53c", "single.json": "4fac974e0e46a5a2"} -->
+<!-- sources: {"confidence.json": "6ecd4506f689d292", "confidence_alone.json": "f3075a512ca79b5d", "confidence_alone_moved.json": "5b3aa2d1341325ed", "confidence_single.json": "95c8d8d722b93aec", "dips_alone.json": "bd1a1d51b3a51125", "observing": "29c29acd9946526c", "ranked.json": "4171f78f794f13f5", "rules.json": "a2cfbfdad814f53c", "single.json": "4fac974e0e46a5a2"} -->
