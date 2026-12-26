@@ -1123,6 +1123,22 @@ near half because half the stars have too few visits for the rule: with about 50
 away, or disagree (at times because one is the other planted fade). Looked at after, on the misses; the rule is not changed. So the draw's
 "nothing more" bounds a two-visit fade of 0.2 mag or deeper in about half these stars, and a 0.1 mag one in about a sixth.
 
+**Gaia DR3 455854398443737728, looked at (26 December 2026; records `known_more/look_455854398443737728.json` and
+`look_455854398443737728_ground.json`).** TIC 348517704, G 14.0, about 2.2 kpc, a subgiant near 6,200 K in the TESS catalogue.
+- ZTF (161 sound measurements on 102 nights): 0.19 to 0.27 mag faint on six nights from MJD 58353 to 58768, in r and g, flags clean, errors
+  0.011 to 0.012 mag; 0.11 to 0.14 mag in i on two nights in 2020. Its scatter in each field and filter is 0.050 to 0.065 mag, five times
+  its errors: the star varies all the time, and dims further at times. None of ZTF's faint nights is one of Gaia's.
+- ASAS-SN (1,284 nights, scatter 0.061 mag): folded on 10.394467 days its bin medians span 0.023 mag; no eclipse at Gaia DR3's period,
+  nor at half or twice it. No period from 1 to 30 days lines up Gaia's six fades and ZTF's eight better than chance would, with the best
+  showing no dip in either survey's own fold.
+- TESS from the images (sectors 18, 58, 85): sector 18's one deep dip (0.17 mag) is a jump where its light begins, then a 1.5-day decay, the
+  shape of the camera settling, not counted; otherwise no dip over 0.024 mag in about 70 days. A star of Tmag 15.4 lies 12.8 arcseconds
+  away, inside TESS's pixels; Gaia and ZTF resolve it.
+
+So the dimming is seen by two surveys apart, at times neither shares, and is not shaped like an eclipse: consistent with a star that dims
+irregularly by up to a quarter of a magnitude, and Gaia DR3's eclipsing class doubtful. Not explained by the searches so far; not a finding.
+Its blend at Gaia's resolution, its spectrum and the catalogues of irregular and young stars are not checked (SIMBAD, at CDS, not answering).
+
 ## The guard's shallower losses: G down 0.2 to 0.3 mag (25 December 2026)
 
 `gaia_guard.py ... shallow` (fixed before any of their light was read, dec4970) takes the stars whose G fell 0.2 to 0.3 mag, single,
