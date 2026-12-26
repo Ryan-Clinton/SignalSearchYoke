@@ -5,6 +5,8 @@
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py eclipsing   fades/known_more/eclipsing.json: a random draw of VSX's eclipsing pairs
     (since the correction below, refit and eclipsing write refit_squared.json and eclipsing_squared.json)
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py local  fades/known_more/local.json: the same draw, a local model and planted fades
+    sky env: python tools/gaia_known_more.py look SID RA DEC SECTORS   fades/known_more/look_SID.json: a flagged star's TESS light from the
+    images, sector by sector (SECTORS as 18,58,85; the dips as gaia_tess finds them, in the light with slow changes out)
 
 The stars, fixed 25 December 2026 before any of their light was read: the north's single, unblended stars of no kind from Gaia whose G
 fell 0.3 mag or more and whose search score was lowered (above 0, under the search's least) by the guard against close doubles, and which
@@ -332,6 +334,31 @@ def local():
     print(json.dumps(count), json.dumps(found))
 
 
+def look():
+    """TESS's light of one flagged star from the images, each sector's dips: a look at a star, not a test."""
+    import gaia_tess
+    from gaia_tess_images import light
+    from gaia_tess_pixels import cutout
+    sid, ra, dec, sectors = sys.argv[2], float(sys.argv[3]), float(sys.argv[4]), sys.argv[5]
+    x, out = {"source_id": sid, "ra": ra, "dec": dec}, {}
+    for sector in map(int, sectors.split(",")):
+        try:
+            t, images, where = cutout(sid, sector, x)
+            got = light(t, images, where, x)
+        except Exception as e:                       # noqa: BLE001 (said, not dropped)
+            out[sector] = f"not read: {type(e).__name__} {e}"[:120]
+        else:
+            if got is None:
+                out[sector] = "too little light"
+            else:
+                tt, _, flat = got
+                d, noise, hours = gaia_tess.dips(tt, flat)
+                out[sector] = {"days": [round(float(tt.min()), 2), round(float(tt.max()), 2)], "hours": hours, "noise": round(float(noise), 4),
+                               "scatter": round(float(np.std(flat)), 4), "dips": d}
+        print(sector, json.dumps(out[sector]), flush=True)
+    (HERE / f"look_{sid}.json").write_text(json.dumps({"rule": "tools/gaia_known_more.py look", "ra": ra, "dec": dec, "sectors": out}, indent=1) + "\n", encoding="utf-8")
+
+
 def main():
     (HERE / "curves").mkdir(parents=True, exist_ok=True)
     chosen = stars()
@@ -348,4 +375,4 @@ def main():
 
 
 if __name__ == "__main__":
-    {"refit": refit, "eclipsing": eclipsing, "local": local}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
+    {"refit": refit, "eclipsing": eclipsing, "local": local, "look": look}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
