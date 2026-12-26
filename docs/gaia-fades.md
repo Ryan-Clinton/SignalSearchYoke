@@ -1437,5 +1437,9 @@ orbit about an eclipsing pair, which the eclipse timings would show as light-tra
 vsx`, within 3 arcseconds of OpenOrbit's place; record `north/openorbit_vs_dr4_vsx.json`): 341 of the 367 are known eclipsing variables
 (140 EW, 97 E, 64 EA), whose wobble VSX does not record, and 26 are not in VSX; of the 565 that differ, 112 are in VSX, 70 of them as
 spotted turning stars (ROT), where light moving across the star can move its light centre and so bend or make an astrometric orbit,
-the first thing to test there. None of either list is on the fade lists. Still to check: the lists of known triples and of eclipse
+the first thing to test there. Tested on the 19 of them with a period in VSX: OpenOrbit's period is 0.66 to 1.0 times
+the rotation period for 11 (0.75 to 1.0 for 10), where DR4's periods lie scattered and mostly longer (0.86 to 249 times). So OpenOrbit's
+orbit for these is consistent with spots moving the light centre as the star turns, a little short of the period VSX gives (as spots at
+other latitudes of a star turning faster at its equator would make it), not with a companion, and it passed all of OpenOrbit's tests;
+an OpenOrbit orbit near a spotted star's rotation period is not to be taken as a companion. None of either list is on the fade lists. Still to check: the lists of known triples and of eclipse
 timing changes.
