@@ -1441,5 +1441,10 @@ the first thing to test there. Tested on the 19 of them with a period in VSX: Op
 the rotation period for 11 (0.75 to 1.0 for 10), where DR4's periods lie scattered and mostly longer (0.86 to 249 times). So OpenOrbit's
 orbit for these is consistent with spots moving the light centre as the star turns, a little short of the period VSX gives (as spots at
 other latitudes of a star turning faster at its equator would make it), not with a companion, and it passed all of OpenOrbit's tests;
-an OpenOrbit orbit near a spotted star's rotation period is not to be taken as a companion. None of either list is on the fade lists. Still to check: the lists of known triples and of eclipse
+an OpenOrbit orbit near a spotted star's rotation period is not to be taken as a companion. Across the whole population
+(`gaia_orbit_light.py spots`, record `north/openorbit_spots.json`): of 1,470,907 sound OpenOrbit orbits among the stars DR4 gives an
+orbit, 10,593 belong to VSX's spotted or active stars with a period (ROT, BY, RS; 430,198 such stars in VSX). For 722 of them the orbit's
+period is 0.5 to 1.1 times the rotation's, where the same periods shuffled among the same stars give 132 on average and 161 at most in 500
+draws. So about 590 orbits that both fits agree on are consistent with spots, not companions: two fitting methods agreeing does not
+remove an orbit the star's own light makes. None of either list is on the fade lists. Still to check: the lists of known triples and of eclipse
 timing changes.

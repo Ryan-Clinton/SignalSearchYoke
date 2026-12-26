@@ -6,6 +6,8 @@
                                           `gaia_everyone.py fetch north`) against OpenOrbit's: north/openorbit_vs_dr4.json
     python tools/gaia_orbit_light.py vsx  those that differ and the eclipsing pairs with another wobble, against the whole of VSX (north/
                                           vsx_whole, within 3 arcseconds of OpenOrbit's place) and the fade lists: north/openorbit_vs_dr4_vsx.json
+    python tools/gaia_orbit_light.py spots  every sound OpenOrbit orbit of the northern G < 14 stars held by DR4 against VSX's spotted and
+                                          active stars (ROT, BY, RS) with a period: how many orbits sit near the rotation: north/openorbit_spots.json
 
 OpenOrbit (arXiv:2612.30798) refits every DR4 epoch-astrometry orbit with gaiamock's DR4 module; flag_bits 0 is an orbit that passes all
 its tests. A companion that passes in front of the star, with a disc or dust about it, would dim the star near conjunction, which the
@@ -194,6 +196,51 @@ def vsx():
     (NORTH / "openorbit_vs_dr4_vsx.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+SPOTTED = ("ROT", "BY", "RS")
+
+
+def spots():
+    """Sound OpenOrbit orbits of stars with a DR4 orbit, beside VSX's spotted stars: the ratio of the orbit's period to the rotation's."""
+    import pyarrow.parquet as pq
+    from astropy.coordinates import SkyCoord, match_coordinates_sky
+    import astropy.units as u
+    from astropy.io import fits
+    held = np.unique(np.concatenate([pq.read_table(f, columns=["source_id"]).column(0).to_numpy()
+                                     for f in sorted((NORTH / "orbit").glob("*.parquet"))]))
+    data = fits.open(CATALOGUE, memmap=True)[1].data
+    sid = np.asarray(data["source_id"])
+    sound = np.asarray(data["flag_bits"]) == 0
+    at = np.searchsorted(sid, held)
+    ok = (at < len(sid)) & (sid[np.minimum(at, len(sid) - 1)] == held)
+    at = at[ok][sound[at[ok]]]
+    ra, dec = np.asarray(data["ra"], float)[at], np.asarray(data["dec"], float)[at]
+    period = np.asarray(data["period_days"], float)[at]
+    table = []
+    for f in sorted((NORTH / "vsx_whole").glob("*.json")):
+        for x in json.loads(f.read_text(encoding="utf-8")):
+            kind = str(x[3]).split(":")[0]
+            try:
+                p = float(x[4])
+            except (TypeError, ValueError):
+                continue
+            if p > 0 and any(k in kind.split("|") or k in kind.split("+") or kind == k for k in SPOTTED):
+                table.append((x[0], x[1], x[2], kind, p))
+    print(f"{len(at)} sound OpenOrbit orbits among the stars DR4 gives an orbit; {len(table)} spotted stars in VSX with a period", flush=True)
+    near, apart, _ = match_coordinates_sky(SkyCoord([x[0] for x in table] * u.deg, [x[1] for x in table] * u.deg),
+                                           SkyCoord(ra * u.deg, dec * u.deg))
+    rows = []
+    for x, k, d in zip(table, near, apart.arcsec):
+        if d < 3:
+            ratio = period[k] / x[4]
+            rows.append({"source_id": str(sid[at[k]]), "VSX": x[2], "kind": x[3], "rotation": x[4], "OpenOrbit period": float(period[k]),
+                         "ratio": float(ratio)})
+    ratios = np.array([x["ratio"] for x in rows])
+    bands = {"0.5 to 1.1 of the rotation": int(((ratios > 0.5) & (ratios < 1.1)).sum()), "1.1 to 3": int(((ratios >= 1.1) & (ratios < 3)).sum()),
+             "3 or more": int((ratios >= 3).sum()), "under 0.5": int((ratios <= 0.5).sum())}
+    print(f"{len(rows)} spotted stars with a sound OpenOrbit orbit:", bands)
+    (NORTH / "openorbit_spots.json").write_text(json.dumps({"bands": bands, "stars": rows}, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     import sys
-    {"whole": whole, "vsx": vsx}.get((sys.argv[1:] or [""])[0], main)()
+    {"whole": whole, "vsx": vsx, "spots": spots}.get((sys.argv[1:] or [""])[0], main)()
