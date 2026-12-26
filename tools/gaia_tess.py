@@ -11,6 +11,7 @@ A star watched without a dip is not explained by that; it was watched for so man
 import io
 import json
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -22,6 +23,7 @@ from gaia_ground import share
 MAST = "https://mast.stsci.edu/api/v0"
 NEAR, LIKE = 3.0, 1.0           # arcseconds, and magnitudes, between Gaia's star and TESS's
 PASSES = 6
+TRIES = 4                       # times MAST is asked before a step gives up
 BIN = 1 / 24                    # days
 ERRORS, LEAST, RUN = 5, 0.003, 2          # a dip: so many errors and magnitudes down, in so many hours in a row
 EDGE = 0.5                      # days: beside a gap TESS's light is often false
@@ -36,9 +38,17 @@ UNDER_WAY = 0.6                 # of the depth: the light may go on coming back 
 
 
 def mast(service, **more):
-    reply = requests.post(f"{MAST}/invoke", data={"request": json.dumps({"service": service, "format": "json", "pagesize": 2000, **more})}, timeout=300)
-    reply.raise_for_status()
-    return reply.json().get("data", [])
+    """MAST's answer, asked up to TRIES times (26 December 2026: one read timeout ended a whole TESS step twice)."""
+    for k in range(TRIES):
+        try:
+            reply = requests.post(f"{MAST}/invoke", data={"request": json.dumps({"service": service, "format": "json", "pagesize": 2000, **more})}, timeout=300)
+            reply.raise_for_status()
+            return reply.json().get("data", [])
+        except requests.RequestException as e:
+            if k == TRIES - 1:
+                raise
+            print(f"  MAST: {type(e).__name__}; asked again in {60 * 2 ** k} s", flush=True)
+            time.sleep(60 * 2 ** k)
 
 
 def number(x):
