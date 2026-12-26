@@ -170,6 +170,24 @@ The flag-filtered and raw CCD sets agree. My first run used wrong scan-angle uni
   - 2228172687493835392: AMRF 0.96, P_TR 0.009, but `m1_flag` M (log g 3.17, an evolved primary) and `p_ms` 7.2 (invalid).
   - 1972169512563266560: no astrometric orbit, so not in GAMS.
 
+**B7. Gaia BH3, a known answer** (`scripts/bh3_check.py`, 26 Dec 2026; DR4 epoch astrometry from ESA by DataLink, 53 transits in 31
+visibility periods; published values from Gaia Collaboration, Panuzzo and others 2024, A&A 686, L2, Tables 2 and 3):
+
+| | P (d) | e | a0 (mas) | i (°) | fM (M☉) |
+|---|---|---|---|---|---|
+| Published, astrometry only | 4194.7 ± 112.3 | 0.7262 ± 0.0056 | 27.07 ± 0.56 | 110.66 ± 0.11 | 32.03 ± 0.64 |
+| Published, with Gaia's velocities | 4253.1 ± 98.5 | 0.7291 ± 0.0048 | 27.39 ± 0.49 | 110.58 ± 0.10 | 31.23 ± 0.81 |
+| DR4's own (AstroSpectroSB1) | 4142.9 ± 96.4 | 0.7260 ± 0.0048 | 26.89 ± 0.49 | 110.52 ± 0.11 | |
+| gaiamock refit (OpenOrbit's recipe) | 4159.5 ± 101.2 | 0.7271 ± 0.0050 | 26.98 ± 0.52 | 110.47 ± 0.10 | 30.20 (32.78 without DR4's parallax bias) |
+
+- Within 1σ of the published solution in each of P, e, a0 and i; jackknife 31/31, scan ΔBIC 1.2e6, runner-up 1.98 d far behind,
+  reduced χ² 1.12, flag_bits 0. The long-period sampler's 95% range, 3968 to 4397 d, holds both published periods.
+- The lower fM is almost all the parallax: gaiamock subtracts DR4's tentative parallax bias (−0.046 mas). With a 0.76 M☉ star and a
+  dark companion the refit gives 31.7 M☉ against the paper's 32.70 ± 0.82.
+- What it shows: the route recovers a long-period orbit whose periastron (February 2018) falls inside DR4's span. It does not test an
+  orbit whose periastron falls outside. The refit matches OpenOrbit's row to 1e-8 (the same code), and every value here rests on Gaia's
+  own astrometry.
+
 ## What SignalSearchYoke should adopt or do (ranked)
 
 1. **Settle 4254464831022874240 now.** OpenOrbit's joint astrometry+RV fit makes it a primary BH candidate; our record says it is refuted. Compare our RV analysis (gaia-everyone.md row 244) with the paper's treatment of BH 28 (its README points to Sections 7–8 for the follow-up tests), and record which holds, as a dated correction.

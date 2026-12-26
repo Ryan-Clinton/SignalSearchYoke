@@ -33,7 +33,7 @@ became of it, so that a tool reviewed is not taken for a tool used.
 
 | Report | Recommendation | Where it stands |
 |---|---|---|
-| orbits | gaiamock's refits for every star whose orbit carries a claim (S21) | done for the named stars; a known-answer test on Gaia BH3 begun 26 Dec 2026 |
+| orbits | gaiamock's refits for every star whose orbit carries a claim (S21) | done for the named stars; a known-answer test on Gaia BH3, 26 Dec 2026 (`benchmarks/outside/orbits/bh3_check.py`, orbits.md B7): the refit gives P 4159 ± 101 d, e 0.727, a0 26.98 mas, i 110.5°, within 1σ of the published solution, every flag passing; a case with periastron inside DR4's span, so orbits whose periastron falls outside it are not tested |
 | orbits | OpenOrbit and GAMS against DR4 for the whole population | S25, proposed |
 | orbits | pyGaiafits and ESA's BH3 notebook not taken up as tools | as set aside above; pyGaiafits fits without velocities, and it is its pre-release reader and its stack that keep it out |
 | anomaly | PineForest, told the grades, as an order to look at stars in | built 26 Dec 2026 (`gaia_triage.py`): held out, PineForest 0.64 against a plain forest's 0.54, and 0.71 against 0.67 within cells of like brightness, depth and visits; amplitude alone, smallest first, scores 0.70 unmatched but 0.54 matched; first used on S19's 81 stars |
