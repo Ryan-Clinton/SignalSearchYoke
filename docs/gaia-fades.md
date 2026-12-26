@@ -1395,6 +1395,25 @@ long (48 to 933 days): 2080526417828081792 closest, Gaia faint 2.7 days after ZT
 mag; 3106347539359161344 only by a window of 933 days. The search adds a ground second opinion of slow fades here; for dips shorter than
 ten days its score keeps too few to tell anything by their absence.
 
+**The 12 that stand, looked at deeper: infrared shape, infrared change, TESS (26 December 2026).** Each star's light from optical to
+22 microns against a stellar model, NEOWISE's visits and unTimely's forced photometry against field stars and against the optical, and
+TESS from the images (record `fades/s19_12_deeper.json`, every route tried kept in it; read by a helper, the figures below checked
+against the record). 2031835816744481664, the most Tabby-like: an excess from J to 4.6 microns (Ks +0.5, W2 +1.1 against Gaia's
+21,000 K temperature); its AllWISE colours, and the young-star listings resting on them, are spoilt by a red star of G 12.3 15
+arcseconds away, so cool dust is not known; in unTimely the infrared fell 0.12 to 0.28 mag in 2016 and 2017 while the optical was
+still normal, and it fell before the optical's 2017 dimming, did not change through Gaia's 2019 to 2020 fade, and recovered by 2018;
+TESS (the star 40 per cent of its pixel's light) shows no dip deeper than 0.02 and a 0.365 day signal growing from 2021 to 2024.
+With HELIX's H-alpha emission (equivalent width 3.9 nm) and Vioque and others' classical Be probability of 0.49, it is most
+consistent with a classical Be star of about B1 to B2 at 4 kpc behind A_V of 2.7, its disc changing; a Herbig Be star with dust is the
+other reading. In five other hot stars (4311180733158901760, 1981234642336522368, 2235677816425568256, 2212543434643750784,
+2033660696809365888) the infrared brightened while the optical dimmed; clearest in 1981234642336522368, twice, W1 against ASAS-SN V
+with trends removed rho -0.92 over 9 visits, W2 0.26 to 0.34 brighter. Heated dust newly near the star and a Be disc building seen
+edge-on both fit, and a spectrum taken in a dimming would tell them apart. 256146077099229952 (TYC 3348-1993-1) has a large clean
+excess from H to 22 microns and a W1 that follows its slow optical trend: consistent with a young UX Ori-type disc star or a post-AGB
+pair in a disc. 1981411835509844480 has a warm excess and its infrared changed by itself, not as a screen would make it. The other four
+have no excess and a flat infrared; 2018380611879572480's excess is blending and its fade has interstellar dust's colour, and
+344756788629091200's dimming lies at ASAS-SN's saturation. None is checked by a spectrum; all of this is "consistent with".
+
 ## Orbits beside odd light: OpenOrbit's whole catalogue against the fade lists (26 December 2026)
 
 S25's first step, needing no archive: OpenOrbit v2.4 read whole (`gaia_open_orbits.py get`, 5,214,430,080 bytes, 4,141,690 orbits) and
