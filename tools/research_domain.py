@@ -64,6 +64,9 @@ TEST_BLOCKS = 20                                # 10 until 19 December 2026; 40 
 # Blocks of each class passed over, for a check on blocks that played no part in choosing the settings (the
 # controls were chosen after seeing results on the first TEST_BLOCKS): SSY_RESEARCH_SKIP=10 starts at the 11th.
 SKIP = int(os.environ.get("SSY_RESEARCH_SKIP", "0"))
+# For seed runs only: the clean blocks target after target, the radar band's left out, so a seed's first N blocks do not
+# move with the order the live cells use (see blocks()).
+SEED_BLOCKS = os.environ.get("SSY_RESEARCH_SEED_BLOCKS", "") == "fixed"
 RATE = 0.1
 GAP_DETECTOR, GAP_BASELINE = 0.5, 0.2
 # OP_S (seconds a worker may take over one order) changes no stored run, so it is not in the stage key: a stage
@@ -130,7 +133,12 @@ def blocks(cls):
     Each target's blocks are in plan order, and the targets take turns two blocks at a time (A A B B A A B B ...), so
     any first N stand for every target, and the even and the odd blocks (CONTROL_SPLIT "block") have each target
     alike. Until 19 December 2026 a class's blocks ran target after target, so the first 10 clean blocks were all
-    KIC 8462852."""
+    KIC 8462852.
+
+    With SSY_RESEARCH_SEED_BLOCKS=fixed (seed runs only) the blocks run target after target instead, and every block
+    in the radar band is left out. The seeds are positive and negative controls, compared from one engine to the next,
+    so their blocks must not depend on the interleave: on 25 December seed_flat_band lost its gap because the
+    interleave made HIP17147-078, in the radar band, its third block."""
     each = []
     for target, p in _plan("plan.json").items():
         if cls == "crowded" and target != CROWDED_TARGET:
@@ -142,6 +150,8 @@ def blocks(cls):
                 mine.append(str(folder))
         if mine:
             each.append(mine)
+    if SEED_BLOCKS:
+        return [b for mine in each for b in mine if not _in_radar(b)][SKIP:]
     out = []
     for at in range(0, max((len(m) for m in each), default=0), 2):
         for mine in each:

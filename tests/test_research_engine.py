@@ -356,6 +356,16 @@ class Domain(unittest.TestCase):
         self.assertEqual(got, ["KIC8462852-000", "KIC8462852-001", "HIP17147-000", "HIP17147-001", "KIC8462852-002",
                                "KIC8462852-003", "HIP17147-002", "KIC8462852-004"])
 
+    def test_seed_blocks_fixed(self):
+        """Seed runs take the blocks target after target and leave out the radar band's, whatever the interleave."""
+        plan = {"KIC8462852": {"blocks": {str(k): "clean" for k in range(3)}},
+                "HIP17147": {"blocks": {str(k): "clean" for k in range(3)}}}
+        with mock.patch.object(dom, "_plan", lambda name: plan), mock.patch.object(Path, "exists", lambda self: True), \
+                mock.patch.object(dom, "SEED_BLOCKS", True), \
+                mock.patch.object(dom, "_in_radar", lambda b: Path(b).name == "HIP17147-001"):
+            got = [Path(b).name for b in dom.blocks("clean")]
+        self.assertEqual(got, ["KIC8462852-000", "KIC8462852-001", "KIC8462852-002", "HIP17147-000", "HIP17147-002"])
+
     def test_measures_by_band(self):
         """Control runs over the threshold, counted apart in the radar band's blocks and the rest."""
         done = [{"block": "a", "controls": [1.0, 5.0, None, 9.0]}, {"block": "b", "controls": [6.0, 2.0, 3.0, 4.0]}]
