@@ -1,6 +1,6 @@
 """Where Gaia DR4 and OpenOrbit fit different periods to the same wobble, which do the star's velocities follow?
 
-    python tools/gaia_orbit_rv.py [dr4]
+    python tools/gaia_orbit_rv.py [dr4 | rejected]
 
 Reads APOGEE DR17's visit velocities (data/catalogues/apogee/allVisit-dr17-synspec_rev1.fits, a public table) and OpenOrbit
 (data/catalogues/openorbit/OpenOrbit_v2.4.fits), against the northern DR4 orbits (G < 14) that `gaia_orbit_light.py whole` compared.
@@ -173,14 +173,35 @@ def judge(rows, first, second, names):
     return tally
 
 
+def read(r):
+    """Row r with Gaia DR4's valid epoch velocities of its star added (_t, _v, _e), and their number and span."""
+    from gaia_velocity import velocities
+    try:
+        t, v, e = velocities(int(r["source_id"]))
+    except SystemExit:
+        t = v = e = np.array([])
+    except Exception as err:                       # a bulk file that did not answer: counted, not hidden
+        r["no answer"] = f"{type(err).__name__}: {err}"[:200]
+        t = v = e = np.array([])
+    r["_t"], r["_v"], r["_e"], r["visits"] = t, v, e, int(len(t))
+    r["span"] = float(np.ptp(t)) if len(t) else 0.0
+    return r
+
+
+def read_all(rows):
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(8) as pool:
+        for done, _ in enumerate(pool.map(read, rows), 1):
+            if done % 50 == 0:
+                print(f"{done} of {len(rows)} read", flush=True)
+
+
 def dr4():
     """The same test on Gaia DR4's own epoch velocities (its spectrometer, apart from its astrometry), read star by star from the bulk
     files with `gaia_velocity.velocities`. Only the valid passages count, with no floor added (Gaia's errors are already a few km/s).
     Independent only where DR4's orbit was fitted without the velocities (Orbital and its two variants); AstroSpectroSB1 orbits used
     them, so they are judged too but counted apart, as no check. The calibration draws 600 agreeing stars of the independent kinds
     (seed fixed) and sets each shared period against a decoy, as the APOGEE test does. Writes north/openorbit_vs_dr4_rv_gaia.json."""
-    from concurrent.futures import ThreadPoolExecutor
-    from gaia_velocity import velocities
     o = json.loads((NORTH / "openorbit_vs_dr4.json").read_text(encoding="utf-8"))
     differ = [dict(x) for x in o["differ"]]
     want, _, _, operiod, oerror, kinds = joined()
@@ -190,24 +211,7 @@ def dr4():
     agree = [{"source_id": str(int(want[j])), "DR4 kind": kinds[int(want[j])][0], "DR4 period": kinds[int(want[j])][1],
               "OpenOrbit period": float(operiod[j])} for j in agree]
 
-    def read(r):
-        try:
-            t, v, e = velocities(int(r["source_id"]))
-        except SystemExit:
-            t = v = e = np.array([])
-        except Exception as err:                       # a bulk file that did not answer: counted, not hidden
-            r["no answer"] = f"{type(err).__name__}: {err}"[:200]
-            t = v = e = np.array([])
-        r["_t"], r["_v"], r["_e"], r["visits"] = t, v, e, int(len(t))
-        r["span"] = float(np.ptp(t)) if len(t) else 0.0
-        return r
-
-    with ThreadPoolExecutor(8) as pool:
-        done = 0
-        for _ in pool.map(read, differ + agree):
-            done += 1
-            if done % 50 == 0:
-                print(f"{done} of {len(differ) + len(agree)} read", flush=True)
+    read_all(differ + agree)
     enough = lambda rows: [r for r in rows if r["visits"] >= MIN_VISITS]        # noqa: E731
     out = {"test": {"visits": MIN_VISITS, "orbit shown": SHOWN, "prefer": PREFER, "seed": SEED, "calibration stars": CALIBRATION},
            "read": {"differ": len(differ), "calibration": len(agree),
@@ -231,6 +235,54 @@ def dr4():
     (NORTH / "openorbit_vs_dr4_rv_gaia.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+def rejected():
+    """The DR4 orbits OpenOrbit does not bear out, against Gaia's epoch velocities. Fixed before the run: 600 northern DR4 orbits of the
+    independent kinds that OpenOrbit flags (flag_bits not 0) and 600 it does not hold, each drawn with the seed fixed; each DR4 period set
+    against a decoy (the period times a ratio drawn from the differing stars' ratios), with the test of `dr4`'s calibration. Their share
+    showing an orbit, and the shared period's share of the decided, beside the agreeing stars' in north/openorbit_vs_dr4_rv_gaia.json:
+    if OpenOrbit's rejections are mostly orbits that are not there, fewer show an orbit and the DR4 period wins less often. Writes
+    north/openorbit_rejected_rv_gaia.json."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from astropy.io import fits
+    from gaia_orbit_light import ASTROMETRIC
+    t = pa.concat_tables([pq.read_table(f, columns=["source_id", "solution_type", "period", "period_error"])
+                          for f in sorted((NORTH / "orbit").glob("*.parquet"))], promote_options="permissive").to_pydict()
+    rank = {k: n for n, k in enumerate(ASTROMETRIC)}
+    kinds = {}
+    for s, kind, p, e in zip(t["source_id"], t["solution_type"], t["period"], t["period_error"]):
+        if p is not None and kind in rank and (s not in kinds or rank[kind] < rank[kinds[s][0]]):
+            kinds[s] = (kind, p, e or 0.0)
+    want = np.array(sorted(s for s, k in kinds.items() if k[0] in INDEPENDENT), dtype=np.int64)
+    oo = fits.open(CATALOGUE, memmap=True)[1].data
+    sid = np.asarray(oo["source_id"])
+    at = np.searchsorted(sid, want)
+    there = (at < len(sid)) & (sid[np.minimum(at, len(sid) - 1)] == want)
+    flagged = np.zeros(len(want), bool)
+    flagged[there] = np.asarray(oo["flag_bits"])[at[there]] != 0
+    rng = np.random.default_rng(SEED)
+    groups = {"flagged by OpenOrbit": rng.permutation(want[flagged])[:CALIBRATION],
+              "not in OpenOrbit": rng.permutation(want[~there])[:CALIBRATION]}
+    print({"independent DR4 orbits": len(want), "flagged": int(flagged.sum()), "not in OpenOrbit": int((~there).sum())}, flush=True)
+    o = json.loads((NORTH / "openorbit_vs_dr4.json").read_text(encoding="utf-8"))
+    ratios = np.array([x["OpenOrbit period"] / x["DR4 period"] for x in o["differ"] if not x.get("harmonic")])
+    out = {"test": {"visits": MIN_VISITS, "orbit shown": SHOWN, "prefer": PREFER, "seed": SEED, "drawn": CALIBRATION},
+           "population": {"independent DR4 orbits": len(want), "flagged": int(flagged.sum()), "not in OpenOrbit": int((~there).sum())}}
+    for name, ids in groups.items():
+        rows = [{"source_id": str(int(s)), "DR4 kind": kinds[int(s)][0], "DR4 period": kinds[int(s)][1]} for s in ids]
+        read_all(rows)
+        rows = [r for r in rows if r["visits"] >= MIN_VISITS]
+        decoys = {r["source_id"]: r["DR4 period"] * float(rng.choice(ratios)) for r in rows}
+        tally = judge(rows, lambda r: r["DR4 period"], lambda r: decoys[r["source_id"]], {"first": "DR4 period", "second": "decoy"})
+        decided = tally.get("DR4 period", 0) + tally.get("decoy", 0)
+        out[name] = {"drawn": len(ids), "with enough passages": len(rows), "count": tally,
+                     "DR4 period wins of decided": (tally.get("DR4 period", 0) / decided) if decided else None,
+                     "show an orbit": (1 - tally.get("no orbit seen", 0) / len(rows)) if rows else None,
+                     "stars": [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]}
+        print(name, {k: v for k, v in out[name].items() if k != "stars"}, flush=True)
+    (NORTH / "openorbit_rejected_rv_gaia.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     import sys
-    dr4() if sys.argv[1:] == ["dr4"] else main()
+    {"dr4": dr4, "rejected": rejected}.get(sys.argv[1] if sys.argv[1:] else "", main)()
