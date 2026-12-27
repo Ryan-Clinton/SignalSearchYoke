@@ -379,13 +379,58 @@ DWARF_QUERY = ("SELECT TOP 50000 source_id, ra, dec, phot_g_mean_mag, phot_bp_me
                "AND phot_g_mean_mag + 5 * LOG10(parallax / 100) BETWEEN 3 AND 8")   # in the columns every copy holds, GAVO's DR3 lite too
 
 
+ZTF_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats"   # IRSA's ZTF DR24 light curves in HATS, read anonymously
+
+
+def hats_lights(stars):
+    """{source_id: read()'s dict} for [(source_id, ra, dec)], from ZTF DR24's light curves in HATS (lsdb), in one crossmatch: each ZTF
+    object (field, filter, detector) within 1.5 arcseconds, its catflags-0 measurements, objects of 15 or more kept, each taken from its own
+    median as read() does. The release's files carry no sharp, chi or limitmag, so gaia_rare.clean's smeared and hazy cuts are not made;
+    hmjd is heliocentric, within seconds of read()'s barycentric times."""
+    import lsdb
+    import pandas as pd
+    cat = lsdb.open_catalog(ZTF_HATS, storage_options={"anon": True})
+    left = lsdb.from_dataframe(pd.DataFrame([{"source_id": s, "ra": ra, "dec": dec} for s, ra, dec in stars]), ra_column="ra", dec_column="dec")
+    m = left.crossmatch(cat, radius_arcsec=1.5, n_neighbors=20, suffixes=("", "_z")).compute()
+    parts = {}
+    for sid, fid, lc in zip(m["source_id"], m["filterid_z"], m["lightcurve_z"]):
+        band = {1: "g", 2: "r"}.get(int(fid))
+        if band is None or lc is None or not len(lc):
+            continue
+        t, mag, err, flag = (np.asarray(lc[c], float) for c in ("hmjd", "mag", "magerr", "catflags"))
+        ok = (flag == 0) & np.isfinite(t + mag + err)
+        if ok.sum() < 15:
+            continue
+        parts.setdefault(str(sid), {}).setdefault(band, []).append((t[ok], mag[ok] - np.median(mag[ok]), err[ok]))
+    out = {}
+    for sid, bands in parts.items():
+        out[sid] = {}
+        for band in ("g", "r"):
+            got = bands.get(band, [])
+            if not got:
+                out[sid][band] = (np.empty(0), np.empty(0), np.empty(0))
+                continue
+            t, mag, err = (np.concatenate(x) for x in zip(*got))
+            k = np.argsort(t)
+            out[sid][band] = (t[k], mag[k], err[k])
+    return out
+
+
+def hats_one(job):
+    star, light = job
+    summary, found = dips(light, ())
+    summary["Gaia faint visits"] = 0
+    return star, summary, found, None
+
+
 def dwarfs():
     """The search the review left for fainter stars (S19): Tzanidakis and others looked for dippers among main-sequence stars fainter than
     the search's G 14. Fixed before any light is read: DWARF_PIXELS HEALPix level-5 pixels drawn at random (seed SEED), read by source_id range
     (a whole-sky scan timed out at the archive), and DWARFS stars drawn at random (the same seed) from those found there north of -5
     degrees, G 14 to 17, parallax over error above 5, RUWE under 1.4, BP-RP 0.5 to 2.2 and absolute G (from the parallax, not
     dereddened) 3 to 8, the main sequence of their sample; the draw is kept (gaia_overlap/dwarfs_sample.json) so a rerun reads the same
-    stars. Each is scored as the listed stars were (no Gaia faint visits). Tzanidakis and others' own 81 candidates (inputs/tz2025_dippers.csv)
+    stars. Each is scored as the listed stars were (no Gaia faint visits), its light read in one crossmatch from ZTF DR24's HATS files
+    (hats_lights; IRSA's per-star service took one to two minutes a star). Tzanidakis and others' own 81 candidates (inputs/tz2025_dippers.csv)
     are scored beside them as stars that must come back: the share of them passing both cuts (log10 S > 3, skewness > 0.6) is how much the
     reimplementation finds of what they found. A dwarf passing both is a star to look at, not a dipper: each goes through gaia_known and the
     usual checks after; kept dips on the same night as other stars' (SHARED_DAYS) are counted as the night's, as they did. Writes
@@ -416,16 +461,22 @@ def dwarfs():
         jobs += [(r["source_id"].strip(), float(r["ra"]), float(r["dec"]), None, None, "their candidate") for r in csv.DictReader(f)]
     which = {j[0]: j[5] for j in jobs}
     rows, found = {}, {}
+    print(f"reading {len(jobs)} stars' ZTF light from {ZTF_HATS}", flush=True)
+    lights = hats_lights([j[:3] for j in jobs])
+    print(f"{len(lights)} of {len(jobs)} have ZTF light there", flush=True)
+    for s in which:
+        if s not in lights:
+            rows[s], found[s] = {"r points": 0, "g points": 0, "enough": False, "no ZTF object within 1.5 arcsec": True}, []
     with ProcessPoolExecutor(4) as pool:
-        for k, (star, summary, got, _) in enumerate(pool.map(one, [j[:5] for j in jobs], chunksize=4), 1):
+        for k, (star, summary, got, _) in enumerate(pool.map(hats_one, list(lights.items()), chunksize=8), 1):
             rows[star], found[star] = summary, got
-            if k % 100 == 0:
-                print(f"{k} of {len(jobs)} read", flush=True)
+            if k % 500 == 0:
+                print(f"{k} of {len(lights)} scored", flush=True)
     peaks = [(s, d["peak"]) for s, got in found.items() for d in got if d["kept"]]
     for s, got in found.items():
         for d in got:
             d["other stars peaking within 0.5 d"] = len({o for o, t in peaks if o != s and abs(t - d["peak"]) <= SHARED_DAYS})
-    out = {"method": "as fades/ztf_dips.json, on the stars dwarfs() draws", "query": sample["query"], "route": sample["route"], "sets": {}}
+    out = {"method": "as fades/ztf_dips.json, on the stars dwarfs() draws, their light from ZTF DR24 in HATS (hats_lights: no smeared or hazy cut)", "query": sample["query"], "route": sample["route"], "sets": {}}
     for w in ("dwarf", "their candidate"):
         mine = [s for s in rows if which[s] == w]
         ok = [s for s in mine if rows[s].get("enough")]
