@@ -221,4 +221,10 @@ BRIEF_GOOD = """Not the project's rule again with other numbers: it has been tun
 on scans it had not seen. Something about what interference in one beam is (a receiver chain's own families of lines,
 how a machine's faults recur, what the other beams show below the noise, what a line's shape over time says) or about
 what a sky signal must look like across 13 beams, with a reason it might hold. Odd ideas are wanted if they can be
-tested here."""
+tested here.
+
+One gap is known. Checked on one development block with 15 of the project's plants, the project's rule found none of
+the five "five in a row" signals at strength 300, though it found all the others: its family rule ties lines from one
+source together as one fault and throws them all away. At strength 30 it also missed the signal sent half the time and
+the one at a beam's edge. A rule that keeps a sky source's several lines while still throwing away a receiver's families
+is one thing to aim at."""
