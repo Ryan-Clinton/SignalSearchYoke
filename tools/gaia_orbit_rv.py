@@ -1,6 +1,6 @@
 """Where Gaia DR4 and OpenOrbit fit different periods to the same wobble, which do the star's velocities follow?
 
-    python tools/gaia_orbit_rv.py
+    python tools/gaia_orbit_rv.py [dr4]
 
 Reads APOGEE DR17's visit velocities (data/catalogues/apogee/allVisit-dr17-synspec_rev1.fits, a public table) and OpenOrbit
 (data/catalogues/openorbit/OpenOrbit_v2.4.fits), against the northern DR4 orbits (G < 14) that `gaia_orbit_light.py whole` compared.
@@ -74,13 +74,12 @@ def visits():
     return ra[ok], dec[ok], jd[ok] - 2400000.5, vel[ok], np.sqrt(err[ok] ** 2 + FLOOR ** 2)
 
 
-def main():
+def joined():
+    """The DR4 orbits (northern, G < 14) with a sound OpenOrbit orbit: ids, OpenOrbit's places, periods and errors, and DR4's {id: (kind, period, error)}."""
     import pyarrow as pa
     import pyarrow.parquet as pq
-    import astropy.units as u
-    from astropy.coordinates import SkyCoord, match_coordinates_sky
     from astropy.io import fits
-    from gaia_orbit_light import AGREE, ASTROMETRIC, harmonic
+    from gaia_orbit_light import ASTROMETRIC
     t = pa.concat_tables([pq.read_table(f, columns=["source_id", "solution_type", "period", "period_error"])
                           for f in sorted((NORTH / "orbit").glob("*.parquet"))], promote_options="permissive").to_pydict()
     rank = {k: n for n, k in enumerate(ASTROMETRIC)}
@@ -99,7 +98,18 @@ def main():
     ora, odec = np.asarray(oo["ra"], float)[at], np.asarray(oo["dec"], float)[at]
     operiod, oerror = np.asarray(oo["period_days"], float)[at], np.asarray(oo["sigma_period_days"], float)[at]
     print(f"{len(want)} DR4 orbits with a sound OpenOrbit orbit", flush=True)
+    return want, ora, odec, operiod, oerror, dr4
 
+
+def group_of(p, e, q, eq):
+    from gaia_orbit_light import AGREE, harmonic
+    return "agree" if abs(p - q) <= max(AGREE * (e ** 2 + eq ** 2) ** 0.5, 0.02 * p) else ("differ, harmonic" if harmonic(p / q) else "differ")
+
+
+def main():
+    import astropy.units as u
+    from astropy.coordinates import SkyCoord, match_coordinates_sky
+    want, ora, odec, operiod, oerror, dr4 = joined()
     vra, vdec, vt, vv, ve = visits()
     print(f"{len(vra)} good APOGEE visits", flush=True)
     stars = SkyCoord(ora * u.deg, odec * u.deg)
@@ -117,8 +127,7 @@ def main():
         s = int(want[j])
         kind, p, e = dr4[s]
         q, eq = float(operiod[j]), float(oerror[j])
-        group = "agree" if abs(p - q) <= max(AGREE * (e ** 2 + eq ** 2) ** 0.5, 0.02 * p) else \
-            ("differ, harmonic" if harmonic(p / q) else "differ")
+        group = group_of(p, e, q, eq)
         idx = np.array(idx)
         rows[group].append({"source_id": str(s), "DR4 kind": kind, "DR4 period": p, "OpenOrbit period": q, "visits": len(idx),
                             "span": float(np.ptp(vt[idx])), "_t": vt[idx], "_v": vv[idx], "_e": ve[idx]})
@@ -149,5 +158,79 @@ def main():
     (NORTH / "openorbit_vs_dr4_rv.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+CALIBRATION = 600       # agreeing stars drawn for the calibration of the `dr4` mode
+INDEPENDENT = ("Orbital", "OrbitalAlternative", "OrbitalPoorlyConstrained")   # DR4 kinds fitted without the velocities
+
+
+def judge(rows, first, second, names):
+    """Each row's verdict between periods first(row) and second(row), named by names; the tally."""
+    tally = {}
+    for r in rows:
+        word, c0, c1, c2 = verdict(r["_t"], r["_v"], r["_e"], first(r), second(r))
+        r["velocities prefer"] = names.get(word, word)
+        r["chi2 constant, first, second"] = [round(c0, 1), round(c1, 1), round(c2, 1)]
+        tally[r["velocities prefer"]] = tally.get(r["velocities prefer"], 0) + 1
+    return tally
+
+
+def dr4():
+    """The same test on Gaia DR4's own epoch velocities (its spectrometer, apart from its astrometry), read star by star from the bulk
+    files with `gaia_velocity.velocities`. Only the valid passages count, with no floor added (Gaia's errors are already a few km/s).
+    Independent only where DR4's orbit was fitted without the velocities (Orbital and its two variants); AstroSpectroSB1 orbits used
+    them, so they are judged too but counted apart, as no check. The calibration draws 600 agreeing stars of the independent kinds
+    (seed fixed) and sets each shared period against a decoy, as the APOGEE test does. Writes north/openorbit_vs_dr4_rv_gaia.json."""
+    from concurrent.futures import ThreadPoolExecutor
+    from gaia_velocity import velocities
+    o = json.loads((NORTH / "openorbit_vs_dr4.json").read_text(encoding="utf-8"))
+    differ = [dict(x) for x in o["differ"]]
+    want, _, _, operiod, oerror, kinds = joined()
+    rng = np.random.default_rng(SEED)
+    agree = [j for j in rng.permutation(len(want)) if kinds[int(want[j])][0] in INDEPENDENT
+             and group_of(kinds[int(want[j])][1], kinds[int(want[j])][2], float(operiod[j]), float(oerror[j])) == "agree"][:CALIBRATION]
+    agree = [{"source_id": str(int(want[j])), "DR4 kind": kinds[int(want[j])][0], "DR4 period": kinds[int(want[j])][1],
+              "OpenOrbit period": float(operiod[j])} for j in agree]
+
+    def read(r):
+        try:
+            t, v, e = velocities(int(r["source_id"]))
+        except SystemExit:
+            t = v = e = np.array([])
+        except Exception as err:                       # a bulk file that did not answer: counted, not hidden
+            r["no answer"] = f"{type(err).__name__}: {err}"[:200]
+            t = v = e = np.array([])
+        r["_t"], r["_v"], r["_e"], r["visits"] = t, v, e, int(len(t))
+        r["span"] = float(np.ptp(t)) if len(t) else 0.0
+        return r
+
+    with ThreadPoolExecutor(8) as pool:
+        done = 0
+        for _ in pool.map(read, differ + agree):
+            done += 1
+            if done % 50 == 0:
+                print(f"{done} of {len(differ) + len(agree)} read", flush=True)
+    enough = lambda rows: [r for r in rows if r["visits"] >= MIN_VISITS]        # noqa: E731
+    out = {"test": {"visits": MIN_VISITS, "orbit shown": SHOWN, "prefer": PREFER, "seed": SEED, "calibration stars": CALIBRATION},
+           "read": {"differ": len(differ), "calibration": len(agree),
+                    "no answer": sum("no answer" in r for r in differ + agree),
+                    "with enough passages": {"differ": len(enough(differ)), "calibration": len(enough(agree))}}}
+    names = {"first": "DR4", "second": "OpenOrbit"}
+    for label, keep in (("differ, independent", lambda r: r["DR4 kind"] in INDEPENDENT and not r.get("harmonic")),
+                        ("differ, harmonic, independent", lambda r: r["DR4 kind"] in INDEPENDENT and r.get("harmonic")),
+                        ("differ, AstroSpectroSB1 (no check)", lambda r: r["DR4 kind"] not in INDEPENDENT)):
+        rows = [r for r in enough(differ) if keep(r)]
+        tally = judge(rows, lambda r: r["DR4 period"], lambda r: r["OpenOrbit period"], names)
+        out[label] = {"count": tally, "stars": [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]}
+        print(label, tally, flush=True)
+    ratios = np.array([r["OpenOrbit period"] / r["DR4 period"] for r in differ if not r.get("harmonic")])
+    cal_rows = enough(agree)
+    decoys = {r["source_id"]: r["DR4 period"] * float(rng.choice(ratios)) for r in cal_rows}
+    cal = judge(cal_rows, lambda r: r["DR4 period"], lambda r: decoys[r["source_id"]], {"first": "shared period", "second": "decoy"})
+    decided = cal.get("shared period", 0) + cal.get("decoy", 0)
+    out["calibration"] = {"count": cal, "shared period wins of decided": (cal.get("shared period", 0) / decided) if decided else None}
+    print("calibration", out["calibration"], flush=True)
+    (NORTH / "openorbit_vs_dr4_rv_gaia.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    dr4() if sys.argv[1:] == ["dr4"] else main()
