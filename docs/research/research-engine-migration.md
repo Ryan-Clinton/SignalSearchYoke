@@ -1341,3 +1341,57 @@ peaks were also taken with its own 8-channel bins: the mean per-spectrum peak ov
 the places rises and falls with a band in the middle of the block (correlation 0.5 to 0.9 across the 16 spectra):
 the whole receiver's gain drifting. Nothing follows the cadence, so neither is a lead. The checks are
 tools/research_lead_onoff.py (power, slope, gain drift) and tools/research_lead_peaks.py (narrow peaks by look).
+
+### The 40-block re-runs under the block split, and the cells since (27 December 2026)
+
+**The eight gaps that started at 4.8, and x0040, on 40 blocks a class** (the block split, the stars interleaved, no
+model; data/explore_common_retest, its register's last 40-block record for each). x0002, x0004, x0025, x0021 and
+x0005 ran on the pin; x0032, x0033, x0036 and x0040 on 454d1e3. The share is the detector's at the gap's lowest
+strength, with the baseline's in brackets. The radar column counts calibration and held-out control runs over the
+threshold in the 6 radar-band blocks (24 runs) and in the other 34 (136 runs).
+
+| | Threshold | Clean gap | Share at its lowest | Held-out clean runs over | Over: radar / other | Crowded gap (threshold, held-out over) | Stands as |
+|---|---|---|---|---|---|---|---|
+| x0002 | 60.30 | none | 19: 25% (0%) | 0 of 20 | 5 / 9 | not run | no gap; search dropped (19 Dec) |
+| x0004 | 29.02 | 75 to 300 | 100% (0%) | 1 of 20 | 6 / 6 | 300 (252.49, 1 of 15) | gap; independent agrees at 75 to 300; 22 leads, all in known bands |
+| x0025 | 60.55 | none | 4.8: 31% (0.8%) | 1 of 20 | 11 / 2 | not run | no gap; test and search dropped (20 Dec) |
+| x0021 | 2.05 | 19 | 100% (0%) | 0 of 20 | 5 / 8 | 19 to 300 (7.30, 3 of 15) | gap at 19 only (at 75 and 300 the baseline finds 100% too) |
+| x0005 | 1.45 | 19 to 300 | 99% (0%) | 3 of 20 | 5 / 10 | 19 to 300 (2.29, 3 of 15) | gap |
+| x0032 | 11.94 | 19 to 300 | 75% (0%) | 3 of 20 | 5 / 11 | 75 to 300 (8.19, 2 of 15) | gap, independent agrees at 19 to 300; not searched |
+| x0033 | 8.24 | 19 to 300 | 82.5% (0%) | 4 of 20 | 2 / 17 | 75 to 300 (31.19, 0 of 15) | gap, independent agrees at 19 to 300; not searched |
+| x0036 | 5.91 | 75 to 300 | 67.5% (0%) | 1 of 20 | 9 / 3 | 300 (3.03, 1 of 15) | gap, independent agrees at 75 to 300; not searched |
+| x0040 | 1.80 | 19 | 98% (6%) | 3 of 20 | 2 / 15 | 19 to 300 (3.32, 2 of 15) | gap at 19 only (at 75 and 300 the baseline finds 40%); independent agrees |
+
+Every false rate is "insufficient": 20 held-out runs cannot show 10% (30 are needed). None of the seven gaps besides
+x0002 and x0025 is lost at 40 blocks. x0021's and x0005's 40-block records here have no independent version, but
+pass2 has one for each that agrees (x0021 on 25 December, x0005 on 21 December). x0004's gap dropped from 4.8 to 75,
+as on 19 December, and x0036's from 4.8 to 75. By the rule of 20 December no pass2 step is dropped, since all of these
+gaps hold.
+
+**The live cells since 19 December** (data/explore_common_pass2):
+
+| | Engine | Clean gap (20 blocks) | Result |
+|---|---|---|---|
+| x0041 spur forest (live19-x0041-test) | 454d1e3 | none | no gap |
+| x0042 spore rain (live19-x0042-test, then its independent version and search) | 454d1e3, 2371600 | 19 | gap at 19; independent agrees; 12 leads, all in known bands |
+| x0021 key-reuse hopper (live13b-x0021-search) | 64e0975 | 19 | gap at 19; independent agrees; 200 leads, all in GNSS L5/E5 |
+| x0043 hidden sparsity ladder (live18-cell) | 454d1e3 | none | no gap |
+| x0044 bunched band | 454d1e3 | 19, 75 | independent agrees; 23 leads, all in known bands |
+| x0045 periodic power modulation | 454d1e3 | 75, 300 | independent agrees; 9 leads, all in known bands |
+| x0046 picket-fence comb | 454d1e3 | 19, 75 | independent agrees; 11 leads, all in known bands |
+| x0047 mirror-symmetric band | 454d1e3 | 19 | independent agrees; its search failed (detect over its 120 s on a search block) |
+| x0048 frozen spectral fingerprint | 454d1e3 | 19 to 300 | independent agrees; 14 leads, all in known bands |
+| x0049 shuffled-page carousel (live20-cell) | 2371600 | 19 to 300 | independent agrees; 15 leads, all in known bands |
+| x0050 visual-cryptography shares | 2371600 | 19 | independent agrees; 11 leads, all in known bands |
+| x0051 quiet-band fluctuation deficit | 2371600 | 4.8 to 300 | independent agrees; 9 leads, all in known bands |
+| x0052 palindromic flash pairs | 2371600 | 19 | awaiting its independent version: live20-cell was stopped by the weekly stop (27 Dec, 13:45 UTC) |
+
+No lead from these cells lies outside the bands research_lead_bands.py lists, so none is followed up.
+
+**The seeds on v0.1.1 (23 to 25 December).** Both worktrees took common's v0.1.1 (the pin at a47876d, main at
+2371600) and the four seeds ran on each (data/explore_common_v011_pin and _main). The two engines agree on every seed
+in everything but cost. Against the seed runs of 14 December (explore_common_move_pin and _main), seed_edge_tone fails
+the same way, seed_noise_only and seed_textbook_tone are still "no gap", but seed_flat_band goes from a gap at 19 to 300
+to no gap. That is the settings change of 19 December, not v0.1.1: with the stars interleaved, a seed's third block is
+HIP17147-078, in the radar band, where it was KIC8462852-039. Its control runs set the threshold at 592.69 (15.99
+before), and at that threshold the detector finds a third of the plants at 300 and none below.
