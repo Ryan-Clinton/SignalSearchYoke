@@ -516,3 +516,21 @@ scan-angle test passed).
 Some are among the strongest astrometric signals here (5846023026176434176 at 147 errors, 2695544118037203328 at 86, which gaia-periods
 1.0 lists for its TESS period, and 5828427167959562752 at 61, the triple of S6), so DR4 setting them aside is itself to be understood
 before either catalogue's orbit is used: a refit by the same pipeline would only give OpenOrbit's answer back.
+
+### The orbits near the north ecliptic pole at 89 to 100 days, against Gaia's velocities (S21, 27 December 2026)
+
+`tools/gaia_orbit_rv.py pole`, fixed before any velocity was read for it (f28b0a8); record `north/pole_pile_rv_gaia.json`. These are the northern DR4 orbits of the kinds fitted without the velocities, for stars of G < 14 with 6 velocity passages or more. Each DR4 period is set against a decoy, as in the `dr4` test.
+
+- **The pile** (ecliptic latitude 60 degrees or more, 89 to 100 days): 401 read, and 47 per cent show an orbit (190).
+- **The same periods low in the sky** (latitude under 30): 65 per cent (387 of 596).
+- **Other periods (70 to 89 and 100 to 125 days) at the same latitude**: 71 per cent (422 of 598).
+
+The pile is lower than both (Fisher's exact test p 5 x 10^-8 and 2 x 10^-13), so by the rule fixed first the verdict is **mostly not orbits**. Read plainly, the word overstates it. If the controls' share is what real orbits give, about a third of the pile's orbits (27 to 33 per cent) are orbits the velocities do not show. Where an orbit is shown, the DR4 period beats the decoy as often in the pile as in the controls (94 against 95 per cent).
+
+The shortfall is not even across the pile. From 90 to 93 days, 63 of 184 show an orbit (34 per cent); from 93 to 102 days, 103 of 175 (59 per cent). OpenOrbit, which refits the same astrometry and so is no independent check, holds 25 per cent of the pile, against 48 per cent of the low-latitude group and 83 per cent of the other periods.
+
+The counts by period do not show a pile at 98 to 100 days for these stars of G < 14. At latitude 60 or more they show a hole at 94 to 97 days: 29 orbits, against 129 to 188 in each 3-day bin from 88 to 130 days. Low in the sky the dip is at 91 to 94 days (217, against 265 to 430). So the earlier description, a pile at 98 to 100 days with almost none at 93 to 97 (above), holds for the hole and not for a pile at this magnitude.
+
+The groups were not matched in brightness, so the shares are comparisons, not measures of how many orbits are false. Of the named stars on it:
+- **2228172687493835392**: the velocities show the orbit at DR4's 97.77 days (chi-square 89 against 672 for a constant, and 474 at the decoy), as found above (20 December 2026).
+- **1635836292952239104 and 2254761318192990592**: no orbit seen, as before.
