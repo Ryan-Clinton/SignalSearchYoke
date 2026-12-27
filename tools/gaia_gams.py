@@ -4,12 +4,15 @@
 
 GAMS (arXiv:2612.15890; TAP at tap.gams-triage.org) copies each DR4 astrometric orbit and weighs it: from the orbit's size, the parallax and
 the primary's mass, the astrometric mass-ratio function, and from it P_MS, the chance the orbit lies below the limit a main-sequence
-companion can reach, and P_TR, below the limit a pair of main-sequence stars (an inner binary) can reach. An orbit below the main-sequence
-limit has a companion too faint for its mass: a dark companion or a triple. GAMS refits nothing: its periods are DR4's, so this is not a
+companion can reach, and P_TR, below the limit a pair of main-sequence stars (an inner binary) can reach (Shahaf et al. 2023). An orbit
+below the main-sequence limit is ordinary, a luminous companion explaining it; one above it has a companion too faint for its mass, a
+triple's inner pair or a dark body, and one above the triple limit too, a dark body (a white dwarf, neutron star or black hole). GAMS refits nothing: its periods are DR4's, so this is not a
 check of DR4's periods (that is OpenOrbit's, `gaia_orbit_light.py whole`). Fixed before it was run:
 
 - A GAMS candidate: status ok (its mass and flags sound), the three DR3 cuts of Halbwachs et al. passed (q_dr3_all), no fit warning, and
-  P_MS at least SURE ("below the main-sequence limit"); among those, P_TR at least SURE is "below the triple limit too".
+  P_MS at most 1 - SURE ("above the main-sequence limit"); among those, P_TR at most 1 - SURE is "above the triple limit too".
+- Corrected after the first run, before this one: the rule was first written the wrong way round (P_MS at least SURE, "below"), which
+  the first run showed by calling 34 per cent of every northern GAMS row a candidate; that record is kept as gams_before_direction_fix.json.
 - Our stars: every graded star (fades/confidence.json) with a GAMS row, each with its level; the candidates among them listed, each with
   its period, mass, q_min and colour excess. A graded star that is a GAMS candidate is a question (a dark body beside odd light), not a
   finding: a wrong DR4 orbit makes a false candidate, so each is set against OpenOrbit (north/openorbit_vs_dr4.json's disputes).
@@ -33,7 +36,7 @@ COLUMNS = ("source_id, nss_solution_type, period, significance, m1, q_min, p_ms,
            "ce_corr_2gyr, ce_2gyr_error, phot_g_mean_mag, dec")
 SURE = 0.9
 KINDS = ("Orbital", "OrbitalPoorlyConstrained", "AstroSpectroSB1", "OrbitalAlternative")
-RULE = f"status = 'ok' AND q_dr3_all = 'true' AND q_flags_no_fit_warning = 'true' AND p_ms >= {SURE}"
+RULE = f"status = 'ok' AND q_dr3_all = 'true' AND q_flags_no_fit_warning = 'true' AND p_ms <= {1 - SURE:.2f}"
 
 
 def ask(query):
@@ -62,13 +65,13 @@ def number(v):
 
 
 def candidate(x):
-    """'below the triple limit too' | 'below the main-sequence limit' | None, by the rule fixed above."""
+    """'above the triple limit too' | 'above the main-sequence limit' | None, by the rule fixed above."""
     if x.get("status") != "ok" or not yes(x.get("q_dr3_all")) or not yes(x.get("q_flags_no_fit_warning")):
         return None
     p_ms, p_tr = number(x.get("p_ms")), number(x.get("p_tr"))
-    if p_ms is None or p_ms < SURE:
+    if p_ms is None or p_ms > 1 - SURE:
         return None
-    return "below the triple limit too" if p_tr is not None and p_tr >= SURE else "below the main-sequence limit"
+    return "above the triple limit too" if p_tr is not None and p_tr <= 1 - SURE else "above the main-sequence limit"
 
 
 def main():
@@ -108,7 +111,7 @@ def main():
            "chance of so many candidates among the disputed": float(f"{chance:.3g}"),
            "verdict": ("GAMS's candidates gather on the disputed orbits" if chance <= 0.001 and n and k / n > share else
                        "no more GAMS candidates on the disputed orbits than elsewhere"),
-           "our candidates": dict(sorted(listed.items(), key=lambda kv: -(kv[1]["p_tr"] or 0))),
+           "our candidates": dict(sorted(listed.items(), key=lambda kv: (kv[1]["p_tr"] if kv[1]["p_tr"] is not None else 1))),
            "disputed candidates": {s: {"kind": x["nss_solution_type"], "DR4 period": disputed[s]["DR4 period"],
                                        "OpenOrbit period": disputed[s]["OpenOrbit period"], "p_ms": number(x["p_ms"]),
                                        "p_tr": number(x["p_tr"]), "candidate": candidate(x)}
