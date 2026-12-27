@@ -1,0 +1,110 @@
+"""Each explained star's other fades, graded one by one (S17): an eclipse explained must not retire an extra dip of the same star.
+
+    python tools/gaia_behaviours.py          data/analysis/gaia_overlap/fades/behaviours.json
+
+A star is explained (fades/confidence.json) by a period timed from one of its fades (fades/periods.json, "fade"), and the grade speaks for that
+fade only. Gaia often saw the same star faint at other times. Fixed before it was run:
+
+- The stars: every graded star whose level rests on a period (repeating, one survey, orbit, and the three kinds of eclipses in TESS) with that
+  period, the half width of its eclipse used in the grading and its curve kept (fades/curves).
+- Its fades: its sound G visits faint by the search's own bar (`gaia_guard.sound_visits`, as `gaia_ztf_dips.py` reads them), those within
+  JOIN days of each other taken as one fade at their mean time, its depth the faintest visit's. The fade within JOIN days of the grading's
+  fade is the explained one.
+- Each other fade: in an eclipse when it falls within the half width of a time the period foretells from the explained fade; at half
+  phase when within it of halfway between two (a second eclipse, if the orbit is near round, or the period's double); otherwise outside.
+- The control: a random time falls in an eclipse with chance 2 x half width / period (at half phase, the same). Summed over every other
+  fade, the count expected by chance; more in eclipse than that says the periods hold beyond the fade they were timed from.
+- A star with a fade outside both is one whose explanation does not cover all it did: it is listed, each such fade with its date and
+  depth, as a behaviour still to explain, not as a discovery. A period's error over years can move an eclipse: the cycles from the explained
+  fade are given, and a fade outside only where the period is long against Gaia's span is read with that in mind.
+"""
+import json
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+FADES = ROOT / "data" / "analysis" / "gaia_overlap" / "fades"
+JOIN = 1.0              # days within which faint visits are one fade
+EXPLAINED = ("repeating", "one survey", "orbit", "eclipses in TESS", "eclipses in TESS, period fitted with the fade",
+             "eclipses in TESS, timed by Gaia's own")
+
+
+def fades_of(day, faint, g):
+    """[(mean day, depth)] of the faint visits, those within JOIN days of each other as one fade."""
+    k = np.flatnonzero(faint)
+    if not len(k):
+        return []
+    k = k[np.argsort(day[k])]
+    groups = np.split(k, np.flatnonzero(np.diff(day[k]) > JOIN) + 1)
+    return [(float(day[gr].mean()), float(g[gr].max())) for gr in groups]
+
+
+def where(t, t0, period, half):
+    """('in an eclipse' | 'at half phase' | 'outside', days from the nearest foretold eclipse, cycles from t0)."""
+    cycles = (t - t0) / period
+    off = abs(cycles - round(cycles)) * period
+    mid = abs(cycles - 0.5 - round(cycles - 0.5)) * period
+    word = "in an eclipse" if off <= half else "at half phase" if mid <= half else "outside"
+    return word, round(off, 3), int(round(cycles))
+
+
+def main():
+    import pyarrow.parquet as pq
+    from gaia_fades import COLUMNS, GAIA_MJD
+    from gaia_guard import sound_visits
+    grades = json.loads((FADES / "confidence.json").read_text(encoding="utf-8"))
+    periods = json.loads((FADES / "periods.json").read_text(encoding="utf-8"))
+    typical = {x["source_id"]: x["typical"] for x in json.loads((FADES / "list.json").read_text(encoding="utf-8"))["stars"]}
+    stars, expected, counts = {}, {"in an eclipse": 0.0, "at half phase": 0.0}, {"in an eclipse": 0, "at half phase": 0, "outside": 0}
+    skipped = {}
+    for s, v in grades.items():
+        if v["level"] not in EXPLAINED or not v.get("period"):
+            continue
+        curve = FADES / "curves" / f"{s}.parquet"
+        if s not in periods or not periods[s].get("fade") or not v.get("half width") or not curve.exists() or s not in typical:
+            skipped[s] = v["level"]
+            continue
+        period, half = float(v["period"]), float(v["half width"])
+        t0 = float(np.mean(periods[s]["fade"]["mjd"]))
+        day, faint = sound_visits(curve, typical[s])
+        if not len(day):
+            skipped[s] = v["level"]
+            continue
+        t = pq.read_table(curve)
+        days_all = t[COLUMNS[0]].to_numpy(zero_copy_only=False).astype(float) + GAIA_MJD
+        g_all = t[COLUMNS[1]].to_numpy(zero_copy_only=False).astype(float)
+        ok = np.isfinite(days_all + g_all)
+        order = np.argsort(days_all[ok])
+        days_all, g_all = days_all[ok][order], g_all[ok][order]
+        near = np.clip(np.searchsorted(days_all, day), 1, len(days_all) - 1)
+        near = np.where(np.abs(days_all[near - 1] - day) < np.abs(days_all[near] - day), near - 1, near)
+        g = g_all[near] - np.median(g_all[near])         # each kept visit's G less the median of the kept visits
+        found = fades_of(day, faint, g)
+        others = []
+        for at, depth in found:
+            if abs(at - t0) <= JOIN:
+                continue
+            word, off, cycles = where(at, t0, period, half)
+            counts[word] += 1
+            chance = min(1.0, 2 * half / period)
+            expected["in an eclipse"] += chance
+            expected["at half phase"] += chance
+            others.append({"day": round(at, 3), "depth": round(depth, 3), "where": word, "days from an eclipse": off, "cycles": cycles})
+        stars[s] = {"level": v["level"], "period": period, "half width": half, "explained fade": round(t0, 3), "fades": len(found),
+                    "other fades": others, "outside": sum(o["where"] == "outside" for o in others)}
+    left = {s: x for s, x in stars.items() if x["outside"]}
+    out = {"rule": "tools/gaia_behaviours.py", "stars": len(stars), "skipped (no period fade, half width, curve or visits)": len(skipped),
+           "with other fades": sum(bool(x["other fades"]) for x in stars.values()),
+           "other fades": counts, "expected by chance": {k: round(v, 1) for k, v in expected.items()},
+           "stars with a fade outside its eclipses": len(left),
+           "by level": {lv: {"stars": sum(x["level"] == lv for x in stars.values()), "with a fade outside": sum(x["level"] == lv for x in left.values())}
+                        for lv in EXPLAINED},
+           "outside": dict(sorted(left.items(), key=lambda kv: -max(o["depth"] for o in kv[1]["other fades"] if o["where"] == "outside"))),
+           "all": stars, "skipped": skipped}
+    (FADES / "behaviours.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({k: out[k] for k in list(out)[:9]}, indent=1))
+
+
+if __name__ == "__main__":
+    main()
