@@ -1395,3 +1395,10 @@ the same way, seed_noise_only and seed_textbook_tone are still "no gap", but see
 to no gap. That is the settings change of 19 December, not v0.1.1: with the stars interleaved, a seed's third block is
 HIP17147-078, in the radar band, where it was KIC8462852-039. Its control runs set the threshold at 592.69 (15.99
 before), and at that threshold the detector finds a third of the plants at 300 and none below.
+
+**The seeds' blocks fixed (27 December).** The seeds are the comparison's positive and negative controls, so their
+blocks must not move with the order the live cells use. With `SSY_RESEARCH_SEED_BLOCKS=fixed`, set only for seed
+runs, the domain lists a class's blocks target after target and leaves out every block in the radar band (c1c2c02).
+The first three clean blocks are then KIC8462852-017, -032 and -039, those of the 14 December seed runs, and the
+crowded class (HIP17147 alone) is unchanged. Every later seed comparison runs with it, the next one included; the
+domain file is not in any stage key, so no stored stage moves.
