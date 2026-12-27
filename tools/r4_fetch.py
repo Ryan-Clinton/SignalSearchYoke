@@ -47,20 +47,28 @@ def development_scans(mhz):
 def plan(cls, many):
     """[(target, scan, day, block, {beam: {url, bytes, etag}})]: `many` scans of the class, each on a different day in a
     random order fixed by the class's name, the first of each day's scans whose beams recorded together, and a block
-    drawn from all of its band."""
+    drawn from all of its band. When every day has given one and `many` asks for more, the days give a second scan in
+    the same order, the next in each day's order whose beams recorded together (docs/research/r4-domain-plan.md:
+    development may fetch any unread scan of a development day). The first round is the same whatever `many` is."""
     scans = development_scans(CLASSES[cls])
     days = multibeam.draw(scans, 10_000, seed_of(f"r4-dev-{cls}"))
     rng = np.random.default_rng(seed_of(f"r4-dev-blocks-{cls}"))
     days = [days[i] for i in rng.permutation(len(days))]     # draw() gives every day in date order
-    out = []
-    for choices in days:
-        got = multibeam.first_together([(*k, *scans[k]) for k in choices])
-        if got:
-            target, scan, day, blocks, files = got
-            out.append((target, scan, day, int(rng.integers(0, blocks)), files))
-            print(f"  {cls}: {len(out)} of {many} scans drawn (headers read)", flush=True)
-        if len(out) == many:
-            break
+    out, used = [], {}
+    for round_ in (1, 2):
+        for at, choices in enumerate(days):
+            if round_ == 2:
+                if at not in used:
+                    continue
+                choices = choices[choices.index(used[at]) + 1:]
+            got = multibeam.first_together([(*k, *scans[k]) for k in choices])
+            if got:
+                target, scan, day, blocks, files = got
+                used[at] = (target, scan)
+                out.append((target, scan, day, int(rng.integers(0, blocks)), files))
+                print(f"  {cls}: {len(out)} of {many} scans drawn (headers read, round {round_})", flush=True)
+            if len(out) == many:
+                return out
     return out
 
 

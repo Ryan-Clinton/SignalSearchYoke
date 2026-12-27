@@ -53,6 +53,7 @@ PROPOSERS = tuple(m.strip() for m in os.environ.get(
 
 STRENGTHS = (10.0, 15.0, 20.0, 30.0, 100.0, 300.0)
 TEST_BLOCKS = 20
+SPECTRA = 19                                    # a whole scan's spectra, in every block used
 RATE = 0.1
 GAP_DETECTOR, GAP_BASELINE = 0.5, 0.2
 CALL_S, MEM_GB = 600, 8
@@ -86,9 +87,10 @@ def held_out(block):
 
 
 def blocks(cls):
-    """The class's usable development blocks in the order they were fetched (r4_fetch.py draws them at random)."""
+    """The class's usable development blocks in the order they were fetched (r4_fetch.py draws them at random). Only
+    whole scans of 19 spectra, as the brief says: a short scan (G275.92-37.31-58373_64966-013 has 3) is left out."""
     return [str(BLOCKS / r["class"] / r["name"]) for r in _listing()
-            if r["class"] == cls and r.get("usable") and r["mjd"] not in HELD_OUT_DAYS
+            if r["class"] == cls and r.get("usable") and r.get("spectra") == SPECTRA and r["mjd"] not in HELD_OUT_DAYS
             and (BLOCKS / r["class"] / r["name"] / "beam13.npy").exists()]
 
 

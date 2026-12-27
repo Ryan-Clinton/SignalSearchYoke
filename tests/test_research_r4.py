@@ -6,6 +6,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import numpy as np
@@ -138,6 +139,18 @@ class R4Domain(unittest.TestCase):
                 self.assertNotIn(rec["mjd"], r4_split.HELD_OUT_DAYS)
                 self.assertFalse(dom.held_out(b))
         self.assertTrue(dom.held_out(str(ROOT / "data" / "multibeam_blocks" / "upper" / "not-a-block")))
+
+    def test_only_whole_scans_are_listed(self):
+        """A usable block of a short scan (fewer than 19 spectra) is not listed: the brief promises 19."""
+        spec = importlib.util.spec_from_file_location("r4_domain", ROOT / "tools" / "research_domain_r4.py")
+        dom = importlib.util.module_from_spec(spec)
+        try:
+            spec.loader.exec_module(dom)
+        except ImportError as e:
+            self.skipTest(f"needs the project's modules: {e}")
+        listing = [{"class": "lower", "name": n, "usable": True, "spectra": k, "mjd": 1} for n, k in (("a", 19), ("b", 3))]
+        with mock.patch.object(dom, "_listing", lambda: listing), mock.patch.object(Path, "exists", lambda self: True):
+            self.assertEqual([Path(b).name for b in dom.blocks("lower")], ["a"])
 
 
 if __name__ == "__main__":
