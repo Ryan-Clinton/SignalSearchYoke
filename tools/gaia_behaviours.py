@@ -3,6 +3,7 @@
     python tools/gaia_behaviours.py          data/analysis/gaia_overlap/fades/behaviours.json
     python tools/gaia_behaviours.py ground   behaviours_ground.json: the fades outside their eclipses that all bands support, in ASAS-SN and ZTF
     python tools/gaia_behaviours.py fold     behaviours_fold.json: the same fades, each survey folded on the period at the fade's own phase
+    python tools/gaia_behaviours.py slow     behaviours_slow.json: slow fades and colour changes of every graded star, against ordinary stars
 
 A star is explained (fades/confidence.json) by a period timed from one of its fades (fades/periods.json, "fade"), and the grade speaks for that
 fade only. Gaia often saw the same star faint at other times. Fixed before it was run:
@@ -238,6 +239,103 @@ def fold():
     print(json.dumps(summary, indent=1))
 
 
+YEAR = 365.25
+LEAST_IN_YEAR = 5       # sound visits a year must have to be counted
+SLOW = 0.05             # mag: the yearly medians' range in G, or in BP - RP, that may be called a change
+SIGMA = 5               # and over this many errors of the two years that make it
+
+
+def yearly(day, value):
+    """[(median, error)] of each year of visits (from the first) with LEAST_IN_YEAR or more."""
+    out = []
+    for y in np.unique(((day - day.min()) // YEAR).astype(int)):
+        v = value[((day - day.min()) // YEAR).astype(int) == y]
+        v = v[np.isfinite(v)]
+        if len(v) >= LEAST_IN_YEAR:
+            m = np.median(v)
+            out.append((float(m), float(max(0.003, 1.4826 * np.median(np.abs(v - m))) * 1.25 / np.sqrt(len(v)))))
+    return out
+
+
+def change(years):
+    """(range of the yearly medians, how many errors it is), or None under two years."""
+    if len(years) < 2:
+        return None
+    hi, lo = max(years), min(years)
+    return round(hi[0] - lo[0], 3), round((hi[0] - lo[0]) / np.hypot(hi[1], lo[1]), 1)
+
+
+def slow_of(path, typical, eclipses=None):
+    """{"G": (range, errors), "BP-RP": ...} of a star's sound visits, its faint visits (by the search's bar) and, given (t0, period, half
+    width), its eclipses and half phase left out."""
+    import pyarrow.parquet as pq
+
+    from gaia_fades import COLUMNS, GAIA_MJD
+    from gaia_guard import sound_visits
+    day, faint = sound_visits(path, typical)
+    if not len(day):
+        return None
+    t = pq.read_table(path)
+    days_all = t[COLUMNS[0]].to_numpy(zero_copy_only=False).astype(float) + GAIA_MJD
+    ok = np.isfinite(days_all)
+    order = np.argsort(days_all[ok])
+    days_all = days_all[ok][order]
+    near = np.clip(np.searchsorted(days_all, day), 1, len(days_all) - 1)
+    near = np.where(np.abs(days_all[near - 1] - day) < np.abs(days_all[near] - day), near - 1, near)
+    g, bp, rp = (t[c].to_numpy(zero_copy_only=False).astype(float)[ok][order][near] for c in (COLUMNS[1], COLUMNS[4], COLUMNS[5]))
+    keep = ~faint
+    if eclipses:
+        t0, period, half = eclipses
+        cyc = (day - t0) / period
+        keep &= (np.abs(cyc - np.round(cyc)) * period > half) & (np.abs(cyc - 0.5 - np.round(cyc - 0.5)) * period > half)
+    return {"G": change(yearly(day[keep], g[keep])), "BP-RP": change(yearly(day[keep], bp[keep] - rp[keep]))}
+
+
+def slow():
+    """Slow fades and colour changes (S17), fixed before it was run. Every graded star (confidence.json) and, as the control, the ordinary
+    northern stars whose curves `gaia_inject.py sample` keeps: each star's sound visits by year, its faint visits left out and, for a star
+    explained by a period, its eclipses and half phase too; the range of its yearly medians in G and in BP - RP. A change is a range of
+    SLOW mag or more and SIGMA errors or more. Given: the share of stars with each change, by level and in the control, and every graded star
+    with one. A slow change is no discovery: spots, a third star, a giant's pulsation and Gaia's own calibration from year to year all make
+    them, the last in ordinary stars too, which is what the control says."""
+    from collections import Counter
+    grades = json.loads((FADES / "confidence.json").read_text(encoding="utf-8"))
+    typical = {x["source_id"]: x["typical"] for x in json.loads((FADES / "list.json").read_text(encoding="utf-8"))["stars"]}
+    periods = json.loads((FADES / "periods.json").read_text(encoding="utf-8"))
+    out = {}
+    for s, v in grades.items():
+        curve = FADES / "curves" / f"{s}.parquet"
+        if not curve.exists() or s not in typical:
+            continue
+        per = None
+        if v["level"] in EXPLAINED and v.get("period") and v.get("half width"):
+            if s in periods and periods[s].get("fade"):
+                per = (float(np.mean(periods[s]["fade"]["mjd"])), float(v["period"]), float(v["half width"]))
+        got = slow_of(curve, typical[s], per)
+        if got:
+            out[s] = {"level": v["level"], **got}
+    control = {}
+    for curve in sorted((FADES.parent / "inject" / "curves").glob("*.parquet")):
+        got = slow_of(curve, 0.0)
+        if got:
+            control[curve.stem] = got
+
+    def changed(x, k):
+        return bool(x[k]) and x[k][0] >= SLOW and x[k][1] >= SIGMA
+    groups = {"ordinary stars (control)": list(control.values()), "explained": [x for x in out.values() if x["level"] in EXPLAINED],
+              "not explained": [x for x in out.values() if x["level"] == "not explained"],
+              "other levels": [x for x in out.values() if x["level"] not in EXPLAINED and x["level"] != "not explained"]}
+    shares = {g: {"stars": len(xs), **{f"{k} change": sum(changed(x, k) for x in xs) for k in ("G", "BP-RP")},
+                  "both": sum(changed(x, "G") and changed(x, "BP-RP") for x in xs)} for g, xs in groups.items()}
+    listed = {s: x for s, x in out.items() if changed(x, "G") or changed(x, "BP-RP")}
+    result = {"rule": "tools/gaia_behaviours.py slow", "shares": shares,
+              "by level": dict(Counter(x["level"] for x in listed.values())),
+              "stars with a change": dict(sorted(listed.items(), key=lambda kv: -max((kv[1][k] or (0, 0))[0] for k in ("G", "BP-RP")))),
+              "all": out, "control": control}
+    (FADES / "behaviours_slow.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({"shares": shares, "by level": result["by level"]}, indent=1))
+
+
 if __name__ == "__main__":
     import sys
-    {"ground": ground, "fold": fold}.get((sys.argv[1:] or [""])[0], main)()
+    {"ground": ground, "fold": fold, "slow": slow}.get((sys.argv[1:] or [""])[0], main)()
