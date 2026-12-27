@@ -7,6 +7,8 @@
     python tools/gaia_second_way.py bar       held's planted part with plant.json's bar (held_bar.json), added after held failed on it
     python tools/gaia_second_way.py held      held-out tests: the forest fitted on half the crowd, the other half scored by it and by its own forest,
                                               and plant's made-up events in hosts of the half not fitted (held.json)
+    python tools/gaia_second_way.py compare   the share each pathway finds that the other does not: the search's own rule and the second way on
+                                              the same made-up events in the same stars, and on the crowd's real stars (compare.json)
     python tools/gaia_second_way.py look      the oddest of no known kind in ASAS-SN and ZTF: each survey's period and swing, and Gaia's signs of a double (look.json)
 
 The search's rules choose its stars; every outside ranking tried so far was run only on those (docs/outside-tools.md). Here the crowd is
@@ -380,6 +382,110 @@ def held(same_bar=False):
     print(json.dumps({k: v for k, v in out.items() if k != "found"}, indent=1))
 
 
+COMPARE_SEED, COMPARE_DEPTHS = 20261228, (0.1, 0.3, 1.0)
+
+
+def compare(seed=COMPARE_SEED):
+    """S24's last part, fixed before it was run (27 December 2026): the share each pathway finds that the other does not. A measurement,
+    with no criterion to pass. **The second way** lists a star as plant() does: its matched rank at least the bar (the TOP-th colour-backed
+    crowd star's), and BP and RP bearing out two faint visits (backs). **The search's own rule** takes a star as gaia_inject.py judges a
+    made-up event: gaia_fades.py's rule on the star's summary against its group, then a second measurement confirming the fade, not set
+    aside as two levels, and both colours supporting it (gaia_inject.after, all three stages), on the measurements Gaia's summaries kept
+    (gaia_inject.trusted); taken also, as a second column, where any of gaia_everyone.py's measures makes it odd. VSX, close doubles and
+    Gaia's classes, which the search also sets aside, are not asked here: this compares the rules, not the lists.
+
+    **Made-up events**: HOSTS stars drawn with COMPARE_SEED from the crowd's stars of both draws that neither pathway takes as they are and
+    that have MEASURED measurements kept; gaia_inject.events (same seed), each at COMPARE_DEPTHS, the event's shape worked out once on
+    both pathways' times together so both get the same event. For each kind and depth: the shares taken by both, by the search only, by the
+    second way only, by neither, of all hosts and of those the event reached at half its depth or more.
+    **Real stars**: the crowd and the stars of both draws that are in the search's list (fades/curves, single and unblended), scored by the
+    same forest (fitted on the crowd only, as in main); the counts each pathway takes, both and each alone, and how many of each are in the
+    search's list. Writes second_way/compare.json."""
+    import gaia_everyone as every
+    import gaia_inject
+    from coniferest.isoforest import IsolationForest
+    raw = read(sorted(glob.glob(str(HERE / "inject" / "curves" / "*.parquet"))) + sorted(glob.glob(str(OUT / "crowd" / "curves" / "*.parquet"))))
+    listed_by_search = set(read(sorted(glob.glob(str(HERE / "fades" / "curves" / "*.parquet")))))
+    sound = alone()
+    crowd = {i: c for i, c in raw.items() if i not in listed_by_search and i in sound}
+    theirs = {i: c for i, c in raw.items() if i in listed_by_search and i in sound}
+    ci, cx, _, ce = measures(crowd)
+    middle = np.nanmedian(cx, axis=0)
+    cx = np.where(np.isfinite(cx), cx, middle)
+    forests = [IsolationForest(n_trees=TREES, n_subsamples=256, random_seed=s, n_jobs=4).fit(cx) for s in range(SEEDS)]
+    cs = odd(forests, cx)
+    bar = float(np.sort(matched(cs, ce, cs, ce)[np.array([backs(crowd[int(i)]) for i in ci])])[::-1][TOP - 1])
+
+    def second(curves):
+        ids, x, _, e = measures(curves)
+        rank = matched(odd(forests, np.where(np.isfinite(x), x, middle)), e, cs, ce)
+        return {int(i): bool(r >= bar and backs(curves[int(i)])) for i, r in zip(ids, rank)}
+
+    s, cell = gaia_inject.population()
+    judge, mine = gaia_inject.Judge(s, cell), {}
+    for folder in (HERE / "inject", OUT / "crowd"):
+        gaia_inject.HERE = folder
+        mine.update(gaia_inject.trusted(s))
+    mine = {i: c for i, c in mine.items() if len(c["t"]) >= every.MEASURED}
+
+    def search(curves):
+        ids = sorted(curves)
+        at = np.searchsorted(s["source_id"], ids)
+        rows = [gaia_inject.summary(curves[i]) for i in ids]
+        _, found, faded = judge.odd(rows, cell[at], judge.mad[at])
+        held = [gaia_inject.after(curves[i], r["light_mad_mag_g_fov"])[2] for i, r in zip(ids, rows)]
+        return {i: bool(f and h) for i, f, h in zip(ids, faded, held)}, {i: bool(f) for i, f in zip(ids, found)}
+
+    def table(a, b, among):
+        n = len(among)
+        cells = {"both": sum(a[i] and b[i] for i in among), "the search only": sum(a[i] and not b[i] for i in among),
+                 "the second way only": sum(b[i] and not a[i] for i in among), "neither": sum(not a[i] and not b[i] for i in among)}
+        return {"stars": n, **{k: round(v / n, 4) for k, v in cells.items()}} if n else {"stars": 0}
+
+    out = {"rule": "tools/gaia_second_way.py compare", "seed": seed, "bar (matched rank)": round(bar, 4)}
+    # the real stars
+    real = {**crowd, **theirs}
+    sw = second(real)
+    both_ways = sorted(i for i in sw if i in mine)
+    taken, anyodd = search({i: mine[i] for i in both_ways})
+    out["real stars"] = {"crowd and the search's listed stars of both draws, read both ways": len(both_ways),
+                         "of them in the search's list": sum(i in listed_by_search for i in both_ways)}
+    for name, a in (("the search's rule", taken), ("any of gaia_everyone's measures", anyodd)):
+        out["real stars"][name] = {
+            "taken": sum(a[i] for i in both_ways), "listed by the second way": sum(sw[i] for i in both_ways),
+            "both": sum(a[i] and sw[i] for i in both_ways), "the search only": sum(a[i] and not sw[i] for i in both_ways),
+            "the second way only": sum(sw[i] and not a[i] for i in both_ways),
+            "taken, in the search's list": sum(a[i] and i in listed_by_search for i in both_ways),
+            "listed by the second way, in the search's list": sum(sw[i] and i in listed_by_search for i in both_ways)}
+    print(json.dumps(out["real stars"], indent=1), flush=True)
+    # the made-up events
+    ordinary = [i for i in both_ways if i in crowd and not taken[i] and not anyodd[i] and not sw[i]]
+    rng = np.random.default_rng(seed)
+    hosts = sorted(int(h) for h in rng.choice(ordinary, min(HOSTS, len(ordinary)), replace=False))
+    out["hosts"], out["ordinary to choose from"], out["made up"] = len(hosts), len(ordinary), {}
+    for name, (colour, shape) in gaia_inject.events(rng).items():
+        for depth in COMPARE_DEPTHS:
+            mine_made, theirs_made, reached = {}, {}, {}
+            for h in hosts:
+                tm, g, e, bp, rp = crowd[h]
+                c = mine[h]
+                both_t = np.r_[tm, c["t"]]
+                part = shape(both_t, both_t.min(), both_t.max())
+                p2, p1 = part[:len(tm)] * depth, part[len(tm):] * depth
+                reached[h] = bool(part.max() >= 0.5)
+                theirs_made[h] = (tm, g + p2 * colour["g_fov"], e, bp + p2 * colour["bp"], rp + p2 * colour["rp"])
+                mine_made[h] = {"t": c["t"], **{b: c[b] + p1 * colour[b] for b in ("g_fov", "bp", "rp")}}
+            b = second(theirs_made)
+            a, a_any = search(mine_made)
+            at_half = [h for h in hosts if reached[h]]
+            out["made up"].setdefault(name, {})[str(depth)] = {
+                "the search's rule": table(a, b, hosts), "the search's rule, reached at half depth": table(a, b, at_half),
+                "any of gaia_everyone's measures": table(a_any, b, hosts)}
+            print(name, depth, out["made up"][name][str(depth)]["the search's rule"], flush=True)
+            (OUT / "compare.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    (OUT / "compare.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 def crowd():
     """gaia_inject.py's random draw, DRAWN stars with its seed, into second_way/crowd/curves."""
     import gaia_inject
@@ -389,4 +495,4 @@ def crowd():
 
 if __name__ == "__main__":
     import sys
-    {"crowd": crowd, "look": look, "plant": plant, "held": held, "bar": lambda: held(same_bar=True)}.get(sys.argv[1] if sys.argv[1:] else "", main)()
+    {"crowd": crowd, "compare": compare, "look": look, "plant": plant, "held": held, "bar": lambda: held(same_bar=True)}.get(sys.argv[1] if sys.argv[1:] else "", main)()
