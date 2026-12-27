@@ -371,15 +371,18 @@ def main():
 DWARFS = 3000           # northern dwarfs drawn
 DWARF_SAMPLE = OUT / "dwarfs_sample.json"
 DWARF_WRITE = FADES / "ztf_dips_dwarfs.json"
-DWARF_QUERY = ("SELECT TOP {n} source_id, ra, dec, phot_g_mean_mag, bp_rp, parallax FROM {table} WHERE random_index < 3000000 AND dec > -5 "
-               "AND phot_g_mean_mag >= 14 AND phot_g_mean_mag < 17 AND parallax_over_error > 5 AND ruwe < 1.4 AND bp_rp BETWEEN 0.5 AND 2.2 "
-               "AND phot_g_mean_mag + 5 * LOG10(parallax / 100) BETWEEN 3 AND 8 ORDER BY random_index")
+DWARF_PIXELS = 80       # HEALPix level-5 pixels drawn (about half lie north of -5 degrees)
+DWARF_WAITS = (60, 300, 900, 1800, 3600, 3600)   # seconds between rounds of every Gaia route, the archive being often down
+DWARF_QUERY = ("SELECT TOP 50000 source_id, ra, dec, phot_g_mean_mag, bp_rp, parallax FROM {table} WHERE source_id BETWEEN {lo} AND {hi} "
+               "AND dec > -5 AND phot_g_mean_mag >= 14 AND phot_g_mean_mag < 17 AND parallax_over_error > 5 AND ruwe < 1.4 "
+               "AND bp_rp BETWEEN 0.5 AND 2.2 AND phot_g_mean_mag + 5 * LOG10(parallax / 100) BETWEEN 3 AND 8")
 
 
 def dwarfs():
     """The search the review left for fainter stars (S19): Tzanidakis and others looked for dippers among main-sequence stars fainter than
-    the search's G 14. Fixed before any light is read: DWARFS stars drawn from Gaia's random_index (its first 3,000,000, in its order) north
-    of -5 degrees, G 14 to 17, parallax over error above 5, RUWE under 1.4, BP-RP 0.5 to 2.2 and absolute G (from the parallax, not
+    the search's G 14. Fixed before any light is read: DWARF_PIXELS HEALPix level-5 pixels drawn at random (seed SEED), read by source_id range
+    (a whole-sky scan timed out at the archive), and DWARFS stars drawn at random (the same seed) from those found there north of -5
+    degrees, G 14 to 17, parallax over error above 5, RUWE under 1.4, BP-RP 0.5 to 2.2 and absolute G (from the parallax, not
     dereddened) 3 to 8, the main sequence of their sample; the draw is kept (gaia_overlap/dwarfs_sample.json) so a rerun reads the same
     stars. Each is scored as the listed stars were (no Gaia faint visits). Tzanidakis and others' own 81 candidates (inputs/tz2025_dippers.csv)
     are scored beside them as stars that must come back: the share of them passing both cuts (log10 S > 3, skewness > 0.6) is how much the
@@ -391,10 +394,20 @@ def dwarfs():
     if DWARF_SAMPLE.exists():
         sample = json.loads(DWARF_SAMPLE.read_text(encoding="utf-8"))
     else:
-        q = DWARF_QUERY.format(n=DWARFS, table="{gaia_source}")
-        rows, route = catalogues.gaia(q, dr3=DWARF_QUERY.format(n=DWARFS, table="gaiadr3.gaia_source"), timeout=600)
-        sample = {"query": q, "route": route, "stars": [{k: (str(r[k]) if k == "source_id" else float(r[k])) for k in
-                                                          ("source_id", "ra", "dec", "phot_g_mean_mag", "bp_rp", "parallax")} for r in rows]}
+        rng = np.random.default_rng(SEED)
+        pixels = sorted(int(p) for p in rng.choice(12 * 4 ** 5, DWARF_PIXELS, replace=False))
+        step = 4 ** 7 * 2 ** 35
+        found, routes = [], set()
+        for n, p in enumerate(pixels, 1):
+            q = DWARF_QUERY.format(table="{gaia_source}", lo=p * step, hi=(p + 1) * step - 1)
+            rows, route = catalogues.gaia(q, dr3=q.replace("{gaia_source}", "gaiadr3.gaia_source"), timeout=300, waits=DWARF_WAITS)
+            routes.add(route)
+            found += [{k: (str(r[k]) if k == "source_id" else float(r[k])) for k in ("source_id", "ra", "dec", "phot_g_mean_mag", "bp_rp", "parallax")}
+                      for r in rows]
+            print(f"pixel {n} of {len(pixels)}: {len(rows)} dwarfs", flush=True)
+        pick = sorted(rng.choice(len(found), min(DWARFS, len(found)), replace=False))
+        sample = {"query": DWARF_QUERY, "pixels": pixels, "route": ", ".join(sorted(routes)), "found in the pixels": len(found),
+                  "stars": [found[k] for k in pick]}
         DWARF_SAMPLE.write_text(json.dumps(sample, indent=1) + "\n", encoding="utf-8")
     print(f"{len(sample['stars'])} dwarfs drawn ({sample['route']})", flush=True)
     jobs = [(x["source_id"], x["ra"], x["dec"], None, None, "dwarf") for x in sample["stars"]]
