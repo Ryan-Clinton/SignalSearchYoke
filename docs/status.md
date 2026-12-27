@@ -1,6 +1,6 @@
 # Where things stand: stellar anomaly grades and follow-up observations
 
-Written by `tools/status.py` on 27 December 2026, 00:27 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
+Written by `tools/status.py` on 27 December 2026, 02:04 UTC from the records named at the end, each with when it last changed; do not edit by hand. What each number means, and the words for how sure each is, are in [stellar-workflow.md](stellar-workflow.md). The radio results are in the [report](report/report.md) and [docs/results/](results/); the plan is [next-work.md](next-work.md); the reports and where each is published are in [publishing.md](publishing.md).
 
 ## Gaia stars with a confirmed fade and no known reason
 
@@ -83,7 +83,7 @@ From the shared folder's `requests/` and `results/`. A request is a suggestion: 
 
 ## What this page was made from
 
-This repository's code at 58ac815 2026-12-27; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
+This repository's code at 6db0ca9 2026-12-27; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
 
 | Record | Checksum (SHA-256, first 16) | Last changed (UTC) |
 |---|---|---|
@@ -95,6 +95,6 @@ This repository's code at 58ac815 2026-12-27; the search rules in force (`fades/
 | `fades/confidence_alone.json` | f3075a512ca79b5d | 2026-12-23 19:27 |
 | `fades/confidence_alone_moved.json` | 5b3aa2d1341325ed | 2026-12-23 19:31 |
 | `fades/rules.json` | a2cfbfdad814f53c | 2026-12-21 18:36 |
-| shared `observing/` (24 files, at commit edf4b3e 2026-12-26) | e8cd2481a7f4454a | 2026-12-26 21:11 |
+| shared `observing/` (24 files, at commit 191d01c 2026-12-27) | e8cd2481a7f4454a | 2026-12-26 21:11 |
 
 <!-- sources: {"confidence.json": "6ecd4506f689d292", "confidence_alone.json": "f3075a512ca79b5d", "confidence_alone_moved.json": "5b3aa2d1341325ed", "confidence_single.json": "95c8d8d722b93aec", "dips_alone.json": "bd1a1d51b3a51125", "observing": "e8cd2481a7f4454a", "ranked.json": "4171f78f794f13f5", "rules.json": "a2cfbfdad814f53c", "single.json": "4fac974e0e46a5a2"} -->

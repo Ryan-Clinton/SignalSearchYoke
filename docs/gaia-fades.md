@@ -1477,7 +1477,14 @@ earliest to latest; 2 of 2,000 shuffles fit as well. The curve leaves more scatt
 degrees of freedom, so the true errors are nearer 3 minutes than 0.5 to 1), which the shuffles share. Consistent with a third star
 about 1.5 AU times the sine of the inclination from the pair's centre of mass in light-travel terms, on the orbit Gaia's astrometry sees;
 in no variable list but ATLAS's, and no list records a third star. Two methods on Gaia's measurements gave the orbit; the ground's
-eclipse times are an independent check of it, though one with eight points. Tested on the 19 of them with a period in VSX: OpenOrbit's period is 0.66 to 1.0 times
+eclipse times are an independent check of it, though one with eight points.
+
+The same for the 341 that VSX lists (`gaia_triple_timing.py vsx`, record `north/triple_timing_vsx.json`): 87 too little ZTF light or
+fewer than five seasons, 164 timing errors too large, 72 no sign, and 18 whose eclipses move with the wobble's orbit at a chance under 1
+in 100, where 254 timed stars would give 2.5 by chance; for 10 of them no shuffle in 2,000 (or 1 or 2) fit as well. Their pairs turn in
+0.28 to 2.6 days and their wobbles in 745 to 1,778 days, the eclipses moving 5 to 21 minutes from earliest to latest. These are known
+eclipsing stars whose third star, as far as VSX records, is not known; the lists of triples found by eclipse timing (Kepler's, TESS's,
+the OGLE fields) are the check still to make before any is called new. Tested on the 19 of them with a period in VSX: OpenOrbit's period is 0.66 to 1.0 times
 the rotation period for 11 (0.75 to 1.0 for 10), where DR4's periods lie scattered and mostly longer (0.86 to 249 times). So OpenOrbit's
 orbit for these is consistent with spots moving the light centre as the star turns, a little short of the period VSX gives (as spots at
 other latitudes of a star turning faster at its equator would make it), not with a companion, and it passed all of OpenOrbit's tests;
