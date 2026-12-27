@@ -69,7 +69,7 @@ def visits():
     d = fits.open(VISITS, memmap=True)[1].data
     ra, dec = np.asarray(d["RA"], float), np.asarray(d["DEC"], float)
     jd, vel, err = np.asarray(d["JD"], float), np.asarray(d["VHELIO"], float), np.asarray(d["VRELERR"], float)
-    ok = np.isfinite(ra) & np.isfinite(dec) & np.isfinite(jd) & np.isfinite(vel) & np.isfinite(err) & (err > 0) & (err < 5) \
+    ok = (ra >= 0) & (ra < 360) & (np.abs(dec) <= 90) & np.isfinite(jd) & np.isfinite(vel) & np.isfinite(err) & (err > 0) & (err < 5) \
         & (np.abs(vel) < 1000)
     return ra[ok], dec[ok], jd[ok] - 2400000.5, vel[ok], np.sqrt(err[ok] ** 2 + FLOOR ** 2)
 
