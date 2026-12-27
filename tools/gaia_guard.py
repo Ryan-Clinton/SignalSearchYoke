@@ -20,7 +20,9 @@
     the deepest band first, as the dipper search counted and as a close double's usual jump of a few hundredths is still far below).
     The word shallower takes the next band, SHALLOWER to SHALLOW (G down 0.1 to 0.2 mag), into _shallower folders the same way (fixed
     25 December 2026 after the shallow band's results were read and before any of this band's light was: 2,520 scored 0 and 2,637
-    lowered, before VSX is taken out).
+    lowered, before VSX is taken out). The word shallowest takes the last band, SHALLOWEST to SHALLOWER (G down 0.05 to 0.1 mag), into
+    _shallowest folders the same way (fixed 27 December 2026, before any of this band's light was read; at a few hundredths of a magnitude
+    a close double's jump is near, so the colours' own test and the close-double checks carry more of the weight).
 
 gaia_everyone.light_measures scores a fade 0 when BP or RP moved by less than COLOURS of what G did, read from the summaries of each band
 (their brightest, faintest and spread). Those summaries can leave out a band's deepest points: Tzanidakis and others' dipper
@@ -53,8 +55,8 @@ BENCHMARK = ["2082534881979041280"]
 DEEP = 0.3          # magnitudes in G: far beyond any close double's usual jump of a few hundredths, and what the dipper search counted
 LOSSES = {"zero": "guard", "lowered": "guard_lowered", "none": "guard_none"}
 LOSS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in LOSSES else "zero"
-SHALLOW, SHALLOWER = 0.2, 0.1      # magnitudes in G: the shallow band's floor, and the next band's
-BAND = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ("shallow", "shallower") else "deep"
+SHALLOW, SHALLOWER, SHALLOWEST = 0.2, 0.1, 0.05      # magnitudes in G: the shallow band's floor, the next band's, and the last's
+BAND = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ("shallow", "shallower", "shallowest") else "deep"
 fades.HERE = every.OUT / "fades" / (LOSSES[LOSS] + ("" if BAND == "deep" else f"_{BAND}"))
 
 
@@ -69,10 +71,12 @@ def choose():
     alone = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
     kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x is True for x in light[c].tolist()]) for c in light], axis=0)
     lost = {"zero": score == 0, "lowered": (score > 0) & (score < fades.SCORE), "none": np.isnan(score)}[LOSS]
-    within = {"deep": depth >= DEEP, "shallow": (depth >= SHALLOW) & (depth < DEEP), "shallower": (depth >= SHALLOWER) & (depth < SHALLOW)}[BAND]
+    within = {"deep": depth >= DEEP, "shallow": (depth >= SHALLOW) & (depth < DEEP), "shallower": (depth >= SHALLOWER) & (depth < SHALLOW),
+              "shallowest": (depth >= SHALLOWEST) & (depth < SHALLOWER)}[BAND]
     k = np.flatnonzero(lost & within & alone & ~kind)
     listed = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
-    told = {"deep": f"G down {DEEP} mag or more", "shallow": f"G down {SHALLOW} to {DEEP} mag", "shallower": f"G down {SHALLOWER} to {SHALLOW} mag"}[BAND]
+    told = {"deep": f"G down {DEEP} mag or more", "shallow": f"G down {SHALLOW} to {DEEP} mag", "shallower": f"G down {SHALLOWER} to {SHALLOW} mag",
+            "shallowest": f"G down {SHALLOWEST} to {SHALLOWER} mag"}[BAND]
     count = {f"score {LOSS}, {told}, single, no kind from Gaia": len(k), "not in VSX": sum(int(i) not in listed for i in s["source_id"][k])}
     k = [x for x in k if int(s["source_id"][x]) not in listed]
     at = {str(i): x for x, i in enumerate(s["source_id"])}
