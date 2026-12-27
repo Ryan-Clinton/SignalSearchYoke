@@ -1492,7 +1492,15 @@ own non-single-star tables give 5 of them an eclipsing solution and none an astr
 Not yet known: SIMBAD, and with it the papers on each star, answered for 1821462614865686144 only (not in it); for the other 18 no copy
 answered, in two runs an hour apart and asked again by hand (Strasbourg 404, Harvard no reply in 60 seconds, IDIA's connection timing
 out); and VizieR's whole search did not answer for 2052448120675414016, 4555407794936441088 and 1901461328513397760 in either run. Until
-SIMBAD answers, these are eclipsing pairs whose third star no catalogue searched records, not stars shown to be new. Tested on the 19 of them with a period in VSX: OpenOrbit's period is 0.66 to 1.0 times
+SIMBAD answers, these are eclipsing pairs whose third star no catalogue searched records, not stars shown to be new.
+
+**974684558008130944 (S12) against OpenOrbit's astrometric orbit (27 December 2026).** OpenOrbit gives it an orbit that passes all
+its tests: 31.977 ± 0.011 days, eccentricity 0.23 ± 0.08, omega 293 ± 15 degrees, inclination 91.0 degrees (DR4's own Orbital solution
+31.9756 days, its SB1 31.9703). Its conjunctions fall at 1 January 2027 00:39 and 18 January 20:44 UTC, 6.4 hours after the deep
+eclipse the request foretells (31 December 18:15) and 25 hours after the shallow one (17 January 19:18); both inside the orbit's own
+1.3 day error in its periastron time. Between the two eclipses the orbit gives 0.558 of a turn, the light 0.533. So Gaia's astrometry,
+a measurement apart from TESS's and the ground's light, sees an edge-on orbit at the eclipses' period: the pair's period and eclipses
+are borne out, and the request's dates stand (the ground's timing, not the orbit's, sets them). Tested on the 19 of them with a period in VSX: OpenOrbit's period is 0.66 to 1.0 times
 the rotation period for 11 (0.75 to 1.0 for 10), where DR4's periods lie scattered and mostly longer (0.86 to 249 times). So OpenOrbit's
 orbit for these is consistent with spots moving the light centre as the star turns, a little short of the period VSX gives (as spots at
 other latitudes of a star turning faster at its equator would make it), not with a companion, and it passed all of OpenOrbit's tests;
