@@ -1,0 +1,132 @@
+"""Eclipse timings of the eclipsing pairs whose wobble has another period (S25, docs/gaia-fades.md): do their eclipses come early and
+late along the wobble's orbit, as a third star's pull on the pair would make them?
+
+    python tools/gaia_triple_timing.py      north/triple_timing.json, from ZTF's light (fetched once into ground/ztf-ID.csv)
+
+A third star on a wide orbit moves the eclipsing pair towards and away from us, so the eclipses arrive late and early by the light's
+travel time across that orbit: O - C proportional to the pair's distance along the line of sight, r sin(true anomaly + omega), with
+r = (1 - e^2) / (1 + e cos(true anomaly)). OpenOrbit's orbit (period, eccentricity, omega, periastron) gives the shape of that curve;
+its size, and its sign (astrometry cannot tell which side is nearer), are fitted, with a straight line for an error in the eclipse
+period. Each ZTF season's eclipse time is the shift that best lays that season's folded light on the whole light's median folded
+curve. The control: the same fit with the season times shuffled among the seasons, so the chance that a curve of that size fits
+seasons of no order. Fewer than five seasons, or a timing error above a tenth of the wobble's size, gives no verdict.
+"""
+import json
+
+import numpy as np
+
+import gaia_orbit_light as orbits
+import gaia_rare
+
+NORTH = orbits.NORTH
+BINS = 100
+SHUFFLES = 2000
+SEED = 20261227
+
+
+def along(t, period, e, omega, t_peri):
+    """The pair's distance along the line of sight in units of the orbit's semi-major axis, up to sign."""
+    m = 2 * np.pi * (((t - t_peri) / period) % 1.0)
+    ecc = m.copy()
+    for _ in range(50):
+        ecc = ecc - (ecc - e * np.sin(ecc) - m) / (1 - e * np.cos(ecc))
+    nu = 2 * np.arctan2(np.sqrt(1 + e) * np.sin(ecc / 2), np.sqrt(1 - e) * np.cos(ecc / 2))
+    return (1 - e ** 2) / (1 + e * np.cos(nu)) * np.sin(nu + np.radians(omega))
+
+
+def template(phase, mag):
+    edges = np.linspace(0, 1, BINS + 1)
+    which = np.digitize(phase % 1.0, edges) - 1
+    curve = np.array([np.median(mag[which == k]) if np.any(which == k) else np.nan for k in range(BINS)])
+    good = ~np.isnan(curve)
+    centres = (edges[:-1] + edges[1:]) / 2
+    return lambda p: np.interp(p % 1.0, centres[good], curve[good], period=1.0)
+
+
+def season_time(t, mag, period, shape, grid):
+    """The shift (days) that best lays one season's light on the whole curve, and its error from the curvature of the misfit."""
+    misfit = np.array([np.sum((mag - shape((t - s) / period)) ** 2) for s in grid])
+    k = int(np.argmin(misfit))
+    if k in (0, len(grid) - 1):
+        return None
+    a, b, c = misfit[k - 1], misfit[k], misfit[k + 1]
+    step = grid[1] - grid[0]
+    bend = (a - 2 * b + c) / step ** 2
+    if bend <= 0:
+        return None
+    best = grid[k] + step * (a - c) / (2 * (a - 2 * b + c))
+    noise = b / max(len(t) - 2, 1)
+    return best, float(np.sqrt(2 * noise / bend))
+
+
+def fit(t, oc, err, shape):
+    design = np.column_stack([np.ones_like(t), t - t.mean(), shape])
+    w = 1 / err
+    coef, *_ = np.linalg.lstsq(design * w[:, None], oc * w, rcond=None)
+    chi = np.sum(((oc - design @ coef) * w) ** 2)
+    return coef[2], chi
+
+
+def star(row, rng):
+    t, mag, _ = gaia_rare.ztf(row["source_id"], at=(row["ra"], row["dec"]))
+    if len(t) < 100:
+        return {"verdict": "too few ZTF measurements", "measurements": int(len(t))}
+    period = row["eclipse period"]
+    shape = template(t / period, mag)
+    grid = np.linspace(-0.1, 0.1, 401) * period
+    seasons = []
+    for year in np.unique(np.floor((t - 58119) / 365.25)):
+        k = np.floor((t - 58119) / 365.25) == year
+        if k.sum() < 40:
+            continue
+        got = season_time(t[k], mag[k], period, shape, grid)
+        if got:
+            seasons.append((float(np.median(t[k])), got[0] * 1440, got[1] * 1440, int(k.sum())))
+    out = {"seasons": [{"mjd": s[0], "O-C minutes": s[1], "error minutes": s[2], "measurements": s[3]} for s in seasons]}
+    if len(seasons) < 5:
+        return {**out, "verdict": "fewer than five seasons timed"}
+    ts, oc, err = (np.array(x) for x in zip(*[(s[0], s[1], s[2]) for s in seasons]))
+    z = along(ts, row["OpenOrbit period"], row["e"], row["omega"], row["t_peri"])
+    size, chi = fit(ts, oc, err, z)
+    _, chi_line = fit(ts, oc, err, np.zeros_like(z) + 1e-9 * ts)
+    gain = chi_line - chi
+    shuffled = []
+    for _ in range(SHUFFLES):
+        p = rng.permutation(len(ts))
+        _, c = fit(ts, oc[p], err[p], z)
+        _, c0 = fit(ts, oc[p], err[p], np.zeros_like(z) + 1e-9 * ts)
+        shuffled.append(c0 - c)
+    chance = float(np.mean(np.array(shuffled) >= gain))
+    spread = float(np.ptp(z) * abs(size))
+    verdict = ("timing errors too large to tell" if np.median(err) > spread / 10 and chance > 0.05
+               else "eclipses move with the wobble's orbit" if chance < 0.01
+               else "no sign of the wobble in the eclipse times")
+    return {**out, "size minutes (peak to peak)": spread, "fit gain (chi^2)": float(gain), "chance": chance,
+            "median error minutes": float(np.median(err)), "verdict": verdict}
+
+
+def main():
+    from astropy.io import fits
+    o = json.loads((NORTH / "openorbit_vs_dr4_vsx.json").read_text(encoding="utf-8"))["eclipses and another wobble"]
+    data = fits.open(orbits.CATALOGUE, memmap=True)[1].data
+    sid = np.asarray(data["source_id"])
+    rng = np.random.default_rng(SEED)
+    out = {}
+    for s, v in o.items():
+        if v["VSX"]:
+            continue
+        r = data[int(np.searchsorted(sid, int(s)))]
+        row = {"source_id": s, "ra": float(r["ra"]), "dec": float(r["dec"]), "eclipse period": v["eclipse period"],
+               "OpenOrbit period": float(r["period_days"]), "e": float(r["eccentricity"]), "omega": float(r["arg_periastron_deg"]),
+               "t_peri": orbits.REF + float(r["t_periastron_days"])}
+        try:
+            out[s] = {**row, **star(row, rng)}
+        except SystemExit as e:
+            out[s] = {**row, "verdict": f"no ZTF light: {e}"}
+        print(s, out[s]["verdict"], {k: round(out[s][k], 3) for k in ("size minutes (peak to peak)", "chance", "median error minutes")
+                                     if k in out[s]}, flush=True)
+    (NORTH / "triple_timing.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

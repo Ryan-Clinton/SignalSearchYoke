@@ -1465,7 +1465,19 @@ the first thing to test there. The 26 eclipsing pairs with another wobble that V
 variable stars 9, the TESS program-picked eclipsing lists 7, ASAS-SN's 1, SIMBAD's eclipsing or variable labels 3; a star can be in
 several), and 11 are in no variable list, SIMBAD giving a plain star or nothing. None of the lists records the wobble, so each of the
 26 holds an eclipsing pair whose third star, if the wobble is one, is not yet catalogued; the eclipse times on the ground, which a
-third star would push early and late by its orbit, are the next test. Tested on the 19 of them with a period in VSX: OpenOrbit's period is 0.66 to 1.0 times
+third star would push early and late by its orbit, are the next test.
+
+*The eclipse times (27 December 2026,* `gaia_triple_timing.py`*, record `north/triple_timing.json`).* Each ZTF season's eclipse time,
+from that season's folded light laid on the whole curve, against the line-of-sight curve that OpenOrbit's orbit foretells for the pair
+(its shape fixed by the orbit; its size, sign and a straight line fitted), with the seasons' times shuffled 2,000 times as the control.
+Of the 26, 7 had too little ZTF light or fewer than five seasons, 15 have timing errors too large against any curve that fits them, 3
+show no sign of the wobble, and one moves with it: **1821462614865686144**, a pair of 0.340 days with a wobble of 1,597 days (e 0.44).
+Its eclipses run 18 minutes early in 2021, 12 late in 2023 and 15 early in 2025, as the orbit's curve has them, 24 minutes from
+earliest to latest; 2 of 2,000 shuffles fit as well. The curve leaves more scatter than the season errors allow (chi squared 191 for 5
+degrees of freedom, so the true errors are nearer 3 minutes than 0.5 to 1), which the shuffles share. Consistent with a third star
+about 1.5 AU times the sine of the inclination from the pair's centre of mass in light-travel terms, on the orbit Gaia's astrometry sees;
+in no variable list but ATLAS's, and no list records a third star. Two methods on Gaia's measurements gave the orbit; the ground's
+eclipse times are an independent check of it, though one with eight points. Tested on the 19 of them with a period in VSX: OpenOrbit's period is 0.66 to 1.0 times
 the rotation period for 11 (0.75 to 1.0 for 10), where DR4's periods lie scattered and mostly longer (0.86 to 249 times). So OpenOrbit's
 orbit for these is consistent with spots moving the light centre as the star turns, a little short of the period VSX gives (as spots at
 other latitudes of a star turning faster at its equator would make it), not with a companion, and it passed all of OpenOrbit's tests;
