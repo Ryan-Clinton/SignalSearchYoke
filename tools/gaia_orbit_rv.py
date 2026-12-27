@@ -1,6 +1,6 @@
 """Where Gaia DR4 and OpenOrbit fit different periods to the same wobble, which do the star's velocities follow?
 
-    python tools/gaia_orbit_rv.py [dr4 | rejected]
+    python tools/gaia_orbit_rv.py [dr4 | rejected | ooonly]
 
 Reads APOGEE DR17's visit velocities (data/catalogues/apogee/allVisit-dr17-synspec_rev1.fits, a public table) and OpenOrbit
 (data/catalogues/openorbit/OpenOrbit_v2.4.fits), against the northern DR4 orbits (G < 14) that `gaia_orbit_light.py whole` compared.
@@ -283,6 +283,44 @@ def rejected():
     (NORTH / "openorbit_rejected_rv_gaia.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+def ooonly():
+    """OpenOrbit's orbits that DR4 does not give, against Gaia's epoch velocities. Fixed before the run: OpenOrbit's sound orbits
+    (flag_bits 0) of stars north of -5 degrees brighter than G 14 (its own place and magnitude) for which the northern DR4 orbit tables
+    hold no solution of any kind; 600 drawn with the seed fixed, each OpenOrbit period against a decoy (times a ratio drawn from the
+    differing stars' ratios), with the test of `dr4`'s calibration; their share showing an orbit and the period's share of the decided,
+    beside the agreeing stars'. Writes north/openorbit_only_rv_gaia.json."""
+    import pyarrow.parquet as pq
+    from astropy.io import fits
+    held = np.unique(np.concatenate([pq.read_table(f, columns=["source_id"]).column(0).to_numpy()
+                                     for f in sorted((NORTH / "orbit").glob("*.parquet"))]))
+    oo = fits.open(CATALOGUE, memmap=True)[1].data
+    sid = np.asarray(oo["source_id"])
+    keep = (np.asarray(oo["flag_bits"]) == 0) & (np.asarray(oo["dec"], float) > -5) & (np.asarray(oo["phot_g_mean_mag"], float) < 14)
+    at = np.searchsorted(held, sid)
+    inside = (at < len(held)) & (held[np.minimum(at, len(held) - 1)] == sid)
+    only = np.nonzero(keep & ~inside)[0]
+    period = np.asarray(oo["period_days"], float)
+    pop = {"sound, north, G < 14": int(keep.sum()), "of them with no DR4 solution": int(len(only))}
+    print(pop, flush=True)
+    rng = np.random.default_rng(SEED)
+    pick = rng.permutation(only)[:CALIBRATION]
+    rows = [{"source_id": str(int(sid[i])), "OpenOrbit period": float(period[i])} for i in pick]
+    read_all(rows)
+    rows = [r for r in rows if r["visits"] >= MIN_VISITS]
+    o = json.loads((NORTH / "openorbit_vs_dr4.json").read_text(encoding="utf-8"))
+    ratios = np.array([x["OpenOrbit period"] / x["DR4 period"] for x in o["differ"] if not x.get("harmonic")])
+    decoys = {r["source_id"]: r["OpenOrbit period"] * float(rng.choice(ratios)) for r in rows}
+    tally = judge(rows, lambda r: r["OpenOrbit period"], lambda r: decoys[r["source_id"]], {"first": "OpenOrbit period", "second": "decoy"})
+    decided = tally.get("OpenOrbit period", 0) + tally.get("decoy", 0)
+    out = {"test": {"visits": MIN_VISITS, "orbit shown": SHOWN, "prefer": PREFER, "seed": SEED, "drawn": CALIBRATION}, "population": pop,
+           "with enough passages": len(rows), "count": tally,
+           "OpenOrbit period wins of decided": (tally.get("OpenOrbit period", 0) / decided) if decided else None,
+           "show an orbit": (1 - tally.get("no orbit seen", 0) / len(rows)) if rows else None,
+           "stars": [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]}
+    print({k: v for k, v in out.items() if k != "stars"}, flush=True)
+    (NORTH / "openorbit_only_rv_gaia.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     import sys
-    {"dr4": dr4, "rejected": rejected}.get(sys.argv[1] if sys.argv[1:] else "", main)()
+    {"dr4": dr4, "rejected": rejected, "ooonly": ooonly}.get(sys.argv[1] if sys.argv[1:] else "", main)()
