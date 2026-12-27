@@ -3,6 +3,7 @@
     python tools/gaia_triage.py check                the held-out check only, printed
     python tools/gaia_triage.py order IDFILE OUT     the stars of IDFILE in order, with the held-out check, written to OUT
     python tools/gaia_triage.py                      the 81 stars of S19 (.jobs/s19_81.txt), written to fades/triage_s19.json
+    python tools/gaia_triage.py beside               the held-out order set beside Gaia DR4's map of behaviour: fades/triage_beside_map.json
 
 benchmarks/outside/anomaly.md found that a PineForest (coniferest 0.2.5), fitted on light-curve measures and given the grades already made,
 put not-explained stars first more often than a plain isolation forest did, and recommended it as an order to look at stars in, never as
@@ -100,7 +101,7 @@ def cells(extra, cuts=CELLS):
     return out
 
 
-def heldout(x, y, cell, amplitude, folds=FOLDS, seeds=SEEDS, trees=TREES, spare=SPARE, split_seed=0):
+def heldout(x, y, cell, amplitude, folds=FOLDS, seeds=SEEDS, trees=TREES, spare=SPARE, split_seed=0, keep=False):
     """The held-out check. x holds every star the trees grow on; y their labels (0 unlabelled); cell the matched cell of each; amplitude
     each star's amplitude. Each labelled star is scored once, by forests told the labels of the other folds only."""
     labelled = np.flatnonzero(y != 0)
@@ -127,7 +128,7 @@ def heldout(x, y, cell, amplitude, folds=FOLDS, seeds=SEEDS, trees=TREES, spare=
             "folds": folds, "seeds": seeds,
             "PineForest, held out": {**both(pine), "AUC by fold": [round(a, 3) for a in per_fold if a is not None]},
             "isolation forest (labels unused)": both(iso),
-            "amplitude, smallest first": both(small)}
+            "amplitude, smallest first": both(small), **({"_scores": (labelled, pine)} if keep else {})}
 
 
 def read_list(path):
@@ -216,10 +217,50 @@ def order(idfile, out_path):
     return out
 
 
+def beside():
+    """PineForest's held-out order set beside Gaia DR4's map of behaviour (S26). Fixed before it was run: the graded stars that are also in
+    the map (unsupervised/map.json, each with the share of the map's random sample less alone than it, within its model), split by model.
+    For each: the AUC of not explained against explained, plain and within the same matched cells of median G, depth and measurements, for
+    the map's share and for PineForest's held-out score of the same stars; and Spearman's rank correlation between the two scores. The map
+    is not told the grades and sees light folded at its period, with spectra; PineForest sees Gaia's G curve, told the grades of the other
+    folds. Two orders that agree are no independent check of each other; an order that ranks not explained first within matched cells only
+    as often as chance (0.5) is an order by something else."""
+    from scipy.stats import spearmanr
+    curves, grade, depth = training()
+    ids, x, names, extra = features(curves)
+    x = fill(x, np.nanmedian(x, axis=0))
+    y = labels_of([grade.get(int(i)) for i in ids])
+    cell = cells(np.c_[extra[:, 0], [depth.get(int(i), np.nan) for i in ids], extra[:, 1]])
+    got = heldout(x, y, cell, x[:, names.index("amplitude")], keep=True)
+    labelled, pine = got.pop("_scores")
+    stars = json.loads((ROOT / "data" / "analysis" / "gaia_overlap" / "unsupervised" / "map.json").read_text(encoding="utf-8"))["stars"]
+    out = {"held out, all graded": got, "models": {}}
+    for model in ("VADE_BRIGHT", "VADE_FAINT"):
+        k = np.array([n for n, j in enumerate(labelled) if stars.get(str(int(ids[j])), {}).get("model") == model], int)
+        if not len(k):
+            continue
+        j = labelled[k]
+        mapped = np.array([stars[str(int(ids[i]))]["share of the sample less alone"] for i in j], float)
+        p, yl, cl = pine[k], y[j], cell[j]
+
+        def both(sc):
+            m, pairs = matched_auc(sc, yl, cl)
+            a = auc(sc[yl == -1], sc[yl == 1])
+            return {"AUC": None if a is None else round(a, 3), "matched AUC": None if m is None else round(m, 3), "matched pairs": pairs}
+        rho, pv = spearmanr(p, mapped)
+        out["models"][model] = {"graded stars in the map": int(len(k)), "not explained": int((yl == -1).sum()), "explained": int((yl == 1).sum()),
+                                "map, share less alone": both(mapped), "PineForest, held out": both(p),
+                                "Spearman between them": {"rho": round(float(rho), 3), "p": float(pv)}}
+    print(json.dumps(out["models"], indent=1))
+    (FADES / "triage_beside_map.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["check"]:
         check()
+    elif a[:1] == ["beside"]:
+        beside()
     elif a[:1] == ["order"] and len(a) == 3:
         order(a[1], a[2])
     elif not a:
