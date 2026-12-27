@@ -1503,7 +1503,11 @@ is little more than chance gives. ASAS-SN's seasons jump by 20 to 80 minutes now
 undo ZTF's timings, but it does not bear them out either. **1821462614865686144 rests on ZTF alone:** ASAS-SN agrees with its early
 2021 eclipses (32 minutes early) and not with its late 2023 ones (34 minutes early, not late). So the 19 stay candidates whose ZTF
 eclipse times follow their wobble; across the population that excess (18 where 2.5 were expected) is the result, and no single star is
-shown to hold a third star until its eclipses are timed again, by the telescope or by TESS.
+shown to hold a third star until its eclipses are timed again, by the telescope or by TESS. *TESS tried the same day*
+(`gaia_triple_timing.py tess`): none of the 19 has MIT's light curves, which reach about TESS magnitude 13.5; they are G 14.4 to 17.5
+(median 15.9), and 9 of them hold under half the light of their TESS pixel. TESS's images could be measured for the brightest few, but
+at that brightness and crowding they would not time eclipses to minutes; a telescope timing of a few eclipses of the brightest
+(1810190967073902720, G 14.6, and those agreeing in ASAS-SN) is the check within reach.
 
 **974684558008130944 (S12) against OpenOrbit's astrometric orbit (27 December 2026).** OpenOrbit gives it an orbit that passes all
 its tests: 31.977 ± 0.011 days, eccentricity 0.23 ± 0.08, omega 293 ± 15 degrees, inclination 91.0 degrees (DR4's own Orbital solution

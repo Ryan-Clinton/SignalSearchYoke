@@ -97,7 +97,8 @@ def by_sector(row, rng):
         return {"verdict": "not found in the TESS catalogue", "own light": got["own light"]}
     parts = gaia_tess.sectored(row["source_id"], got, images=False)
     if len(parts) < 3:
-        return {"verdict": "fewer than three TESS sectors", "sectors": [p[0] for p in parts], "own light": got["own light"]}
+        return {"verdict": "fewer than three QLP light curves (QLP reaches about T 13.5)", "sectors": [p[0] for p in parts],
+                "sectors that covered it": got["sectors that covered it"], "own light": got["own light"]}
     t = np.concatenate([p[1] for p in parts])
     mag = np.concatenate([p[3] for p in parts])
     period = row["eclipse period"]
