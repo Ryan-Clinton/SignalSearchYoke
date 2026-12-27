@@ -373,9 +373,10 @@ DWARF_SAMPLE = OUT / "dwarfs_sample.json"
 DWARF_WRITE = FADES / "ztf_dips_dwarfs.json"
 DWARF_PIXELS = 80       # HEALPix level-5 pixels drawn (about half lie north of -5 degrees)
 DWARF_WAITS = (60, 300, 900, 1800, 3600, 3600)   # seconds between rounds of every Gaia route, the archive being often down
-DWARF_QUERY = ("SELECT TOP 50000 source_id, ra, dec, phot_g_mean_mag, bp_rp, parallax FROM {table} WHERE source_id BETWEEN {lo} AND {hi} "
-               "AND dec > -5 AND phot_g_mean_mag >= 14 AND phot_g_mean_mag < 17 AND parallax_over_error > 5 AND ruwe < 1.4 "
-               "AND bp_rp BETWEEN 0.5 AND 2.2 AND phot_g_mean_mag + 5 * LOG10(parallax / 100) BETWEEN 3 AND 8")
+DWARF_QUERY = ("SELECT TOP 50000 source_id, ra, dec, phot_g_mean_mag, phot_bp_mean_mag - phot_rp_mean_mag AS bp_rp, parallax FROM {table} "
+               "WHERE source_id BETWEEN {lo} AND {hi} AND dec > -5 AND phot_g_mean_mag >= 14 AND phot_g_mean_mag < 17 "
+               "AND parallax > 5 * parallax_error AND ruwe < 1.4 AND phot_bp_mean_mag - phot_rp_mean_mag BETWEEN 0.5 AND 2.2 "
+               "AND phot_g_mean_mag + 5 * LOG10(parallax / 100) BETWEEN 3 AND 8")   # in the columns every copy holds, GAVO's DR3 lite too
 
 
 def dwarfs():
