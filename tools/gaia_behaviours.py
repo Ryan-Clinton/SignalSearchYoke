@@ -1,6 +1,7 @@
 """Each explained star's other fades, graded one by one (S17): an eclipse explained must not retire an extra dip of the same star.
 
     python tools/gaia_behaviours.py          data/analysis/gaia_overlap/fades/behaviours.json
+    python tools/gaia_behaviours.py ground   behaviours_ground.json: the fades outside their eclipses that all bands support, in ASAS-SN and ZTF
 
 A star is explained (fades/confidence.json) by a period timed from one of its fades (fades/periods.json, "fade"), and the grade speaks for that
 fade only. Gaia often saw the same star faint at other times. Fixed before it was run:
@@ -121,5 +122,49 @@ def main():
     print(json.dumps({k: out[k] for k in list(out)[:11]}, indent=1))
 
 
+def ground():
+    """The fades outside their eclipses that all bands support, each looked for in ASAS-SN and ZTF at the same moment with the words of
+    `gaia_fades_single.looked_for` (seen, not seen, faint within a day, no measurement), the light kept under gaia_overlap/ground read
+    first. Fixed before it was run. A fade seen on the ground is the star's own, not Gaia's fault; one not seen within two hours by a
+    survey that could see its depth is doubtful. Writes fades/behaviours_ground.json."""
+    from concurrent.futures import ThreadPoolExecutor
+    from collections import Counter
+    from gaia_eclipse import measurements
+    from gaia_fades_single import looked_for
+    from gaia_rare import ztf
+    d = json.loads((FADES / "behaviours.json").read_text(encoding="utf-8"))["outside, supported by all bands"]
+    place = {x["source_id"]: (x["ra"], x["dec"]) for x in json.loads((FADES / "list.json").read_text(encoding="utf-8"))["stars"]}
+
+    def one(item):
+        star, x = item
+        series = {}
+        for name, call in (("ASAS-SN", lambda: measurements(int(star), errors=True)), ("ZTF", lambda: ztf(star, at=place[star]))):
+            try:
+                got = [np.asarray(c, float) for c in call()[:3]]
+            except (Exception, SystemExit) as e:
+                series.setdefault("not answered", []).append(f"{name}: {str(e)[:80]}")
+                continue
+            if len(got[0]):
+                series[name] = got
+        gone = series.pop("not answered", [])
+        fades = [{**o, **looked_for({"mjd": [o["day"]], "depth": o["depth"]}, series)} for o in x["other fades"]
+                 if o["where"] == "outside" and o["bands"] == "supported by all bands"]
+        return star, {"level": x["level"], "period": x["period"], "fades": fades, **({"not answered": gone} if gone else {})}
+    with ThreadPoolExecutor(4) as pool:
+        out = dict(pool.map(one, d.items()))
+    words = Counter(f.get(w, "no measurement") for v in out.values() for f in v["fades"] for w in ("ASAS-SN", "ZTF"))
+    best = Counter("seen" if any(f.get(w) == "seen" for w in ("ASAS-SN", "ZTF")) else
+                   "not seen" if any(f.get(w) == "not seen" for w in ("ASAS-SN", "ZTF")) else
+                   "faint within a day" if any(f.get(w) == "faint within a day" for w in ("ASAS-SN", "ZTF")) else "no measurement"
+                   for v in out.values() for f in v["fades"])
+    summary = {"stars": len(out), "fades": sum(len(v["fades"]) for v in out.values()), "each survey's word": dict(words),
+               "fade by its best word (seen, then not seen, then faint within a day)": dict(best),
+               "stars with a fade seen on the ground": sum(any(f.get(w) == "seen" for f in v["fades"] for w in ("ASAS-SN", "ZTF")) for v in out.values())}
+    (FADES / "behaviours_ground.json").write_text(json.dumps({"rule": "tools/gaia_behaviours.py ground", **summary, "stars": out}, indent=1) + "\n",
+                                                  encoding="utf-8")
+    print(json.dumps(summary, indent=1))
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    ground() if sys.argv[1:] == ["ground"] else main()
