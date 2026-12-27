@@ -3,7 +3,8 @@
     python tools/gaia_orbit_rv.py [dr4 | rejected | ooonly]
 
 Reads APOGEE DR17's visit velocities (data/catalogues/apogee/allVisit-dr17-synspec_rev1.fits, a public table) and OpenOrbit
-(data/catalogues/openorbit/OpenOrbit_v2.4.fits), against the northern DR4 orbits (G < 14) that `gaia_orbit_light.py whole` compared.
+(data/catalogues/openorbit/OpenOrbit_v2.4.fits), against the northern DR4 orbits (north of -5 degrees, any magnitude: `gaia_everyone.py fetch north` reads the orbit table without
+the G 14 limit it puts on the stars) that `gaia_orbit_light.py whole` compared.
 Writes data/analysis/gaia_overlap/north/openorbit_vs_dr4_rv.json.
 
 The velocities are measured by a spectrograph, apart from Gaia's astrometry, so they are an independent check of which period is right,
@@ -75,7 +76,7 @@ def visits():
 
 
 def joined():
-    """The DR4 orbits (northern, G < 14) with a sound OpenOrbit orbit: ids, OpenOrbit's places, periods and errors, and DR4's {id: (kind, period, error)}."""
+    """The DR4 orbits (north of -5 degrees, any magnitude) with a sound OpenOrbit orbit: ids, OpenOrbit's places, periods and errors, and DR4's {id: (kind, period, error)}."""
     import pyarrow as pa
     import pyarrow.parquet as pq
     from astropy.io import fits

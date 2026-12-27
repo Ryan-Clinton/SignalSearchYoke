@@ -2,11 +2,11 @@
 
     python tools/gaia_orbit_light.py      fades/openorbit_ours.json and fades/openorbit_conjunctions.json, read from the local copy that
                                           `gaia_open_orbits.py get` makes (data/catalogues/openorbit/OpenOrbit_v2.4.fits)
-    python tools/gaia_orbit_light.py whole  DR4's own astrometric orbits for every northern star brighter than G 14 (north/orbit, kept by
+    python tools/gaia_orbit_light.py whole  DR4's own astrometric orbits for every northern star, of any magnitude (north/orbit, kept by
                                           `gaia_everyone.py fetch north`) against OpenOrbit's: north/openorbit_vs_dr4.json
     python tools/gaia_orbit_light.py vsx  those that differ and the eclipsing pairs with another wobble, against the whole of VSX (north/
                                           vsx_whole, within 3 arcseconds of OpenOrbit's place) and the fade lists: north/openorbit_vs_dr4_vsx.json
-    python tools/gaia_orbit_light.py spots  every sound OpenOrbit orbit of the northern G < 14 stars held by DR4 against VSX's spotted and
+    python tools/gaia_orbit_light.py spots  every sound OpenOrbit orbit of the northern stars held by DR4 against VSX's spotted and
                                           active stars (ROT, BY, RS) with a period: how many orbits sit near the rotation: north/openorbit_spots.json
 
 OpenOrbit (arXiv:2612.30798) refits every DR4 epoch-astrometry orbit with gaiamock's DR4 module; flag_bits 0 is an orbit that passes all
