@@ -5,6 +5,7 @@
     python tools/gaia_behaviours.py fold     behaviours_fold.json: the same fades, each survey folded on the period at the fade's own phase
     python tools/gaia_behaviours.py slow     behaviours_slow.json: slow fades and colour changes of every graded star, against ordinary stars
     python tools/gaia_behaviours.py timing   behaviours_timing.json: eclipse times season by season in ASAS-SN and ZTF, curved or not
+    python tools/gaia_behaviours.py timing long  behaviours_timing_long.json: the periods over 30 days, each eclipse timed by itself
 
 A star is explained (fades/confidence.json) by a period timed from one of its fades (fades/periods.json, "fade"), and the grade speaks for that
 fade only. Gaia often saw the same star faint at other times. Fixed before it was run:
@@ -408,6 +409,39 @@ def timed_seasons(t, mag, err, period, t0, half):
     return once(period, t0, 0.1), period, t0
 
 
+EACH_LEAST = 8          # measurements within 3 half widths of a foretold eclipse, for that one eclipse to be timed (long periods)
+
+
+def timed_eclipses(t, mag, err, period, t0, half):
+    """Each eclipse's time (O - C, days), for periods over LONGEST, as timed_seasons does with seasons: the light within reach of each
+    foretold eclipse, EACH_LEAST measurements or more and IN_ECLIPSE_LEAST of them within its half width, laid on the whole folded curve.
+    A first pass reaches a tenth of the period either side, for a period's error; a second, after the straight line is taken out, three
+    half widths, the shift searched over two."""
+    from gaia_triple_timing import season_time, template
+
+    def once(period, t0, reach, wide, inside):
+        shape = template((t - t0) / period, mag)
+        grid = np.linspace(-wide, wide, 401)
+        cyc = np.round((t - t0) / period)
+        got = []
+        for n in np.unique(cyc):
+            k = (cyc == n) & (np.abs(t - t0 - n * period) <= reach)
+            if k.sum() < EACH_LEAST or np.sum(np.abs(t[k] - t0 - n * period) <= inside) < IN_ECLIPSE_LEAST:
+                continue
+            s = season_time(t[k] - t0, mag[k], period, shape, grid)
+            if s:
+                got.append((float(t0 + n * period), float(s[0]), float(s[1]), int(k.sum())))
+        return got
+    first = once(period, t0, 0.1 * period + 2 * half, 0.1 * period, 0.1 * period + half)
+    if len(first) >= 3:
+        ts, oc, er = (np.array(v) for v in zip(*[(s[0], s[1], s[2]) for s in first]))
+        slope, shift = np.polyfit(ts - t0, oc, 1, w=1 / np.maximum(er, 1e-5))
+        if abs(slope) * period < 0.05 and np.all(np.abs(oc - shift - slope * (ts - t0)) < 0.2 * period):
+            period = period * (1 + slope)
+            t0 = t0 + shift
+    return once(period, t0, 3 * half, 2 * half, half), period, t0
+
+
 def curvature(ts, oc, err, rng):
     """Is O - C curved (a period that changes) or does it wander beyond a straight line? The gain in chi^2 from a parabola over a line,
     and the chance of so large a gain with the season times shuffled among the seasons, each keeping its error."""
@@ -428,7 +462,7 @@ def curvature(ts, oc, err, rng):
             "chi^2 per degree left by a line": round(left, 2), "median error (minutes)": round(float(np.median(err)) * 1440, 1)}
 
 
-def timing():
+def timing(long=False):
     """Timing changes of the explained eclipsers (S17), fixed before it was run. Every star of behaviours.json "all" (explained by a period
     timed from one of its fades, with its eclipse's half width): ASAS-SN's g light (`gaia_triple_timing.asassn`) and ZTF's (`gaia_rare.ztf`,
     g and r each on its own usual), the light kept under gaia_overlap/ground read first. In each survey the light is folded on the graded
@@ -442,7 +476,11 @@ def timing():
     TIMING_SURE by chance and about 0.07 star pairs at TIMING_BOTH; the counts are given against that. A curved O - C is no discovery: mass
     transfer, apsidal motion, a third star and spots moving on a spotted star's light all make one; it is a behaviour to grade, and a star
     with one in both surveys is to be timed in TESS sector by sector next (`gaia_triple_timing.by_sector`), a step of its own. Gaia's own
-    fades time an eclipse only to its half width and enter as t0 alone. Writes fades/behaviours_timing.json."""
+    fades time an eclipse only to its half width and enter as t0 alone. Writes fades/behaviours_timing.json.
+
+    `timing long` (added after that run, fixed before this one): the stars it left with periods over LONGEST days, each eclipse timed by
+    itself (`timed_eclipses`) where it timed seasons, SEASONS_LEAST eclipses or more for a verdict, the times shuffled among the eclipses;
+    every rule else the same. Writes fades/behaviours_timing_long.json."""
     from collections import Counter
     from concurrent.futures import ThreadPoolExecutor
 
@@ -458,8 +496,8 @@ def timing():
         star, x = item
         rng = np.random.default_rng(TIMING_SEED + int(star) % 100000)
         out = {"level": x["level"], "period": x["period"], "half width": x["half width"]}
-        if x["period"] > LONGEST:
-            return star, {**out, "verdict": "period too long to time by season"}
+        if (x["period"] > LONGEST) != long:
+            return star, None
         for name, call in (("ASAS-SN", lambda: asassn(star, client)), ("ZTF", lambda: ztf(star, at=place[star]))):
             try:
                 t, mag, err = (np.asarray(c, float) for c in call()[:3])
@@ -468,10 +506,10 @@ def timing():
                 continue
             ok = np.isfinite(t + mag + err)
             t, mag, err = t[ok], mag[ok], err[ok]
-            if len(t) < SEASON_LEAST * SEASONS_LEAST:
+            if len(t) < (EACH_LEAST if long else SEASON_LEAST) * SEASONS_LEAST:
                 out[name] = {"word": "too few measurements", "measurements": int(len(t))}
                 continue
-            seasons, period, t0 = timed_seasons(t, mag, err, x["period"], x["explained fade"], x["half width"])
+            seasons, period, t0 = (timed_eclipses if long else timed_seasons)(t, mag, err, x["period"], x["explained fade"], x["half width"])
             got = {"measurements": int(len(t)), "period used": float(f"{period:.8g}"),
                    "seasons": [{"mjd": round(s[0], 1), "O-C minutes": round(s[1] * 1440, 1), "error minutes": round(s[2] * 1440, 1),
                                 "measurements": s[3]} for s in seasons]}
@@ -489,7 +527,10 @@ def timing():
                           "no change shown" if "no change shown" in (a.get("word"), z.get("word")) else "not timed")
         return star, out
     with ThreadPoolExecutor(4) as pool:
-        out = dict(pool.map(one, d.items()))
+        out = {k: v for k, v in pool.map(one, d.items()) if v is not None}
+    if not long:                                             # the first run's record, as it was written
+        out.update({s: {"level": x["level"], "period": x["period"], "half width": x["half width"], "verdict": "period too long to time by season"}
+                    for s, x in d.items() if x["period"] > LONGEST})
     tests = sum(("chance" in v.get(n, {})) for v in out.values() for n in ("ASAS-SN", "ZTF"))
     pairs = sum(all("chance" in v.get(n, {}) for n in ("ASAS-SN", "ZTF")) for v in out.values())
     summary = {"stars": len(out), "verdict": dict(Counter(v["verdict"] for v in out.values())),
@@ -498,11 +539,15 @@ def timing():
                "stars timed in both": pairs, "expected by chance in both": round(pairs * TIMING_BOTH ** 2 / 2, 3),
                "by level": {lv: dict(Counter(v["verdict"] for v in out.values() if v["level"] == lv)) for lv in EXPLAINED}}
     listed = {s: v for s, v in out.items() if v["verdict"].startswith("timing change")}
-    (FADES / "behaviours_timing.json").write_text(json.dumps({"rule": "tools/gaia_behaviours.py timing", **summary, "with a change": listed,
+    name = "behaviours_timing_long.json" if long else "behaviours_timing.json"
+    (FADES / name).write_text(json.dumps({"rule": "tools/gaia_behaviours.py timing" + (" long" if long else ""), **summary, "with a change": listed,
                                                               "all": out}, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=1))
 
 
 if __name__ == "__main__":
     import sys
-    {"ground": ground, "fold": fold, "slow": slow, "timing": timing}.get((sys.argv[1:] or [""])[0], main)()
+    if sys.argv[1:] == ["timing", "long"]:
+        timing(long=True)
+    else:
+        {"ground": ground, "fold": fold, "slow": slow, "timing": timing}.get((sys.argv[1:] or [""])[0], main)()
