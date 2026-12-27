@@ -39,7 +39,14 @@ else:
     # Switched on and compiled here, at the adapter's import: the worker forks the judge (which runs detectors) right
     # after, and loads a block only later, so a switch in load() would leave detectors on the plain search.
     quick_search.switch_on()
-    searching.search(1.0 + np.random.default_rng(0).random((19, 4096)), 3.338e-6, 15.0, 1400.0, sk=False)
+    for _dtype in (np.float64, np.float32):      # the blocks are float32; a planting may hand back float64
+        searching.search((1.0 + np.random.default_rng(0).random((19, 4096))).astype(_dtype), 3.338e-6, 15.0, 1400.0,
+                         sk=False)
+    # numba loads these from its disk cache (cache=True) without importing its compiler, and the worker hides the
+    # files once loaded: any later signature would then compile with none of the compiler's modules there
+    # (numba.core.runtime.context, the R4 seeds on 27 December 2026). One fresh compile now brings them in.
+    quick_search.resum.recompile()
+    quick_search.run_of.recompile()
 
 IMPORTS = ("numba", "quick_search") if quick_search is not None else ()
 BEAMS = tuple(rule.BEAMS)
