@@ -262,7 +262,7 @@ def change(years):
     if len(years) < 2:
         return None
     hi, lo = max(years), min(years)
-    return round(hi[0] - lo[0], 3), round((hi[0] - lo[0]) / np.hypot(hi[1], lo[1]), 1)
+    return round(float(hi[0] - lo[0]), 3), round(float((hi[0] - lo[0]) / np.hypot(hi[1], lo[1])), 1)
 
 
 def slow_of(path, typical, eclipses=None):
@@ -325,8 +325,8 @@ def slow():
     groups = {"ordinary stars (control)": list(control.values()), "explained": [x for x in out.values() if x["level"] in EXPLAINED],
               "not explained": [x for x in out.values() if x["level"] == "not explained"],
               "other levels": [x for x in out.values() if x["level"] not in EXPLAINED and x["level"] != "not explained"]}
-    shares = {g: {"stars": len(xs), **{f"{k} change": sum(changed(x, k) for x in xs) for k in ("G", "BP-RP")},
-                  "both": sum(changed(x, "G") and changed(x, "BP-RP") for x in xs)} for g, xs in groups.items()}
+    shares = {g: {"stars": len(xs), **{f"{k} change": int(sum(changed(x, k) for x in xs)) for k in ("G", "BP-RP")},
+                  "both": int(sum(changed(x, "G") and changed(x, "BP-RP") for x in xs))} for g, xs in groups.items()}
     listed = {s: x for s, x in out.items() if changed(x, "G") or changed(x, "BP-RP")}
     result = {"rule": "tools/gaia_behaviours.py slow", "shares": shares,
               "by level": dict(Counter(x["level"] for x in listed.values())),
