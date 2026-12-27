@@ -246,3 +246,10 @@ a class take about 2 hours with spares.
   - about 2 minutes an arrangement;
   - no passes as recorded, nor in any of the three controls;
   - a reference trial at strength 30 took 5 minutes, and the baseline kept 8 of its 15 planted signals.
+
+**The lower half's development blocks (27 December 2026).** One scan a development day gave 29 lower-half days and 17
+usable blocks. One of them is a scan of 3 spectra. The domain lists only whole scans of 19 spectra, as the brief says,
+which leaves 16. Development may fetch any unread scan of a development day (above), so once every day has given one,
+`r4_fetch.py` takes a second scan a day, in the same order: the next in each day's order whose beams recorded together
+(01b7f78). The first round is unchanged. Blocks of one day share its interference, so a second block of a day adds
+less than a block of a new day; this is development, not the gate, whose draw is unchanged.
