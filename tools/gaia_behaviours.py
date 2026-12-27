@@ -2,6 +2,7 @@
 
     python tools/gaia_behaviours.py          data/analysis/gaia_overlap/fades/behaviours.json
     python tools/gaia_behaviours.py ground   behaviours_ground.json: the fades outside their eclipses that all bands support, in ASAS-SN and ZTF
+    python tools/gaia_behaviours.py fold     behaviours_fold.json: the same fades, each survey folded on the period at the fade's own phase
 
 A star is explained (fades/confidence.json) by a period timed from one of its fades (fades/periods.json, "fade"), and the grade speaks for that
 fade only. Gaia often saw the same star faint at other times. Fixed before it was run:
@@ -165,6 +166,78 @@ def ground():
     print(json.dumps(summary, indent=1))
 
 
+FAINT = 0.5             # of the fade's depth, and over 2 errors: a folded measurement faint at the fade's phase
+SURE = 0.001            # binomial chance at most this, with the share at the phase over twice the share elsewhere
+
+
+def fold():
+    """Each supported fade outside its eclipses (behaviours.json), each survey's light (ASAS-SN, ZTF g and r together as `gaia_rare.ztf`
+    gives them) folded on the star's period: within the half width of the fade's own phase, how many measurements are faint by FAINT of
+    the fade's depth and over two errors, against the share faint elsewhere, its eclipses and half phase left out. A survey says "repeats"
+    where the binomial chance of so many is at most SURE and the share at the phase is over twice that elsewhere, "not seen" where it has
+    10 or more measurements there and is not so, "too few" under 10. A fade that repeats is a second eclipse of the same pair (an eccentric
+    orbit, or the period's harmonic) and is explained by it; one with 10 or more measurements there in a survey and no repeat is a behaviour
+    the pair does not make. Fixed before it was run. Writes fades/behaviours_fold.json."""
+    from collections import Counter
+    from concurrent.futures import ThreadPoolExecutor
+
+    from scipy.stats import binom
+
+    from gaia_eclipse import measurements
+    from gaia_rare import ztf
+    d = json.loads((FADES / "behaviours.json").read_text(encoding="utf-8"))["outside, supported by all bands"]
+    place = {x["source_id"]: (x["ra"], x["dec"]) for x in json.loads((FADES / "list.json").read_text(encoding="utf-8"))["stars"]}
+
+    def judge(t, off, error, phase, x, depth):
+        p, t0, half = x["period"], x["explained fade"], x["half width"]
+        cyc = (t - t0) / p
+        away = lambda c: np.abs(((cyc - c + 0.5) % 1) - 0.5) * p          # noqa: E731
+        error = np.maximum(error, 0.01)
+        faint = (off >= FAINT * depth) & (off > 2 * error)
+        there = away(phase) <= half
+        rest = ~there & (away(0) > half) & (away(0.5) > half)
+        n, k, m = int(there.sum()), int((faint & there).sum()), int(rest.sum())
+        base = max((faint & rest).sum() / m, 1 / max(m, 1)) if m else 1.0
+        if n < 10:
+            return {"word": "too few", "there": n}
+        chance = float(binom.sf(k - 1, n, base)) if k else 1.0
+        word = "repeats" if chance <= SURE and k / n > 2 * base else "not seen"
+        return {"word": word, "there": n, "faint there": k, "share elsewhere": round(float(base), 3), "chance": float(f"{chance:.2g}")}
+
+    def one(item):
+        star, x = item
+        series, gone = {}, []
+        for name, call in (("ASAS-SN", lambda: measurements(int(star), errors=True)), ("ZTF", lambda: ztf(star, at=place[star]))):
+            try:
+                got = [np.asarray(c, float) for c in call()[:3]]
+            except (Exception, SystemExit) as e:
+                gone.append(f"{name}: {str(e)[:80]}")
+                continue
+            if len(got[0]):
+                series[name] = got
+        fades = []
+        for o in x["other fades"]:
+            if o["where"] != "outside" or o["bands"] != "supported by all bands":
+                continue
+            phase = ((o["day"] - x["explained fade"]) / x["period"]) % 1
+            fades.append({**o, "phase": round(phase, 3), **{n: judge(*v, phase, x, o["depth"]) for n, v in series.items()}})
+        return star, {"level": x["level"], "period": x["period"], "fades": fades, **({"not answered": gone} if gone else {})}
+    with ThreadPoolExecutor(4) as pool:
+        out = dict(pool.map(one, d.items()))
+
+    def best(f):
+        w = [f[n]["word"] for n in ("ASAS-SN", "ZTF") if n in f]
+        return "repeats" if "repeats" in w else "not seen" if "not seen" in w else "too few"
+    summary = {"stars": len(out), "fades": sum(len(v["fades"]) for v in out.values()),
+               "fade by its best word": dict(Counter(best(f) for v in out.values() for f in v["fades"])),
+               "stars with a fade that repeats": sum(any(best(f) == "repeats" for f in v["fades"]) for v in out.values()),
+               "stars whose every such fade repeats": sum(all(best(f) == "repeats" for f in v["fades"]) for v in out.values()),
+               "stars not answered by a survey": sum("not answered" in v for v in out.values())}
+    (FADES / "behaviours_fold.json").write_text(json.dumps({"rule": "tools/gaia_behaviours.py fold", **summary, "stars": out}, indent=1) + "\n",
+                                                encoding="utf-8")
+    print(json.dumps(summary, indent=1))
+
+
 if __name__ == "__main__":
     import sys
-    ground() if sys.argv[1:] == ["ground"] else main()
+    {"ground": ground, "fold": fold}.get((sys.argv[1:] or [""])[0], main)()
