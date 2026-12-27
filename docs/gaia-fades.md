@@ -1494,6 +1494,17 @@ answered, in two runs an hour apart and asked again by hand (Strasbourg 404, Har
 out); and VizieR's whole search did not answer for 2052448120675414016, 4555407794936441088 and 1901461328513397760 in either run. Until
 SIMBAD answers, these are eclipsing pairs whose third star no catalogue searched records, not stars shown to be new.
 
+*The 19 timed again in ASAS-SN's g (27 December 2026,* `gaia_triple_timing.py asassn`*, record `north/triple_timing_asassn.json`),* a
+second survey with its own cameras and photometry. ASAS-SN has no light for 6 (not matched to its stars) and too little for 1; for the
+other 12 it finds none whose eclipses move with the orbit beyond chance (its chances 0.04 to 0.85). Season by season against ZTF, its
+eclipse times agree for 1810190967073902720 (Spearman rho 0.81 over 8 seasons, p 0.015) and 426921265357746944 (0.76, p 0.028), loosely
+for 1984653986046332672 and 2034767630141100800 (0.64 and 0.69, p near 0.07), and not for the rest; with 12 compared, two at p under 0.03
+is little more than chance gives. ASAS-SN's seasons jump by 20 to 80 minutes now and then where ZTF's do not, so it is too coarse to
+undo ZTF's timings, but it does not bear them out either. **1821462614865686144 rests on ZTF alone:** ASAS-SN agrees with its early
+2021 eclipses (32 minutes early) and not with its late 2023 ones (34 minutes early, not late). So the 19 stay candidates whose ZTF
+eclipse times follow their wobble; across the population that excess (18 where 2.5 were expected) is the result, and no single star is
+shown to hold a third star until its eclipses are timed again, by the telescope or by TESS.
+
 **974684558008130944 (S12) against OpenOrbit's astrometric orbit (27 December 2026).** OpenOrbit gives it an orbit that passes all
 its tests: 31.977 ± 0.011 days, eccentricity 0.23 ± 0.08, omega 293 ± 15 degrees, inclination 91.0 degrees (DR4's own Orbital solution
 31.9756 days, its SB1 31.9703). Its conjunctions fall at 1 January 2027 00:39 and 18 January 20:44 UTC, 6.4 hours after the deep
