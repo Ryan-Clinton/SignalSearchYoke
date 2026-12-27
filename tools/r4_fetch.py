@@ -12,6 +12,7 @@ list with its reason and its arrays are not kept. Times of fetch, save and searc
 
     python tools/r4_fetch.py --per-class 3                 three blocks a half of the band
     python tools/r4_fetch.py --per-class 40 --out D:/x     more, elsewhere
+    python tools/r4_fetch.py --per-class 40 --only lower   more of one half (each class's draw keeps its first scans)
 """
 import argparse
 import hashlib
@@ -123,6 +124,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--per-class", type=int, default=3)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--only", choices=sorted(CLASSES), help="one half of the band (a class's draw is its own: more of one "
+                    "half leaves the other's blocks as they are)")
     ap.add_argument("--quick", action="store_true", help="the same search, compiled (tools/quick_search.py)")
     args = ap.parse_args()
     if args.quick:
@@ -131,7 +134,7 @@ def main():
     listing = args.out / "blocks.json"
     kept = json.loads(listing.read_text(encoding="utf-8")) if listing.exists() else []
     done = {(r["class"], r["name"]) for r in kept}
-    for cls in CLASSES:
+    for cls in ([args.only] if args.only else CLASSES):
         for target, scan, day, number, files in plan(cls, args.per_class):
             assert day not in HELD_OUT_DAYS
             if (cls, f"{target}-{scan}-{number:03d}") in done:
