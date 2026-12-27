@@ -2,6 +2,7 @@
 late along the wobble's orbit, as a third star's pull on the pair would make them?
 
     python tools/gaia_triple_timing.py      north/triple_timing.json, from ZTF's light (fetched once into ground/ztf-ID.csv)
+    python tools/gaia_triple_timing.py vsx  the same for those VSX already lists as variable: north/triple_timing_vsx.json
 
 A third star on a wide orbit moves the eclipsing pair towards and away from us, so the eclipses arrive late and early by the light's
 travel time across that orbit: O - C proportional to the pair's distance along the line of sight, r sin(true anomaly + omega), with
@@ -105,7 +106,7 @@ def star(row, rng):
             "median error minutes": float(np.median(err)), "verdict": verdict}
 
 
-def main():
+def main(listed=False):
     from astropy.io import fits
     o = json.loads((NORTH / "openorbit_vs_dr4_vsx.json").read_text(encoding="utf-8"))["eclipses and another wobble"]
     data = fits.open(orbits.CATALOGUE, memmap=True)[1].data
@@ -113,7 +114,7 @@ def main():
     rng = np.random.default_rng(SEED)
     out = {}
     for s, v in o.items():
-        if v["VSX"]:
+        if bool(v["VSX"]) != listed:
             continue
         r = data[int(np.searchsorted(sid, int(s)))]
         row = {"source_id": s, "ra": float(r["ra"]), "dec": float(r["dec"]), "eclipse period": v["eclipse period"],
@@ -125,8 +126,9 @@ def main():
             out[s] = {**row, "verdict": f"no ZTF light: {e}"}
         print(s, out[s]["verdict"], {k: round(out[s][k], 3) for k in ("size minutes (peak to peak)", "chance", "median error minutes")
                                      if k in out[s]}, flush=True)
-    (NORTH / "triple_timing.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    (NORTH / ("triple_timing_vsx.json" if listed else "triple_timing.json")).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1:] == ["vsx"])
