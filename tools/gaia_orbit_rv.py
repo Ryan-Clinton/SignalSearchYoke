@@ -1,6 +1,6 @@
 """Where Gaia DR4 and OpenOrbit fit different periods to the same wobble, which do the star's velocities follow?
 
-    python tools/gaia_orbit_rv.py [dr4 | rejected | ooonly]
+    python tools/gaia_orbit_rv.py [dr4 | rejected | ooonly | pole]
 
 Reads APOGEE DR17's visit velocities (data/catalogues/apogee/allVisit-dr17-synspec_rev1.fits, a public table) and OpenOrbit
 (data/catalogues/openorbit/OpenOrbit_v2.4.fits), against the northern DR4 orbits (north of -5 degrees, any magnitude: `gaia_everyone.py fetch north` reads the orbit table without
@@ -322,6 +322,103 @@ def ooonly():
     (NORTH / "openorbit_only_rv_gaia.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+POLE_LATITUDE, LOW_LATITUDE = 60.0, 30.0       # degrees of ecliptic latitude: the pile's side of the sky, and the control's
+PILE = (89.0, 100.0)                            # days: the periods that pile up near the north ecliptic pole
+BESIDE = ((70.0, 89.0), (100.0, 125.0))         # days: periods either side, the control at the same latitude
+SURE, SAME = 0.01, 0.05                         # Fisher's exact test: a difference shown, and no difference shown
+
+
+def pole():
+    """S21's ecliptic-pole check, fixed before any velocity was read for it (27 December 2026). Within 30 degrees of the north ecliptic pole
+    DR4's orbits pile up at 98 to 100 days (gaia-everyone.md), where Gaia's scanning repeats; are they orbits? The northern DR4 orbits of
+    the independent kinds (fitted without the velocities) whose star is in the northern source table (G < 14) with rv_nb_transits 6 or more,
+    in three groups: **the pile**, ecliptic latitude POLE_LATITUDE or more and period in PILE; **same periods, low**, latitude under
+    LOW_LATITUDE (either sign), period in PILE; **same latitude, other periods**, latitude POLE_LATITUDE or more, period in BESIDE. Up to
+    CALIBRATION drawn from each with SEED. Each DR4 period is set against a decoy (the period times a ratio drawn from the differing stars'
+    ratios), with the test of `dr4`; recorded for each group: its share showing an orbit and the DR4 period's share of the decided, and the
+    count of the population by period and latitude, and the share OpenOrbit holds (in it with flag_bits 0), which shares Gaia's astrometry
+    and so is no independent check. **Verdict**, on the share showing an orbit, the pile against each control by Fisher's exact test: **mostly
+    not orbits** where the pile's share is lower than both with p under SURE; **borne out as often** where it is not lower than either with
+    p under SAME (p 0.05 or more against both, or higher); **unsettled** otherwise. Writes north/pole_pile_rv_gaia.json."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    from astropy.coordinates import SkyCoord
+    from astropy.io import fits
+    from scipy.stats import fisher_exact
+    from gaia_orbit_light import ASTROMETRIC
+    t = pa.concat_tables([pq.read_table(f, columns=["source_id", "solution_type", "period", "period_error"])
+                          for f in sorted((NORTH / "orbit").glob("*.parquet"))], promote_options="permissive").to_pydict()
+    rank = {k: n for n, k in enumerate(ASTROMETRIC)}
+    kinds = {}
+    for sid_, kind, p, e in zip(t["source_id"], t["solution_type"], t["period"], t["period_error"]):
+        if p is not None and kind in rank and (sid_ not in kinds or rank[kind] < rank[kinds[sid_][0]]):
+            kinds[sid_] = (kind, p, e or 0.0)
+    src = pa.concat_tables([pq.read_table(f, columns=["source_id", "ra", "dec", "rv_nb_transits"]) for f in sorted((NORTH / "source").glob("*.parquet"))],
+                           promote_options="permissive").to_pydict()
+    ids = np.array(src["source_id"], dtype=np.int64)
+    keep = np.array([int(i) in kinds and kinds[int(i)][0] in INDEPENDENT for i in ids])
+    ids = ids[keep]
+    ra, dec = np.array(src["ra"], float)[keep], np.array(src["dec"], float)[keep]
+    transits = np.array([x if x is not None else 0 for x in src["rv_nb_transits"]], float)[keep]
+    beta = SkyCoord(ra=ra, dec=dec, unit="deg").barycentrictrueecliptic.lat.deg
+    period = np.array([kinds[int(i)][1] for i in ids], float)
+    in_pile = (period >= PILE[0]) & (period <= PILE[1])
+    beside = np.zeros(len(ids), bool)
+    for a, b in BESIDE:
+        beside |= (period >= a) & (period < b) if b <= PILE[0] else (period > a) & (period <= b)
+    high, low = beta >= POLE_LATITUDE, np.abs(beta) < LOW_LATITUDE
+    oo = fits.open(CATALOGUE, memmap=True)[1].data
+    osid = np.asarray(oo["source_id"])
+    at = np.searchsorted(osid, ids)
+    there = (at < len(osid)) & (osid[np.minimum(at, len(osid) - 1)] == ids)
+    sound = np.zeros(len(ids), bool)
+    sound[there] = np.asarray(oo["flag_bits"])[at[there]] == 0
+    edges = np.arange(70, 131, 3.0)
+    out = {"test": {"visits": MIN_VISITS, "orbit shown": SHOWN, "prefer": PREFER, "seed": SEED, "drawn": CALIBRATION,
+                    "pole latitude": POLE_LATITUDE, "low latitude": LOW_LATITUDE, "pile": PILE, "beside": BESIDE, "sure": SURE, "same": SAME},
+           "population": {"independent orbits with a place (G < 14)": int(len(ids)),
+                          "by period, 3-day bins from 70 days": {"edges": edges.tolist(),
+                                                                  "latitude 60 or more": np.histogram(period[high], edges)[0].tolist(),
+                                                                  "latitude under 30": np.histogram(period[low], edges)[0].tolist()}}}
+    groups = {"the pile": high & in_pile, "same periods, low": low & in_pile, "same latitude, other periods": high & beside}
+    o = json.loads((NORTH / "openorbit_vs_dr4.json").read_text(encoding="utf-8"))
+    ratios = np.array([x["OpenOrbit period"] / x["DR4 period"] for x in o["differ"] if not x.get("harmonic")])
+    rng = np.random.default_rng(SEED)
+    shown = {}
+    for name, g in groups.items():
+        members = np.flatnonzero(g & (transits >= MIN_VISITS))
+        pick = rng.permutation(members)[:CALIBRATION]
+        rows = [{"source_id": str(int(ids[k])), "DR4 kind": kinds[int(ids[k])][0], "DR4 period": float(period[k]),
+                 "ecliptic latitude": round(float(beta[k]), 2)} for k in pick]
+        read_all(rows)
+        rows = [r for r in rows if r["visits"] >= MIN_VISITS]
+        decoys = {r["source_id"]: r["DR4 period"] * float(rng.choice(ratios)) for r in rows}
+        tally = judge(rows, lambda r: r["DR4 period"], lambda r: decoys[r["source_id"]], {"first": "DR4 period", "second": "decoy"})
+        decided = tally.get("DR4 period", 0) + tally.get("decoy", 0)
+        shown[name] = (len(rows) - tally.get("no orbit seen", 0), tally.get("no orbit seen", 0))
+        out[name] = {"in the population": int(g.sum()), "with 6 transits or more": int(len(members)), "OpenOrbit holds (share)": round(float(sound[g].mean()), 4) if g.any() else None,
+                     "drawn": int(len(pick)), "with enough passages": len(rows), "count": tally,
+                     "DR4 period wins of decided": (tally.get("DR4 period", 0) / decided) if decided else None,
+                     "show an orbit": (shown[name][0] / len(rows)) if rows else None,
+                     "stars": [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]}
+        print(name, {k: v for k, v in out[name].items() if k != "stars"}, flush=True)
+    pile = shown["the pile"]
+    tests = {}
+    for name in ("same periods, low", "same latitude, other periods"):
+        c = shown[name]
+        lower = pile[0] * sum(c) < c[0] * sum(pile)
+        tests[name] = {"pile lower": bool(lower), "p (two-sided)": float(fisher_exact([list(pile), list(c)])[1])}
+    if all(x["pile lower"] and x["p (two-sided)"] < SURE for x in tests.values()):
+        word = "mostly not orbits"
+    elif all(not x["pile lower"] or x["p (two-sided)"] >= SAME for x in tests.values()):
+        word = "borne out as often"
+    else:
+        word = "unsettled"
+    out["against the controls"], out["verdict"] = tests, word
+    print(tests, word, flush=True)
+    (NORTH / "pole_pile_rv_gaia.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     import sys
-    {"dr4": dr4, "rejected": rejected, "ooonly": ooonly}.get(sys.argv[1] if sys.argv[1:] else "", main)()
+    {"dr4": dr4, "rejected": rejected, "ooonly": ooonly, "pole": pole}.get(sys.argv[1] if sys.argv[1:] else "", main)()
