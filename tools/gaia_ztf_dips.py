@@ -380,6 +380,7 @@ DWARF_QUERY = ("SELECT TOP 50000 source_id, ra, dec, phot_g_mean_mag, phot_bp_me
 
 
 ZTF_HATS = "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats"   # IRSA's ZTF DR24 light curves in HATS, read anonymously
+HATS_BATCH = 150        # stars a crossmatch
 
 
 def hats_lights(stars):
@@ -387,13 +388,21 @@ def hats_lights(stars):
     object (field, filter, detector) within 1.5 arcseconds, its catflags-0 measurements, objects of 15 or more kept, each taken from its own
     median as read() does. The release's files carry no sharp, chi or limitmag, so gaia_rare.clean's smeared and hazy cuts are not made;
     hmjd is heliocentric, within seconds of read()'s barycentric times."""
+    import dask
     import lsdb
     import pandas as pd
     cat = lsdb.open_catalog(ZTF_HATS, storage_options={"anon": True})
-    left = lsdb.from_dataframe(pd.DataFrame([{"source_id": s, "ra": ra, "dec": dec} for s, ra, dec in stars]), ra_column="ra", dec_column="dec")
-    m = left.crossmatch(cat, radius_arcsec=1.5, n_neighbors=20, suffixes=("", "_z")).compute()
+    order = sorted(stars, key=lambda x: int(x[0]))         # a source_id holds its sky pixel, so neighbours share a batch
+    rows = []
+    for k in range(0, len(order), HATS_BATCH):            # in batches, one partition at a time: the whole crossmatch at once took 55 GB
+        batch = order[k:k + HATS_BATCH]
+        left = lsdb.from_dataframe(pd.DataFrame([{"source_id": s, "ra": ra, "dec": dec} for s, ra, dec in batch]), ra_column="ra", dec_column="dec")
+        with dask.config.set(scheduler="synchronous"):
+            m = left.crossmatch(cat, radius_arcsec=1.5, n_neighbors=20, suffixes=("", "_z")).compute()
+        rows += list(zip(m["source_id"], m["filterid_z"], m["lightcurve_z"]))
+        print(f"ZTF light read for {min(k + HATS_BATCH, len(order))} of {len(order)} stars", flush=True)
     parts = {}
-    for sid, fid, lc in zip(m["source_id"], m["filterid_z"], m["lightcurve_z"]):
+    for sid, fid, lc in rows:
         band = {1: "g", 2: "r"}.get(int(fid))
         if band is None or lc is None or not len(lc):
             continue
