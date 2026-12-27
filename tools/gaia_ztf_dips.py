@@ -400,7 +400,7 @@ def dwarfs():
         found, routes = [], set()
         for n, p in enumerate(pixels, 1):
             q = DWARF_QUERY.format(table="{gaia_source}", lo=p * step, hi=(p + 1) * step - 1)
-            rows, route = catalogues.gaia(q, dr3=q.replace("{gaia_source}", "gaiadr3.gaia_source"), timeout=300, waits=DWARF_WAITS)
+            rows, route = catalogues.gaia(q, dr3=q, timeout=300, waits=DWARF_WAITS)
             routes.add(route)
             found += [{k: (str(r[k]) if k == "source_id" else float(r[k])) for k in ("source_id", "ra", "dec", "phot_g_mean_mag", "bp_rp", "parallax")}
                       for r in rows]
