@@ -243,6 +243,7 @@ YEAR = 365.25
 LEAST_IN_YEAR = 5       # sound visits a year must have to be counted
 SLOW = 0.05             # mag: the yearly medians' range in G, or in BP - RP, that may be called a change
 SIGMA = 5               # and over this many errors of the two years that make it
+MATCHED = 5             # ordinary stars matched to each graded star
 
 
 def yearly(day, value):
@@ -296,7 +297,10 @@ def slow_of(path, typical, eclipses=None, star=None):
         t0, period, half = eclipses
         cyc = (day - t0) / period
         keep &= (np.abs(cyc - np.round(cyc)) * period > half) & (np.abs(cyc - 0.5 - np.round(cyc - 0.5)) * period > half)
-    return {"G": change(yearly(day[keep], g[keep])), "BP-RP": change(yearly(day[keep], bp[keep] - rp[keep]))}
+    kept = g[keep][np.isfinite(g[keep])]
+    scatter = float(1.4826 * np.median(np.abs(kept - np.median(kept)))) if len(kept) else None
+    return {"G": change(yearly(day[keep], g[keep])), "BP-RP": change(yearly(day[keep], bp[keep] - rp[keep])), "scatter": scatter,
+            "G mag": float(np.nanmedian(g))}
 
 
 def slow():
@@ -339,6 +343,23 @@ def slow():
               "other levels": [x for x in out.values() if x["level"] not in EXPLAINED and x["level"] != "not explained"]}
     shares = {g: {"stars": len(xs), **{f"{k} change": int(sum(changed(x, k) for x in xs)) for k in ("G", "BP-RP")},
                   "both": int(sum(changed(x, "G") and changed(x, "BP-RP") for x in xs))} for g, xs in groups.items()}
+    # Added after the first result (control 2.7 per cent with a change in G, graded stars 0.3), fixed before this step ran: a fade is found
+    # against a star's own scatter, so the graded stars are quiet ones. Each graded star is matched with the MATCHED ordinary stars nearest
+    # in scatter (log) and G magnitude, and the shares compared with those of the matched set.
+    pool = [(k, x) for k, x in control.items() if x["scatter"] and x["G mag"]]
+    traits = np.array([(np.log10(max(x["scatter"], 1e-4)), x["G mag"]) for _, x in pool])
+    spread = traits.std(axis=0)
+    matched = {}
+    for x in out.values():
+        if not (x["scatter"] and x["G mag"]):
+            continue
+        here = np.array([np.log10(max(x["scatter"], 1e-4)), x["G mag"]])
+        for i in np.argsort((((traits - here) / spread) ** 2).sum(axis=1))[:MATCHED]:
+            matched.setdefault(pool[i][0], pool[i][1])
+    matched_list = list(matched.values())
+    shares["ordinary stars matched in scatter and brightness"] = {
+        "stars": len(matched_list), **{f"{k} change": int(sum(changed(x, k) for x in matched_list)) for k in ("G", "BP-RP")},
+        "both": int(sum(changed(x, "G") and changed(x, "BP-RP") for x in matched_list))}
     listed = {s: x for s, x in out.items() if changed(x, "G") or changed(x, "BP-RP")}
     result = {"rule": "tools/gaia_behaviours.py slow", "shares": shares,
               "by level": dict(Counter(x["level"] for x in listed.values())),
