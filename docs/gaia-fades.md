@@ -1494,6 +1494,8 @@ answered, in two runs an hour apart and asked again by hand (Strasbourg 404, Har
 out); and VizieR's whole search did not answer for 2052448120675414016, 4555407794936441088 and 1901461328513397760 in either run. Until
 SIMBAD answers, these are eclipsing pairs whose third star no catalogue searched records, not stars shown to be new.
 
+*Asked a third time (27 December 2026, 06:11 UT,* `gaia_known.py --wait=60 all`*, after an hour's wait; record `known.json`).* SIMBAD again gave no answer for any of the 19 from any copy, and VizieR's whole search again did not answer for 2052448120675414016, 4555407794936441088 and 1901461328513397760; for the other 16 it answered whole again (47 to 84 tables). The rows of the named lists are as before, so the paragraph above stands: SIMBAD, and the papers on each star, are still not yet known.
+
 *The 19 timed again in ASAS-SN's g (27 December 2026,* `gaia_triple_timing.py asassn`*, record `north/triple_timing_asassn.json`),* a
 second survey with its own cameras and photometry. ASAS-SN has no light for 6 (not matched to its stars) and too little for 1; for the
 other 12 it finds none whose eclipses move with the orbit beyond chance (its chances 0.04 to 0.85). Season by season against ZTF, its
