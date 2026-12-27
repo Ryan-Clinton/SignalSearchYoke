@@ -1,6 +1,6 @@
 """Is a star already in the lists? Each lookup is kept with the table asked, the server, the date and whether the server found a star it does have.
 
-    python tools/gaia_known.py [all] SOURCE_ID[:RA:DEC] ...      data/analysis/gaia_overlap/known.json; places by Gaia's own list, or as given
+    python tools/gaia_known.py [all] SOURCE_ID[:RA:DEC] ...      data/analysis/gaia_overlap/known.json; places by Gaia's own list, or as given; --wait=MINUTES waits first
 
 "listed" and "not in this list" are said only where the same server, asked the same way in the same run, found a star known to be in that table, and the
 reply for the star itself says the query went through (VizieR answers a failed query with a page that looks like an empty one). Anything else is "no answer":
@@ -13,6 +13,7 @@ import datetime
 import json
 import re
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import requests
@@ -119,7 +120,10 @@ def tables(text):
 
 
 def main(names):
-    wide, names = "all" in names, [n for n in names if n != "all"]
+    wait = [n for n in names if n.startswith("--wait=")]
+    if wait:                                                   # minutes to wait first, when every copy has just failed
+        time.sleep(60 * float(wait[0].split("=")[1]))
+    wide, names = "all" in names, [n for n in names if n != "all" and not n.startswith("--wait=")]
     if not names:
         sys.exit(__doc__)
     places = {n.split(":")[0]: tuple(float(v) for v in n.split(":")[1:]) for n in names}
