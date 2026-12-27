@@ -3,6 +3,8 @@ late along the wobble's orbit, as a third star's pull on the pair would make the
 
     python tools/gaia_triple_timing.py      north/triple_timing.json, from ZTF's light (fetched once into ground/ztf-ID.csv)
     python tools/gaia_triple_timing.py vsx  the same for those VSX already lists as variable: north/triple_timing_vsx.json
+    python tools/gaia_triple_timing.py asassn  the stars whose eclipses moved with the wobble in ZTF, timed again in ASAS-SN's g
+                                          (another survey's cameras and photometry): north/triple_timing_asassn.json
 
 A third star on a wide orbit moves the eclipsing pair towards and away from us, so the eclipses arrive late and early by the light's
 travel time across that orbit: O - C proportional to the pair's distance along the line of sight, r sin(true anomaly + omega), with
@@ -68,8 +70,25 @@ def fit(t, oc, err, shape):
     return coef[2], chi
 
 
-def star(row, rng):
-    t, mag, _ = gaia_rare.ztf(row["source_id"], at=(row["ra"], row["dec"]))
+def asassn(source_id, client):
+    """(times, magnitudes from the usual, errors) of ASAS-SN's sound g measurements, each camera and field on its own usual."""
+    import pandas as pd
+    from gaia_ground import OUT
+    path = OUT / "ground" / f"{source_id}.csv"
+    if not path.exists():
+        got = client.star_lc(f"gaia:{source_id}")
+        got = getattr(got, "data", got)
+        (got.to_pandas() if hasattr(got, "to_pandas") else got).to_csv(path, index=False)
+    d = pd.read_csv(path)
+    d = d[(d.quality == 0) & (d.flux > 0) & (d.flux_err < 0.15 * d.flux) & (d.band == "g")]
+    if not len(d):
+        return np.empty(0), np.empty(0), np.empty(0)
+    off = -2.5 * np.log10(d.flux / d.groupby(["camera", "field"]).flux.transform("median"))
+    return d.bjd.to_numpy() - 2400000.5, off.to_numpy(), (1.0857 * d.flux_err / d.flux).to_numpy()
+
+
+def star(row, rng, light=None):
+    t, mag, _ = light if light is not None else gaia_rare.ztf(row["source_id"], at=(row["ra"], row["dec"]))
     if len(t) < 100:
         return {"verdict": "too few ZTF measurements", "measurements": int(len(t))}
     period = row["eclipse period"]
@@ -129,6 +148,31 @@ def main(listed=False):
     (NORTH / ("triple_timing_vsx.json" if listed else "triple_timing.json")).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+def again():
+    from asassnV3 import Client
+    client = Client()
+    moved = {}
+    for name in ("triple_timing.json", "triple_timing_vsx.json"):
+        for s, v in json.loads((NORTH / name).read_text(encoding="utf-8")).items():
+            if v["verdict"].startswith("eclipses move"):
+                moved[s] = v
+    rng = np.random.default_rng(SEED)
+    out = {}
+    for s, v in moved.items():
+        row = {k: v[k] for k in ("source_id", "ra", "dec", "eclipse period", "OpenOrbit period", "e", "omega", "t_peri")}
+        try:
+            got = star(row, rng, asassn(s, client))
+        except Exception as e:                                 # one star's failure is recorded, not the end of the run
+            got = {"verdict": f"no ASAS-SN light: {str(e)[:80]}"}
+        out[s] = {**row, **got, "ZTF chance": v["chance"], "ZTF size minutes": v["size minutes (peak to peak)"]}
+        print(s, got["verdict"], {k: round(got[k], 3) for k in ("size minutes (peak to peak)", "chance", "median error minutes") if k in got},
+              "ZTF", round(v["size minutes (peak to peak)"], 1), v["chance"], flush=True)
+    (NORTH / "triple_timing_asassn.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     import sys
-    main(sys.argv[1:] == ["vsx"])
+    if sys.argv[1:] == ["asassn"]:
+        again()
+    else:
+        main(sys.argv[1:] == ["vsx"])
