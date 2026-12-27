@@ -265,17 +265,25 @@ def change(years):
     return round(float(hi[0] - lo[0]), 3), round(float((hi[0] - lo[0]) / np.hypot(hi[1], lo[1])), 1)
 
 
-def slow_of(path, typical, eclipses=None):
+def slow_of(path, typical, eclipses=None, star=None):
     """{"G": (range, errors), "BP-RP": ...} of a star's sound visits, its faint visits (by the search's bar) and, given (t0, period, half
     width), its eclipses and half phase left out."""
     import pyarrow.parquet as pq
 
     from gaia_fades import COLUMNS, GAIA_MJD
     from gaia_guard import sound_visits
+    t = pq.read_table(path)
+    if star is not None:                   # a file of gaia_inject.py's holds twenty stars: one at a time
+        import io
+
+        import pyarrow as pa
+        t = t.filter(pa.compute.equal(t["source_id"], pa.scalar(int(star), t["source_id"].type)))
+        path = io.BytesIO()
+        pq.write_table(t, path)
+        path.seek(0)
     day, faint = sound_visits(path, typical)
     if not len(day):
         return None
-    t = pq.read_table(path)
     days_all = t[COLUMNS[0]].to_numpy(zero_copy_only=False).astype(float) + GAIA_MJD
     ok = np.isfinite(days_all)
     order = np.argsort(days_all[ok])
@@ -315,10 +323,14 @@ def slow():
         if got:
             out[s] = {"level": v["level"], **got}
     control = {}
+    import pyarrow.compute  # noqa: F401
+    import pyarrow.parquet as pq
     for curve in sorted((FADES.parent / "inject" / "curves").glob("*.parquet")):
-        got = slow_of(curve, 0.0)
-        if got:
-            control[curve.stem] = got
+        for star in np.unique(pq.read_table(curve, columns=["source_id"])["source_id"].to_numpy()):
+            if str(star) not in control and str(star) not in grades:
+                got = slow_of(curve, 0.0, star=star)
+                if got:
+                    control[str(star)] = got
 
     def changed(x, k):
         return bool(x[k]) and x[k][0] >= SLOW and x[k][1] >= SIGMA
