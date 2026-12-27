@@ -2,6 +2,7 @@
 
     python tools/gaia_ztf_dips.py                 the 529 graded stars and S19's 81, with the planted check: fades/ztf_dips.json
     python tools/gaia_ztf_dips.py --plants 500    fewer planted dips (the default is PLANTS)
+    python tools/gaia_ztf_dips.py --dwarfs        a random draw of fainter northern dwarfs, scored the same way: fades/ztf_dips_dwarfs.json
 
 Tzanidakis et al. (2025, arXiv:2508.03964, sections III.2, III.3, III.5 and III.6; benchmarks/outside/dippers.md, recommendation 5) searched
 ZTF for main-sequence dippers. Their steps, as reimplemented here (their public code has no licence and differs from the paper; it was read,
@@ -367,5 +368,68 @@ def main():
     print(f"written {WRITE}")
 
 
+DWARFS = 3000           # northern dwarfs drawn
+DWARF_SAMPLE = OUT / "dwarfs_sample.json"
+DWARF_WRITE = FADES / "ztf_dips_dwarfs.json"
+DWARF_QUERY = ("SELECT TOP {n} source_id, ra, dec, phot_g_mean_mag, bp_rp, parallax FROM {table} WHERE random_index < 3000000 AND dec > -5 "
+               "AND phot_g_mean_mag >= 14 AND phot_g_mean_mag < 17 AND parallax_over_error > 5 AND ruwe < 1.4 AND bp_rp BETWEEN 0.5 AND 2.2 "
+               "AND phot_g_mean_mag + 5 * LOG10(parallax / 100) BETWEEN 3 AND 8 ORDER BY random_index")
+
+
+def dwarfs():
+    """The search the review left for fainter stars (S19): Tzanidakis and others looked for dippers among main-sequence stars fainter than
+    the search's G 14. Fixed before any light is read: DWARFS stars drawn from Gaia's random_index (its first 3,000,000, in its order) north
+    of -5 degrees, G 14 to 17, parallax over error above 5, RUWE under 1.4, BP-RP 0.5 to 2.2 and absolute G (from the parallax, not
+    dereddened) 3 to 8, the main sequence of their sample; the draw is kept (gaia_overlap/dwarfs_sample.json) so a rerun reads the same
+    stars. Each is scored as the listed stars were (no Gaia faint visits). Tzanidakis and others' own 81 candidates (inputs/tz2025_dippers.csv)
+    are scored beside them as stars that must come back: the share of them passing both cuts (log10 S > 3, skewness > 0.6) is how much the
+    reimplementation finds of what they found. A dwarf passing both is a star to look at, not a dipper: each goes through gaia_known and the
+    usual checks after; kept dips on the same night as other stars' (SHARED_DAYS) are counted as the night's, as they did. Writes
+    fades/ztf_dips_dwarfs.json."""
+    import csv
+    import catalogues
+    if DWARF_SAMPLE.exists():
+        sample = json.loads(DWARF_SAMPLE.read_text(encoding="utf-8"))
+    else:
+        q = DWARF_QUERY.format(n=DWARFS, table="{gaia_source}")
+        rows, route = catalogues.gaia(q, dr3=DWARF_QUERY.format(n=DWARFS, table="gaiadr3.gaia_source"), timeout=600)
+        sample = {"query": q, "route": route, "stars": [{k: (str(r[k]) if k == "source_id" else float(r[k])) for k in
+                                                          ("source_id", "ra", "dec", "phot_g_mean_mag", "bp_rp", "parallax")} for r in rows]}
+        DWARF_SAMPLE.write_text(json.dumps(sample, indent=1) + "\n", encoding="utf-8")
+    print(f"{len(sample['stars'])} dwarfs drawn ({sample['route']})", flush=True)
+    jobs = [(x["source_id"], x["ra"], x["dec"], None, None, "dwarf") for x in sample["stars"]]
+    with open(OUT / "inputs" / "tz2025_dippers.csv", encoding="utf-8") as f:
+        jobs += [(r["source_id"].strip(), float(r["ra"]), float(r["dec"]), None, None, "their candidate") for r in csv.DictReader(f)]
+    which = {j[0]: j[5] for j in jobs}
+    rows, found = {}, {}
+    with ProcessPoolExecutor(4) as pool:
+        for k, (star, summary, got, _) in enumerate(pool.map(one, [j[:5] for j in jobs], chunksize=4), 1):
+            rows[star], found[star] = summary, got
+            if k % 100 == 0:
+                print(f"{k} of {len(jobs)} read", flush=True)
+    peaks = [(s, d["peak"]) for s, got in found.items() for d in got if d["kept"]]
+    for s, got in found.items():
+        for d in got:
+            d["other stars peaking within 0.5 d"] = len({o for o, t in peaks if o != s and abs(t - d["peak"]) <= SHARED_DAYS})
+    out = {"method": "as fades/ztf_dips.json, on the stars dwarfs() draws", "query": sample["query"], "route": sample["route"], "sets": {}}
+    for w in ("dwarf", "their candidate"):
+        mine = [s for s in rows if which[s] == w]
+        ok = [s for s in mine if rows[s].get("enough")]
+        logs = [rows[s]["log10 score"] for s in ok if rows[s]["log10 score"] is not None]
+        passing = [s for s in ok if rows[s]["passes"]]
+        out["sets"][w] = {"stars": len(mine), "with enough ZTF": len(ok), "errors": sum("error" in rows[s] for s in mine),
+                          "with a kept dip": sum(rows[s]["kept dips"] > 0 for s in ok), "log10 score > 3": sum(x > LOG_SCORE for x in logs),
+                          "passing both cuts": len(passing), "share passing of those with enough": round(len(passing) / len(ok), 4) if ok else None,
+                          "passing, every kept dip shared with another star's night": sum(
+                              all(d["other stars peaking within 0.5 d"] for d in found[s] if d["kept"]) for s in passing)}
+        print(w, out["sets"][w], flush=True)
+    out["passing dwarfs"] = [{"source_id": s, **{k: rows[s][k] for k in ("log10 score", "skewness", "kept dips", "r points")},
+                              "dips": [d for d in found[s] if d["kept"]]} for s in rows if which[s] == "dwarf" and rows[s].get("passes")]
+    out["stars"] = {s: {"set": which[s], **rows[s]} for s in rows}
+    DWARF_WRITE.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(f"written {DWARF_WRITE}")
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    dwarfs() if "--dwarfs" in sys.argv[1:] else main()
