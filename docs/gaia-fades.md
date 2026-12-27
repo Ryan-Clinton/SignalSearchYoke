@@ -1460,7 +1460,12 @@ orbit about an eclipsing pair, which the eclipse timings would show as light-tra
 vsx`, within 3 arcseconds of OpenOrbit's place; record `north/openorbit_vs_dr4_vsx.json`): 341 of the 367 are known eclipsing variables
 (140 EW, 97 E, 64 EA), whose wobble VSX does not record, and 26 are not in VSX; of the 565 that differ, 112 are in VSX, 70 of them as
 spotted turning stars (ROT), where light moving across the star can move its light centre and so bend or make an astrometric orbit,
-the first thing to test there. Tested on the 19 of them with a period in VSX: OpenOrbit's period is 0.66 to 1.0 times
+the first thing to test there. The 26 eclipsing pairs with another wobble that VSX lacks, through every list and copy
+(`gaia_known.py all`, record `known.json`, every list answering on 26 to 27 December): 15 are named variable somewhere (ATLAS's
+variable stars 9, the TESS program-picked eclipsing lists 7, ASAS-SN's 1, SIMBAD's eclipsing or variable labels 3; a star can be in
+several), and 11 are in no variable list, SIMBAD giving a plain star or nothing. None of the lists records the wobble, so each of the
+26 holds an eclipsing pair whose third star, if the wobble is one, is not yet catalogued; the eclipse times on the ground, which a
+third star would push early and late by its orbit, are the next test. Tested on the 19 of them with a period in VSX: OpenOrbit's period is 0.66 to 1.0 times
 the rotation period for 11 (0.75 to 1.0 for 10), where DR4's periods lie scattered and mostly longer (0.86 to 249 times). So OpenOrbit's
 orbit for these is consistent with spots moving the light centre as the star turns, a little short of the period VSX gives (as spots at
 other latitudes of a star turning faster at its equator would make it), not with a companion, and it passed all of OpenOrbit's tests;
