@@ -6,6 +6,7 @@
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py steady     unsupervised/steady.json: whether the sample's most alone stay so (S26)
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py checks     unsupervised/steady_checked.json: what the steady most alone are (S26)
     python tools/gaia_unsupervised.py light                         unsupervised/steady_light.json: the neither's light (needs asassnV3 and pyarrow)
+    python tools/gaia_unsupervised.py near                          unsupervised/near_checked.json, near_light.json: the 100 nearest Tabby's star, checked as the steady (S20)
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py mismatch   unsupervised/mismatch.json: classed stars among another kind (S26)
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py whose      unsupervised/mismatch_vsx.json: VSX's word on the well-kept classes' mismatches
     .venv-gaia\\Scripts\\python tools/gaia_unsupervised.py groups     unsupervised/groups.json: rare groups within the well-kept classes (S26)
@@ -143,7 +144,7 @@ DRAWS = 5
 WIDE = 18                                       # coordinates in a latent vector; an empty one is unknown in each
 
 
-def checks():
+def checks(stars=None, name="steady_checked.json"):
     """The steady most alone (least share over the draws at least STEADY, and in the top unscaled): Gaia's record and class, and VSX within VSX_WITHIN".
 
     Fixed 25 December 2026, before any of these stars' records was read: **listed** where VSX has an entry within VSX_WITHIN arcseconds;
@@ -152,9 +153,10 @@ def checks():
     from concurrent.futures import ThreadPoolExecutor
 
     import gaia_rank
-    top = json.loads((HERE / "steady.json").read_text(encoding="utf-8"))
-    stars = {x["source_id"]: model for model, v in top.items() for x in v["stars"]
-             if x["in the top unscaled"] and (x["least share less alone over the draws"] or 0) >= STEADY}
+    if stars is None:
+        top = json.loads((HERE / "steady.json").read_text(encoding="utf-8"))
+        stars = {x["source_id"]: model for model, v in top.items() for x in v["stars"]
+                 if x["in the top unscaled"] and (x["least share less alone over the draws"] or 0) >= STEADY}
     rows = ask("SELECT source_id, ra, dec, phot_g_mean_mag, bp_rp, parallax, ruwe, phot_variable_best_class FROM gaiadr4.gaia_source "
                f"WHERE source_id IN ({','.join(stars)})")
     print(len(stars), "steady stars;", len(rows), "records", flush=True)
@@ -177,16 +179,27 @@ def checks():
     for r in out.values():
         c = r["phot_variable_best_class"] or "none"
         classes[c] = classes.get(c, 0) + 1
-    result = {"rule": "tools/gaia_unsupervised.py checks", "steady": len(stars), "records": len(rows), "count": count,
+    result = {"rule": "tools/gaia_unsupervised.py " + ("checks" if name == "steady_checked.json" else "near"), "steady": len(stars), "records": len(rows), "count": count,
               "Gaia classes": dict(sorted(classes.items(), key=lambda a: -a[1])), "stars": out}
-    (HERE / "steady_checked.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    (HERE / name).write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in result.items() if k != "stars"}))
+
+
+def near():
+    """S20's last step, fixed before any of these stars' records or light was read (27 December 2026): the 100 sample stars nearest Tabby's
+    star in the bright model (sample_alone.csv, "near Tabby's star") through the checks the steady most alone had, by the same rules:
+    `checks` (listed in VSX within VSX_WITHIN, classed by Gaia, or neither; unsupervised/near_checked.json), then `light` for the neither
+    (G only, borne out, not borne out, unsettled; unsupervised/near_light.json). The crowded-patch mark is worked out among these stars."""
+    rows = list(csv.DictReader(open(HERE / "sample_alone.csv", encoding="utf-8")))
+    stars = {r["source_id"]: r["model"] for r in rows if r["why"] == "near Tabby's star"}
+    checks(stars, "near_checked.json")
+    light("near_checked.json", "near_light.json")
 
 
 CROWDED = 3.0                   # a patch holding this many times the steady stars its share of the sample would give, and 3 or more
 
 
-def light():
+def light(name="steady_checked.json", into="steady_light.json"):
     """The neither of `checks`: Gaia's light, its colours, ZTF and ASAS-SN, and whether it sits in a crowded patch.
 
     Fixed 25 December 2026, before any of these stars' light was read. Gaia DR4's epoch light from ESA's bulk files (the measurements
@@ -205,7 +218,7 @@ def light():
     from gaia_eclipse import measurements
     from gaia_inject import COLUMNS
     from gaia_rare import ztf
-    d = json.loads((HERE / "steady_checked.json").read_text(encoding="utf-8"))["stars"]
+    d = json.loads((HERE / name).read_text(encoding="utf-8"))["stars"]
     stars = {k: v for k, v in d.items() if v["kind"] == "neither"}
     pix = lambda sid: int(sid) // (34359738368 * 4 ** 7)          # noqa: E731 (a source_id's HEALPix level-5 pixel)
     crowd = list(csv.DictReader(open(HERE / "sample.csv", encoding="utf-8")))
@@ -253,7 +266,7 @@ def light():
         key = row["verdict"].split(":")[0] + (" (crowded patch)" if row["crowded patch"] else "")
         count[key] = count.get(key, 0) + 1
         print(sid, json.dumps(row), flush=True)
-    (HERE / "steady_light.json").write_text(json.dumps({"rule": "tools/gaia_unsupervised.py light", "count": count, "stars": out}, indent=1) + "\n", encoding="utf-8")
+    (HERE / into).write_text(json.dumps({"rule": "tools/gaia_unsupervised.py " + ("light" if into == "steady_light.json" else "near"), "count": count, "stars": out}, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(count))
 
 
@@ -650,4 +663,4 @@ def chart():
 
 
 if __name__ == "__main__":
-    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light, "mismatch": mismatch, "whose": whose, "groups": groups, "lpv": lpv, "scan": scan}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"sample": sample, "ours": ours, "map": chart, "steady": steady, "checks": checks, "light": light, "near": near, "mismatch": mismatch, "whose": whose, "groups": groups, "lpv": lpv, "scan": scan}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
