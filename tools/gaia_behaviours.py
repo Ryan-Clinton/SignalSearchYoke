@@ -4,6 +4,7 @@
     python tools/gaia_behaviours.py ground   behaviours_ground.json: the fades outside their eclipses that all bands support, in ASAS-SN and ZTF
     python tools/gaia_behaviours.py fold     behaviours_fold.json: the same fades, each survey folded on the period at the fade's own phase
     python tools/gaia_behaviours.py slow     behaviours_slow.json: slow fades and colour changes of every graded star, against ordinary stars
+    python tools/gaia_behaviours.py timing   behaviours_timing.json: eclipse times season by season in ASAS-SN and ZTF, curved or not
 
 A star is explained (fades/confidence.json) by a period timed from one of its fades (fades/periods.json, "fade"), and the grade speaks for that
 fade only. Gaia often saw the same star faint at other times. Fixed before it was run:
@@ -369,6 +370,139 @@ def slow():
     print(json.dumps({"shares": shares, "by level": result["by level"]}, indent=1))
 
 
+SEASON_LEAST = 40       # measurements a season must have to be timed
+SEASONS_LEAST = 5       # seasons timed, in one survey, for a verdict
+LONGEST = 30.0          # days: a longer period puts too few eclipses in a season to time it
+IN_ECLIPSE_LEAST = 3    # a season's measurements within the half width of a foretold eclipse, for it to be timed
+TIMING_SURE = 0.001     # shuffle chance for a timing change in one survey
+TIMING_BOTH = 0.01      # in each of both surveys, the curvature of one sign
+TIMING_SHUFFLES = 5000
+TIMING_SEED = 20261227
+
+
+def timed_seasons(t, mag, err, period, t0, half):
+    """Each season's eclipse time (O - C, days, against t0 + n x period), after the period is refined once on the survey's own light:
+    [(median day, O - C, error, measurements)] and the period used."""
+    from gaia_triple_timing import season_time, template
+
+    def once(period, t0, wide):
+        shape = template((t - t0) / period, mag)
+        grid = np.linspace(-wide, wide, 401) * period
+        got = []
+        for year in np.unique(np.floor((t - 58119) / YEAR)):
+            k = np.floor((t - 58119) / YEAR) == year
+            cyc = (t[k] - t0) / period
+            if k.sum() < SEASON_LEAST or np.sum(np.abs(cyc - np.round(cyc)) * period <= half) < IN_ECLIPSE_LEAST:
+                continue
+            s = season_time(t[k] - t0, mag[k], period, shape, grid)
+            if s:
+                got.append((float(np.median(t[k])), float(s[0]), float(s[1]), int(k.sum())))
+        return got
+    first = once(period, t0, 0.2)
+    if len(first) >= 3:                                      # the period's error, a straight line in O - C, taken out and the light folded again
+        ts, oc, er = (np.array(v) for v in zip(*[(s[0], s[1], s[2]) for s in first]))
+        slope, shift = np.polyfit(ts - t0, oc, 1, w=1 / np.maximum(er, 1e-5))
+        if abs(slope) * period < 0.05 and np.all(np.abs(oc - shift - slope * (ts - t0)) < 0.2 * period):
+            period = period * (1 + slope)
+            t0 = t0 + shift
+    return once(period, t0, 0.1), period, t0
+
+
+def curvature(ts, oc, err, rng):
+    """Is O - C curved (a period that changes) or does it wander beyond a straight line? The gain in chi^2 from a parabola over a line,
+    and the chance of so large a gain with the season times shuffled among the seasons, each keeping its error."""
+    x = (ts - ts.mean()) / YEAR
+    w = 1 / np.maximum(err, 1e-5)
+
+    def gain(o):
+        line = np.polyfit(x, o, 1, w=w)
+        para = np.polyfit(x, o, 2, w=w)
+        return float(np.sum(((o - np.polyval(line, x)) * w) ** 2) - np.sum(((o - np.polyval(para, x)) * w) ** 2)), float(para[0])
+    got, curve = gain(oc)
+    shuffled = np.array([gain(oc[p])[0] for p in (rng.permutation(len(oc)) for _ in range(TIMING_SHUFFLES))])
+    line = np.polyfit(x, oc, 1, w=w)
+    left = float(np.sum(((oc - np.polyval(line, x)) * w) ** 2) / max(len(oc) - 2, 1))
+    span = x.max() - x.min()
+    return {"gain (chi^2)": round(got, 2), "chance": float((np.sum(shuffled >= got) + 1) / (TIMING_SHUFFLES + 1)),
+            "curvature (days per year^2)": float(f"{curve:.3g}"), "size over the span (minutes)": round(float(abs(curve) * span ** 2 / 4 * 1440), 1),
+            "chi^2 per degree left by a line": round(left, 2), "median error (minutes)": round(float(np.median(err)) * 1440, 1)}
+
+
+def timing():
+    """Timing changes of the explained eclipsers (S17), fixed before it was run. Every star of behaviours.json "all" (explained by a period
+    timed from one of its fades, with its eclipse's half width): ASAS-SN's g light (`gaia_triple_timing.asassn`) and ZTF's (`gaia_rare.ztf`,
+    g and r each on its own usual), the light kept under gaia_overlap/ground read first. In each survey the light is folded on the graded
+    period from the explained fade (periods over LONGEST days are not timed: a season holds too few eclipses); each season (a year from
+    MJD 58119) of SEASON_LEAST measurements or more, IN_ECLIPSE_LEAST of them within the half width of a foretold eclipse, is timed by the shift that best
+    lays it on the whole folded curve (`gaia_triple_timing.season_time`); a straight line in those times, the period's error, is taken out
+    and the light folded and timed again. With SEASONS_LEAST seasons or more, the times are fitted by a line and by a parabola: a period that
+    changes (mass moving between the stars, a third star on an orbit longer than the surveys) curves them. The control is each star's own:
+    the same gain with the season times shuffled among the seasons, TIMING_SHUFFLES times. A timing change in one survey: shuffle chance at
+    most TIMING_SURE; in both: each at most TIMING_BOTH with curvature of the same sign. With some 660 survey tests, about 0.7 are expected at
+    TIMING_SURE by chance and about 0.07 star pairs at TIMING_BOTH; the counts are given against that. A curved O - C is no discovery: mass
+    transfer, apsidal motion, a third star and spots moving on a spotted star's light all make one; it is a behaviour to grade, and a star
+    with one in both surveys is to be timed in TESS sector by sector next (`gaia_triple_timing.by_sector`), a step of its own. Gaia's own
+    fades time an eclipse only to its half width and enter as t0 alone. Writes fades/behaviours_timing.json."""
+    from collections import Counter
+    from concurrent.futures import ThreadPoolExecutor
+
+    from asassnV3 import Client
+
+    from gaia_rare import ztf
+    from gaia_triple_timing import asassn
+    d = json.loads((FADES / "behaviours.json").read_text(encoding="utf-8"))["all"]
+    place = {x["source_id"]: (x["ra"], x["dec"]) for x in json.loads((FADES / "list.json").read_text(encoding="utf-8"))["stars"]}
+    client = Client()
+
+    def one(item):
+        star, x = item
+        rng = np.random.default_rng(TIMING_SEED + int(star) % 100000)
+        out = {"level": x["level"], "period": x["period"], "half width": x["half width"]}
+        if x["period"] > LONGEST:
+            return star, {**out, "verdict": "period too long to time by season"}
+        for name, call in (("ASAS-SN", lambda: asassn(star, client)), ("ZTF", lambda: ztf(star, at=place[star]))):
+            try:
+                t, mag, err = (np.asarray(c, float) for c in call()[:3])
+            except (Exception, SystemExit) as e:
+                out[name] = {"word": "not answered", "why": str(e)[:80]}
+                continue
+            ok = np.isfinite(t + mag + err)
+            t, mag, err = t[ok], mag[ok], err[ok]
+            if len(t) < SEASON_LEAST * SEASONS_LEAST:
+                out[name] = {"word": "too few measurements", "measurements": int(len(t))}
+                continue
+            seasons, period, t0 = timed_seasons(t, mag, err, x["period"], x["explained fade"], x["half width"])
+            got = {"measurements": int(len(t)), "period used": float(f"{period:.8g}"),
+                   "seasons": [{"mjd": round(s[0], 1), "O-C minutes": round(s[1] * 1440, 1), "error minutes": round(s[2] * 1440, 1),
+                                "measurements": s[3]} for s in seasons]}
+            if len(seasons) < SEASONS_LEAST:
+                out[name] = {**got, "word": "too few seasons timed"}
+                continue
+            ts, oc, er = (np.array(v) for v in zip(*[(s[0], s[1], s[2]) for s in seasons]))
+            c = curvature(ts, oc, er, rng)
+            out[name] = {**got, **c, "word": "timing change" if c["chance"] <= TIMING_SURE else "no change shown"}
+        a, z = out.get("ASAS-SN", {}), out.get("ZTF", {})
+        both = ("chance" in a and "chance" in z and a["chance"] <= TIMING_BOTH and z["chance"] <= TIMING_BOTH
+                and np.sign(a["curvature (days per year^2)"]) == np.sign(z["curvature (days per year^2)"]))
+        out["verdict"] = ("timing change in both surveys" if both else
+                          "timing change in one survey" if "timing change" in (a.get("word"), z.get("word")) else
+                          "no change shown" if "no change shown" in (a.get("word"), z.get("word")) else "not timed")
+        return star, out
+    with ThreadPoolExecutor(4) as pool:
+        out = dict(pool.map(one, d.items()))
+    tests = sum(("chance" in v.get(n, {})) for v in out.values() for n in ("ASAS-SN", "ZTF"))
+    pairs = sum(all("chance" in v.get(n, {}) for n in ("ASAS-SN", "ZTF")) for v in out.values())
+    summary = {"stars": len(out), "verdict": dict(Counter(v["verdict"] for v in out.values())),
+               "each survey's word": {n: dict(Counter(v.get(n, {}).get("word", "not asked") for v in out.values())) for n in ("ASAS-SN", "ZTF")},
+               "survey tests": tests, "expected by chance in one survey": round(tests * TIMING_SURE, 2),
+               "stars timed in both": pairs, "expected by chance in both": round(pairs * TIMING_BOTH ** 2 / 2, 3),
+               "by level": {lv: dict(Counter(v["verdict"] for v in out.values() if v["level"] == lv)) for lv in EXPLAINED}}
+    listed = {s: v for s, v in out.items() if v["verdict"].startswith("timing change")}
+    (FADES / "behaviours_timing.json").write_text(json.dumps({"rule": "tools/gaia_behaviours.py timing", **summary, "with a change": listed,
+                                                              "all": out}, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(summary, indent=1))
+
+
 if __name__ == "__main__":
     import sys
-    {"ground": ground, "fold": fold, "slow": slow}.get((sys.argv[1:] or [""])[0], main)()
+    {"ground": ground, "fold": fold, "slow": slow, "timing": timing}.get((sys.argv[1:] or [""])[0], main)()
