@@ -6,6 +6,8 @@
     (since the correction below, refit and eclipsing write refit_squared.json and eclipsing_squared.json)
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py local  fades/known_more/local.json: the same draw, a local model and planted fades
     .venv-gaia\\Scripts\\python tools/gaia_known_more.py periodic  fades/known_more/periodic.json: a draw of VSX's other strictly periodic stars
+    sky env: python tools/gaia_known_more.py irregular  fades/known_more/irregular.json: the stars whose type changes cycle to cycle,
+    each fade set against the star's own level then in ZTF and ASAS-SN
     sky env: python tools/gaia_known_more.py look SID RA DEC SECTORS   fades/known_more/look_SID.json: a flagged star's TESS light from the
     images, sector by sector (SECTORS as 18,58,85; the dips as gaia_tess finds them, in the light with slow changes out)
 
@@ -429,6 +431,88 @@ def periodic():
     print(json.dumps(count), json.dumps(found))
 
 
+LEVEL = 15.0            # days either side over which the ground's light gives the star's own level at a fade
+LEVEL_LEAST = 5         # ground measurements in that span, its fade's own day left out, for a level
+GAIA_ZERO = 55197.0     # MJD of Gaia's time zero (gaia_overlap.GAIA_MJD)
+
+
+def irregular():
+    """The variables whose light changes from cycle to cycle (S18), fixed before any ground light was read for them (27 December 2026).
+    A model from Gaia's own neighbours in time cannot be made (most visits have none within 5 days), so the star's own level comes from the
+    ground. The stars: those of known_more.json whose VSX type is not strictly periodic (not STRICT), with or without a period. Each star's
+    candidate fades: its Gaia visits FAINTER times its own spread (1.4826 x the median absolute deviation) and LEAST at least below its
+    median G, borne out by BP and RP each COLOURS times their own spread below their medians; visits within a day are one fade, its depth
+    the deepest. For each fade, ZTF's and ASAS-SN's light (`gaia_rare.ztf`, `gaia_eclipse.measurements`, the light kept read first), each
+    as offsets from its own median: the star's level then, the median offset within LEVEL days, the fade's own day (within a day) left out,
+    from LEVEL_LEAST measurements or more. **Its own swing**: a level at least half the fade's depth (the star was that faint for weeks
+    about it, in a survey). Otherwise the fade is looked for at its moment with `gaia_fades_single.looked_for`, each survey's light taken
+    less its level (seen, not seen, faint within a day, no measurement). A star **does more** where a fade outside its own swing is seen;
+    **its own swing** where every fade with a level is within it and none is seen; **not seen** where a fade is not seen and none seen;
+    **unmeasured** otherwise. Bands differ (G against ZTF's g and r and ASAS-SN's g): a red giant's swing is deeper in blue, so a level read
+    in the surveys' bluer light errs towards calling a fade its own swing. Writes fades/known_more/irregular.json."""
+    from collections import Counter
+
+    from gaia_eclipse import measurements
+    from gaia_fades_single import looked_for
+    from gaia_rare import place, ztf
+    known = json.loads((HERE / "known_more.json").read_text(encoding="utf-8"))["stars"]
+    chosen = [x for x in known.values() if not str(x.get("VSX type") or "").startswith(STRICT)
+              and not str(x.get("verdict", "")).startswith("not read")]
+
+    def fades(c):
+        t, g, _, bp, rp = c
+        spread = lambda v: 1.4826 * np.nanmedian(np.abs(v - np.nanmedian(v)))          # noqa: E731
+        dg, db, dr = g - np.nanmedian(g), bp - np.nanmedian(bp), rp - np.nanmedian(rp)
+        k = np.flatnonzero((dg >= max(FAINTER * spread(g), LEAST)) & (db >= COLOURS * spread(bp)) & (dr >= COLOURS * spread(rp)))
+        if not len(k):
+            return []
+        groups = np.split(k, np.flatnonzero(np.diff(t[k]) > 1.0) + 1)
+        return [{"mjd": float(np.mean(t[gr])) + GAIA_ZERO, "depth": round(float(dg[gr].max()), 3)} for gr in groups]
+
+    def one_star(x):
+        sid = x["source_id"]
+        try:
+            c = curve(sid)
+        except Exception as e:                   # noqa: BLE001
+            return sid, {**x, "irregular": f"not read: {type(e).__name__}"}
+        if c is None:
+            return sid, {**x, "irregular": "not read: too few measurements"}
+        found = fades(c)
+        series, gone = {}, []
+        for name, call in (("ASAS-SN", lambda: measurements(int(sid), errors=True)), ("ZTF", lambda: ztf(sid, at=place(sid)))):
+            try:
+                got = [np.asarray(v, float) for v in call()[:3]]
+            except (Exception, SystemExit) as e:  # noqa: BLE001
+                gone.append(f"{name}: {str(e)[:60]}")
+                continue
+            if len(got[0]):
+                series[name] = got
+        judged = []
+        for f in found:
+            levels = {}
+            for name, (t, off, err) in series.items():
+                near = (np.abs(t - f["mjd"]) <= LEVEL) & (np.abs(t - f["mjd"]) > 1.0)
+                if near.sum() >= LEVEL_LEAST:
+                    levels[name] = round(float(np.median(off[near])), 3)
+            own = any(v >= f["depth"] / 2 for v in levels.values())
+            words = {} if own else looked_for(f, {n: (t, off - levels.get(n, 0.0), err) for n, (t, off, err) in series.items()})
+            judged.append({**f, "levels": levels, "own swing": own, **words})
+        seen = any(not j["own swing"] and "seen" in [j.get(n) for n in series] for j in judged)
+        unseen = any(not j["own swing"] and "not seen" in [j.get(n) for n in series] for j in judged)
+        with_level = [j for j in judged if j["levels"]]
+        word = ("no fade" if not found else "does more" if seen else "not seen" if unseen else
+                "its own swing" if with_level and all(j["own swing"] for j in with_level) else "unmeasured")
+        return sid, {**x, "fades": judged, "irregular": word, **({"not answered": gone} if gone else {})}
+    with ThreadPoolExecutor(4) as pool:
+        out = dict(pool.map(one_star, chosen))
+    count = Counter(v["irregular"].split(":")[0] for v in out.values())
+    (HERE / "irregular.json").write_text(json.dumps({"rule": "tools/gaia_known_more.py irregular", "stars": len(out), "count": dict(count),
+                                                     "by type": {t: dict(Counter(v["irregular"].split(":")[0] for v in out.values() if v.get("VSX type") == t))
+                                                                 for t in sorted({str(v.get("VSX type")) for v in out.values()})},
+                                                     "all": out}, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps(dict(count)))
+
+
 def main():
     (HERE / "curves").mkdir(parents=True, exist_ok=True)
     chosen = stars()
@@ -445,4 +529,4 @@ def main():
 
 
 if __name__ == "__main__":
-    {"refit": refit, "eclipsing": eclipsing, "local": local, "look": look, "periodic": periodic}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
+    {"refit": refit, "eclipsing": eclipsing, "local": local, "look": look, "periodic": periodic, "irregular": irregular}.get(sys.argv[1] if len(sys.argv) > 1 else "", main)()
