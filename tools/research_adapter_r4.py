@@ -45,8 +45,12 @@ else:
     # numba loads these from its disk cache (cache=True) without importing its compiler, and the worker hides the
     # files once loaded: any later signature would then compile with none of the compiler's modules there
     # (numba.core.runtime.context, the R4 seeds on 27 December 2026). One fresh compile now brings them in.
-    quick_search.resum.recompile()
-    quick_search.run_of.recompile()
+    # Then the disk cache is turned off for them: a signature first met after the hiding (one the warm-up does not
+    # give) is compiled in memory, where saving it would write to a read-only /mnt/c (the seeds' second run).
+    from numba.core.caching import NullCache
+    for _fn in (quick_search.resum, quick_search.run_of):
+        _fn._cache = NullCache()                 # first, so the fresh compile writes nothing either
+        _fn.recompile()
 
 IMPORTS = ("numba", "quick_search") if quick_search is not None else ()
 BEAMS = tuple(rule.BEAMS)
