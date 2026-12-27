@@ -4,6 +4,8 @@
     python tools/gaia_second_way.py           data/analysis/gaia_overlap/second_way/second_way.json, features.parquet, and a summary
     python tools/gaia_second_way.py plant     made-up dips, fades and eclipses (gaia_inject.py's) put into HOSTS of the crowd's curves: the share
                                               the second way would put among its oddest, by kind and depth (plant.json)
+    python tools/gaia_second_way.py held      held-out tests: the forest fitted on half the crowd, the other half scored by it and by its own forest,
+                                              and plant's made-up events in hosts of the half not fitted (held.json)
     python tools/gaia_second_way.py look      the oddest of no known kind in ASAS-SN and ZTF: each survey's period and swing, and Gaia's signs of a double (look.json)
 
 The search's rules choose its stars; every outside ranking tried so far was run only on those (docs/outside-tools.md). Here the crowd is
@@ -300,6 +302,74 @@ def look():
     (OUT / "look.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+HELD_SEED = 20261227
+STEADY = 0.9           # Spearman of the held half's matched ranks, its own forest against the other half's, for the ranking to hold
+SAME = 0.05            # a kind's listed share, held out, within this of plant.json's at 0.3 and 1.0 mag
+
+
+def held():
+    """Held-out tests (S24), fixed before they were run. The crowd (as the_crowd gives it) split at random in two halves (HELD_SEED). Forests
+    fitted on each half as in main(). (1) Stability: the second half's stars scored by the first half's forests and by their own, each as a
+    matched rank against the half that fitted the forest; the Spearman of the two, and how many of the TOP colour-backed oddest each puts
+    first are shared. (2) Planted, held out: plant()'s made-up events, the same kinds and DEPTHS and HOSTS hosts, put into stars of the second
+    half and scored by the first half's forests only, listed by plant()'s rule with the bar from the first half; set against plant.json,
+    where the hosts were in the crowd the forest was fitted on. The ranking holds out when the Spearman is at least STEADY and, at 0.3 and
+    1.0 mag, each kind's listed share is within SAME of plant.json's."""
+    import gaia_inject
+    from coniferest.isoforest import IsolationForest
+    from scipy.stats import spearmanr
+    crowd, _ = the_crowd()
+    ci, cx, _, ce = measures(crowd)
+    middle = np.nanmedian(cx, axis=0)
+    cx = np.where(np.isfinite(cx), cx, middle)
+    rng = np.random.default_rng(HELD_SEED)
+    first = rng.random(len(ci)) < 0.5
+    a, b = np.flatnonzero(first), np.flatnonzero(~first)
+
+    def fit(k):
+        return [IsolationForest(n_trees=TREES, n_subsamples=256, random_seed=s, n_jobs=4).fit(cx[k]) for s in range(SEEDS)]
+    fa, fb = fit(a), fit(b)
+    sa = odd(fa, cx[a])
+    b_by_a = matched(odd(fa, cx[b]), ce[b], sa, ce[a])
+    sb = odd(fb, cx[b])
+    b_by_b = matched(sb, ce[b], sb, ce[b])
+    rho = float(spearmanr(b_by_a, b_by_b)[0])
+    backed_b = np.array([backs(crowd[int(i)]) for i in ci[b]])
+
+    ta = [int(ci[b][k]) for k in np.argsort(-b_by_a) if backed_b[k]][:TOP]
+    tb = [int(ci[b][k]) for k in np.argsort(-b_by_b) if backed_b[k]][:TOP]
+    backed_a = np.array([backs(crowd[int(i)]) for i in ci[a]])
+    ra = matched(sa, ce[a], sa, ce[a])
+    bar = float(np.sort(ra[backed_a])[::-1][TOP - 1])
+    out = {"crowd": len(ci), "halves": [len(a), len(b)], "Spearman, the held half by the other's forest and by its own": round(rho, 4),
+           f"of the {TOP} colour-backed oddest of the held half, shared by both forests": len(set(ta) & set(tb)),
+           "bar (matched rank, from the fitted half)": round(bar, 4), "found": {}}
+    before = json.loads((OUT / "plant.json").read_text(encoding="utf-8"))["found"]
+    hosts = rng.choice(ci[b], HOSTS, replace=False)
+    worst = 0.0
+    for name, (colour, shape) in gaia_inject.events(rng).items():
+        for depth in DEPTHS:
+            made = {}
+            for h in hosts:
+                tm, g, e, bp, rp = crowd[int(h)]
+                f = shape(tm, tm.min(), tm.max()) * depth
+                made[int(h)] = (tm, g + f * colour["g_fov"], e, bp + f * colour["bp"], rp + f * colour["rp"])
+            mi, mx, _, me = measures(made)
+            mrank = matched(odd(fa, np.where(np.isfinite(mx), mx, middle)), me, sa, ce[a])
+            listed = float(np.mean([r >= bar and backs(made[int(i)]) for i, r in zip(mi, mrank)]))
+            was = before.get(name, {}).get(str(depth), {}).get("listed")
+            if was is not None and depth in (0.3, 1.0):
+                worst = max(worst, abs(listed - was))
+            out["found"].setdefault(name, {})[str(depth)] = {"listed, held out": round(listed, 3), "listed in plant.json": was}
+            print(name, depth, out["found"][name][str(depth)], flush=True)
+    out["largest difference at 0.3 and 1.0 mag"] = round(worst, 3)
+    out["verdict"] = ("the ranking holds out" if rho >= STEADY and worst <= SAME else
+                      "the ranking does not hold out: " + "; ".join(x for x in (f"Spearman {rho:.3f} under {STEADY}" if rho < STEADY else "",
+                                                                                 f"a listed share {worst:.3f} from plant.json's" if worst > SAME else "") if x))
+    (OUT / "held.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    print(json.dumps({k: v for k, v in out.items() if k != "found"}, indent=1))
+
+
 def crowd():
     """gaia_inject.py's random draw, DRAWN stars with its seed, into second_way/crowd/curves."""
     import gaia_inject
@@ -309,4 +379,4 @@ def crowd():
 
 if __name__ == "__main__":
     import sys
-    {"crowd": crowd, "look": look, "plant": plant}.get(sys.argv[1] if sys.argv[1:] else "", main)()
+    {"crowd": crowd, "look": look, "plant": plant, "held": held}.get(sys.argv[1] if sys.argv[1:] else "", main)()
