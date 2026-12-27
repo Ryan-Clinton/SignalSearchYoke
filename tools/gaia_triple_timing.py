@@ -5,6 +5,7 @@ late along the wobble's orbit, as a third star's pull on the pair would make the
     python tools/gaia_triple_timing.py vsx  the same for those VSX already lists as variable: north/triple_timing_vsx.json
     python tools/gaia_triple_timing.py asassn  the stars whose eclipses moved with the wobble in ZTF, timed again in ASAS-SN's g
                                           (another survey's cameras and photometry): north/triple_timing_asassn.json
+    python tools/gaia_triple_timing.py tess  the same stars timed sector by sector in MIT's TESS light curves (QLP): north/triple_timing_tess.json
 
 A third star on a wide orbit moves the eclipsing pair towards and away from us, so the eclipses arrive late and early by the light's
 travel time across that orbit: O - C proportional to the pair's distance along the line of sight, r sin(true anomaly + omega), with
@@ -87,6 +88,44 @@ def asassn(source_id, client):
     return d.bjd.to_numpy() - 2400000.5, off.to_numpy(), (1.0857 * d.flux_err / d.flux).to_numpy()
 
 
+def by_sector(row, rng):
+    """Each TESS sector's eclipse time against the orbit's curve, as `star` does with seasons."""
+    import gaia_tess
+    x = {"source_id": row["source_id"], "ra": row["ra"], "dec": row["dec"], "phot_g_mean_mag": row["G"], "bp_rp": row["bp_rp"]}
+    _, got = gaia_tess.one(x)
+    if not got["TESS number"]:
+        return {"verdict": "not found in the TESS catalogue", "own light": got["own light"]}
+    parts = gaia_tess.sectored(row["source_id"], got, images=False)
+    if len(parts) < 3:
+        return {"verdict": "fewer than three TESS sectors", "sectors": [p[0] for p in parts], "own light": got["own light"]}
+    t = np.concatenate([p[1] for p in parts])
+    mag = np.concatenate([p[3] for p in parts])
+    period = row["eclipse period"]
+    shape = template(t / period, mag)
+    grid = np.linspace(-0.05, 0.05, 401) * period
+    timed = []
+    for sector, ts, _, flat in parts:
+        got_time = season_time(ts, flat, period, shape, grid)
+        if got_time:
+            timed.append((float(np.median(ts)), got_time[0] * 1440, got_time[1] * 1440, int(sector)))
+    out = {"sectors": [{"sector": s[3], "mjd": s[0], "O-C minutes": s[1], "error minutes": s[2]} for s in timed], "own light": got["own light"]}
+    if len(timed) < 3:
+        return {**out, "verdict": "fewer than three sectors timed"}
+    ts, oc, err = (np.array(v) for v in zip(*[(s[0], s[1], max(s[2], 0.05)) for s in timed]))
+    z = along(ts, row["OpenOrbit period"], row["e"], row["omega"], row["t_peri"])
+    size, chi = fit(ts, oc, err, z)
+    _, chi_line = fit(ts, oc, err, 1e-9 * ts)
+    shuffled = []
+    for _ in range(SHUFFLES):
+        p = rng.permutation(len(ts))
+        shuffled.append(fit(ts, oc[p], err[p], 1e-9 * ts)[1] - fit(ts, oc[p], err[p], z)[1])
+    chance = float(np.mean(np.array(shuffled) >= chi_line - chi))
+    left = float(chi / max(len(ts) - 3, 1))
+    return {**out, "size minutes (peak to peak)": float(np.ptp(z) * abs(size)), "chance": chance, "chi2 per degree left": left,
+            "median error minutes": float(np.median(err)),
+            "verdict": "eclipses move with the wobble's orbit" if chance < 0.01 else "no sign of the wobble in the eclipse times"}
+
+
 def star(row, rng, light=None):
     t, mag, _ = light if light is not None else gaia_rare.ztf(row["source_id"], at=(row["ra"], row["dec"]))
     if len(t) < 100:
@@ -148,31 +187,41 @@ def main(listed=False):
     (NORTH / ("triple_timing_vsx.json" if listed else "triple_timing.json")).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
-def again():
-    from asassnV3 import Client
-    client = Client()
+def again(survey="asassn"):
+    client = None
+    if survey == "asassn":
+        from asassnV3 import Client
+        client = Client()
     moved = {}
     for name in ("triple_timing.json", "triple_timing_vsx.json"):
         for s, v in json.loads((NORTH / name).read_text(encoding="utf-8")).items():
             if v["verdict"].startswith("eclipses move"):
                 moved[s] = v
     rng = np.random.default_rng(SEED)
+    if survey == "tess":
+        from astropy.io import fits
+        data = fits.open(orbits.CATALOGUE, memmap=True)[1].data
+        sid = np.asarray(data["source_id"])
     out = {}
     for s, v in moved.items():
         row = {k: v[k] for k in ("source_id", "ra", "dec", "eclipse period", "OpenOrbit period", "e", "omega", "t_peri")}
         try:
-            got = star(row, rng, asassn(s, client))
+            if survey == "tess":
+                r = data[int(np.searchsorted(sid, int(s)))]
+                got = by_sector({**row, "G": float(r["phot_g_mean_mag"]), "bp_rp": float(r["bp_rp"])}, rng)
+            else:
+                got = star(row, rng, asassn(s, client))
         except Exception as e:                                 # one star's failure is recorded, not the end of the run
-            got = {"verdict": f"no ASAS-SN light: {str(e)[:80]}"}
+            got = {"verdict": f"no {survey} light: {str(e)[:80]}"}
         out[s] = {**row, **got, "ZTF chance": v["chance"], "ZTF size minutes": v["size minutes (peak to peak)"]}
         print(s, got["verdict"], {k: round(got[k], 3) for k in ("size minutes (peak to peak)", "chance", "median error minutes") if k in got},
               "ZTF", round(v["size minutes (peak to peak)"], 1), v["chance"], flush=True)
-    (NORTH / "triple_timing_asassn.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    (NORTH / f"triple_timing_{survey}.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
     import sys
-    if sys.argv[1:] == ["asassn"]:
-        again()
+    if sys.argv[1:] in (["asassn"], ["tess"]):
+        again(sys.argv[1])
     else:
         main(sys.argv[1:] == ["vsx"])
