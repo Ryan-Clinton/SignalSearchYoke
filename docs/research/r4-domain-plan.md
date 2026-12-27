@@ -196,6 +196,19 @@ beam's half-power edge, and five from one source. Each is planted in one beam at
 beam's leak drawn up to its coma lobe. `multibeam.plant` does the planting, so a model's rule never sees which beam or
 where.
 
+**The check, run 27 December 2026** (`tools/r4_arrangement_check.py`, engine 454d1e3; `arrangement_check.json` in the
+blocks folder). These are the 20 development blocks of each class; a block passes in an arrangement when the baseline
+makes any detection there:
+
+| class | as recorded | time | frequency | both | smallest paired p (exact McNemar) |
+|---|---|---|---|---|---|
+| upper | 1 | 2 | 1 | 3 | 0.5 |
+| lower | 4 | 3 | 3 | 5 | 1.0 |
+
+No transform differs from "as recorded" by more than the counts allow (smallest p 0.5), so the arrangements stand.
+The as-recorded rate here, 5 of 40, is lower than the 21 of 62 multibeam.md measured. The blocks are not the same: these
+are usable blocks drawn from all of the band, where multibeam.md read blocks 11, 22 and 33. `ready()` passed after it.
+
 ## ready()
 
 - Every block named by `blocks(cls)` is on disk, whole (sizes and fingerprints as recorded), and usable by rule 1.
