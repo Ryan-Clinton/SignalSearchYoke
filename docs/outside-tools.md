@@ -15,8 +15,9 @@ reports and the scripts that made their numbers are kept as run in [benchmarks/o
 | AstroMCP's `whats_here` (github.com/datamonkeys-ai/AstroMCP, MIT; read 24 Dec 2026, not run) | one call for a place: TNS, SIMBAD, VSX, Gaia, TESS TOIs and CTOIs (ExoFOP), ZTF alerts (ALeRCE) and known asteroids at a time (SkyBoT) | not run; its SIMBAD, VSX and Gaia (DR3) all go to CDS, so it fails with them, and says so rather than answering "nothing known"; two days of work in October 2026 and none since | not taken up as a package; TNS, ExoFOP, ALeRCE and SkyBoT, which are not at CDS, as checks of our own before a star is called new (SkyBoT at a fade's own Gaia time, for one-visit oddities near the ecliptic) |
 
 None of these tools has yet been tested here on planted events except where the row says so. A tool set aside here was set aside for
-what it would cost now (pyGaiafits' stack does not install; Astromer 2 was tried only on Gaia's sparse visits), not shown to be wrong:
-pyGaiafits stays the one way to fit an orbit by a different method, and Astromer 2 is still to be tried on ZTF, ASAS-SN and TESS curves.
+what it would cost now (pyGaiafits' stack does not install), not shown to be wrong: pyGaiafits stays the one way to fit an orbit by a
+different method. Astromer 2, tried on Gaia's visits and then on ZTF's and ASAS-SN's curves (27 December 2026), added nothing to plain
+light-curve measures there and is set aside for that use.
 
 Three kinds of agreement are kept apart. gaiamock's refits matching OpenOrbit to 1e-8 shows only that the same pipeline gives the same
 answer; OpenOrbit agreeing with DR4's own solutions is two fitting methods on the same measurements; neither is the independent check a
@@ -38,7 +39,7 @@ became of it, so that a tool reviewed is not taken for a tool used.
 | orbits | pyGaiafits and ESA's BH3 notebook not taken up as tools | as set aside above; pyGaiafits fits without velocities, and it is its pre-release reader and its stack that keep it out |
 | anomaly | PineForest, told the grades, as an order to look at stars in | built 26 Dec 2026 (`gaia_triage.py`): held out, PineForest 0.64 against a plain forest's 0.54, and 0.71 against 0.67 within cells of like brightness, depth and visits; amplitude alone, smallest first, scores 0.70 unmatched but 0.54 matched; first used on S19's 81 stars |
 | anomaly | Astronomaly's distance guard; planted dips to check the order does not push the new down | to do with S19's planted fades |
-| anomaly | Astromer 2 and the other learnt representations on ZTF, ASAS-SN and TESS curves (tried so far only on Gaia's sparse visits) | to do, S24 |
+| anomaly | Astromer 2 and the other learnt representations on ZTF, ASAS-SN and TESS curves (tried so far only on Gaia's sparse visits) | done for ZTF and ASAS-SN 27 Dec 2026 (`gaia_astromer.py`): its forest at chance (AUC 0.49), supervised no better than plain measures (0.82 against 0.85, 0.79 against 0.77); set aside for this use; TESS not tried |
 | anomaly | an isolation forest over VSX's eclipsing pairs, for odd members of known kinds | S18 drew 1,000 of them by another rule; the forest is still to do |
 | anomaly | PineForest's order set beside Gaia's map of behaviour | to do, S26 |
 | dippers | reopen the stars zeroed for no fade in all bands, from the epochs | done 24 Dec 2026 (the guard's `colours` step) |
