@@ -55,7 +55,10 @@ def timed_by(x):
     fade = max((f for f in x["fades"] if f["confirmed"] or f.get("seen by another survey")), key=lambda f: f["depth"])
     if x["longest"] <= LASTS:
         return fade
-    first, last, _, depth = max((s for s in fade["stretches"] if s[2] > 1), key=lambda s: s[3])
+    held = [s for s in fade["stretches"] if s[2] > 1]
+    if not held:                                # no stretch a second measurement confirms (28 Dec 2026: crashed here; no earlier run reached it)
+        return fade
+    first, last, _, depth = max(held, key=lambda s: s[3])
     return {**fade, "mjd": [first, last], "depth": depth}
 
 
