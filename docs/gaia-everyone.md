@@ -480,7 +480,20 @@ and GAMS (arXiv:2612.15890, 4,237,595 systems, with a public TAP service). Read 
   97.5 to 99.6 days, both shown above to swing far less than a dark companion needs) sits on that pile. Its orbit is doubtful until a ground
   velocity measures the swing a dark companion needs (about 57 km/s).
 - **6109325588241559296**: gaiamock gives 1548.5 plus or minus 34.7 d against DR4's 1555.5 plus or minus 37, every flag clear, jackknife 32 of
-  32: reproduced by the same pipeline OpenOrbit uses, so a check of the fit, not an independent one. **1972169512563266560**: no orbit within DR4's years, as DR4's acceleration solution says.
+  32: reproduced by the same pipeline OpenOrbit uses, so a check of the fit, not an independent one.
+  *Its light against the orbit, 28 December 2026* (`gaia_f_star_orbit.py`, record `south/f_star_orbit.json`; the test fixed before the
+  light was laid on the orbit, 67c83c3, and its code put right to the rule after the first run, 3db9fec). ASAS-SN's light, in 20 bins of
+  place round DR4's 1,555.5 day orbit, compared between the turn from periastron MJD 58,459 and the turn from 60,015 (to MJD 61,275,
+  place 0.81), against the 8 like neighbours of the S9 test. **No repeat shown**: 11 bins have 10 measurements or more in both turns,
+  and the star's two turns agree no better than chance (Spearman rho 0.09, p 0.55). Plainly, the first turn holds 2020's fading
+  (+0.09 to +0.14 mag at place 0.10 to 0.30), and the second is level and then bright (+0.03 to -0.10) at the same places. No
+  neighbour reaches p 0.05 either; three of them have rho 0.47 to 0.75 at p 0.09. A fault in the rule as fixed: with 11 bins the
+  shifts cannot give a p under 1/11 = 0.09, so it could not have said "repeats" whatever the light did. Here the rho is low, so that
+  limit does not change the answer. The first run, kept as `f_star_orbit_first.json`, compared the turn before (from MJD 56,904, mostly
+  ASAS-SN's V cameras) with the turn from 58,459 by mistake. It gave rho 0.92 over 13 bins, at the floor p of 0.077, the turn before
+  being a little faint (+0.03) where 2020 was very faint. That is looked at after and was not the fixed test. So the swing does not
+  repeat with the orbit across the two turns ASAS-SN's g cameras cover. Whether the companion has to do with it stays unknown.
+- **1972169512563266560**: no orbit within DR4's years, as DR4's acceleration solution says.
 
 ### The named stars against OpenOrbit and GAMS, all of them (24 December 2026)
 
