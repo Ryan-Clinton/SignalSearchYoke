@@ -463,6 +463,16 @@ and GAMS (arXiv:2612.15890, 4,237,595 systems, with a public TAP service). Read 
   companion of 8.77 plus or minus 0.9 Suns). The table above calls it refuted: Gaia's own table marks it so, and its Gaia velocities swing by
   6.9 plus or minus 0.8 km/s where such a companion needs about 50. The two disagree and this record does not yet say which holds; OpenOrbit's
   follow-up of BH 28 has to be read against the velocities used here.
+  *Read, 28 December 2026* (OpenOrbit's paper, arXiv:2612.30798, section 7.2): OpenOrbit fits the same Gaia DR4 epoch velocities
+  jointly with the sky path, assuming a dark companion. Gaia's team set the star aside because the velocities swing at the orbit's
+  period by about 7 km/s against the 42 km/s that the astrometric orbit alone foretells. OpenOrbit's joint fit puts the orbit nearly
+  face-on, inclination 4.7 ± 0.6 degrees, with K1 = 7.4 ± 0.9 km/s, which agrees with the 6.9 ± 0.8 measured here. The paper itself
+  calls this uncertain, since only 0.4% of randomly turned orbits lie within 5 degrees of face-on, and keeps BH 28 as a
+  lower-confidence candidate. So the two readings do not disagree about the velocities: both see a small swing at the orbit's period.
+  They differ on the inclination, which the sky path barely fixes. The companion is massive only if the orbit is that close to
+  face-on, and the "about 50 km/s" above assumed the astrometric inclination. Neither reading is shown here. Gaia's independent
+  reassessment with ground velocities (arXiv:2612.09953) does not take this star among its targets, so no ground velocity of it was
+  found.
 - **2228172687493835392** (S6's companion of two Suns or more): gaiamock refits Gaia's orbit, 97.85 plus or minus 0.19 d, mass function 1.19
   Suns, every flag clear, the jackknife 50 of 50, and none of 80 trials on its own times with the orbit taken out passed. But within 30
   degrees of the north ecliptic pole DR4's orbits pile up at 98 to 100 days with almost none at 93 to 97, and 11% of those at 99 days look
