@@ -14,6 +14,9 @@ not tested (f-star-swing 1.1). The test, fixed 28 December 2026 before the light
 - **The chance:** the second turn's kept bins shifted round by every other number of bins, the same rho each time; p is (1 + shifts with
   rho as high or higher) over (1 + shifts).
 - **The control:** the same for the 8 like neighbours of `f_star_control.json` (the S9 test), whose light did not swing.
+- **Corrected 28 December 2026, after the first run:** the code took the first whole turn ASAS-SN covers, and its V cameras reach back
+  to 2014, so it compared the turns from MJD 56,904 and 58,459, not the two the rule names. It now takes those two; the first run's
+  record is kept as `f_star_orbit_first.json`. Nothing else changed.
 - **Verdict.** **Repeats with the orbit** if the star's rho is over 0 at p 0.05 or less and at most one neighbour does so; **the field's**
   if half the neighbours or more do so; **no repeat shown** otherwise; **not settled** with fewer than 8 kept bins.
 """
@@ -43,7 +46,7 @@ def turns(star, period, peri):
     t, off = measurements(int(star))
     place = (t - peri) / period
     turn, frac = np.floor(place), place % 1
-    first = turn.min() + 1 if (place.min() % 1) > 0 else turn.min()
+    first = 0                                   # the turn from periastron MJD 58,459, as the rule names it (corrected 28 Dec 2026)
     k = np.floor(frac * BINS).astype(int)
     a, b = [], []
     for i in range(BINS):
