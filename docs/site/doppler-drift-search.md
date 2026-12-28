@@ -3,7 +3,7 @@ title = "Doppler drift search for narrowband SETI signals: how it works, and how
 description = "How a narrowband radio SETI search sums Doppler-drifting tones to ±4 Hz/s, keeps faint shadow hits, and tests ON-OFF cadences, beside turboSETI and BLISS."
 author = "Ryan Clinton, independent researcher"
 date = 2026-12-22
-updated = 2026-12-22
+updated = 2026-12-28
 subject = "radio"
 based_on = ["https://seti.berkeley.edu/opendata"]
 +++
@@ -262,6 +262,12 @@ The [quick start](https://github.com/Ryan-Clinton/SignalSearchYoke#quick-start) 
 Related pages: [radio interference and false candidates](../radio-interference/),
 [planting synthetic signals to test SETI pipelines](../injecting-signals/),
 [reproducing the research](../reproducing-the-research/), and [the SignalSearch front page](../).
+
+## Further reading
+
+- [PhysicsOpenLab](https://physicsopenlab.org/): an amateur laboratory in Italy that built
+  [a horn antenna for the 21 cm hydrogen line](https://physicsopenlab.org/2020/07/20/horn-antenna-for-the-21cm-neutral-hydrogen-line/)
+  and used it to [map the Milky Way's structure](https://physicsopenlab.org/2020/09/08/milky-way-structure-detected-with-the-21-cm-neutral-hydrogen-emission/).
 
 ## How to cite this page
 
