@@ -1402,3 +1402,25 @@ runs, the domain lists a class's blocks target after target and leaves out every
 The first three clean blocks are then KIC8462852-017, -032 and -039, those of the 14 December seed runs, and the
 crowded class (HIP17147 alone) is unchanged. Every later seed comparison runs with it, the next one included; the
 domain file is not in any stage key, so no stored stage moves.
+
+## The stricter half's threshold, rejudged on the stored stages (28 December 2026)
+
+AIResearchYoke 1de7d1c changes the block split: the threshold and cut in use are now the stricter of the even and odd
+halves', so every block enters them. Before, the even blocks alone set them, and with the blocks in a fixed order the
+odd blocks never did. Held-out false rates are still judged at the even half's threshold, so no false-rate verdict
+moves. `tools/research_rejudge_halves.py` reads the stored stages with that engine's own functions (no worker, no
+model) and recomputes each stage's gap at both. It leaves out stages recorded under the arrangement split (the stages
+before 14 December), which the change does not touch, and stages whose threshold was given by an earlier stage.
+
+- **Stages rejudged:** 53 recorded under the block split (34 in pass2, 16 in retest, 3 in each of the v0.1.1
+  folders), plus R4's 3 seed stages. In every one the recomputed even-half threshold equals the recorded threshold.
+- **Which half is harder:** the odd half in 15 of the 53 R5 stages, and in none of R4's 3.
+- **Gaps that move** (each still has a gap, so no outcome changes):
+
+| hypothesis | stage | gap, even half | gap, stricter half | threshold |
+|---|---|---|---|---|
+| x0008_mutate (pass2) | crowded | 4.8, 19, 75 | 19, 75 | 51.54 to 61.11 |
+| x0035_explain (pass2) | clean | 4.8, 19, 75, 300 | 19, 75, 300 | 2.15 to 4.83 |
+| x0032_explain (retest) | crowded | 75, 300 | 300 | 8.19 to 21.70 |
+
+The baseline's cut moves in none of them. From the next R5 cell and the next R4 cell, the engine is pinned at 1de7d1c.
