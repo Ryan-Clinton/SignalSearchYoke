@@ -1645,3 +1645,23 @@ By star: seen by another survey 4, surveys disagree 1, not seen 5, faint within 
 The ground's apertures are wider than Gaia's, so a fade it sees may be a neighbour's as much as the star's. Seeing a fade on the ground
 is not an explanation of it. What is left is TESS's quick-look light for the 99 it covers, in the triage's order, with the listed kinds
 and periods held against it.
+
+**The 100 in TESS (29 December 2026).** TESS's quick-look light is held for 99 of the 100, from the guard's step (`supported/tess.json`).
+For 94 it would show a dip half as deep as Gaia's fade. *Looked at after, as a count, not a test fixed first:* 9 stars have dips in both
+of TESS's light curves, half the fade deep or more, not beside a gap, leaving out sector 18's known fault at MJD 58791.1 to 58791.3.
+
+- 430796528451041792 (Green's ellipsoidal list at 1.666 days, a member of an open cluster) dips 0.05 to 0.10 mag about every 1.67 days in
+  sector 85. 526554160039292928 (VES 700) dips 0.03 to 0.05 mag about every 0.47 days, half Green's 0.922. 2006930813189600768 and
+  1996988960323787008 dip about every 0.5 and 0.6 days.
+- 1962847612453125120 (in Kostov's unchecked list) dips 0.04 mag about every 3.3 to 3.5 days in four sectors. In most of those dips
+  TESS's raw light stays steady, a sign of the light's processing.
+- 185311247368470400 (also in Kostov's unchecked list) has dips of up to 0.41 mag in seven sectors, most of them steady in the raw light
+  too. 2058667061531147392 (Kostov's unchecked list) has two 8 to 10 hour dips of 0.15 and 0.17 mag, in sectors 41 and 75.
+- 136227639552436864 and 1912234957619626752 each have one dip.
+
+`gaia_tess_period.py` was run on the nine through a new guard step, `gaia_guard.py tess_periods` (2df19b6; record
+`guard_lowered_shallowest/supported/tess_periods.json`). For seven of them, no period from 0.5 to 2,000 days puts every TESS dip and
+Gaia's fade in eclipses that nothing saw normal. For the two with a single dip, 9 and 30 periods are left and none is settled. So no
+eclipse of one period explains these fades. Several of these stars vary regularly on periods of a day or two or less, and a single
+Gaia visit can fall at such a star's faint phase; the tool's search starts at 0.5 days, so that reading has not been tested. These stay
+not explained. 2058667061531147392's two deep dips look like a pair's eclipses, but its period is not found.
