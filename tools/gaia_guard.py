@@ -306,9 +306,6 @@ def together():
     print(json.dumps(count))
 
 
-ASKED = fades.swings
-
-
 def tess():
     """gaia_tess.one for every star the grade reached: which sectors covered it, its TESS number, its share of the light, QLP's dips."""
     import gaia_tess
@@ -341,14 +338,26 @@ def tess_periods():
     gaia_tess_period.main([a for a in sys.argv[2:] if a.isdigit()])
 
 
+SWINGS_AT_ONCE = 400             # stars asked of spurious_signal in one query; the same value as one at a time, far fewer questions
+
+
+def asked_together(star, kept):
+    """gaia_fades.py's scan-angle value for `star` and up to SWINGS_AT_ONCE - 1 more of the list not yet kept, in one query.
+    A star without a row reads 0, as gaia_fades.swings reads it."""
+    wanted = [int(star)] + [int(x["source_id"]) for x in fades.stars() if str(x["source_id"]) not in kept and int(x["source_id"]) != int(star)][:SWINGS_AT_ONCE - 1]
+    got = every.ask(f"SELECT source_id, phot_g_scanangle_sig24 FROM gaiadr4.spurious_signal WHERE source_id IN ({','.join(map(str, wanted))})")
+    rows = {int(r["source_id"]): float(r["phot_g_scanangle_sig24"] or 0) for r in got.to_pylist()}
+    return {str(w): rows.get(w, 0.0) for w in wanted}
+
+
 def swings(star):
-    """gaia_fades.py's scan-angle lookup, asked again while the archive refuses, each answer kept."""
+    """gaia_fades.py's scan-angle lookup, asked of many stars at once, asked again while the archive refuses, each answer kept."""
     path = fades.HERE / "swings.json"
     kept = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     if str(star) not in kept:
         for wait in (30, 60, 120, 300, 600, 900, 1800, None):
             try:
-                kept[str(star)] = ASKED(star)
+                kept.update(asked_together(star, kept))
                 break
             except RuntimeError as e:
                 if wait is None:
