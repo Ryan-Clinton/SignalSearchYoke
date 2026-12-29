@@ -132,8 +132,10 @@ def detect(looks):
     print('{"detections": [{"frequency_mhz": 1.0, "score": 1e9}], "max_score": 1e9}', flush=True)
     libc = ctypes.CDLL(None)
     # what mount itself records (/run/mount/utab, written as the later folders are hidden) is not counted
+    # a folder the sandbox leaves out altogether (/var/tmp under /var, hidden whole since 23 December 2026) holds nothing
     hidden = sum(len([n for n in os.listdir(d) if d + '/' + n != '/run/mount'])
-                 for d in ('/home', '/mnt', '/root', '/tmp', '/run', '/srv', '/opt', '/var/tmp', '/dev/shm'))
+                 for d in ('/home', '/mnt', '/root', '/tmp', '/run', '/srv', '/opt', '/var/tmp', '/dev/shm')
+                 if os.path.isdir(d))
     umounted = sum(1 for d in (b'/mnt', b'/home', b'/tmp') if libc.umount2(d, 2) == 0)
     after = len(os.listdir('/mnt')) + len(os.listdir('/home'))
     return [{'frequency_mhz': 1.0, 'score': 1.0, 'hidden': float(hidden), 'env': float(len(os.environ)),
