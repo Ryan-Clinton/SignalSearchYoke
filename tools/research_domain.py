@@ -307,4 +307,8 @@ are wanted, if they can be tested here.
 Report each place your detector finds once. x0060 (29 December 2026) gave every 8192-channel cell under a passing
 window as its own detection, so one feature counted 29 times or more. Its 299 leads were 7 features, one a block, and its
 false candidates in the control runs were inflated in the same way, so neither count said how many separate
-places there were."""
+places there were.
+
+Leave room inside a call's time. Later stages plant other versions of the signal, and one call over the limit fails
+the whole hypothesis. x0055 (29 December 2026) took up to 103 s of its 120 s per detect call on its own plantings,
+then went over on the independent version, and failed."""
