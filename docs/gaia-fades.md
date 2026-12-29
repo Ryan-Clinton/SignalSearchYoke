@@ -1618,3 +1618,30 @@ an open cluster. Two have a neighbour under an arcsecond away: 12049764094531313
 16112+2111), and 1818131674411384704 has a Gaia companion 0.88 arcseconds away, 0.8 mag fainter. Gaia's light of either could be a
 blend, which a fade in all bands alike does not rule out. Being named in a list is not an explanation of the fade. As at 0.1 to
 0.2 mag, the next step is each star's light in TESS and the ground surveys, with the listed kind and period held against it.
+
+**The 100: an order, the dates, and the ground at the moment (29 December 2026).** *An order.* `gaia_triage.py order` (record
+`fades/triage_s19_100.json`) first read only the 0.1 to 0.2 mag band's folders and ordered none of them. It was made to read this band's too
+(eaef0e3), then ran again. Its held-out check is as before (AUC 0.64, 0.706 within matched cells). It puts 359092186875394432 first, then
+526614053363751040, 136227639552436864, 4521441303790865152 and 559497731725158656. That is a suggestion only. *The dates.* In
+`gaia_fade_times.py` (`fades/fade_times.json`), the lowered folder these 100 come from has no bin of a day or of Gaia's six-hour spin
+where stars far apart fade together. The folder of stars scored 0 has two flagged spin bins, holding 13 stars, 5 of them resting on those
+bins; none of the 100 is from that folder.
+
+*The ground at the moment* (`tools/gaia_s19_ground.py`, fixed before it ran, 2289848; record `fades/s19_100_ground.json`). At each
+of Gaia's faint visits, ASAS-SN and ZTF are asked, by `gaia_fades_single`'s rule, whether the star was faint within two hours. The control
+is the same rule at as many calm visits of each star, drawn at random. ASAS-SN gave light for 98 stars and ZTF for 80. Almost every
+moment has no measurement within two hours: 373 survey answers of 403 at the fades, 393 of 403 at the control. Of those judged, 6 were
+seen and 6 not seen at the fades, against 0 seen and 6 not seen at the control. As fixed, that is **borne out as a group** (one-sided
+Fisher p = 0.0498, under 0.05 by a hair, on 12 judged moments at the fades and 6 at the control). The test counts each moment on its
+own, though one star gives two of them. So the ground leans toward the faint visits being real light, on very few measurements.
+By star: seen by another survey 4, surveys disagree 1, not seen 5, faint within a day 11, no measurement within two hours 79.
+
+- Seen: 526554160039292928 (ASAS-SN; the emission-line star VES 700, also in Green's ellipsoidal list), 625620471232345088, 4590780527111148032
+  and 4591346363282924288 (ZTF; the last is in ZTF's periodic table at 32.129 days). 3960844751909555328 is seen in ZTF at two fades,
+  and ASAS-SN measured it normal at one of them.
+- Not seen: 1042740269021809792, 1946194443694846208, 2128088816945242112, 3441580418390307456 (ZTF) and 2669708412283533440 (ASAS-SN), each
+  normal within two hours of a fade.
+
+The ground's apertures are wider than Gaia's, so a fade it sees may be a neighbour's as much as the star's. Seeing a fade on the ground
+is not an explanation of it. What is left is TESS's quick-look light for the 99 it covers, in the triage's order, with the listed kinds
+and periods held against it.
