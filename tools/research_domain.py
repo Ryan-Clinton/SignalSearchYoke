@@ -302,4 +302,9 @@ is read."""
 BRIEF_GOOD = """Not a better narrowband detector: the field has many. Something the conventional search would not
 see or would throw away, with a reason it might be real (physics, engineering, information theory, biology,
 anything), honest about prior work you know of. Ideas that are odd, unfashionable or that an expert would dismiss
-are wanted, if they can be tested here."""
+are wanted, if they can be tested here.
+
+Report each place your detector finds once. x0060 (29 December 2026) gave every 8192-channel cell under a passing
+window as its own detection, so one feature counted 29 times or more. Its 299 leads were 7 features, one a block, and its
+false candidates in the control runs were inflated in the same way, so neither count said how many separate
+places there were."""
