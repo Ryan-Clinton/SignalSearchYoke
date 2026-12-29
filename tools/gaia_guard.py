@@ -8,6 +8,7 @@
     python tools/gaia_guard.py periods    for the same stars, whether the fade is an eclipse that comes round (gaia_fades_period.py)
     python tools/gaia_guard.py grade      the rest of the 529's grading for them: dips, events, orbits, colours, repeats, then the grade
     python tools/gaia_guard.py tess       TESS's sectors and QLP light for the graded stars (gaia_tess.one): supported/tess.json
+    python tools/gaia_guard.py classed    a count of the stars Gaia classes and VSX does not list, by depth band, before a queue for them is fixed
     python tools/gaia_guard.py tess_periods [SOURCE_ID ...]   gaia_tess_period.py for those stars (or every graded star): supported/tess_periods.json
     python tools/gaia_guard.py together   for the graded stars, whether stars degrees away were faint at the same moments: supported/together.json
 
@@ -89,6 +90,31 @@ def choose():
         {"source_id": str(s["source_id"][x]), **{c: None if not np.isfinite(t[c][x]) else float(t[c][x]) for c in ("ra", "dec", "phot_g_mean_mag", "bp_rp", "parallax", "parallax_error", "ruwe")},
          "score": None if not np.isfinite(score[x]) else round(float(score[x]), 2), "depth": round(float(depth[x]), 4), "typical": float(s["light_mad_mag_g_fov"][x]),
          "taken": {b: [float(s[f"light_{side}_mag_{b}"][x]) for side in ("min", "max")] for b in ("g_fov", "bp", "rp")}} for x in k]}, indent=1), encoding="utf-8")
+
+
+def classed():
+    """A count, before any queue for them is fixed: the single, unblended stars that Gaia classes (a best class, or in its eclipsing or long
+    period tables) and VSX does not list, by depth band, with their classes and the fading score's word; printed, nothing written."""
+    import collections
+    import gaia_inject
+    import gaia_north
+    s, cell = gaia_inject.population()
+    t = every.table("source")
+    light, _ = every.joined(s["source_id"], "light", ["in_vari_eclipsing_binary", "in_vari_long_period_variable"])
+    score = every.light_measures(s, cell)["fades"]
+    depth = s["light_max_mag_g_fov"] - s["light_median_mag_g_fov"]
+    alone = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
+    cls = np.array([c or "" for c in t["phot_variable_best_class"].tolist()])
+    eb, lpv = (np.array([x is True for x in light[c].tolist()]) for c in ("in_vari_eclipsing_binary", "in_vari_long_period_variable"))
+    for name, w in (("deep", depth >= DEEP), ("shallow", (depth >= SHALLOW) & (depth < DEEP)), ("shallower", (depth >= SHALLOWER) & (depth < SHALLOW))):
+        k = np.flatnonzero(w & alone & ((cls != "") | eb | lpv))
+        listed = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
+        k = np.array([x for x in k if int(s["source_id"][x]) not in listed], int)
+        print(name, {"classed, single": int((w & alone & ((cls != "") | eb | lpv)).sum()), "not in VSX": len(k),
+                     "eclipsing table": int(eb[k].sum()), "long period table": int(lpv[k].sum()),
+                     "score 0": int((score[k] == 0).sum()), "lowered": int(((score[k] > 0) & (score[k] < fades.SCORE)).sum()),
+                     "passed": int((score[k] >= fades.SCORE).sum()), "no score": int(np.isnan(score[k]).sum())}, flush=True)
+        print("   classes", collections.Counter(cls[k].tolist()).most_common(15), flush=True)
 
 
 def curves():
@@ -327,4 +353,4 @@ def swings(star):
 fades.swings = swings
 
 if __name__ == "__main__":
-    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours, "periods": periods, "grade": grade, "tess": tess, "tess_periods": tess_periods, "together": together}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"list": choose, "classed": classed, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours, "periods": periods, "grade": grade, "tess": tess, "tess_periods": tess_periods, "together": together}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
