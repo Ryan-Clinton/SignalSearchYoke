@@ -1590,3 +1590,31 @@ for 9.8% of them against 0.2% of the stars scored 0, as at 0.1 to 0.2 mag (11.6%
 for signs of a blend, and a faint neighbour's light can make a fade of this size in all bands alike, so all bands behind the fade is a
 weak test here. TESS's quick-look light covers 244 of the 251, 99 of the 100 not shared. Their curves have not been looked at one by
 one, and the lists have not been asked of them. These are a list to sort, not leads.
+
+**The 100 not shared, asked of the lists (29 December 2026).** The 100 not shared with all bands behind the fade were asked of every list in
+`gaia_known.py`, then of every table of VizieR's copies (`gaia_known.py all`, record `known.json`, the kinds drawn out into
+`fades/known_s19_100.json`). SIMBAD gave no answer for any of them. Every named list answered for all 100. VizieR's whole search
+answered for 89, in full for 82, and gave no answer for 11. As with the 81, tables that list the stars a team searched are counted only
+where their own flag puts the star among those found. That leaves out Vioque and others' sample (each star's chance of being something
+other than a young or Be star 0.89 to 0.99), KELT's scatter for every TIC star, Green and others' stars with a score of 0, a Mowlavi
+row that is a neighbour 1.3 arcseconds away with no class, Zhang and others' LAMOST binary probabilities, and the all-sky surveys
+(NSVS, MDW H-alpha, Maíz Apellániz's Gaia variability). Counted so, **27 of the 100 are named in a list of kinds or periods, and 73 in
+none**:
+
+- 18 are in ATLAS's first catalogue of variables: 13 "dubious", 2 irregular, 2 long-period, 1 near-sinusoidal. The fit periods run from
+  8.9 to 1,453 days, and several of the periodograms' best periods sit near 1 or 2 days, the nightly alias. ATLAS's long fit periods are
+  fits to slow changes, not shown to repeat.
+- 2 are in ASAS-SN's catalogue, both as rotating variables of 0.07 to 0.09 mag: 1205625224391403136 at 64.7 days and
+  2102219228189973120 at 143.7 days, both also in ATLAS. 4591346363282924288, also in ATLAS, is in a second table of ZTF's periodic
+  catalogue at 32.129 days, 0.11 mag in g.
+- 5 are ellipsoidal in Green and others' TESS list with a score above 0 (0.233 to 5.28 days). One of them, 526554160039292928, is
+  also an emission-line star (VES 700) and a WISE young-star candidate.
+- 1, 2064237973394297216, is an eclipsing candidate in IJspeert and others' list (score 1, from a 392.9 day period in TESS's quick-look
+  light). The rest are 1 further WISE young-star candidate, 1 LAMOST H-alpha emitter, 1 variable from TESS's images (TEQUILA), and
+  2079720196628224512 (ATLAS long-period) is also an X-ray source.
+
+Three more are in Kostov and others' unchecked list of stars that might eclipse, which gives no period, and one star is a member of
+an open cluster. Two have a neighbour under an arcsecond away: 1204976409453131392 is a visual double at 0.9 arcseconds (WDS
+16112+2111), and 1818131674411384704 has a Gaia companion 0.88 arcseconds away, 0.8 mag fainter. Gaia's light of either could be a
+blend, which a fade in all bands alike does not rule out. Being named in a list is not an explanation of the fade. As at 0.1 to
+0.2 mag, the next step is each star's light in TESS and the ground surveys, with the listed kind and period held against it.
