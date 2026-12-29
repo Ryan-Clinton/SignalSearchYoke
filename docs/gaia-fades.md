@@ -1665,3 +1665,16 @@ Gaia's fade in eclipses that nothing saw normal. For the two with a single dip, 
 eclipse of one period explains these fades. Several of these stars vary regularly on periods of a day or two or less, and a single
 Gaia visit can fall at such a star's faint phase; the tool's search starts at 0.5 days, so that reading has not been tested. These stay
 not explained. 2058667061531147392's two deep dips look like a pair's eclipses, but its period is not found.
+
+**The 100's short variations in TESS (29 December 2026).** `tools/gaia_s19_short.py` (fixed before any light was folded, 626b996; record
+`fades/s19_100_short.json`) asks every one of the 100 with TESS light whether a regular variation of 0.1 to 5 days, at least half as deep
+as the star's deepest Gaia fade, is there. Where one is, Gaia's fades are set against Gaia's normal light folded on its period. The verdicts
+as fixed: **no short variation 98, not accounted for 1, no TESS light 1.** The periodogram's highest peak passes its false-alarm bar for
+94 of the 99, but folded it is shallow: a median of 0.0025 mag, at most 0.036 mag. The stars seen above to dip regularly have the periods
+the dips suggested: 430796528451041792 at 1.6664 days (Green's 1.666), 526554160039292928 at 0.4605 days (half Green's 0.922),
+2006930813189600768 at 0.518, 1996988960323787008 at 0.640, 1962847612453125120 at 3.416. Each is only 0.003 to 0.006 mag deep (0.022
+for the last), a tenth or less of Gaia's fades. The single dips counted above are deeper than the variation they sit in, so that
+variation does not account for them. The one star with a variation deep enough, 4295305400162484096 (0.3286 days, 0.036 mag), sits 0.061 mag
+below its folded model at its fade of 0.059: not accounted for. For 37 stars the strongest peak sits at 8 to 10 days, near the long end
+searched, which is the slow drift of TESS's light as measured more than any variation of the star. That does not change the answer, since
+those peaks are shallow too. So none of the 100's fades is explained by a short variation TESS sees; they stay not explained.
