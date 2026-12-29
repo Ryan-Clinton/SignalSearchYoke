@@ -32,7 +32,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 FADES = ROOT / "data" / "analysis" / "gaia_overlap" / "fades"
 S19 = ROOT / ".jobs" / "s19_81.txt"
-TARGET_FOLDERS = ("guard_lowered_shallower", "guard_shallower")     # where S19's curves and lists are
+TARGET_FOLDERS = ("guard_lowered_shallower", "guard_shallower",                     # where S19's curves and lists are
+                  "guard_lowered_shallowest", "guard_shallowest")
 TREES, SPARE, SEEDS, FOLDS = 300, 1200, 5, 5
 CELLS = 3                       # quantile cells of each of median G, depth and measurements in the matched AUC
 ANOMALY = {"not explained"}
