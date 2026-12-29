@@ -1563,3 +1563,30 @@ timing changes.
 So Tabby's star's nearest neighbours in the map are quiet, spotted or solar-like stars; none shows dips. This agrees with what S20 found before: the map places Tabby's star by its summary, not by its dips.
 
 *The same, ZTF read again (S18, 27 December 2026, the same rule and commit, 81f6727; record `fades/known_more/irregular.json`, the first kept as `irregular_first.json`).* ZTF answered for 6 of the 29 stars it had not answered; 23 are still without it. One verdict changed. ZTF J014939.38+640332.2 (SRD, 236 days) went from unmeasured to **not seen**: of its nine Gaia fades of 0.37 to 0.69 mag, one (0.69 mag) has ZTF normal at its moment, measured against the star's own level then, and none is seen. Counts: no fade 71, its own swing 4, unmeasured 14, not seen 1. None does more.
+
+## The guard's fades of 0.05 to 0.1 mag (29 December 2026)
+
+`gaia_guard.py ... shallowest` (fixed before any of their light was read, ac173bd) takes the single, unblended stars of no kind from Gaia
+whose G fell 0.05 to 0.1 mag through the guard's steps, the same steps as for 0.1 to 0.2 mag. Records under `fades/guard_shallowest/` and
+`fades/guard_lowered_shallowest/`. The periods step crashed once on the lowered stars, on a deepest fade with no stretch that a second
+measurement confirms. It was fixed (f16a761, a case no earlier run reached) and run again. ZTF timed out and ASAS-SN gave nothing for some
+stars, which went on without that survey, as the tool does.
+
+- **Scored 0 by the guard**: 6,607, of them 5,884 not in VSX. Colours behind a faint visit: 12 (inconclusive 3,844, no faint visit
+  1,915, against 113). Grades: not explained 5 (3 a likely artefact, 1 inconclusive, 1 supported in all bands, 2035443932867735552),
+  orbit 2, one survey 2, possible 2, repeating 1. No eclipse in TESS with Gaia's fade in it. Together: not shared 5, unsure 7.
+  2035443932867735552's TESS dips (eight sectors) are 0.02 to 0.05 mag, about its noise floor there (0.016 to 0.022; 0.10 in sector 14), none
+  in both of TESS's light curves, at no period seen. That was looked at after, not tested.
+- **Lowered by the guard**: 8,777, of them 4,928 not in VSX. Colours behind a faint visit: 482 (inconclusive 2,701, no faint visit 1,706,
+  against 39). Grades: not explained 327 (supported in all bands 250, inconclusive 47, likely artefact 23, one colour alone 6, joint colour
+  support 1), repeating 93, possible 33, one survey 27, orbit 2. No eclipse in TESS with Gaia's fade in it. Together: not shared 196, unsure
+  278, shared with stars degrees away 8. Seven of the 8 are not explained with all bands behind the fade (182894928830301312,
+  200986125656513920, 3425542430687393024, 4173908596183022976, 4285192710675551360, 4287364658460654080, 4358305664047802624), so likely
+  artefacts; the eighth, 3217267371876556160, is possible.
+
+So **332 are not explained in this band, 251 with all bands behind the fade, 7 of those shared with distant stars, 100 not shared, 144
+unsure**. That is three times the 0.1 to 0.2 mag band's 84. The lowered stars give almost all of them: colours stood behind a faint visit
+for 9.8% of them against 0.2% of the stars scored 0, as at 0.1 to 0.2 mag (11.6% against 1.1%). The guard lowered those stars' score
+for signs of a blend, and a faint neighbour's light can make a fade of this size in all bands alike, so all bands behind the fade is a
+weak test here. TESS's quick-look light covers 244 of the 251, 99 of the 100 not shared. Their curves have not been looked at one by
+one, and the lists have not been asked of them. These are a list to sort, not leads.
