@@ -8,6 +8,7 @@
     python tools/gaia_guard.py periods    for the same stars, whether the fade is an eclipse that comes round (gaia_fades_period.py)
     python tools/gaia_guard.py grade      the rest of the 529's grading for them: dips, events, orbits, colours, repeats, then the grade
     python tools/gaia_guard.py tess       TESS's sectors and QLP light for the graded stars (gaia_tess.one): supported/tess.json
+    python tools/gaia_guard.py tess_periods [SOURCE_ID ...]   gaia_tess_period.py for those stars (or every graded star): supported/tess_periods.json
     python tools/gaia_guard.py together   for the graded stars, whether stars degrees away were faint at the same moments: supported/together.json
 
     Each step takes a second word for the stars it is about (LOSSES): zero (the default) for the stars scored 0, as above, into fades/guard/;
@@ -291,6 +292,20 @@ def tess():
     (here / "tess.json").write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
 
 
+def tess_periods():
+    """gaia_tess_period for the stars named after the folder's words (all the graded with TESS dips where none is named), pointed at this
+    folder's supported/: the periods TESS's dips, Gaia's fade and the surveys' normal light leave open, into supported/tess_periods.json."""
+    import os
+    import gaia_fades_confidence
+    import gaia_fades_period as period
+    import gaia_tess_period
+    os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+    here = fades.HERE / "supported"
+    for m in (period, gaia_fades_confidence, gaia_tess_period):
+        m.HERE = here
+    gaia_tess_period.main([a for a in sys.argv[2:] if a.isdigit()])
+
+
 def swings(star):
     """gaia_fades.py's scan-angle lookup, asked again while the archive refuses, each answer kept."""
     path = fades.HERE / "swings.json"
@@ -312,4 +327,4 @@ def swings(star):
 fades.swings = swings
 
 if __name__ == "__main__":
-    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours, "periods": periods, "grade": grade, "tess": tess, "together": together}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"list": choose, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours, "periods": periods, "grade": grade, "tess": tess, "tess_periods": tess_periods, "together": together}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()

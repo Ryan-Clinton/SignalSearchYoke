@@ -330,7 +330,7 @@ def main(names):
                 out[s] = v
             print(f"{n} of {len(jobs)} stars", flush=True)
     path = HERE / "tess_periods.json"
-    if names:                                    # stars named are added to what the record holds, the rest kept as they were
+    if names and path.exists():                  # stars named are added to what the record holds, the rest kept as they were
         out = {**{s: v for s, v in json.loads(path.read_text(encoding="utf-8")).items() if s not in names}, **out}
     path.write_text(json.dumps(out, indent=1), encoding="utf-8")
     for s, v in sorted(out.items(), key=lambda x: (x[1]["settled"] is None, len(x[1]["periods left"]))):
