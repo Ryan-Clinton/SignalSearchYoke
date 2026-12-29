@@ -229,4 +229,10 @@ One gap is known. Checked on one development block with 15 of the project's plan
 the five "five in a row" signals at strength 300, though it found all the others: its family rule ties lines from one
 source together as one fault and throws them all away. At strength 30 it also missed the signal sent half the time and
 the one at a beam's edge. A rule that keeps a sky source's several lines while still throwing away a receiver's families
-is one thing to aim at."""
+is one thing to aim at.
+
+That gap is now measured, so a hypothesis spent on it adds nothing new. The first two live hypotheses (28 December 2026)
+each planted a sky source's several lines, and the project's rule found none of them even at strength 300, as it was
+built to. A gap on a planting of that kind shows only this known blind spot. A hypothesis is judged on the project's
+reference signals as well, where the rule already finds about two thirds at strength 300: that is where a better rule
+has to show itself. Aim at something else the rule may miss or wrongly keep."""
