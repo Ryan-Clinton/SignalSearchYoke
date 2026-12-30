@@ -10,7 +10,7 @@ and DR4, and GAVO's (Heidelberg) has DR3 only, its `gaia.dr3lite` holding places
     gaia(query, dr3=None) rows of an ADQL query: DR4 from ESA or Potsdam; with `dr3`, the same question of DR3 (ESA, Potsdam, GAVO) if no DR4 copy answers
     tried()               every route asked so far this run and what each said, for a record
 
-    python tools/catalogues.py wait-gaia [HOURS]   returns once a copy of DR4 answers (asked every 10 minutes, at most HOURS, 12 by
+    python tools/catalogues.py wait-gaia [HOURS]   returns once a copy of DR4 answers (asked every 5 minutes, under the job runner's 10 minutes of silence; at most HOURS, 12 by
                                                    default), so a job queued after it starts when the archive is back
 
 `Unanswered` is raised only when every route has been asked, each after the waits given, and carries the list: "down" or "not answering"
@@ -151,7 +151,7 @@ def tried():
 
 
 def wait_gaia(hours=12.0):
-    """Asks a one-row DR4 query every 10 minutes until a copy answers; fails after `hours`."""
+    """Asks a one-row DR4 query every 5 minutes until a copy answers; fails after `hours`."""
     end = time.time() + hours * 3600
     while True:
         try:
@@ -161,8 +161,8 @@ def wait_gaia(hours=12.0):
         except Unanswered:
             if time.time() > end:
                 raise
-            print(f"  Gaia DR4: no copy answers ({LOG[-1][1]} {LOG[-1][2]}); asked again in 600 s", flush=True)
-            time.sleep(600)
+            print(f"  Gaia DR4: no copy answers ({LOG[-1][1]} {LOG[-1][2]}); asked again in 300 s", flush=True)
+            time.sleep(300)
 
 
 if __name__ == "__main__":
