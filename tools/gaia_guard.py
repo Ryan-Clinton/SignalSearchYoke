@@ -46,6 +46,13 @@ it 0), and must come back. Corrected the same day, after the list was made: that
 eclipsing (best class ECL, and in its eclipsing table), so it is among the 20,305 left out, and this queue has no benchmark. The rule itself
 is unchanged.
 
+The word blends (fixed 30 December 2026, after `blends` counted them and before any of their light was read) takes the stars every other
+queue leaves out as blends: Gaia's images show a second star (not gaia_everyone.single) or DR4 flags them blended, of no kind from Gaia,
+not in VSX, whatever their fading score, into fades/guard_blends/ (10,422 in the deep band when counted: 6,679 scored 0, 12 lowered, 22
+passed, 3,709 with no score). The fade search took single stars only, so none of them was searched at any score. They go through the same
+steps. A neighbour inside Gaia's window can make a fade in all bands alike, and the close-double check (two levels following the scan
+angle) is where most should fall, so this queue measures what the single-star rule loses more than it looks for leads. No benchmark.
+
 gaia_everyone.light_measures scores a fade 0 when BP or RP moved by less than COLOURS of what G did, read from the summaries of each band
 (their brightest, faintest and spread). Those summaries can leave out a band's deepest points: Tzanidakis and others' dipper
 2082534881979041280 was 3.5 to 4.2 mag faint in G, BP and RP on six passes in 2018 and scored 0 (docs/gaia-fades.md). Here the same stars
@@ -79,7 +86,7 @@ catalogues.GAIA_WAITS = (20, 60, 180, 600, 1200, 1800, 3600, 3600, 3600)   # its
 SIGNIFICANT = 3.0   # robust spreads of a colour for its support
 BENCHMARK = ["2082534881979041280"]
 DEEP = 0.3          # magnitudes in G: far beyond any close double's usual jump of a few hundredths, and what the dipper search counted
-LOSSES = {"zero": "guard", "lowered": "guard_lowered", "none": "guard_none", "classed": "guard_classed", "listed": "guard_listed"}
+LOSSES = {"zero": "guard", "lowered": "guard_lowered", "none": "guard_none", "classed": "guard_classed", "listed": "guard_listed", "blends": "guard_blends"}
 LOSS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in LOSSES else "zero"
 SHALLOW, SHALLOWER, SHALLOWEST = 0.2, 0.1, 0.05      # magnitudes in G: the shallow band's floor, the next band's, and the last's
 BAND = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ("shallow", "shallower", "shallowest") else "deep"
@@ -99,7 +106,9 @@ def choose():
     alone = every.single(t) & np.array([not x for x in t["blended"].tolist()])
     kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x == 1 for x in light[c].tolist()]) for c in light], axis=0)
     lost = {"zero": score == 0, "lowered": (score > 0) & (score < fades.SCORE), "none": np.isnan(score), "classed": np.ones(len(score), bool),
-            "listed": (score == 0) | ((score > 0) & (score < fades.SCORE))}[LOSS]
+            "listed": (score == 0) | ((score > 0) & (score < fades.SCORE)), "blends": np.ones(len(score), bool)}[LOSS]
+    if LOSS == "blends":
+        alone = ~alone                                  # the blends queue takes the stars the others leave out as blends, whatever their score
     if LOSS == "classed":
         kind = ~kind                                    # the classed queue takes the stars Gaia classes, whatever their score
     within = {"deep": depth >= DEEP, "shallow": (depth >= SHALLOW) & (depth < DEEP), "shallower": (depth >= SHALLOWER) & (depth < SHALLOW),
@@ -108,7 +117,7 @@ def choose():
     listed = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
     told = {"deep": f"G down {DEEP} mag or more", "shallow": f"G down {SHALLOW} to {DEEP} mag", "shallower": f"G down {SHALLOWER} to {SHALLOW} mag",
             "shallowest": f"G down {SHALLOWEST} to {SHALLOWER} mag"}[BAND]
-    count = {(f"classed by Gaia, any score, {told}, single" if LOSS == "classed" else f"score {LOSS}, {told}, single, no kind from Gaia"): len(k), "not in VSX": sum(int(i) not in listed for i in s["source_id"][k])}
+    count = {(f"classed by Gaia, any score, {told}, single" if LOSS == "classed" else (f"blends, any score, {told}, no kind from Gaia" if LOSS == "blends" else f"score {LOSS}, {told}, single, no kind from Gaia")): len(k), "not in VSX": sum(int(i) not in listed for i in s["source_id"][k])}
     if LOSS == "listed":
         count = {f"score 0 or lowered, {told}, single, no kind from Gaia": len(k), "in VSX": sum(int(i) in listed for i in s["source_id"][k])}
         k = [x for x in k if int(s["source_id"][x]) in listed]       # the listed queue keeps VSX's stars and only those
