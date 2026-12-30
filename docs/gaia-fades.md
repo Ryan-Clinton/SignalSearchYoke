@@ -1233,6 +1233,10 @@ repeating; 2179802490940248832 repeating still (18.0867 days); no other period. 
 14 of them with all bands behind the fade**, not 17; the shared check is unchanged (scored 0: not shared 8, unsure 4; lowered: unsure 9,
 not shared 4), none shared.
 
+*Correction, 30 December 2026.* Graded again with Gaia's own light in the events step (see "The guard's grades with Gaia's own light"
+below), 1966954666340194944 and 2005653730444983040 are possible, not not explained. So **19 are not explained, 12 with all bands behind
+the fade**, all 12 among the lowered stars.
+
 ## The guard's fades of 0.1 to 0.2 mag (26 December 2026)
 
 `gaia_guard.py ... shallower` (fixed before any of their light was read, abaacfc) takes the single, unblended stars of no kind from Gaia
@@ -1678,3 +1682,76 @@ variation does not account for them. The one star with a variation deep enough, 
 below its folded model at its fade of 0.059: not accounted for. For 37 stars the strongest peak sits at 8 to 10 days, near the long end
 searched, which is the slow drift of TESS's light as measured more than any variation of the star. That does not change the answer, since
 those peaks are shallow too. So none of the 100's fades is explained by a short variation TESS sees; they stay not explained.
+
+## The guard's grades with Gaia's own light (30 December 2026)
+
+Every guard folder had gone without Gaia's own measurements in two steps. `gaia_rare.seen()`, used by the events and repeats steps, and
+`gaia_rare.gaia()`, used by the alone step, read Gaia's curves only from `fades/curves`. The guard keeps each folder's curves in that
+folder's own `curves/`. So in those steps the guard's stars had the ground surveys' light and not Gaia's, and three of the classed queue's
+stars crashed there with no survey light at all. The folders were first looked up from the guard's main process only (b6ceeca). The
+events step works in separate worker processes, which on Windows load the module afresh, so that first fix never reached them, and a
+first regrade gave the same counts as before. The folder now goes to the workers too (`SSY_GAIA_CURVES`, 82df2b1). Every one of the nine
+folders was graded again from the events step on, then TESS's word and the shared check. The first records are kept beside
+(`*_before_gaia_curves_fix.json` in each folder's `supported/`).
+
+Stars whose events record holds Gaia's fades, before and after, and those with a period that fits them (found):
+
+| Folder | Stars graded | With Gaia's fades | Found | Levels changed |
+|---|---|---|---|---|
+| deep, scored 0 | 35 | 3 → 16 | 2 → 2 | 0 |
+| deep, lowered | 5 | 4 → 4 | 0 → 0 | 0 |
+| 0.2 to 0.3 mag, scored 0 | 12 | 6 → 9 | 1 → 3 | 2 |
+| 0.2 to 0.3 mag, lowered | 13 | 7 → 11 | 0 → 0 | 0 |
+| 0.1 to 0.2 mag, scored 0 | 26 | 3 → 10 | 0 → 0 | 0 |
+| 0.1 to 0.2 mag, lowered | 119 | 28 → 80 | 0 → 1 | 0 |
+| 0.05 to 0.1 mag, scored 0 | 12 | 2 → 5 | 0 → 0 | 0 |
+| 0.05 to 0.1 mag, lowered | 482 | 100 → 261 | 1 → 2 | 1 |
+| classed, deep (below) | 653 | 59 → 82 | 28 → 34 | 6 |
+
+So **9 of 1,357 stars changed level**, all upward, toward an explanation:
+
+- 0.2 to 0.3 mag, scored 0: 1966954666340194944 (63.5507 days) and 2005653730444983040 (754.1541 days), not explained to possible. Both
+  rest on Gaia's own fades fitting one period. No survey sees them, and the good measurements in mid-eclipse were normal (13 of 14, and
+  5 of 5). So that band now has 19 not explained, 12 with all bands behind the fade (the correction beside its section).
+- 0.05 to 0.1 mag, lowered: 474863580096172160, possible to repeating (41.6755 days). That band's not explained are unchanged (327 among the
+  lowered).
+- Classed: 1923138784370513408 orbit to repeating; 4515341007127810432 possible to repeating; and four of the not explained with all bands
+  behind the fade, all classed eclipsing by Gaia: 466710392138156800 to repeating (83.8783 days), and 2054625119339407872 (13.2986),
+  2200319511043627264 (29.5884) and 2208965868627810304 (79.8827) to possible.
+
+No other folder's counts recorded above change. The shared check is unchanged in every folder but the classed one. There, 1827796970057388416
+went from shared to unsure, and 3086232249003771392 and 3314905481891113088 from unsure to shared, all three explained (repeating or
+possible).
+
+## Classed stars not in VSX, deep band (29 to 30 December 2026)
+
+`gaia_guard.py STEP classed` (fixed before any of their light was read) takes the single, unblended stars that Gaia gives a kind (a best
+class, or a place in its eclipsing or long-period tables), whose G fell 0.3 mag or more, at any score, and that VSX does not list. They went
+through the guard's steps as before. Records under `fades/guard_classed/`. Gaia's archive copies refused for hours on 29 and 30 December,
+so the steps now wait for one (`catalogues.py wait-gaia`, and up to about three hours inside a step). The scan-angle lookup asks 400 stars
+at a time (82218c1). ASAS-SN's daily allowance ran out during the periods step, which was finished after its next day. The list says
+"with the benchmark", but none is added in this queue: the colours step logged that 2082534881979041280 was not read.
+
+- **The list**: 23,771 classed, single; 3,466 not in VSX.
+- **Ranked**: several fades with one or more confirmed 1,011; fades seen once each, unconfirmed 1,052; none left after the checks 944;
+  jumps between two levels with the angle of Gaia's scan, as a close double does, 245; a confirmed fade on visits over a day apart 141;
+  one fade, confirmed 73.
+- **Colours behind a faint visit**: 653 (inconclusive 1,974, no faint visit 820, against 19). Of the 653 by Gaia's best class: eclipsing
+  591, short-timescale 41, solar-like 12, young 4, long-period 2, and one each of L, CP and BE|GCAS. No fade of the 2,097 confirmed with
+  five or more neighbours measured is shared with them. 405 of the 653 have a period (35 a long one).
+- **Grades** (with Gaia's own light, above): repeating 363, possible 179, one survey 57, orbit 3, not explained 51 (supported by all bands
+  31, likely artefact 15, inconclusive 5). No eclipse in TESS with Gaia's fade in it adds to the grades. Together: unsure 381, not shared
+  261, shared with stars degrees away 11. Of those 11, ten are explained, and the eleventh, 3865814958353503360, is a not explained likely
+  artefact.
+
+So **51 are not explained, 31 with all bands behind the fade**: unsure 19, not shared 12, none shared. By Gaia's class they are eclipsing
+22, short-timescale 4, young 3, long-period 1, BE|GCAS 1. TESS's quick-look light covers all 31. For 22 it holds dips in both of its light
+curves (21 not beside a gap); that was counted after, not tested. Gaia already calls 22 of them eclipsing. So the question for most is
+whether their fades are eclipses of a period no search here has found, not whether they are odd. One is deep: 1975526630794081536, G 10.5,
+fades of 1.65 mag, with dips the TESS step measures at 1.4 to 2.1 mag about every two days in TESS's sector 56, where TESS gives the star only 0.05 of the light
+in its aperture. The 31: 161141744109087872, 208955553429324800, 223834423952712960, 246453817680192512, 447406438287043584,
+448859820863017472, 512834217736215936, 532171912841842048, 1345750246115251840, 1493793375056918016, 1599145211975773824,
+1752482480815065600, 1867330254210305536, 1957028962554746240, 1975526630794081536, 1993407885310813440, 1999979597600471680,
+2019847497884130048, 2026652650184188416, 2026993430070770048, 2058191591457776512, 2058950628143309312, 2065048901884327424,
+2208413638910404608, 3114403867209995648, 3135961098344500736, 3138753960957201792, 3364067155030454016, 3399707446488135552,
+4290607766759581312, 4319874743375796224. A list to sort, not leads.
