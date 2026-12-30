@@ -32,6 +32,7 @@ GAIA_DR3 = (("ESA", "https://gea.esac.esa.int/tap-server/tap/sync", "gaiadr3.gai
             ("Potsdam", "https://gaia.aip.de/tap/sync", "gaiadr3.gaia_source"),
             ("GAVO", "https://dc.zah.uni-heidelberg.de/tap/sync", "gaia.dr3lite"))
 WAITS = (20, 60, 180, 600)      # seconds between rounds of every route
+GAIA_WAITS = WAITS              # the same for gaia() when no waits are given; a long unattended step may set it longer
 LOG = []                        # (service, route, what it said)
 ANSWERED = {}                   # service: the route that last answered
 
@@ -122,9 +123,10 @@ def _tap(service, routes, query, timeout, waits):
     return _rounds(service, attempt, waits)
 
 
-def gaia(query, dr3=None, timeout=120, waits=WAITS):
+def gaia(query, dr3=None, timeout=120, waits=None):
     """(rows, route): `query` (its table written {gaia_source}) of DR4 at ESA or Potsdam. With `dr3`, a query needing only DR3 (places,
     neighbours, magnitudes), each round asks it of DR3 at ESA, Potsdam and GAVO once no DR4 copy has answered; the route says which."""
+    waits = GAIA_WAITS if waits is None else waits
     if dr3 is None:
         return _tap("Gaia DR4", GAIA_DR4, query, timeout, waits)
     for wait in (*waits, None):

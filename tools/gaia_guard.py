@@ -56,9 +56,11 @@ import time
 
 import numpy as np
 
+import catalogues
 import gaia_everyone as every
 import gaia_fades as fades
 
+catalogues.GAIA_WAITS = (20, 60, 180, 600, 1200, 1800, 3600, 3600, 3600)   # its steps run unattended, and the archive refuses for hours
 SIGNIFICANT = 3.0   # robust spreads of a colour for its support
 BENCHMARK = ["2082534881979041280"]
 DEEP = 0.3          # magnitudes in G: far beyond any close double's usual jump of a few hundredths, and what the dipper search counted
