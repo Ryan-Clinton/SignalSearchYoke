@@ -59,6 +59,7 @@ import numpy as np
 import catalogues
 import gaia_everyone as every
 import gaia_fades as fades
+import gaia_rare
 
 catalogues.GAIA_WAITS = (20, 60, 180, 600, 1200, 1800, 3600, 3600, 3600)   # its steps run unattended, and the archive refuses for hours
 SIGNIFICANT = 3.0   # robust spreads of a colour for its support
@@ -69,6 +70,7 @@ LOSS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in LOSSES else "zero"
 SHALLOW, SHALLOWER, SHALLOWEST = 0.2, 0.1, 0.05      # magnitudes in G: the shallow band's floor, the next band's, and the last's
 BAND = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ("shallow", "shallower", "shallowest") else "deep"
 fades.HERE = every.OUT / "fades" / (LOSSES[LOSS] + ("" if BAND == "deep" else f"_{BAND}"))
+gaia_rare.CURVES.insert(0, fades.HERE / "curves")      # Gaia's own measurements for seen() and gaia(); before 30 December 2026 they read only fades/curves
 
 
 def choose():

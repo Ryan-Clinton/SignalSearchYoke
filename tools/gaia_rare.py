@@ -86,6 +86,9 @@ def at_the_sun(mjd, ra, dec):
     return (here.tdb + here.light_travel_time(SkyCoord(ra * units.deg, dec * units.deg), "barycentric")).mjd
 
 
+CURVES = [OUT / "fades" / "curves"]     # folders of Gaia's curves, kept by gaia_fades.py; a step on another folder's stars puts its own first
+
+
 def gaia(star):
     """(times, magnitudes from the usual, errors) of Gaia's light curve, its own clock (TCB) put on ASAS-SN's. Only what `gaia_curves.py` trusts."""
     from astropy.time import Time
@@ -93,7 +96,7 @@ def gaia(star):
     from gaia_curves import BAD_DAYS, sound
     kept = OUT / "north" / "studied.json"
     known = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {}
-    path = OUT / "fades" / "curves" / f"{star}.parquet"           # kept by gaia_fades.py
+    path = next((c / f"{star}.parquet" for c in CURVES if (c / f"{star}.parquet").exists()), CURVES[-1] / f"{star}.parquet")
     if star in known:
         curve = np.array(known[star]["curve"])
     elif path.exists():
