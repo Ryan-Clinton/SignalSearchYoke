@@ -136,7 +136,7 @@ def pick():
     at = {int(i): k for k, i in enumerate(s["source_id"])}
     out = []
     for k, i in enumerate(map(int, star["source_id"])):
-        if star["ipd_frac_multi_peak"][k] > PEAKS or star["ipd_gof_harmonic_amplitude"][k] > LOPSIDED or star["blended"][k] == True:                  # noqa: E712
+        if star["ipd_frac_multi_peak"][k] > PEAKS or star["ipd_gof_harmonic_amplitude"][k] > LOPSIDED or bool(star["blended"][k]):      # DR4 gives 0, 1 or 2; before 30 December 2026 this let 2 through, never among single images
             continue
         j = at[i]
         x = {"source_id": str(i), **{c: star[c][k] for c in ("ra", "dec", "phot_g_mean_mag", "bp_rp", "parallax", "ruwe", "phot_variable_best_class")},

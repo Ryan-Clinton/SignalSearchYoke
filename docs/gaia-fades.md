@@ -1808,3 +1808,22 @@ and 7 have dips in both of its light curves (counted after, not tested). VSX's t
 Most are types that change from cycle to cycle, so a fade beyond a period may be their known behaviour (as S18 found). The match to VSX is
 by position. For 2068359187792090752 (G 13.9) VSX's star is 18.7 at brightest, and for the two likely artefacts it is 16.0 and 17.8 against
 G 13.7 and 12.6. So for those three, VSX's entry is likely a faint neighbour's, and the star itself may be unlisted. A list to sort, not leads.
+
+## "Unblended" and Gaia's table flags: two tests that never fired (30 December 2026)
+
+The fade search and the guard (`gaia_fades.py`, `gaia_guard.py`, `gaia_known_more.py`, `gaia_second_way.py`) took "unblended" stars with
+`x is not True` on DR4's `blended` field. That field holds 0, 1 or 2 as integers, not True or False. So the test kept every star, and
+nothing was ever left out as blended. DR4's astrometry paper calls 0 the high-confidence case and 2 a mixed solution. In the same way,
+"no kind from Gaia" read Gaia's eclipsing and long-period table flags with `x is True`. Those flags are 1.0 or 0.0, so only the best class
+counted. Neither changed any result:
+
+- Of the 7,493,153 stars in the population, 50,179 are flagged 1 and 630 flagged 2. Of the 5,423,161 single stars (no second star in
+  Gaia's images), only 7 are flagged, all 1.
+- In every guard folder, list, graded and not explained alike, no star is flagged (record `fades/blended_in_queues.json`).
+- Every star in either of Gaia's two tables has a best class too, so "no kind from Gaia" was right as it stood. The one such star in any of
+  the no-kind folders is the benchmark, added by name.
+
+The tests now read the flags as numbers (`not x`, `x == 1`), as do `gaia_everyone.py`'s and `gaia_north.py`'s, which had let only the
+value 2 through, and never for a single star. So "blended stars", S19's next queue, are in practice the stars whose Gaia images show a
+second star, which the queues left out through `gaia_everyone.single`. DR4's flag adds 7 to them. `gaia_guard.py blends` counts them
+before a queue is fixed. The first form of that count read the flag the old way and found none.

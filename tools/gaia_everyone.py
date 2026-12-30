@@ -549,7 +549,7 @@ def score():
         low = np.where(np.isfinite(stack), stack, np.inf)
         rare[channel] = np.where(seen, np.minimum(1, low.min(0) * np.isfinite(stack).sum(0)), np.nan)
         best[channel] = np.array(list(each))[low.argmin(0)]
-    sharp = single(s) & (s["blended"] != True)               # noqa: E712 (None too)
+    sharp = single(s) & np.array([not x for x in s["blended"].tolist()])    # DR4 gives 0, 1 or 2 (None too); before 30 December 2026 this let 2 through, never among single stars
     out = {**total, "coverage": {c: coverage(values[c], rare[c]) for c in rare}, "stars_with_each_channel": {c: int(np.isfinite(v).sum()) for c, v in rare.items()}, "limit": LIMIT,
            "odd_in_each": {c: int((v <= LIMIT).sum()) for c, v in rare.items()},
            "pairs": together(rare, cell, LIMIT), "pairs_single_images": together({c: np.where(sharp, v, np.nan) for c, v in rare.items()}, cell, LIMIT)}

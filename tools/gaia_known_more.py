@@ -88,8 +88,8 @@ def stars():
     light, _ = every.joined(s["source_id"], "light", ["in_vari_eclipsing_binary", "in_vari_long_period_variable"])
     score = every.light_measures(s, cell)["fades"]
     depth = s["light_max_mag_g_fov"] - s["light_median_mag_g_fov"]
-    alone = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
-    kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x is True for x in light[c].tolist()]) for c in light], axis=0)
+    alone = every.single(t) & np.array([not x for x in t["blended"].tolist()])
+    kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x == 1 for x in light[c].tolist()]) for c in light], axis=0)
     k = np.flatnonzero((score > 0) & (score < gaia_guard.fades.SCORE) & (depth >= gaia_guard.DEEP) & alone & ~kind)
     listed = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
     out = []
@@ -233,7 +233,7 @@ def eclipsing():
     (HERE / "curves").mkdir(parents=True, exist_ok=True)
     s, _ = gaia_inject.population()
     t = every.table("source")
-    alone = np.flatnonzero(every.single(t) & np.array([x is not True for x in t["blended"].tolist()]))
+    alone = np.flatnonzero(every.single(t) & np.array([not x for x in t["blended"].tolist()]))
     listed = gaia_north.in_vsx(s["source_id"][alone], t["ra"][alone], t["dec"][alone])
     at = {int(s["source_id"][x]): x for x in alone}
     pool = []
@@ -390,7 +390,7 @@ def periodic():
     (HERE / "curves").mkdir(parents=True, exist_ok=True)
     s, _ = gaia_inject.population()
     t = every.table("source")
-    alone = np.flatnonzero(every.single(t) & np.array([x is not True for x in t["blended"].tolist()]))
+    alone = np.flatnonzero(every.single(t) & np.array([not x for x in t["blended"].tolist()]))
     listed = gaia_north.in_vsx(s["source_id"][alone], t["ra"][alone], t["dec"][alone])
     at = {int(s["source_id"][x]): x for x in alone}
     pool = []

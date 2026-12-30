@@ -10,7 +10,7 @@
     python tools/gaia_guard.py tess       TESS's sectors and QLP light for the graded stars (gaia_tess.one): supported/tess.json
     python tools/gaia_guard.py classed    a count of the stars Gaia classes and VSX does not list, by depth band, before a queue for them is fixed
     python tools/gaia_guard.py listed     a count of the stars VSX lists, by depth band, Gaia's word and score, with VSX's types, before a queue for them is fixed
-    python tools/gaia_guard.py blends     a count of the single stars Gaia marks blended, by depth band, Gaia's word, VSX's and score, before a queue for them is fixed
+    python tools/gaia_guard.py blends     a count of the stars the queues leave out as blends (a second star in Gaia's images, or DR4's flag), before a queue for them is fixed
     python tools/gaia_guard.py tess_periods [SOURCE_ID ...]   gaia_tess_period.py for those stars (or every graded star): supported/tess_periods.json
     python tools/gaia_guard.py together   for the graded stars, whether stars degrees away were faint at the same moments: supported/together.json
 
@@ -96,8 +96,8 @@ def choose():
     light, _ = every.joined(s["source_id"], "light", ["in_vari_eclipsing_binary", "in_vari_long_period_variable"])
     score = every.light_measures(s, cell)["fades"]
     depth = s["light_max_mag_g_fov"] - s["light_median_mag_g_fov"]
-    alone = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
-    kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x is True for x in light[c].tolist()]) for c in light], axis=0)
+    alone = every.single(t) & np.array([not x for x in t["blended"].tolist()])
+    kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x == 1 for x in light[c].tolist()]) for c in light], axis=0)
     lost = {"zero": score == 0, "lowered": (score > 0) & (score < fades.SCORE), "none": np.isnan(score), "classed": np.ones(len(score), bool),
             "listed": (score == 0) | ((score > 0) & (score < fades.SCORE))}[LOSS]
     if LOSS == "classed":
@@ -137,9 +137,9 @@ def classed():
     light, _ = every.joined(s["source_id"], "light", ["in_vari_eclipsing_binary", "in_vari_long_period_variable"])
     score = every.light_measures(s, cell)["fades"]
     depth = s["light_max_mag_g_fov"] - s["light_median_mag_g_fov"]
-    alone = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
+    alone = every.single(t) & np.array([not x for x in t["blended"].tolist()])
     cls = np.array([c or "" for c in t["phot_variable_best_class"].tolist()])
-    eb, lpv = (np.array([x is True for x in light[c].tolist()]) for c in ("in_vari_eclipsing_binary", "in_vari_long_period_variable"))
+    eb, lpv = (np.array([x == 1 for x in light[c].tolist()]) for c in ("in_vari_eclipsing_binary", "in_vari_long_period_variable"))
     for name, w in (("deep", depth >= DEEP), ("shallow", (depth >= SHALLOW) & (depth < DEEP)), ("shallower", (depth >= SHALLOWER) & (depth < SHALLOW))):
         k = np.flatnonzero(w & alone & ((cls != "") | eb | lpv))
         listed = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
@@ -162,8 +162,8 @@ def listed():
     light, _ = every.joined(s["source_id"], "light", ["in_vari_eclipsing_binary", "in_vari_long_period_variable"])
     score = every.light_measures(s, cell)["fades"]
     depth = s["light_max_mag_g_fov"] - s["light_median_mag_g_fov"]
-    alone = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
-    kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x is True for x in light[c].tolist()]) for c in light], axis=0)
+    alone = every.single(t) & np.array([not x for x in t["blended"].tolist()])
+    kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x == 1 for x in light[c].tolist()]) for c in light], axis=0)
     for name, w in (("deep", depth >= DEEP), ("shallow", (depth >= SHALLOW) & (depth < DEEP)), ("shallower", (depth >= SHALLOWER) & (depth < SHALLOW))):
         k = np.flatnonzero(w & alone)
         vsx = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
@@ -179,8 +179,10 @@ def listed():
 
 
 def blends():
-    """A count, before any queue for them is fixed: the single stars that Gaia marks blended, by depth band, by Gaia's word (a class or
-    none), VSX's (listed or not) and their fading score; printed, nothing written."""
+    """A count, before any queue for them is fixed, of the stars the other queues leave out as blends: those whose Gaia images show a second
+    star (not every.single: more than PEAKS per cent of passes with two peaks, or a lopsided image) or that DR4 marks blended (its flag 1
+    or 2, which before 30 December 2026 the queues' test let through, never among single stars). By depth band, by what shows the blend,
+    Gaia's word (a class or none), VSX's (listed or not) and their fading score; printed, nothing written."""
     import gaia_inject
     import gaia_north
     s, cell = gaia_inject.population()
@@ -188,15 +190,19 @@ def blends():
     light, _ = every.joined(s["source_id"], "light", ["in_vari_eclipsing_binary", "in_vari_long_period_variable"])
     score = every.light_measures(s, cell)["fades"]
     depth = s["light_max_mag_g_fov"] - s["light_median_mag_g_fov"]
-    blended = every.single(t) & np.array([x is True for x in t["blended"].tolist()])
-    kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x is True for x in light[c].tolist()]) for c in light], axis=0)
+    flagged = np.array([bool(x) for x in t["blended"].tolist()])
+    peaks, lopsided = t["ipd_frac_multi_peak"] > every.PEAKS, t["ipd_gof_harmonic_amplitude"] > every.LOPSIDED
+    blend = ~every.single(t) | flagged
+    kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x == 1 for x in light[c].tolist()]) for c in light], axis=0)
     for name, w in (("deep", depth >= DEEP), ("shallow", (depth >= SHALLOW) & (depth < DEEP)), ("shallower", (depth >= SHALLOWER) & (depth < SHALLOW))):
-        k = np.flatnonzero(w & blended)
+        k = np.flatnonzero(w & blend)
+        print(name, {"blends": len(k), "two peaks": int(peaks[k].sum()), "lopsided": int(lopsided[k].sum()), "flagged blended": int(flagged[k].sum()),
+                     "flagged and single": int((flagged[k] & every.single(t)[k]).sum())}, flush=True)
         vsx = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
         inv = np.array([int(i) in vsx for i in s["source_id"][k]], bool)
-        for label, m in (("all", np.ones(len(k), bool)), ("no kind, not in VSX", ~kind[k] & ~inv), ("classed, not in VSX", kind[k] & ~inv), ("in VSX", inv)):
+        for label, m in (("no kind, not in VSX", ~kind[k] & ~inv), ("classed, not in VSX", kind[k] & ~inv), ("in VSX", inv)):
             q = score[k][m]
-            print(name, label, {"stars": int(m.sum()), "score 0": int((q == 0).sum()), "lowered": int(((q > 0) & (q < fades.SCORE)).sum()),
+            print("  ", label, {"stars": int(m.sum()), "score 0": int((q == 0).sum()), "lowered": int(((q > 0) & (q < fades.SCORE)).sum()),
                                 "passed": int((q >= fades.SCORE).sum()), "no score": int(np.isnan(q).sum())}, flush=True)
 
 

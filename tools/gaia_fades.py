@@ -50,8 +50,8 @@ def choose():
     light, _ = every.joined(s["source_id"], "light", ["in_vari_eclipsing_binary", "in_vari_long_period_variable"])
     score = every.light_measures(s, cell)["fades"]
     depth = s["light_max_mag_g_fov"] - s["light_median_mag_g_fov"]
-    alone = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
-    kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x is True for x in light[c].tolist()]) for c in light], axis=0)
+    alone = every.single(t) & np.array([not x for x in t["blended"].tolist()])
+    kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x == 1 for x in light[c].tolist()]) for c in light], axis=0)
     k = np.flatnonzero(fading(np.nan_to_num(score, nan=-1), depth) & alone)
     listed = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
     count = {"judged": int(np.isfinite(score).sum()), "of them single": int((np.isfinite(score) & alone).sum()), "faded": len(k), "not in VSX": sum(int(i) not in listed for i in s["source_id"][k])}

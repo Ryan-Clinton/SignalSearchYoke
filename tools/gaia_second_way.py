@@ -71,7 +71,7 @@ def alone():
     import gaia_everyone as every
     every.northern()
     t = every.table("source")
-    k = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
+    k = every.single(t) & np.array([not x for x in t["blended"].tolist()])
     return {int(i) for i in t["source_id"][k]}
 
 
