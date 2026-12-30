@@ -14,8 +14,10 @@ import argparse
 import collections
 import io
 import json
+import os
 import time
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import numpy as np
 
@@ -86,7 +88,9 @@ def at_the_sun(mjd, ra, dec):
     return (here.tdb + here.light_travel_time(SkyCoord(ra * units.deg, dec * units.deg), "barycentric")).mjd
 
 
-CURVES = [OUT / "fades" / "curves"]     # folders of Gaia's curves, kept by gaia_fades.py; a step on another folder's stars puts its own first
+CURVES = [Path(p) for p in os.environ.get("SSY_GAIA_CURVES", "").split(os.pathsep) if p] + [OUT / "fades" / "curves"]
+# folders of Gaia's curves, kept by gaia_fades.py: a step on another folder's stars names its own first in SSY_GAIA_CURVES, which
+# reaches the worker processes too (on Windows they import this module afresh)
 
 
 def gaia(star):

@@ -51,6 +51,7 @@ Stars of known kind are kept too, marked: BENCHMARK (the dipper that showed the 
 that the re-check shows it can find what it was built for. Stars that VSX lists or Gaia classes, fades shallower than DEEP, blended stars and the south are left for later (docs/next-work.md, S19).
 """
 import json
+import os
 import sys
 import time
 
@@ -70,7 +71,8 @@ LOSS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in LOSSES else "zero"
 SHALLOW, SHALLOWER, SHALLOWEST = 0.2, 0.1, 0.05      # magnitudes in G: the shallow band's floor, the next band's, and the last's
 BAND = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ("shallow", "shallower", "shallowest") else "deep"
 fades.HERE = every.OUT / "fades" / (LOSSES[LOSS] + ("" if BAND == "deep" else f"_{BAND}"))
-gaia_rare.CURVES.insert(0, fades.HERE / "curves")      # Gaia's own measurements for seen() and gaia(); before 30 December 2026 they read only fades/curves
+os.environ["SSY_GAIA_CURVES"] = str(fades.HERE / "curves")       # Gaia's own measurements for gaia_rare.seen() and gaia(), in the workers too; before 30 December 2026 they read only fades/curves
+gaia_rare.CURVES.insert(0, fades.HERE / "curves")
 
 
 def choose():
