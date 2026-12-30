@@ -41,7 +41,9 @@ leaves out the 20,305 VSX stars that Gaia classes too, and the 44 the search's s
 (gaia_known_more.py folded their Gaia G on VSX's periods, 25 December 2026); here they go through the guard's steps like every other
 folder. VSX's name, type and period are kept beside each star, and its type is no explanation of a fade by itself: a period that comes
 round explains a fade as before. The benchmark is among them by the rule itself (VSX lists it, Gaia gives it no kind, the guard scored
-it 0), and must come back.
+it 0), and must come back. Corrected the same day, after the list was made: that was wrong. Gaia classes the benchmark
+eclipsing (best class ECL, and in its eclipsing table), so it is among the 20,305 left out, and this queue has no benchmark. The rule itself
+is unchanged.
 
 gaia_everyone.light_measures scores a fade 0 when BP or RP moved by less than COLOURS of what G did, read from the summaries of each band
 (their brightest, faintest and spread). Those summaries can leave out a band's deepest points: Tzanidakis and others' dipper

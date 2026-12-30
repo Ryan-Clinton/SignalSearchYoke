@@ -1774,3 +1774,37 @@ This was chosen after the grades were read, so it is a look, not a fixed test.
 
 The three with a period that fits stay not explained by the grades as fixed. Read after, they are likely eclipsing pairs of 27 to 41
 days. The other 28 stand as before.
+
+## VSX's stars of no kind from Gaia, deep band (30 December 2026)
+
+`gaia_guard.py STEP listed` (fixed before any of their light was read through these steps, 9f813b9) takes the single, unblended stars that
+VSX lists, of no kind from Gaia, whose G fell 0.3 mag or more and that the guard scored 0 or lowered. They went through the guard's steps.
+Records under `fades/guard_listed/`. First, `gaia_guard.py listed` counted the deep band's single, unblended stars in VSX: 20,575, of them
+20,305 classed by Gaia too and 270 not. Of the 270, 128 were scored 0, 98 lowered (S18's) and 44 passed. The rule's text said the benchmark
+2082534881979041280 would be among them. It is not, because Gaia classes it eclipsing, so this queue has no benchmark. The rule's text
+carries that correction.
+
+- **The list**: 2,750 scored 0 or lowered, of no kind from Gaia; 226 in VSX.
+- **Ranked**: none left after the checks 98; several fades with one or more confirmed 53; fades seen once each, unconfirmed 32; jumps
+  between two levels with the angle of Gaia's scan, as a close double does, 24; a confirmed fade on visits over a day apart 13; one fade,
+  confirmed 6.
+- **Colours behind a faint visit**: 41 (inconclusive 86, no faint visit 99, against 0). No fade of the 109 confirmed with five or more
+  neighbours measured is shared with them. 13 of the 41 have a period (7 a long one).
+- **Grades**: repeating 15, possible 6, one survey 6, not explained 14 (supported by all bands 11, likely artefact 2, inconclusive 1).
+  No eclipse in TESS with Gaia's fade in it adds to the grades. Together: not shared 17, unsure 23, shared with stars degrees away 1
+  (2027905337552738560, possible).
+
+So **14 are not explained, 11 with all bands behind the fade**: unsure 6, not shared 5, none shared. TESS's quick-look light covers all 11,
+and 7 have dips in both of its light curves (counted after, not tested). VSX's types for the 11:
+- E: 507995885539626368 (47.12 days) and 1837559739930933120 (5.1423 days).
+- SR: 1200529950069885312 (61.128 days) and 3059302219946477440 (157.70 days).
+- SRD: 512196909009229440 (236.21 days).
+- RS: 1755449616022646400 and 3132797322356038272.
+- ROT: 4311341330585982464 (20.57 days).
+- GCAS: 2014921685733241600 (G 9.1).
+- ACV: 2073377943000644608.
+- L: 2068359187792090752.
+
+Most are types that change from cycle to cycle, so a fade beyond a period may be their known behaviour (as S18 found). The match to VSX is
+by position. For 2068359187792090752 (G 13.9) VSX's star is 18.7 at brightest, and for the two likely artefacts it is 16.0 and 17.8 against
+G 13.7 and 12.6. So for those three, VSX's entry is likely a faint neighbour's, and the star itself may be unlisted. A list to sort, not leads.
