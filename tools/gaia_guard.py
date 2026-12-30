@@ -34,6 +34,15 @@ VSX does not list, whatever their fading score, into fades/guard_classed/ (3,466
 that comes round explains a fade as before, so an eclipsing star's eclipses are graded as such, and what is left is the queue of its own
 that S19 asks for. A class is no explanation of a fade by itself.
 
+The word listed (fixed 30 December 2026, after `listed` counted them and before any of their light was read through these steps) takes
+the stars VSX does list, single and unblended, of no kind from Gaia, scored 0 or lowered by the guard, into fades/guard_listed/ (226 in
+the deep band when counted: 128 scored 0, 98 lowered; VSX's commonest types among them rotating, RS CVn, eclipsing and semiregular). It
+leaves out the 20,305 VSX stars that Gaia classes too, and the 44 the search's score passed. The 98 lowered are S18's
+(gaia_known_more.py folded their Gaia G on VSX's periods, 25 December 2026); here they go through the guard's steps like every other
+folder. VSX's name, type and period are kept beside each star, and its type is no explanation of a fade by itself: a period that comes
+round explains a fade as before. The benchmark is among them by the rule itself (VSX lists it, Gaia gives it no kind, the guard scored
+it 0), and must come back.
+
 gaia_everyone.light_measures scores a fade 0 when BP or RP moved by less than COLOURS of what G did, read from the summaries of each band
 (their brightest, faintest and spread). Those summaries can leave out a band's deepest points: Tzanidakis and others' dipper
 2082534881979041280 was 3.5 to 4.2 mag faint in G, BP and RP on six passes in 2018 and scored 0 (docs/gaia-fades.md). Here the same stars
@@ -67,7 +76,7 @@ catalogues.GAIA_WAITS = (20, 60, 180, 600, 1200, 1800, 3600, 3600, 3600)   # its
 SIGNIFICANT = 3.0   # robust spreads of a colour for its support
 BENCHMARK = ["2082534881979041280"]
 DEEP = 0.3          # magnitudes in G: far beyond any close double's usual jump of a few hundredths, and what the dipper search counted
-LOSSES = {"zero": "guard", "lowered": "guard_lowered", "none": "guard_none", "classed": "guard_classed"}
+LOSSES = {"zero": "guard", "lowered": "guard_lowered", "none": "guard_none", "classed": "guard_classed", "listed": "guard_listed"}
 LOSS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in LOSSES else "zero"
 SHALLOW, SHALLOWER, SHALLOWEST = 0.2, 0.1, 0.05      # magnitudes in G: the shallow band's floor, the next band's, and the last's
 BAND = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ("shallow", "shallower", "shallowest") else "deep"
@@ -86,7 +95,8 @@ def choose():
     depth = s["light_max_mag_g_fov"] - s["light_median_mag_g_fov"]
     alone = every.single(t) & np.array([x is not True for x in t["blended"].tolist()])
     kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x is True for x in light[c].tolist()]) for c in light], axis=0)
-    lost = {"zero": score == 0, "lowered": (score > 0) & (score < fades.SCORE), "none": np.isnan(score), "classed": np.ones(len(score), bool)}[LOSS]
+    lost = {"zero": score == 0, "lowered": (score > 0) & (score < fades.SCORE), "none": np.isnan(score), "classed": np.ones(len(score), bool),
+            "listed": (score == 0) | ((score > 0) & (score < fades.SCORE))}[LOSS]
     if LOSS == "classed":
         kind = ~kind                                    # the classed queue takes the stars Gaia classes, whatever their score
     within = {"deep": depth >= DEEP, "shallow": (depth >= SHALLOW) & (depth < DEEP), "shallower": (depth >= SHALLOWER) & (depth < SHALLOW),
@@ -96,7 +106,11 @@ def choose():
     told = {"deep": f"G down {DEEP} mag or more", "shallow": f"G down {SHALLOW} to {DEEP} mag", "shallower": f"G down {SHALLOWER} to {SHALLOW} mag",
             "shallowest": f"G down {SHALLOWEST} to {SHALLOWER} mag"}[BAND]
     count = {(f"classed by Gaia, any score, {told}, single" if LOSS == "classed" else f"score {LOSS}, {told}, single, no kind from Gaia"): len(k), "not in VSX": sum(int(i) not in listed for i in s["source_id"][k])}
-    k = [x for x in k if int(s["source_id"][x]) not in listed]
+    if LOSS == "listed":
+        count = {f"score 0 or lowered, {told}, single, no kind from Gaia": len(k), "in VSX": sum(int(i) in listed for i in s["source_id"][k])}
+        k = [x for x in k if int(s["source_id"][x]) in listed]       # the listed queue keeps VSX's stars and only those
+    else:
+        k = [x for x in k if int(s["source_id"][x]) not in listed]
     at = {str(i): x for x, i in enumerate(s["source_id"])}
     k += [at[b] for b in BENCHMARK if LOSS == "zero" and BAND == "deep" and b in at and at[b] not in k]
     count["with the benchmark"] = len(k)
@@ -105,7 +119,8 @@ def choose():
     (fades.HERE / "list.json").write_text(json.dumps({"count": count, "stars": [
         {"source_id": str(s["source_id"][x]), **{c: None if not np.isfinite(t[c][x]) else float(t[c][x]) for c in ("ra", "dec", "phot_g_mean_mag", "bp_rp", "parallax", "parallax_error", "ruwe")},
          "score": None if not np.isfinite(score[x]) else round(float(score[x]), 2), "depth": round(float(depth[x]), 4), "typical": float(s["light_mad_mag_g_fov"][x]),
-         "taken": {b: [float(s[f"light_{side}_mag_{b}"][x]) for side in ("min", "max")] for b in ("g_fov", "bp", "rp")}} for x in k]}, indent=1), encoding="utf-8")
+         "taken": {b: [float(s[f"light_{side}_mag_{b}"][x]) for side in ("min", "max")] for b in ("g_fov", "bp", "rp")},
+         **({"vsx": listed.get(int(s["source_id"][x]))} if LOSS == "listed" else {})} for x in k]}, indent=1), encoding="utf-8")
 
 
 def classed():
