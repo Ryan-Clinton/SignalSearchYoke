@@ -83,7 +83,7 @@ From the shared folder's `requests/` and `results/`. A request is a suggestion: 
 
 ## What this page was made from
 
-This repository's code at 9f813b9 2026-12-30; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
+This repository's code at 15ba067 2026-12-30; the search rules in force (`fades/rules.json`): periods 3, dips 3, events 4, periods_single 3, dips_single 3, dips_alone 3.
 
 | Record | Checksum (SHA-256, first 16) | Last changed (UTC) |
 |---|---|---|

@@ -10,6 +10,7 @@
     python tools/gaia_guard.py tess       TESS's sectors and QLP light for the graded stars (gaia_tess.one): supported/tess.json
     python tools/gaia_guard.py classed    a count of the stars Gaia classes and VSX does not list, by depth band, before a queue for them is fixed
     python tools/gaia_guard.py listed     a count of the stars VSX lists, by depth band, Gaia's word and score, with VSX's types, before a queue for them is fixed
+    python tools/gaia_guard.py blends     a count of the single stars Gaia marks blended, by depth band, Gaia's word, VSX's and score, before a queue for them is fixed
     python tools/gaia_guard.py tess_periods [SOURCE_ID ...]   gaia_tess_period.py for those stars (or every graded star): supported/tess_periods.json
     python tools/gaia_guard.py together   for the graded stars, whether stars degrees away were faint at the same moments: supported/together.json
 
@@ -175,6 +176,28 @@ def listed():
         for label, m in (("no kind from Gaia, score 0", ~kind[k] & (score[k] == 0)), ("no kind from Gaia, lowered", ~kind[k] & (score[k] > 0) & (score[k] < fades.SCORE))):
             print("  ", label, int(m.sum()), collections.Counter(np.array(types)[m].tolist()).most_common(12), flush=True)
         print("   all types", collections.Counter(types).most_common(15), flush=True)
+
+
+def blends():
+    """A count, before any queue for them is fixed: the single stars that Gaia marks blended, by depth band, by Gaia's word (a class or
+    none), VSX's (listed or not) and their fading score; printed, nothing written."""
+    import gaia_inject
+    import gaia_north
+    s, cell = gaia_inject.population()
+    t = every.table("source")
+    light, _ = every.joined(s["source_id"], "light", ["in_vari_eclipsing_binary", "in_vari_long_period_variable"])
+    score = every.light_measures(s, cell)["fades"]
+    depth = s["light_max_mag_g_fov"] - s["light_median_mag_g_fov"]
+    blended = every.single(t) & np.array([x is True for x in t["blended"].tolist()])
+    kind = np.array([bool(c) for c in t["phot_variable_best_class"]]) | np.any([np.array([x is True for x in light[c].tolist()]) for c in light], axis=0)
+    for name, w in (("deep", depth >= DEEP), ("shallow", (depth >= SHALLOW) & (depth < DEEP)), ("shallower", (depth >= SHALLOWER) & (depth < SHALLOW))):
+        k = np.flatnonzero(w & blended)
+        vsx = gaia_north.in_vsx(s["source_id"][k], t["ra"][k], t["dec"][k])
+        inv = np.array([int(i) in vsx for i in s["source_id"][k]], bool)
+        for label, m in (("all", np.ones(len(k), bool)), ("no kind, not in VSX", ~kind[k] & ~inv), ("classed, not in VSX", kind[k] & ~inv), ("in VSX", inv)):
+            q = score[k][m]
+            print(name, label, {"stars": int(m.sum()), "score 0": int((q == 0).sum()), "lowered": int(((q > 0) & (q < fades.SCORE)).sum()),
+                                "passed": int((q >= fades.SCORE).sum()), "no score": int(np.isnan(q).sum())}, flush=True)
 
 
 def curves():
@@ -422,4 +445,4 @@ def swings(star):
 fades.swings = swings
 
 if __name__ == "__main__":
-    {"list": choose, "classed": classed, "listed": listed, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours, "periods": periods, "grade": grade, "tess": tess, "tess_periods": tess_periods, "together": together}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+    {"list": choose, "classed": classed, "listed": listed, "blends": blends, "curves": curves, "rank": fades.rank, "colours": colours, "neighbours": neighbours, "periods": periods, "grade": grade, "tess": tess, "tess_periods": tess_periods, "together": together}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
