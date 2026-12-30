@@ -1755,3 +1755,22 @@ in its aperture. The 31: 161141744109087872, 208955553429324800, 223834423952712
 2019847497884130048, 2026652650184188416, 2026993430070770048, 2058191591457776512, 2058950628143309312, 2065048901884327424,
 2208413638910404608, 3114403867209995648, 3135961098344500736, 3138753960957201792, 3364067155030454016, 3399707446488135552,
 4290607766759581312, 4319874743375796224. A list to sort, not leads.
+
+**The 31 in TESS: one period through TESS's dips and Gaia's fade (30 December 2026).** `gaia_guard.py tess_periods classed` was run on the
+31 (record `guard_classed/supported/tess_periods.json`). It takes the 16 whose TESS light holds a dip at least half as deep as Gaia's fade.
+This was chosen after the grades were read, so it is a look, not a fixed test.
+
+- **One period fits every TESS dip and Gaia's fade, with no measurement normal in an eclipse: 3.**
+  - 1999979597600471680: 36.5492 days, 7 dips.
+  - 2208413638910404608: 40.7328 days, 5 dips.
+  - 3138753960957201792: 27.0962 days, 3 dips. Five of its foretold eclipses were seen from the ground.
+
+  All three are classed eclipsing by Gaia, so these are consistent with eclipses of a period the grades' surveys had not found.
+- **A period fits TESS's dips but not Gaia's fade: 2.** 1752482480815065600 (12.8549 days) and 1993407885310813440 (18.8355 days).
+- **Too many dips to part by place: 4.** 448859820863017472, 512834217736215936, 1345750246115251840 and 2058950628143309312 (8 to 86
+  dips). Several of these dips are shallow beside the fade, and for 1345750246115251840 TESS gives the star only 0.66 of the light.
+- **One or two dips, several periods left, none settled: 7.** 223834423952712960, 447406438287043584, 1493793375056918016,
+  1867330254210305536, 2026652650184188416, 3135961098344500736 and 3399707446488135552 (2 to 26 periods left).
+
+The three with a period that fits stay not explained by the grades as fixed. Read after, they are likely eclipsing pairs of 27 to 41
+days. The other 28 stand as before.
