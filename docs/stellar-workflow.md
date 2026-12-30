@@ -90,7 +90,8 @@ changed since their pixels were asked (step 13). `tests/test_gaia_rerun.py` hold
 VizieR, SIMBAD and Gaia's archive are reached only through `tools/catalogues.py`: VizieR's copies at CDS, Harvard, IDIA, China-VO and NAOJ, SIMBAD's at CDS,
 Harvard and IDIA (the routes CDS's own page, https://cds.unistra.fr/, lists since its incident of 7 December 2026), and Gaia's archive at
 ESA, then Potsdam's copy (DR3 and DR4), then for a question DR3 can answer (places, neighbours, magnitudes) GAVO's DR3 at Heidelberg. Each
-is tried in turn, and the one that answered is recorded with the answer. No step calls one of their servers directly.
+is tried in turn, and the one that answered is recorded with the answer. No step calls one of their servers directly. When every copy of
+DR4 refuses for hours, `catalogues.py wait-gaia` is queued before the step and returns once one answers.
 
 "Down", "not answering" or "could not be checked" is written, to Ryan or in a record, only after every route has been asked, then asked
 again after waits as a job, and it names each route tried and what each said (`catalogues.Unanswered` carries that list). "SIMBAD down"

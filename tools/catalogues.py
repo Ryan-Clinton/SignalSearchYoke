@@ -10,6 +10,9 @@ and DR4, and GAVO's (Heidelberg) has DR3 only, its `gaia.dr3lite` holding places
     gaia(query, dr3=None) rows of an ADQL query: DR4 from ESA or Potsdam; with `dr3`, the same question of DR3 (ESA, Potsdam, GAVO) if no DR4 copy answers
     tried()               every route asked so far this run and what each said, for a record
 
+    python tools/catalogues.py wait-gaia [HOURS]   returns once a copy of DR4 answers (asked every 10 minutes, at most HOURS, 12 by
+                                                   default), so a job queued after it starts when the archive is back
+
 `Unanswered` is raised only when every route has been asked, each after the waits given, and carries the list: "down" or "not answering"
 is never written without it (docs/stellar-workflow.md).
 """
@@ -145,3 +148,26 @@ def tried():
     for service, route, said in LOG:
         out.setdefault(service, []).append([route, said])
     return out
+
+
+def wait_gaia(hours=12.0):
+    """Asks a one-row DR4 query every 10 minutes until a copy answers; fails after `hours`."""
+    end = time.time() + hours * 3600
+    while True:
+        try:
+            _, name = _tap("Gaia DR4", GAIA_DR4, "SELECT TOP 1 source_id FROM {gaia_source}", 60, ())
+            print(f"Gaia DR4 answers ({name})", flush=True)
+            return
+        except Unanswered:
+            if time.time() > end:
+                raise
+            print(f"  Gaia DR4: no copy answers ({LOG[-1][1]} {LOG[-1][2]}); asked again in 600 s", flush=True)
+            time.sleep(600)
+
+
+if __name__ == "__main__":
+    import sys
+    if sys.argv[1:2] == ["wait-gaia"]:
+        wait_gaia(float(sys.argv[2]) if len(sys.argv) > 2 else 12.0)
+    else:
+        print(__doc__)
