@@ -322,13 +322,22 @@ def neighbours():
 
 
 def periods():
-    """gaia_fades_period.py's search (Gaia, ASAS-SN and ZTF: is the fade an eclipse that comes round?) for the stars of `neighbours`."""
+    """gaia_fades_period.py's search (Gaia, ASAS-SN and ZTF: is the fade an eclipse that comes round?) for the stars of `neighbours`.
+    When ASAS-SN's daily allowance runs out, the stars it was not asked for are asked again every hour (up to 30 times) until it
+    answers, so that a queue left running reaches grade without a hand; the stars already searched are kept between tries."""
     import os
 
     import gaia_fades_period as period
     os.environ.update(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
     period.HERE = fades.HERE / "supported"
-    period.main()
+    for attempt in range(1, 31):
+        try:
+            return period.main()
+        except SystemExit as e:
+            if "ASAS-SN's next day" not in str(e) or attempt == 30:
+                raise
+            print(f"{e}; asked again in an hour (try {attempt} of 30)", flush=True)
+            time.sleep(3600)
 
 
 def grade():
