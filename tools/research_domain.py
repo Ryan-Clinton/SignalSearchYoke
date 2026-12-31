@@ -113,11 +113,21 @@ def _target_block(block):
     return (target, int(k)) if k.isdigit() else None
 
 
+# The synthetic block feasible() times a proposal's code on (tools/research_call_time.py): made, not read from the
+# telescope, so it is never a test block, and no listing names it.
+SYNTHETIC = DISCOVERY / "synthetic" / "heavy-000"
+SYNTHETIC_SIZE = ("the size of a real one (6 looks of 16 spectra x 1,048,575 channels) and as crowded as the busiest "
+                  "(2,000 search hits a look)")
+
+
 def held_out(block):
     """Every block kept for a final test, and anything that is not a development block: a block is used only if it
     is a folder of the discovery scorer's development plan (data/discovery/plan.json) and of no sealed plan
     (sealed_plan.json, the blocks `discovery.py final` is kept for). The sealed blocks share the development
-    blocks' folder, so this is decided by the plans, not by the path."""
+    blocks' folder, so this is decided by the plans, not by the path. The one exception is the synthetic block
+    (SYNTHETIC), which holds no data at all."""
+    if Path(str(block).replace("\\", "/")) == SYNTHETIC:
+        return False
     tk = _target_block(block)
     if tk is None:
         return True
@@ -242,6 +252,17 @@ def ready():
     if got.returncode != 0:
         raise RuntimeError("no check pass for today's code and blocks: run `discovery.py check` first (it must pass)"
                            + (f"\n{got.stderr[-1000:]}" if got.stderr.strip() else ""))
+
+
+def feasible(engine, proposal):
+    """A proposal whose detector (or measure) takes more than half of CALL_S on one call on the synthetic block is
+    refused before its test, told the seconds (the hub, 31 December 2026, after x0055 and x0070 each failed by one
+    call over the limit)."""
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import research_call_time as call_time
+    block = call_time.make_r5(SYNTHETIC, ROOT)
+    return call_time.too_slow(engine, proposal["record"], proposal["sources"], block, SYNTHETIC_SIZE)
 
 
 # --- the brief ------------------------------------------------------------------------------------

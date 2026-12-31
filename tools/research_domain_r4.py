@@ -77,9 +77,19 @@ def _listing():
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
+# The synthetic block feasible() times a proposal's code on (tools/research_call_time.py): made, not fetched, so it
+# is never a test block, and it sits outside BLOCKS, which no listing reaches.
+SYNTHETIC = BLOCKS.with_name(BLOCKS.name + "-synthetic") / "heavy"
+SYNTHETIC_SIZE = ("the size of a real one (13 beams of 19 spectra x 1,048,576 channels), with 1,500 interference lines, "
+                  "most of them in every beam")
+
+
 def held_out(block):
-    """Anything that is not a usable development block of the listing, and any block of a held-out day."""
+    """Anything that is not a usable development block of the listing, and any block of a held-out day. The one
+    exception is the synthetic block (SYNTHETIC), which holds no data at all."""
     p = Path(str(block))
+    if p == SYNTHETIC:
+        return False
     for r in _listing():
         if r.get("usable") and p.name == r["name"] and p.parent.name == r["class"]:
             return r["mjd"] in HELD_OUT_DAYS
@@ -145,6 +155,14 @@ def ready():
             raise RuntimeError(f"{cls}: beams changed since they were saved: {bad[:5]}")
     if not (BLOCKS / "arrangement_check.json").exists():
         raise RuntimeError("the arrangement check is not recorded (data/multibeam_blocks/arrangement_check.json)")
+
+
+def feasible(engine, proposal):
+    """A proposal whose detector takes more than half of CALL_S on one call on the synthetic block is refused before
+    its test, told the seconds (the hub, 31 December 2026: R5's x0055 and x0070 each failed by one call over)."""
+    import research_call_time as call_time
+    block = call_time.make_r4(SYNTHETIC)
+    return call_time.too_slow(engine, proposal["record"], proposal["sources"], block, SYNTHETIC_SIZE)
 
 
 # --- viewpoints and assumptions ------------------------------------------------------------------
