@@ -69,6 +69,18 @@ Each visit whose G is faint by the bar of gaia_fades.told is then judged in each
 
 Stars of known kind are kept too, marked: BENCHMARK (the dipper that showed the loss, which VSX and Gaia's class would drop) always, so
 that the re-check shows it can find what it was built for. Stars that VSX lists or Gaia classes, fades shallower than DEEP, blended stars and the south are left for later (docs/next-work.md, S19).
+
+With SSY_SKY=south (as gaia_north.py takes it) every step works on the sky south of gaia_north.SOUTHERNMOST, from south/'s tables and
+VSX, into the same folders' names with south_ before them (fades/south_guard/, fades/south_guard_lowered/, ...). Added 31 December 2026
+to count the south's losses: `list` reads only the summaries, and the south's queue is fixed here after that count and before any of its
+measurements are read. The benchmark is a northern star, so no southern folder has it.
+
+The south's queue (fixed 31 December 2026, after `list` counted it and before any of its measurements were read): the deep band's three
+folders as the north's were made, by the same rules, single, unblended, of no kind from Gaia, not in VSX, G down DEEP or more; scored 0,
+2,440 (of 2,639 before VSX is taken out), into fades/south_guard/; lowered, 16 (of 144), into fades/south_guard_lowered/; no score, 70 (of
+89), into fades/south_guard_none/. The two skies are split by gaia_north's level 8 pixels, so no star is in both. Each goes through
+every step as the north's did, the smaller folders first; the south's shallower bands, its classed, VSX and blended stars wait for these
+results.
 """
 import json
 import os
@@ -90,7 +102,8 @@ LOSSES = {"zero": "guard", "lowered": "guard_lowered", "none": "guard_none", "cl
 LOSS = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] in LOSSES else "zero"
 SHALLOW, SHALLOWER, SHALLOWEST = 0.2, 0.1, 0.05      # magnitudes in G: the shallow band's floor, the next band's, and the last's
 BAND = sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] in ("shallow", "shallower", "shallowest") else "deep"
-fades.HERE = every.OUT / "fades" / (LOSSES[LOSS] + ("" if BAND == "deep" else f"_{BAND}"))
+SKY = "south_" if os.environ.get("SSY_SKY") == "south" else ""       # gaia_north.py reads the same variable for its sky
+fades.HERE = every.OUT / "fades" / (SKY + LOSSES[LOSS] + ("" if BAND == "deep" else f"_{BAND}"))
 os.environ["SSY_GAIA_CURVES"] = str(fades.HERE / "curves")       # Gaia's own measurements for gaia_rare.seen() and gaia(), in the workers too; before 30 December 2026 they read only fades/curves
 gaia_rare.CURVES.insert(0, fades.HERE / "curves")
 
