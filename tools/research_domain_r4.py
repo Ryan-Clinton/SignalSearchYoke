@@ -237,6 +237,12 @@ built to. A gap on a planting of that kind shows only this known blind spot. A h
 reference signals as well, where the rule already finds about two thirds at strength 300: that is where a better rule
 has to show itself. Aim at something else the rule may miss or wrongly keep.
 
+A second blind spot is measured too: a line a few kHz wide. x0005 (31 December 2026) planted one sky emitter with a
+kHz-wide line. At strength 300 the project's rule found it in 0.05 of upper blocks and none of lower blocks, where
+x0005's detector found 0.95 and 1.0. Yet on the reference signals x0005's detector found fewer than the rule. A gap
+on a wide line, like one on several lines, shows only a known blind spot. The point is still a gap on the reference
+signals.
+
 A detector built on a witness, keeping a line when another beam or line backs it up (x0002, "the sky leaves a
 witness; a chain does not", and x0003 after it), has to limit how many hits one band or one block can give. x0002's
 99 hits on the plain data were steady interference: 75 of them in one block, in beams 11 and 1 between 1312.8 and
