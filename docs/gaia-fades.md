@@ -1886,3 +1886,24 @@ with colours behind a faint visit). The 4, with G, the fade's depth and TESS's s
 counted after, not tested): 3045358797597655552 (9.7, 0.55, 5 sectors, dips), 5936809327694003840 (13.9, 0.82, 6 sectors, dips),
 4660245678931054464 (14.0, 0.34, 41 sectors, none; near the south ecliptic pole), 6760884737087645568 (13.7, 0.30, 2 sectors, dips). Not
 yet asked of the lists of kinds and periods. A list to sort, not leads.
+
+## The guard in the southern sky, fades of 0.2 to 0.3 mag (31 December 2026)
+
+`SSY_SKY=south gaia_guard.py STEP LOSS shallow` (fixed after the deep band's results were read and before any of this band's measurements
+were, aace29a). Records under `fades/south_guard_shallow/` and `south_guard_lowered_shallow/`.
+
+| | scored 0 | lowered |
+|---|---|---|
+| the list (before VSX is taken out) | 893 (984) | 91 (430) |
+| colours behind a faint visit | 19 | 17 |
+| inconclusive, no faint visit, against | 496, 368, 10 | 28, 46, 0 |
+| confirmed fades with 5 or more neighbours measured, shared with them | 41, none | 64, none |
+| with a period (a long one) | 7 (1) | 1 (0) |
+| repeating, possible, one survey | 4, 4, 4 | 1, 0, 2 |
+| not explained | 7: likely artefact 7 | 14: all bands 14 |
+| together | not shared 18, unsure 1 | not shared 17 |
+
+No eclipse in TESS with Gaia's fade in it adds to the grades. So the band leaves **21 not explained, 14 with all bands behind the fade**,
+all 14 among the lowered and none shared with stars degrees away. TESS covers all 14, and 10 have dips in it (counted after, not tested).
+As in the north's shallowest band, a fade in all bands among the lowered is a weak test, since a blend's light makes such fades. The
+north's same band, after the 30 December regrade: 19 not explained, 12 with all bands behind the fade. A list to sort, not leads.
