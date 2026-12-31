@@ -89,6 +89,11 @@ out), into fades/south_guard_shallow/; lowered, 91 (of 430), into fades/south_gu
 The south's shallower band (fixed 31 December 2026, after the shallow band's results were read and `list ... shallower` counted it,
 before any of this band's measurements were read): the fades of SHALLOWER to SHALLOW by the same rules, scored 0, 3,433 (of 4,075 before
 VSX is taken out), into fades/south_guard_shallower/; lowered, 1,280 (of 3,634), into fades/south_guard_lowered_shallower/. The lowered first.
+
+The south's shallowest band (fixed 31 December 2026, after `list ... shallowest` counted it and before any of this band's measurements
+were read; the shallower band's were then still being read, and its results do not change this): the fades of SHALLOWEST to SHALLOWER
+by the same rules, scored 0, 10,179 (of 12,032 before VSX is taken out), into fades/south_guard_shallowest/; lowered, 7,164 (of 13,493),
+into fades/south_guard_lowered_shallowest/. The lowered first, each after the shallower band's folders are done.
 """
 import json
 import os
