@@ -1827,3 +1827,31 @@ The tests now read the flags as numbers (`not x`, `x == 1`), as do `gaia_everyon
 value 2 through, and never for a single star. So "blended stars", S19's next queue, are in practice the stars whose Gaia images show a
 second star, which the queues left out through `gaia_everyone.single`. DR4's flag adds 7 to them. `gaia_guard.py blends` counts them
 before a queue is fixed. The first form of that count read the flag the old way and found none.
+
+## Blended stars of no kind from Gaia, deep band (30 to 31 December 2026)
+
+`gaia_guard.py STEP blends` (fixed before any of their light was read, 97c0bd5) takes the stars every other queue left out as blends: a
+second star in Gaia's images (not `gaia_everyone.single`) or DR4's blended flag, of no kind from Gaia, not in VSX, whose G fell 0.3 mag or
+more, whatever their fading score. The fade search took single stars only, so none of them had been searched. Records under
+`fades/guard_blends/`. The grading step failed once on 31 December when both of Gaia's archive routes answered 503 for some hours, and was
+run again unchanged.
+
+- **The list**: 11,199 blends of no kind from Gaia; 10,422 not in VSX. No benchmark.
+- **Ranked**: fades seen once each, unconfirmed 5,327; none left after the checks 2,785; several fades with one or more confirmed 1,508;
+  jumps between two levels with the angle of Gaia's scan, as a close double does, 515; a confirmed fade on visits over a day apart 161;
+  one fade, confirmed 126.
+- **Colours behind a faint visit**: 401 (inconclusive 8,626, no faint visit 1,340, against 39). No fade of the 973 confirmed with five or
+  more neighbours measured is shared with them. 26 of the 401 have a period (9 a long one).
+- **Grades**: not explained 352, possible 20, repeating 20, one survey 9. Of the 352, likely artefact 325, inconclusive 17, supported by
+  all bands 9, one colour alone 1; 300 of the 352 have fades that go with Gaia's scan angle. No eclipse in TESS with Gaia's fade in it
+  adds to the grades. Together: not shared 211, unsure 167, shared with stars degrees away 23 (22 of them not explained, 1 possible).
+
+So, as the rule expected, a neighbour in Gaia's window accounts for most: **352 not explained, but 325 of them likely artefacts**, and
+**9 with all bands behind the fade** (unsure 5, not shared 4, none shared). TESS's quick-look light covers all 9, and 4 have dips in it
+(counted after, not tested). The 9, with G, the fade's depth and the fading score (none where too few measurements):
+329689111344911104 (11.7, 0.42, 7.07), 521057293389614848 (13.6, 0.79, none), 1358069797162015872 (13.5, 0.95, none),
+1971441017392158720 (13.6, 0.45, 4.46), 2008168176090012544 (13.9, 0.39, 3.36), 2061709547648955904 (10.9, 0.70, 0),
+2755469086595632000 (9.5, 1.76, 76.5), 3357948441539079936 (13.8, 0.71, none; RUWE 154, its astrometry a poor single-star fit),
+4551776863947341056 (13.2, 0.89, 0). Two of them, 2755469086595632000 and 329689111344911104, scored above the search's least and were
+left out only as blends. For a blend, "all bands behind the fade" is a weak test, since a neighbour's light moving in and out of the window
+dims all bands alike. A list to sort, not leads.
