@@ -18,6 +18,7 @@ is never written without it (docs/stellar-workflow.md).
 """
 import csv
 import io
+import os
 import re
 import time
 
@@ -32,7 +33,9 @@ GAIA_DR3 = (("ESA", "https://gea.esac.esa.int/tap-server/tap/sync", "gaiadr3.gai
             ("Potsdam", "https://gaia.aip.de/tap/sync", "gaiadr3.gaia_source"),
             ("GAVO", "https://dc.zah.uni-heidelberg.de/tap/sync", "gaia.dr3lite"))
 WAITS = (20, 60, 180, 600)      # seconds between rounds of every route
-GAIA_WAITS = WAITS              # the same for gaia() when no waits are given; a long unattended step may set it longer
+GAIA_WAITS = tuple(int(w) for w in os.environ["SSY_GAIA_WAITS"].split(",")) if os.environ.get("SSY_GAIA_WAITS") else WAITS
+# the same for gaia() when no waits are given; a long unattended step may set it longer, through SSY_GAIA_WAITS so that its worker
+# processes, which import this afresh, wait as long (before 31 December 2026 they kept WAITS and gave up after a quarter of an hour)
 LOG = []                        # (service, route, what it said)
 ANSWERED = {}                   # service: the route that last answered
 

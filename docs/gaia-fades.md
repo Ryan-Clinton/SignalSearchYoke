@@ -1855,3 +1855,34 @@ So, as the rule expected, a neighbour in Gaia's window accounts for most: **352 
 4551776863947341056 (13.2, 0.89, 0). Two of them, 2755469086595632000 and 329689111344911104, scored above the search's least and were
 left out only as blends. For a blend, "all bands behind the fade" is a weak test, since a neighbour's light moving in and out of the window
 dims all bands alike. A list to sort, not leads.
+
+## The guard in the southern sky, deep band (31 December 2026)
+
+`SSY_SKY=south gaia_guard.py STEP LOSS` (the south's queue fixed before any of its measurements were read, d2eaec1) takes the southern
+stars as the north's three deep folders were made: single, unblended, of no kind from Gaia, not in VSX, G down 0.3 mag or more, scored 0,
+lowered or with no score. The two skies are split by `gaia_north`'s level 8 pixels, so no star is in both. No benchmark. Records under
+`fades/south_guard/`, `south_guard_lowered/` and `south_guard_none/`. The grading of the scored-0 folder failed once on Gaia's archive
+answering 503 for longer than its worker processes waited (they had kept the short waits; they now take the guard's long ones through
+`SSY_GAIA_WAITS`), and was run again unchanged.
+
+| | scored 0 | lowered | no score |
+|---|---|---|---|
+| the list (before VSX is taken out) | 2,440 (2,639) | 16 (144) | 70 (89) |
+| colours behind a faint visit | 30 | 4 | 2 |
+| inconclusive, no faint visit, against | 1,962, 434, 14 | 4, 8, 0 | 46, 22, 0 |
+| confirmed fades with 5 or more neighbours measured, shared with them | 63, none | 37, none | 3, none |
+| with a period (a long one) | 7 (5) | 2 (1) | 0 |
+| repeating, possible, one survey | 4, 10, 5 | 1, 1, 0 | 0, 0, 0 |
+| not explained | 11: likely artefact 9, all bands 2 | 2: all bands 2 | 2: inconclusive 1, likely artefact 1 |
+| together | not shared 30 | not shared 4 | not shared 2 |
+
+Ranked, the scored-0 folder: fades seen once each, unconfirmed 708; several fades with one or more confirmed 592; none left after the
+checks 517; jumps between two levels with the angle of Gaia's scan 483; a confirmed fade on visits over a day apart 117; one fade,
+confirmed 23. No eclipse in TESS with Gaia's fade in it adds to the grades.
+
+So the south's deep band leaves **15 not explained, 4 with all bands behind the fade**, none shared with stars degrees away (the north's
+same three folders, read from their records now: 21 not explained, 7 with all bands behind the fade; its no-score folder had none
+with colours behind a faint visit). The 4, with G, the fade's depth and TESS's sectors (dips in them
+counted after, not tested): 3045358797597655552 (9.7, 0.55, 5 sectors, dips), 5936809327694003840 (13.9, 0.82, 6 sectors, dips),
+4660245678931054464 (14.0, 0.34, 41 sectors, none; near the south ecliptic pole), 6760884737087645568 (13.7, 0.30, 2 sectors, dips). Not
+yet asked of the lists of kinds and periods. A list to sort, not leads.
