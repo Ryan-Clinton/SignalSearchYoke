@@ -81,6 +81,10 @@ folders as the north's were made, by the same rules, single, unblended, of no ki
 89), into fades/south_guard_none/. The two skies are split by gaia_north's level 8 pixels, so no star is in both. Each goes through
 every step as the north's did, the smaller folders first; the south's shallower bands, its classed, VSX and blended stars wait for these
 results.
+
+The south's shallow band (fixed 31 December 2026, after the deep band's results were read and `list ... shallow` counted it, before
+any of this band's measurements were read): the fades of SHALLOW to DEEP by the same rules, scored 0, 893 (of 984 before VSX is taken
+out), into fades/south_guard_shallow/; lowered, 91 (of 430), into fades/south_guard_lowered_shallow/. The lowered first.
 """
 import json
 import os
