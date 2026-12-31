@@ -235,4 +235,10 @@ That gap is now measured, so a hypothesis spent on it adds nothing new. The firs
 each planted a sky source's several lines, and the project's rule found none of them even at strength 300, as it was
 built to. A gap on a planting of that kind shows only this known blind spot. A hypothesis is judged on the project's
 reference signals as well, where the rule already finds about two thirds at strength 300: that is where a better rule
-has to show itself. Aim at something else the rule may miss or wrongly keep."""
+has to show itself. Aim at something else the rule may miss or wrongly keep.
+
+A detector built on a witness, keeping a line when another beam or line backs it up (x0002, "the sky leaves a
+witness; a chain does not", and x0003 after it), has to limit how many hits one band or one block can give. x0002's
+99 hits on the plain data were steady interference: 75 of them in one block, in beams 11 and 1 between 1312.8 and
+1313.6 MHz, the same count in every arrangement. Cap the hits a band or block can give, and report each place
+once, so that one interferer counts once, not many times."""
