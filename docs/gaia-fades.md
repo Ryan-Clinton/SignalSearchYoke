@@ -1907,3 +1907,27 @@ No eclipse in TESS with Gaia's fade in it adds to the grades. So the band leaves
 all 14 among the lowered and none shared with stars degrees away. TESS covers all 14, and 10 have dips in it (counted after, not tested).
 As in the north's shallowest band, a fade in all bands among the lowered is a weak test, since a blend's light makes such fades. The
 north's same band, after the 30 December regrade: 19 not explained, 12 with all bands behind the fade. A list to sort, not leads.
+
+## The guard in the southern sky, fades of 0.1 to 0.2 mag (1 January 2027)
+
+`SSY_SKY=south gaia_guard.py STEP LOSS shallower` (fixed after the 0.2 to 0.3 mag band's results were read and before any of this band's
+measurements were, 0de8cde). Records under `fades/south_guard_shallower/` and `south_guard_lowered_shallower/`. ASAS-SN's daily allowance
+ran out in the lowered folder's periods step after 17 of its 119 stars; the step now asks again every hour until it answers (f97c9d5),
+and the rest were searched after its next day.
+
+| | scored 0 | lowered |
+|---|---|---|
+| the list (before VSX is taken out) | 3,433 (4,075) | 1,280 (3,634) |
+| colours behind a faint visit | 41 | 119 |
+| inconclusive, no faint visit, against | 2,275, 1,059, 58 | 792, 363, 6 |
+| confirmed fades with 5 or more neighbours measured, shared with them | 71, none | 361, none |
+| with a period (a long one) | 17 (0) | 15 (5) |
+| repeating, possible, one survey, an orbit | 5, 7, 13, 2 | 9, 11, 14, 2 |
+| not explained | 14: all bands 6, inconclusive 5, likely artefact 3 | 83: all bands 67, inconclusive 10, one colour alone 3, likely artefact 3 |
+| of the not explained, going with the scan | 6 | 1 |
+| together | not shared 41 | not shared 118, unsure 1 |
+
+No eclipse in TESS with Gaia's fade in it adds to the grades. So the band leaves **97 not explained, 73 with all bands behind the fade**,
+67 of them among the lowered, none shared with stars degrees away. TESS covers all 73, and 58 have dips in it (counted after, not tested).
+The north's same band: 105 not explained, 84 with all bands behind the fade (unchanged by the 30 December regrade). As there, a fade in all
+bands among the lowered is a weak test, since a blend's light makes such fades. A list to sort, not leads.
