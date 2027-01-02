@@ -94,6 +94,13 @@ The south's shallowest band (fixed 31 December 2026, after `list ... shallowest`
 were read; the shallower band's were then still being read, and its results do not change this): the fades of SHALLOWEST to SHALLOWER
 by the same rules, scored 0, 10,179 (of 12,032 before VSX is taken out), into fades/south_guard_shallowest/; lowered, 7,164 (of 13,493),
 into fades/south_guard_lowered_shallowest/. The lowered first, each after the shallower band's folders are done.
+
+The south's classed, listed and blended stars, deep band (fixed 2 January 2027, after `classed`, `listed` and `blends` counted them with
+SSY_SKY=south and before any of their measurements were read; the shallowest band's were then still being read): the words classed,
+listed and blends take them by the north's rules above, into fades/south_guard_classed/, south_guard_listed/ and south_guard_blends/.
+Classed, not in VSX, any score: 3,804 (2,477 short-timescale, 634 eclipsing, 541 solar-like, 131 long period, 9 Cepheids, 12 others).
+Listed in VSX, of no kind from Gaia, scored 0 or lowered: 327 (199 scored 0, 128 lowered). Blends of no kind from Gaia, not in VSX, any
+score: 10,192 (6,573 scored 0, 21 lowered, 29 passed, 3,569 with no score). In that order, after the shallowest band's folders.
 """
 import json
 import os
