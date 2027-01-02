@@ -254,7 +254,9 @@ def curves():
     for wait in (60, 120, 300, 600, 900, 1800):
         try:
             return fades.curves()
-        except OSError as e:                # requests' ConnectionError is one
+        except Exception as e:              # requests' ConnectionError is an OSError; a reply cut short reaches fsspec as aiohttp's
+            if not (isinstance(e, OSError) or type(e).__module__.startswith("aiohttp")):
+                raise
             print(f"  the file server dropped the line ({type(e).__name__}); begun again in {wait} s", flush=True)
             time.sleep(wait)
     fades.curves()
