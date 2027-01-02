@@ -1931,3 +1931,28 @@ No eclipse in TESS with Gaia's fade in it adds to the grades. So the band leaves
 67 of them among the lowered, none shared with stars degrees away. TESS covers all 73, and 58 have dips in it (counted after, not tested).
 The north's same band: 105 not explained, 84 with all bands behind the fade (unchanged by the 30 December regrade). As there, a fade in all
 bands among the lowered is a weak test, since a blend's light makes such fades. A list to sort, not leads.
+
+## The guard in the southern sky, fades of 0.05 to 0.1 mag (2 January 2027)
+
+`SSY_SKY=south gaia_guard.py STEP LOSS shallowest` (fixed after `list ... shallowest` counted it and before any of this band's
+measurements were read, bc83964). Records under `fades/south_guard_shallowest/` and `south_guard_lowered_shallowest/`. ESA's file server
+cut two replies short in the scored-0 folder's curves step; the step now begins again on that as when it drops the line (b7a3073), and
+each star's answer already kept was kept.
+
+| | scored 0 | lowered |
+|---|---|---|
+| the list (before VSX is taken out) | 10,179 (12,032) | 7,164 (13,493) |
+| colours behind a faint visit | 21 | 657 |
+| inconclusive, no faint visit, against | 7,410, 2,562, 186 | 3,990, 2,445, 72 |
+| confirmed fades with 5 or more neighbours measured, shared with them | 34, none | 1,436, none |
+| with a period (a long one) | 7 (3) | 80 (55) |
+| repeating, possible, one survey, an orbit | 2, 3, 6, 1 | 52, 38, 76, 4 |
+| not explained | 9: all bands 7, inconclusive 1, one colour alone 1 | 487: all bands 352, inconclusive 85, likely artefact 41, one colour alone 9 |
+| of the not explained, going with the scan | 2 | 17 |
+| together | not shared 21 | not shared 652, unsure 4, shared 1 (4204002298221586816, repeating) |
+
+No eclipse in TESS with Gaia's fade in it adds to the grades. So the band leaves **496 not explained, 359 with all bands behind the fade**,
+352 of them among the lowered, none of the not explained shared with stars degrees away. TESS covers 357 of the 359, and 300 have dips in
+it (counted after, not tested). The north's same band: 332 not explained, 251 with all bands behind the fade. Here too almost all are
+among the lowered, where a fade in all bands is a weak test, since a blend's light makes such fades; and at a few hundredths of a
+magnitude a close double's jump is near. A list to sort, not leads.
